@@ -1,102 +1,97 @@
 # ca-5gc-sim 架构与仓库边界
 
 Status: Proposed  
-Version: v0.2  
+Version: v0.3  
 Date: 2026-09-17
 
 ## 1. 目的
 
 本文定义 `ca-5gc-sim` 的目标定位、ownership、跨仓边界和长期依赖方向。
 
-当前目标是把 `ca-sandbox` 内嵌的 5GC reference simulation 从 Sandbox 平台职责中抽离，形成一个可以独立演进、可与真实改造版 Open5GS 做语义对照的 deterministic 5GC reference simulator。
+当前目标是把 `ca-sandbox` 内嵌的 5GC reference simulation 抽离成独立的 deterministic 5GC reference world，并与后续 modified Open5GS 建立可验证的 semantic parity。
 
-本文只冻结“谁拥有什么”；UE/Registration/PDU Session 等具体状态机由 domain/state-machine 文档定义。
+跨仓完整 simulation flow 见 `odango-chan/connectionagent/docs/simulation-end-to-end.md`；本文只定义 simulator 自己拥有什么、如何和 Runtime/Sandbox/Service Fabric/real 5GC integration 连接。
 
 ## 2. 一句话定位
 
 ```text
 ca-5gc-sim
-  = ConnectionAgent 的 deterministic 5GC reference world implementation
+  = ConnectionAgent deterministic 5GC reference world implementation
   = simulated 5GC domain-state authority
-  = simulated 5GC fact source
-  = deterministic reference behavior
-  != Sandbox 平台
+  = simulated 5GC fact/read source
+  = simulated NF/reference behavior owner
+  != Sandbox platform
   != Runtime / Harness
+  != Network Observation owner
   != real Open5GS adapter
 ```
 
 它回答：
 
-> 在一个受控模拟 5GC 世界中，UE、注册、会话、QoS、用户面等业务状态是什么，以及受支持的模拟 5GC 动作如何确定性地改变这些状态？
+> 在受控模拟 5GC 世界里，UE、注册、会话、PFCP/QoS、用户面等业务状态是什么，以及 simulated NF 在收到确定输入后如何改变这些状态？
 
 ## 3. 为什么独立拆仓
 
-当前 `ca-sandbox` 同时包含：
+旧 `ca-sandbox` 同时混合：
 
 ```text
 Environment lifecycle
 fault orchestration
 Observation / GroundTruth / Control
-5GC reference business state
-5GC simulated business behavior
+5GC domain state
+5GC reference behavior
 ```
 
-其中最后两项实际上属于独立的 **5GC reference world model**。
-
-继续内嵌会导致 Sandbox platform concern 与 5GC domain evolution 相互绑死，也会让未来“同一语义在 simulator 与 modified Open5GS 上运行”缺少清晰 parity boundary。
-
-拆分后的长期关系：
+最后两项属于独立 5GC domain。拆出后形成：
 
 ```text
-                    ConnectionAgent semantic layer
-                              │
-                 ┌────────────┴────────────┐
-                 ▼                         ▼
-             ca-5gc-sim              ca-provider-5gc
-        deterministic reference        real 5GC adapter
-              world                        │
-                                           ▼
-                                    modified Open5GS
+                         ConnectionAgent semantic layer
+                                   │
+                    ┌──────────────┴──────────────┐
+                    ▼                             ▼
+                ca-5gc-sim                 ca-provider-5gc
+           deterministic reference           real adapter
+                  world                           │
+                                                  ▼
+                                           modified Open5GS
 ```
 
-`ca-5gc-sim` 不是 Open5GS mock wrapper，而是可独立验证的 reference implementation。
+目标是 semantic parity，不是复制 Open5GS 内部实现。
 
 ## 4. ca-5gc-sim owns
 
-目标 ownership：
-
 ```text
 5GC simulated domain state
-  - UE-related state
-  - registration/auth/security-related state
-  - PDU Session / SM-context-related state
-  - slice/DNN/QoS-related state where modeled
-  - PFCP/user-plane resource state where modeled
-  - reachability/connectivity state where modeled
+  - UE identity/context
+  - registration/auth/security state
+  - AMF-side session/context where modeled
+  - SMF/PDU Session state
+  - DNN / S-NSSAI / PDU address
+  - PFCP/resource state
+  - QoS flows
+  - UP connection / reachability state
 
-Deterministic state transition engine
-  - create / update / release style reference behavior
-  - deterministic reconciliation primitives when simulator semantics require
-
-Simulation business operation implementation
-  - reference backend behavior behind Runtime ProviderContract
+Deterministic simulated NF/state-machine behavior
+  - AMF/SMF/UPF-like reference endpoint behavior
+  - request handling / response generation
+  - deterministic pre-state validation
+  - explicit commit points
 
 5GC source-fact read/query seam
-  - stable current-state reads over simulator-owned facts
-  - usable by Runtime read-only Capability
-  - usable by Runtime ObservationSource / Assurance
-  - not Agent-facing Tool authority
-  - not Predicate verdict authority
+  - stable current-state reads
+  - Runtime read-only Capability backend
+  - Runtime ObservationSource backend
 
 Simulation fixtures / seeds
   - deterministic initial 5GC domain state
+
+Private evaluator truth seam
+  - only where evaluation needs hidden deterministic truth
 ```
 
-具体对象、字段、状态和值域必须由 canonical domain/design 定义，不能从当前 `ca-sandbox/simulator` struct 直接继承成 public contract。
+具体字段、状态和值域由 domain/state/design 正文冻结，不能把 legacy Go struct 直接当 public contract。
 
 ## 5. ca-5gc-sim does not own
-
-明确不拥有：
 
 ```text
 Agent-facing MCP
@@ -106,13 +101,12 @@ Authorization / Assurance
 Procedure / Predicate verdict
 ProviderContract / ProviderBinding authority
 Runtime Outcome / OUTCOME_UNKNOWN / Reconcile policy
-Environment lifecycle authority
-Sandbox fault policy/orchestration
-Sandbox Control API
-Environment-owned Observation facts
+Environment lifecycle
+fault policy / experiment scheduling
+Network Observation / FabricEvent
+protocol-boundary fault enforcement
 Benchmark Verdict
-GroundTruth access-control/publication authority
-Network/protocol-boundary capture/interception authority
+GroundTruth access policy/publication
 real Open5GS lifecycle/integration authority
 ```
 
@@ -120,117 +114,158 @@ real Open5GS lifecycle/integration authority
 
 ```text
 simulated 5GC source fact
-!= Runtime execution state
+!= Network Observation
+!= Runtime execution fact
 != Predicate verdict
-!= Benchmark verdict
+!= Benchmark Verdict
 ```
 
 ## 6. 与 ca-sandbox 的边界
 
-目标分工：
-
 ```text
 ca-sandbox
   = Environment lifecycle / composition
-  = fault orchestration / scheduling / FaultReceipt
-  = Environment-owned / fault-owned facts
-  = evaluator-only GroundTruth access/publication
+  = fault policy / orchestration / scheduling intent
+  = Sandbox-owned Environment/Fault facts
   = host-only Control
+  = evaluator GroundTruth access/publication where configured
 
 ca-5gc-sim
-  = simulated 5GC source state
-  = deterministic 5GC reference behavior
-  = 5GC business operation implementation
-  = 5GC source-fact read/query seam
+  = simulated 5GC world/state
+  = simulated NF behavior
+  = 5GC operation + fact/read source
 ```
 
 ### 6.1 Environment lifecycle
 
-Sandbox 创建、重置、关闭 Environment；当某个 Environment 使用 5GC reference simulation 时，Sandbox materialize/attach 对应 simulator instance。
+Sandbox/Lab 创建、重置、关闭 Environment，并 materialize/attach `ca-5gc-sim` world：
 
 ```text
-Sandbox Environment
+Environment
   -> owns lifecycle/composition
-  -> binds one ca-5gc-sim world/instance
+  -> binds ca-5gc-sim world/instance
+  -> binds Service Fabric simulation lane
+  -> binds Runtime Provider/read/ObservationSource
 ```
 
-`ca-5gc-sim` 不自行升级为全局 Environment manager。
+`ca-5gc-sim` 不升级成平台 Environment manager。
 
-### 6.2 5GC Observation 不再经 Sandbox 中转
+### 6.2 5GC facts 不经 Sandbox relay
 
-5GC 模拟状态的事实 authority 属于 `ca-5gc-sim`。目标架构中，Sandbox 不再为这些事实维护统一代理 Observation surface。
-
-目标路径：
+目标：
 
 ```text
-ca-runtime read-only Capability
-          │
-          ├──────────────┐
-          ▼              │
-ca-5gc-sim fact query    │
-          ▲              │
-          │              ▼
-Runtime ObservationSource / Assurance
+Runtime read-only Capability ─┐
+                              ├─> ca-5gc-sim fact/read seam
+Runtime ObservationSource ────┘
 ```
 
-更完整地说：
+Sandbox 当前 `:8789` 中 5GC Observation 只属于迁移兼容；消费者切换后删除 relay。
 
-```text
-ca-5gc-sim stable fact/read seam
-        ├─ consumed by Runtime Provider/read adapter
-        └─ consumed by Runtime ObservationSource
-```
-
-Runtime 可以在满足 binding/provenance/freshness 条件时复用同一次 source read，但：
-
-```text
-ToolResult
-  = Agent planning input
-
-NormalizedObservation / Evidence
-  = Runtime Assurance input
-
-Predicate result
-  = Runtime assurance verdict
-```
-
-三者不能合并成一个 authority。
-
-Sandbox 只继续发布它自己拥有的 Environment/Fault facts，例如 environment lifecycle、fault configuration/application、FaultReceipt 等；它不再是 `ue.registration`、`pdu.session`、`user-plane connectivity` 等 5GC domain facts 的必经中转层。
+Sandbox 继续发布自己拥有的 Environment/Fault facts，但不复制 5GC state 形成第二 truth。
 
 ### 6.3 GroundTruth
 
-GroundTruth 的 evaluator-only access-control/publication 仍由 Sandbox/Benchmark evaluation side 管理。
-
-Sandbox 可以通过 `ca-5gc-sim` 明确的 private/trusted oracle seam 获取 evaluator-only truth，例如 hidden mutation disposition，但：
+普通 Runtime 只能使用 admitted ordinary facts/evidence；evaluator-only private truth 通过明确 trusted/oracle seam 暴露给 evaluation owner。
 
 ```text
-ca-5gc-sim private truth
+private simulator truth
 != ordinary Runtime Observation
-!= Agent-visible ToolResult
+!= Agent ToolResult
 != Predicate verdict
 ```
 
-是否长期保留统一 Sandbox GroundTruth HTTP surface，可在后续 Sandbox/evaluation 文档中独立治理；本仓不拥有 evaluator access policy。
+## 7. 与 ca-service-fabric 的边界
 
-### 6.4 Fault
-
-Fault policy、时间/事件触发、fault orchestration 与 FaultReceipt 由 Sandbox 拥有。
-
-`ca-5gc-sim` 只提供确定性的 fault application seam，使 Sandbox 能在受控 transition point 指定：
+这是 simulation 架构中的关键边界。
 
 ```text
-delay
-suppress public result
-commit / not-commit / unresolved fixture effect
-state mutation override where explicitly supported
+ca-5gc-sim
+  = simulated protocol participant / message source
+
+ca-service-fabric
+  = protocol-boundary mediation
+  = Network Observation owner
+  = protocol-boundary fault enforcement
 ```
 
-本仓不拥有跨 Environment fault policy。
+### 7.1 Simulation Network Observation
 
-## 7. 与 ca-runtime 的边界
+即使没有真实 socket/packet，Network Observation 仍统一由 Service Fabric 产生：
 
-Runtime 仍然拥有：
+```text
+source simulated NF
+  -> simulated protocol message/envelope
+  -> Service Fabric SIMULATED lane
+  -> Network Observation / forwarding disposition
+  -> destination simulated NF when delivered
+```
+
+`ca-5gc-sim` 不发布第二套 `FabricEvent` / `NetworkObservation`。
+
+详细局部设计见 `docs/design/network-observation-and-service-fabric.md`，架构决策见 `ADR-0003`。
+
+### 7.2 真实与模拟 acquisition
+
+```text
+Simulation:
+ca-5gc-sim -> Service Fabric SIMULATED
+
+Real NF:
+modified Open5GS -> Service Fabric REAL_INLINE
+```
+
+两边使用相同 semantic Network Observation vocabulary，并通过 provenance 区分 acquisition mode。
+
+## 8. Protocol fault 边界
+
+协议边界 fault 不再由 simulator shortcut 直接改变 operation outcome。
+
+以下由 Service Fabric 执行：
+
+```text
+drop
+delay
+reorder
+message-level mutate/corrupt when supported
+```
+
+Sandbox/Lab owns fault policy/trigger/scheduling intent；Service Fabric owns concrete enforcement + Network Observation/FaultReceipt；simulator endpoint only changes domain state when a message is delivered and handled。
+
+Simulator 可以支持 deterministic endpoint fixture，例如：
+
+```text
+NF rejects request
+subscription/policy failure
+resource exhaustion
+unsupported request
+```
+
+这些是 endpoint behavior，不是 network fault。
+
+### 8.1 Commit 与 response delivery 分离
+
+例如 PFCP：
+
+```text
+request delivered to UPF-sim
+  -> UPF-sim may commit PFCP resource
+  -> response candidate generated
+  -> response goes through Service Fabric separately
+```
+
+因此：
+
+```text
+response dropped
+!= PFCP resource rolled back
+```
+
+这使 `OUTCOME_UNKNOWN` / reconcile 场景可以真实表达。
+
+## 9. 与 ca-runtime 的边界
+
+Runtime owns：
 
 ```text
 Capability admission
@@ -238,183 +273,188 @@ RuntimeHost
 Authorization / Assurance
 Procedure
 ProviderContract / ProviderBinding
-ObservationSource binding/acquisition governance
+ObservationSource binding/acquisition
 NormalizedObservation / Evidence
 Predicate verdict
 Outcome / OUTCOME_UNKNOWN
-Reconcile / Recovery policy
-ConnectionAgent Tool eligibility
+Reconcile / Recovery
+Tool eligibility
 ```
 
-Simulation mutation path：
+### 9.1 Agent read
+
+```text
+Agent
+  -> ca-mcp
+  -> Runtime read-only Capability
+  -> ca-5gc-sim fact/read seam
+  -> ToolResult
+```
+
+普通管理/事实查询不要求伪造协议消息，因此可以不经过 Fabric。
+
+### 9.2 Mutation
+
+高层路径：
 
 ```text
 Agent
   -> ca-mcp
   -> RuntimeHost
-  -> ca-runtime
-  -> Runtime-side Provider Adapter
+  -> Runtime Provider Adapter
   -> ca-5gc-sim business operation
 ```
 
-Agent read path：
+若 operation 内含被建模的 N2/N3/N4/N11 exchange，则具体 simulated message 必须经过 Service Fabric simulation lane，而不是 endpoint 之间直接跳状态。
+
+### 9.3 Assurance
 
 ```text
-Agent
-  -> ca-mcp read-only Tool
-  -> Runtime read-only Capability
-  -> Runtime read adapter / Observation acquisition
-  -> ca-5gc-sim stable fact query
-  -> Runtime governed ToolResult
-```
-
-Assurance path：
-
-```text
-Runtime Predicate
+Predicate
   -> Runtime ObservationSource
-  -> ca-5gc-sim stable fact query
-  -> NormalizedObservation / Evidence
+     ├─ ca-5gc-sim 5GC domain facts
+     └─ ca-service-fabric Network Observation when required
+  -> Evidence
   -> PASS / FAIL / UNKNOWN
 ```
 
-Runtime 不读取 simulator private memory，也不把 simulator internal struct 当 ProviderContract 或 Observation schema。
+Runtime 不读取 simulator private memory，也不把 simulator internal struct 当 Provider/Observation schema。
 
-## 8. 与 ca-mcp 的边界
+## 10. 与 ca-mcp 的边界
 
-没有直接依赖。
+没有直接依赖：
 
 ```text
 Agent-facing MCP = ca-mcp
 ```
 
-`ca-5gc-sim` 不新增 Agent-facing MCP，也不接替退役中的 Sandbox MCP。
+`ca-5gc-sim` 不建立 MCP Server。Agent 只看到 Runtime admitted Capability 经 ca-mcp 映射后的 Tool。
 
-Agent 需要查询注册/会话/连通性时，仍然只看到 Runtime admitted read-only Capability 经 `ca-mcp` 的 Tool 表达。
-
-## 9. 与 ca-provider-5gc / modified Open5GS 的关系
+## 11. 与 ca-provider-5gc / modified Open5GS 的关系
 
 ```text
 ca-5gc-sim
-  = reference simulated implementation + simulated 5GC fact source
+  = reference simulated backend + fact source
 
 ca-provider-5gc
-  = real 5GC integration adapter + real 5GC fact-source adapter family
+  = real 5GC operation/fact adapter family
 
 modified Open5GS
-  = real target 5GC implementation
+  = real target implementation
 ```
 
-长期目标：相同的 ConnectionAgent semantic Capability / Observation expectation 可以绑定到两类事实源：
+目标：
 
 ```text
-                    Runtime semantic contract
-                            │
-                 ┌──────────┴──────────┐
-                 ▼                     ▼
-             ca-5gc-sim          ca-provider-5gc
-                                      │
-                                      ▼
-                               modified Open5GS
+same Runtime semantic Capability / Predicate expectation
+                 │
+          ┌──────┴──────┐
+          ▼             ▼
+     ca-5gc-sim   ca-provider-5gc -> Open5GS
 ```
 
-Simulation 与 real_nf 切换时，应尽量只改变 Provider/ObservationSource binding，不改变 Skill、Predicate 或 Agent-facing Tool 的业务语义。
+切换 simulation / real_nf 尽量只改变 Provider/ObservationSource/Fabric acquisition binding，不改变 Skill、Predicate 和 Agent-facing Tool 语义。
 
-## 10. 与 ca-service-fabric 的边界
+## 12. Deterministic ordering / scheduler
 
-Service Fabric 继续拥有 protocol/network-boundary facts，例如：
+Simulation Environment 必须为 `ca-5gc-sim` 与 Service Fabric simulated lane 绑定同一 deterministic ordering/scheduler domain。
+
+需要支持：
 
 ```text
-PFCP request forwarded
-PFCP response dropped
-N11 request observed
-N3 packet/probe event where applicable
+logical sequence
+causal ordering
+repeatable delay/reorder
+scheduled delivery
+world/source revision correlation
 ```
 
-`ca-5gc-sim` 拥有 simulated domain facts，例如：
+组件本地 wall clock 不能作为跨组件因果 authority。
+
+具体 scheduler machine contract 后续冻结。
+
+## 13. Protocol fidelity
+
+首版采用：
 
 ```text
-PFCP resource exists
-SM Session lifecycle
-UE registration state
-user-plane reachability state
+Level 1 — semantic protocol envelope
 ```
 
-Network Observation 和 5GC domain Observation 可被 Runtime 同时使用，但不能互相替代。
+至少表达 interface/protocol/message kind/direction/transaction/correlation/fault-match fields，支撑 drop/delay/reorder/timeout/UNKNOWN。
 
-## 11. Open5GS alignment 原则
-
-`ca-5gc-sim` 的 domain model 参考 Open5GS 的真实状态和生命周期语义，但遵守：
+后续按需增加：
 
 ```text
-reference semantics, not source-code mirroring
+Level 2 — encoded protocol message/packet
 ```
 
-也就是：
+用于 IE/header corruption、parser、协议互操作等测试。
 
-- 参考 Open5GS 中真实存在的 UE/session/context 生命周期和状态区分；
-- 保留对 ConnectionAgent 稳定、有验证价值的 domain concepts；
-- 不把某版本 Open5GS 的内部 C struct 布局直接当跨仓 schema；
-- intentional simplification 必须显式记录；
-- simulator 与 modified Open5GS 的差异必须可解释、可测试。
+不因为 Level 2 可能存在，就把首版 simulator 做成另一个 Open5GS。
 
-具体 baseline 和映射由 `design/open5gs-alignment.md` 定义。
-
-## 12. Public / private boundary
+## 14. Public / private boundary
 
 至少区分：
 
 ```text
-stable simulator operation contract
+stable operation contract
 stable 5GC fact/read contract
+simulated protocol-envelope producer contract
 private simulator implementation
 private evaluator-only truth seam
 ```
 
-典型 internal map/cache/pending-mutation bookkeeping 都不是天然 public contract。
+内部 map/cache/FSM bookkeeping 不是 public schema。
 
-稳定 fact/read contract 应暴露业务事实和必要 source identity/revision material，而不是 Go 内部 struct 布局。
+## 15. 现有 ca-sandbox/simulator 迁移分类
 
-## 13. 现有 ca-sandbox/simulator 资产迁移分类
-
-应迁入/重写到本仓：
+迁入/重写：
 
 ```text
-5GC simulated domain state
-registration transitions
-PDU Session transitions
-5GC-related deterministic operation behavior
-5GC source-state read/query logic
-5GC-specific fixtures/seeds
+5GC domain state
+registration/session/PFCP/QoS/connectivity transitions
+5GC business operation behavior
+5GC source-state query logic
+5GC endpoint/protocol-event generation
+5GC fixtures/seeds
 ```
 
-原则上留在 Sandbox：
+留在 Sandbox：
 
 ```text
-EnvironmentManager / environment lifecycle
-Fault orchestration and FaultReceipt platform semantics
-Environment/fault-owned observation facts
-GroundTruth evaluator access-control/publication
-Control API
-Benchmark/environment composition concerns
-non-5GC workload simulation
+EnvironmentManager / lifecycle
+fault policy/orchestration/scheduling
+Sandbox-owned Environment/Fault facts
+GroundTruth access-control/publication
+Control
+non-5GC workload state
 ```
 
-旧的 Sandbox Observation HTTP surface 中属于 5GC domain 的读取逻辑属于 migration residue：消费者切换到直接 fact-source binding 后应删除对应中转实现，而不是长期保留双路径。
-
-## 14. Dependency direction
-
-目标依赖方向概念上是：
+迁到/绑定 Service Fabric，而不是搬入 simulator：
 
 ```text
-ca-sandbox
-   -> ca-5gc-sim lifecycle/fault/oracle seams as needed
+protocol-boundary drop/delay/reorder/mutate
+Network Observation projection
+message forwarding disposition
+protocol-event FaultReceipt
+```
 
-Runtime-side Provider/read adapter
+旧 `UnknownDisposition / StateMutation / responseSuppressed` 类 simulator shortcut 只能作为 migration inventory，不成为新 contract。
+
+## 16. Dependency direction
+
+```text
+Sandbox/Lab composition
+   -> ca-5gc-sim lifecycle/seed/oracle seams
+   -> ca-service-fabric fault/acquisition setup
+
+Runtime Provider/read adapter
    -> ca-5gc-sim stable operation/fact contract
 
 Runtime ObservationSource
-   -> ca-5gc-sim stable fact contract
+   -> ca-5gc-sim domain facts
+   -> ca-service-fabric Network Observation
 
 ca-5gc-sim
    -X-> ca-runtime internals
@@ -422,34 +462,34 @@ ca-5gc-sim
    -X-> Agent Host
 ```
 
-若需要共享 neutral schema，应通过后续设计/ADR 决定，不直接反向依赖 Runtime private types。
+如需 neutral shared schema，应通过 owner contract/ADR 明确，不直接反向依赖 private package。
 
-## 15. 当前开放问题
+## 17. 当前 machine-contract gap
 
-本文不提前冻结：
+进入实现前至少冻结：
 
 ```text
-exact UE/Registration state enum
-exact PDU Session / SM state enum
-PFCP state进入 core model 的精确深度
-QoS 与 connectivity 的层次关系
-stable fact/read seam 的 machine schema / transport
-business operation API 的 transport
-fault application seam 的具体 schema
-private oracle seam 的最小字段
+5GC operation contract
+5GC fact/read contract
+SimulatedProtocolEnvelope
+endpoint identity
+shared deterministic scheduler/ordering
+Service Fabric simulated delivery contract
+fault lease/match contract
+world/source revision/fence
+private oracle seam
 ```
 
-这些进入后续 design review。
-
-## 16. 不变量
+## 18. 不变量
 
 ```text
-ca-5gc-sim owns simulated 5GC domain state, facts and deterministic reference behavior.
-5GC domain facts do not require Sandbox Observation relay in the target architecture.
-ca-sandbox owns Environment lifecycle, fault orchestration, environment/fault facts, GroundTruth access policy and Control.
-ca-runtime owns execution, Observation acquisition governance, Evidence, Predicate verdict and Tool eligibility.
-ca-mcp remains the single Agent-facing MCP surface.
-ToolResult is planning input; Predicate verdict remains Runtime authority.
-Simulator source fact is not Runtime Outcome or Benchmark verdict.
+ca-5gc-sim owns simulated 5GC domain state and NF behavior.
+ca-5gc-sim does not own Network Observation.
+ca-service-fabric owns Network Observation for simulated and real acquisition.
+Protocol-boundary faults are enforced at Service Fabric, not by editing simulator outcome.
+5GC domain facts remain direct from the actual fact owner to Runtime.
+Response delivery is separate from destination-side domain commit.
+Runtime owns Assurance/Outcome/Reconcile/Tool eligibility.
+Sandbox/Lab owns Environment lifecycle and fault intent/scheduling.
+GroundTruth remains evaluator-only.
 Open5GS is a semantic reference, not a struct-copy template.
-Migration is ownership-driven; legacy Sandbox Observation relay for 5GC facts is removed after consumer cutover.
