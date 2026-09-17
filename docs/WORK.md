@@ -1,7 +1,7 @@
 # ca-5gc-sim 当前工作状态
 
 Status: Accepted  
-Version: v0.5  
+Version: v0.6  
 Date: 2026-09-17
 
 `WORK.md` 是本仓当前真实进度、readiness、blocker 和下一步的唯一人类可读来源。
@@ -15,11 +15,12 @@ M2 5GC Domain Model                     PROPOSED / REVIEW REQUIRED
 M3 Open5GS Semantic Alignment           PROPOSED / SOURCE-REVIEWED
 M4 Capability / Observation Design      PROPOSED / REVIEW REQUIRED
 M4.5 Simulated Network/Fabric Design    PROPOSED / REVIEW REQUIRED
+M4.6 Offline Typed Fact Retention       DESIGN READY / CONTRACT OPEN
 M5 Sandbox Simulator Migration          PROPOSED / REVIEW REQUIRED
 Implementation                          NOT STARTED
 ```
 
-本轮把 simulation 的端到端链路补齐到 Network Observation / Fault / OUTCOME_UNKNOWN / Reconcile 层，但仍然只是在文档阶段。
+本轮把 simulation 的端到端链路补齐到 Network Observation / Fault / OUTCOME_UNKNOWN / Reconcile / Offline Evaluation typed retention 层，但仍然只是在文档阶段。
 
 ## 2. Accepted governance / decisions
 
@@ -36,7 +37,7 @@ ADR-0003 simulation Network Observation via Service Fabric
 
 ```text
 ca-5gc-sim
-  = simulated 5GC domain state / NF behavior / domain fact source
+  = simulated 5GC domain state / NF behavior / typed domain fact source
 
 ca-service-fabric
   = Network Observation owner in SIMULATED + REAL_INLINE
@@ -63,35 +64,19 @@ ca-mcp
 odango-chan/connectionagent/docs/simulation-end-to-end.md
 ```
 
-它已经描述：
+轨迹/离线评测：
 
 ```text
-Environment materialization
-Agent read-only flow
-mutation happy path
-simulated protocol exchange
-Service Fabric SIMULATED acquisition
-Runtime Assurance
-protocol fault injection
-PFCP response-loss -> OUTCOME_UNKNOWN
-Reconcile
-Benchmark evaluation
-reset/cleanup
-correlation / deterministic ordering
-simulation vs real_nf parity
+odango-chan/connectionagent/docs/trajectory-and-offline-evaluation.md
 ```
 
-该文档仍为 Proposed human contract，不代表 machine API 已存在。
+这些文档已经描述 Environment materialization、Agent read、mutation、simulated protocol exchange、Fabric acquisition、Assurance、fault、PFCP response-loss、OUTCOME_UNKNOWN、Reconcile、Benchmark、reset/correlation/deterministic scheduling，以及 owner-native typed evidence retention。
+
+它们是 human contract，不代表 machine API 已存在。
 
 ## 4. M1 — Repository Boundary
 
-Canonical：
-
-```text
-docs/architecture/ca-5gc-sim-architecture.md
-```
-
-当前边界：
+Canonical：`docs/architecture/ca-5gc-sim-architecture.md`。
 
 ```text
 5GC state/NF behavior/domain facts -> ca-5gc-sim
@@ -101,7 +86,7 @@ Runtime execution/assurance         -> ca-runtime
 real 5GC integration                -> ca-provider-5gc
 ```
 
-本轮删除了旧的“Sandbox 直接让 simulator suppress response / 指定 commit”作为目标模型的表述。
+旧的“Sandbox 直接让 simulator suppress response / 指定 commit”不是目标模型。
 
 ## 5. M2 — Domain Model
 
@@ -206,27 +191,51 @@ modified Open5GS traffic
   -> same semantic Network Observation vocabulary
 ```
 
-### 首版 fidelity
+首版 `Level 1 = semantic protocol envelope`，先支撑 N4/PFCP request/response、drop/delay/reorder、transaction correlation、response-loss、OUTCOME_UNKNOWN；以后按需加 Level 2 encoded packet/message。
+
+## 9. M4.6 — Offline Typed Fact Retention
+
+目标不是新增 simulator trajectory，而是让离线 Benchmark 能保留/恢复 5GC source facts 的原始类型与世界身份。
+
+必须支持的 human semantics：
 
 ```text
-Level 1 = semantic protocol envelope
+sourceAuthority = ca-5gc-sim
+recordFamily / recordType
+schema/profile identity + version/digest
+stable factRef / materialRef
+worldRef + world revision/fence
+subject/query identity
+content digest when retained
+causal/correlation refs
 ```
 
-先支撑：
+保持：
 
 ```text
-N4/PFCP request/response
-drop / delay / reorder
-transaction correlation
-response-loss
-OUTCOME_UNKNOWN
+Typed 5GC source fact
+  -> may derive SemanticEvidence
+
+SemanticEvidence
+  != source fact archive
+
+Offline retention copy
+  != authority transfer
 ```
 
-以后按需加 Level 2 encoded packet/message。
+当前状态：
 
-## 9. PFCP response-loss reference flow
+```text
+[DESIGN_READY] typed source preservation semantics
+[OPEN] machine fact/read schema/profile
+[OPEN] stable fact/material refs
+[OPEN] world revision/fence contract
+[OPEN] immutable materialization/retention shape
+[OPEN] correlation to Runtime invocation / Fabric transaction
+[OPEN] oracle material identity/access boundary
+```
 
-当前设计基线：
+## 10. PFCP response-loss reference flow
 
 ```text
 SMF-sim -> PFCP Request -> Fabric -> UPF-sim
@@ -237,7 +246,7 @@ Runtime -> OUTCOME_UNKNOWN
 Runtime -> domain fact + Network Evidence -> reconcile
 ```
 
-因此旧 shortcut：
+旧 shortcut：
 
 ```text
 UnknownDisposition
@@ -247,15 +256,11 @@ responseSuppressed
 
 不进入新长期 contract。
 
-## 10. M5 — Sandbox extraction
+离线评测时不能只留下一个 `response_loss=true`；必须分别保留 typed Fabric facts、typed 5GC domain fact、Runtime typed Outcome/Reconcile facts 和必要 GroundTruth refs。
 
-Canonical：
+## 11. M5 — Sandbox extraction
 
-```text
-docs/migration/sandbox-simulator-extraction.md
-```
-
-关键迁移分类：
+Canonical：`docs/migration/sandbox-simulator-extraction.md`。
 
 ```text
 registration/session/PFCP/QoS/connectivity state -> ca-5gc-sim
@@ -267,25 +272,28 @@ GroundTruth access policy                      -> evaluation side
 Sandbox MCP                                    -> DO NOT MIGRATE
 ```
 
-## 11. 当前 machine-contract gaps
+## 12. 当前 machine-contract gaps
 
 进入实现前还需冻结：
 
 ```text
 A. ca-5gc-sim operation contract
-B. ca-5gc-sim fact/read contract
+B. ca-5gc-sim typed fact/read contract
 C. SimulatedProtocolEnvelope
 D. endpoint identity
 E. Service Fabric SIMULATED acquisition + delivery disposition
-F. FabricEvent / Network Observation schema
-G. fault instruction/lease + FaultReceipt
-H. deterministic ordering/scheduler binding
+F. FabricEvent / Network Observation typed schema
+G. fault instruction/lease + boundary FaultReceipt
+H. deterministic scheduler binding
 I. world/source identity + revision/fence
 J. private evaluator/oracle seam
 K. Runtime Provider/read/ObservationSource binding
+L. stable 5GC fact/material refs + type/schema identity
+M. offline immutable materialization/retention
+N. explicit Runtime/Fabric/5GC causal correlation refs
 ```
 
-## 12. 建议首个 implementation slice
+## 13. 建议首个 implementation slice
 
 不要一次实现整个 5GC。
 
@@ -297,16 +305,17 @@ K. Runtime Provider/read/ObservationSource binding
 3. SMF/UPF minimal PDU Session state
 4. N4 PFCP semantic request/response envelope
 5. Service Fabric SIMULATED forward/drop
-6. pdu/PFCP fact reads
+6. typed pdu/PFCP fact reads + world revision
 7. Runtime create-session binding
 8. response-loss -> OUTCOME_UNKNOWN
 9. reconcile based on domain + network evidence
-10. reset/replay deterministic
+10. freeze typed source refs/material for offline evaluation
+11. reset/replay deterministic
 ```
 
 这条 slice 闭环后，再扩 registration dynamic flow、N11、N2/N3、QoS 等。
 
-## 13. 当前禁止事项
+## 14. 当前禁止事项
 
 ```text
 直接搬整个 ca-sandbox/simulator
@@ -316,10 +325,12 @@ K. Runtime Provider/read/ObservationSource binding
 让 protocol fault 通过 simulator outcome shortcut 实现
 把 private GroundTruth 暴露给普通 Runtime/Agent
 用 wall-clock proximity 做跨组件 correlation
+建立 generic simulator trajectory/event 作为离线证据
+只保留 Benchmark derived value 而丢掉 5GC source type/schema/world revision
 在 machine contract 未冻结前宣称 integration ready
 ```
 
-## 14. 当前验收判断
+## 15. 当前验收判断
 
 ```text
 Documentation governance              PASS
@@ -331,18 +342,20 @@ Repository boundary design            PROPOSED / NOT FROZEN
 Open5GS alignment                     PROPOSED / SOURCE-REVIEWED
 Capability/domain-observation design  PROPOSED / NOT FROZEN
 Simulated network design              PROPOSED / NOT IMPLEMENTED
+Offline typed-fact retention design   DESIGN READY / NOT IMPLEMENTED
 Migration design                      PROPOSED / NOT EXECUTED
 Code / tests                          NOT STARTED
 ```
 
-## 15. 下一步
+## 16. 下一步
 
 下一步仍然是文档/contract review：
 
 ```text
 review domain + state-machine
 -> freeze N4/PFCP E2E semantic slice
--> design machine contracts A-K
+-> design machine contracts A-N
+-> include typed evidence retention from first vertical slice
 -> promote selected Proposed docs to Accepted
 -> only then implement
 ```
