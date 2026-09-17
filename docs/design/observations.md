@@ -1,54 +1,58 @@
 # Simulator Observation Semantics
 
 Status: Proposed  
-Version: v0.2  
+Version: v0.3  
 Date: 2026-09-17
 
 ## 1. 目的
 
-本文定义 `ca-5gc-sim` 的 source-state query、Runtime read-only Capability 与 Runtime Assurance Observation 的关系。
+本文定义 `ca-5gc-sim` 的 5GC source facts、Runtime read-only Capability、Runtime Assurance 与 Service Fabric Network Observation 的边界。
 
-核心原则：
+核心：
 
 ```text
-ca-5gc-sim owns simulated 5GC source facts.
-ca-runtime owns Observation binding/acquisition governance, normalization and Predicate verdict.
-ca-sandbox does not relay 5GC domain Observation in the target architecture.
+ca-5gc-sim owns simulated 5GC domain facts.
+ca-service-fabric owns Network Observation.
+ca-runtime owns observation binding/acquisition governance and Predicate verdict.
+ca-sandbox does not relay ordinary 5GC facts in the target architecture.
 ```
 
-本仓需要提供稳定、确定的 5GC fact/read seam，但不建立 Agent-facing Tool authority、Runtime Predicate authority 或 Sandbox-style统一 Observation publication layer。
+跨仓完整流程见 `odango-chan/connectionagent/docs/simulation-end-to-end.md`。
 
-## 2. 三层必须区分
+## 2. 四层必须区分
 
 ```text
 Layer 1 — 5GC Source Fact
-  = ca-5gc-sim 当前模拟世界里的真实业务状态
+  = simulator world 当前真实业务状态
 
-Layer 2 — Runtime Normalized Observation / Evidence
-  = Runtime ObservationSource 从 fact owner 获取并归一化
-  = 带 binding/provenance/freshness semantics
+Layer 2 — Network Observation
+  = Service Fabric 对协议/网络边界的事实投影
 
-Layer 3 — Predicate Verdict
-  = Runtime 基于 Evidence 得到 PASS / FAIL / UNKNOWN
+Layer 3 — Runtime NormalizedObservation / Evidence
+  = Runtime 从 admitted fact source 获取并归一化
+
+Layer 4 — Predicate Verdict
+  = Runtime 得出 PASS / FAIL / UNKNOWN
 ```
 
-保持：
-
-```text
-Source Fact != NormalizedObservation/Evidence != Predicate verdict
-```
-
-Agent read 还有第四种消费结果：
+Agent 还有：
 
 ```text
 ToolResult = planning input
 ```
 
-ToolResult 可以和 Assurance 读取同一个 source fact，但它不是 Predicate verdict。
+保持：
 
-## 3. Fact/read seam 的定位
+```text
+Source Fact != Network Observation
+Source Fact != Runtime Evidence
+ToolResult != Predicate verdict
+Network Observation != business-state verdict
+```
 
-`ca-5gc-sim` 应提供稳定的 source-query/read-model seam，使 Runtime-side integration 可以查询：
+## 3. 5GC fact/read seam
+
+`ca-5gc-sim` 应稳定读取：
 
 ```text
 UE identity/context summary
@@ -61,22 +65,20 @@ QoS flows
 user-plane reachability
 ```
 
-Fact/read seam：
+要求：
 
 ```text
-must be read-only
-must not mutate simulation state
-must return deterministic result for a fixed world revision
-must distinguish known absence from unavailable/unknown query state
-must expose enough source identity/revision material for trusted binding/provenance
-must not expose evaluator-only hidden disposition through ordinary reads
+read-only
+no hidden mutation
+deterministic for fixed world revision
+known absence != unavailable
+source/world identity + revision/fence available
+private evaluator truth not leaked through ordinary reads
 ```
 
-它可以是 typed Go API、HTTP/gRPC 或其他稳定接口；transport 不改变事实语义。
+Transport 可以是 typed API / HTTP / gRPC 等，语义不随 transport 改变。
 
-## 4. Agent read 与 Assurance 共用底层 fact source
-
-目标结构：
+## 4. Agent read 与 Assurance 共用 domain fact source
 
 ```text
                          ca-5gc-sim
@@ -92,113 +94,87 @@ must not expose evaluator-only hidden disposition through ordinary reads
                        Agent     Predicate
 ```
 
-允许 Runtime 在机械满足以下条件时复用同一次 source read：
+允许 Runtime 在机械满足以下条件时复用同一次 read：
 
 ```text
-same fact/query semantic
+same semantic
 same environment/world/subject/parameters
 same binding/source identity
+compatible world revision
 valid provenance
-required freshness satisfied
-consumer policy permits reuse
+freshness requirement satisfied
+policy permits reuse
 ```
 
-但必须保持：
+## 5. Tool 不拥有事实
 
 ```text
-ToolResult
-  = Agent planning input
+Runtime read-only Capability / Tool
+  = Agent-facing governed semantic entry
 
-NormalizedObservation/Evidence
-  = Runtime assurance input
-
-Predicate result
-  = assurance verdict authority
-```
-
-## 5. Tool 不是 Observation authority
-
-“Agent 通过对应 read-only Tool 获取状态”不意味着 Tool 自己成为事实 owner。
-
-正确关系：
-
-```text
-read-only Capability / Tool
-  = 业务语义入口
-
-ca-5gc-sim fact/read seam
-  = simulated 5GC fact authority
+ca-5gc-sim
+  = simulated 5GC business fact authority
 
 Runtime ObservationSource
   = trusted acquisition/normalization governance
 ```
 
-因此不要建立：
+不要建立 Tool-local shadow state 或“ToolResult 自动 PASS”。
+
+## 6. Public facts vs private evaluator truth
 
 ```text
-Tool-owned mutable state
-ToolResult -> automatically trusted Predicate PASS
-one Observation backend per Tool
+ordinary fact/read seam
+  = Runtime read-only Capability / ordinary Assurance 可读取
+
+private oracle seam
+  = evaluator-only hidden truth
 ```
 
-## 6. Public source view 与 private truth
-
-需要区分两个读取层次：
+例如 response-loss：
 
 ```text
-Public/reference fact view
-  = 可支撑 Runtime read-only Capability 和普通 Assurance 的业务事实
+ordinary domain fact:
+  PFCP resource exists
 
-Private simulator truth
-  = evaluator-only hidden disposition / internal truth
+Network Observation:
+  response dropped
+
+Runtime:
+  OUTCOME_UNKNOWN until reconciled
+
+private evaluator truth:
+  exact commit disposition / hidden case truth when needed
 ```
 
-例如 response-loss case：
-
-```text
-Private truth:
-  PFCP establishment committed = true
-
-Ordinary trusted fact:
-  PFCP resource currently exists = true
-
-Agent-visible read-only Tool:
-  may expose only PDU/session/connectivity business facts
-
-GroundTruth:
-  may additionally expose exact injected disposition to evaluator
-```
-
-不得因为 simulator 内部知道 truth，就把 evaluator-only 事实升级成普通 Runtime Observation。
+普通 Runtime 不读取 private oracle 来完成 reconcile。
 
 ## 7. Registration fact view
 
-建议稳定业务视图概念上包含：
+建议：
 
 ```text
 subjectKnown
 registrationManagementState
-registrationProcedurePhase     # only where useful
+registrationProcedurePhase when useful
 cmState
 securityContextSummary
-contextConsistencySummary      # derived, if retained
+contextConsistencySummary if retained as derived view
 ```
 
-`registered` 若保留，应只是：
+`registered` 只能是：
 
 ```text
 registrationManagementState == REGISTERED
 ```
 
-的派生便利字段，而不是第二个 mutable truth。
+的派生字段，不是第二个 mutable truth。
 
-### 7.1 Known deregistered vs unknown subject
-
-必须保持：
+保持：
 
 ```text
-known UE + RM=DEREGISTERED
-!= unknown UE / no such subject
+known UE + DEREGISTERED
+!= unknown UE
 ```
 
 ## 8. PDU Session fact view
@@ -215,213 +191,216 @@ upConnectionState
 dnn
 sNssai
 pduAddressSummary
-pfcpResourceSummary where authorized
+pfcpResourceSummary where admitted
 qosFlows
 ```
 
-`established` 若保留，只能是明确规则的派生结果。
+`established` 若存在只允许派生。
 
-### 8.1 Known absent session
-
-查询一个已知 UE 的合法 PSI，但 session 不存在时：
+已知 UE 的合法 PSI 不存在：
 
 ```text
-query evaluated successfully
+query = successfully evaluated
 sessionExists = false
 ```
 
-不应与：
-
-```text
-source unavailable
-invalid subject
-malformed query
-```
-
-统一成 `NOT_FOUND`。
+不能返回和 source unavailable 相同的 `NOT_FOUND` 语义。
 
 ## 9. Connectivity fact view
 
-Connectivity 是独立事实，例如：
+Connectivity 是独立事实：
 
 ```text
 REACHABLE
 UNREACHABLE
 ```
 
-以及 acquisition/query 层面的：
+acquisition/query 层还能是：
 
 ```text
 UNKNOWN / NOT_OBSERVABLE
 ```
 
-保持：
+必须保持：
 
 ```text
-PDU session exists
+PDU Session exists
 != user-plane reachable
 ```
 
-Connectivity 不从单一 `SmSessionContext exists` 自动推导。
+active probe 若产生真实 simulated traffic，其网络部分进入 Service Fabric；纯 inspect 只读 domain state。
 
-## 10. Sandbox 仍然提供什么 Observation
+## 10. Network Observation
 
-Sandbox 只继续拥有它自己 domain 的事实，例如：
+Network Observation 不属于本仓。
 
-```text
-Environment lifecycle/status
-fault configuration/application state
-FaultReceipt
-environment composition facts
-host-only control state where public observation is appropriate
-```
-
-Sandbox 不再作为以下 5GC domain facts 的目标中转层：
+Simulation 中：
 
 ```text
-ue.registration.*
-pdu.session.*
-user-plane connectivity
-SM/PFCP/QoS source state
+ca-5gc-sim endpoint
+  -> simulated protocol message/envelope
+  -> ca-service-fabric SIMULATED acquisition
+  -> FabricEvent / Network Observation
 ```
 
-这些事实在 simulation target 下来自 `ca-5gc-sim`，在 real target 下来自 `ca-provider-5gc -> modified Open5GS` 等真正事实 owner。
-
-因此：
-
-```text
-Environment Observation class
-!= Sandbox owns every environment/business fact
-```
-
-Observation class 描述事实语义；fact owner 由具体 source binding 决定。
-
-## 11. Network Observation 不属于本仓
-
-`ca-service-fabric` 继续拥有 Network Observation，例如：
+例如：
 
 ```text
 PFCP request forwarded
-PFCP response dropped on wire
-N11 HTTP request observed
+PFCP response dropped
+N11 request observed
 ```
+
+这些属于 Service Fabric。
 
 而：
 
 ```text
-PFCP resource currently exists in simulated world
-PDU Session current SM state
+PFCP resource exists
+SM Session current state
+UE registration state
 user-plane reachability
 ```
 
-属于 simulator 5GC domain facts。
+属于 `ca-5gc-sim` domain facts。
 
-两类事实可由 Runtime 同时关联，但不能互相替代。
+详细见 `network-observation-and-service-fabric.md` 与 ADR-0003。
 
-## 12. Provenance 与 freshness
+## 11. Domain fact 与 Network Observation 可以组合
 
-`ca-5gc-sim` 的稳定 fact/read seam 应至少能提供或支持机械关联：
+Runtime Predicate/Recovery 可以同时使用：
+
+```text
+Network:
+  PFCP request forwarded
+  PFCP response dropped
+
+Domain:
+  PFCP resource exists
+```
+
+但 source authority 不改变。
+
+Service Fabric 不能从 `response forwarded` 推导 Session ACTIVE；`ca-5gc-sim` 也不能从自己的 domain state 伪造“response observed on network”。
+
+## 12. Sandbox 还提供什么 Observation
+
+Sandbox 只拥有自己的 domain facts：
+
+```text
+Environment lifecycle/status
+fault policy/application status
+FaultReceipt / lease state where Sandbox owns it
+environment composition facts
+non-5GC workload facts that remain Sandbox-owned
+```
+
+Sandbox 不是普通 5GC Observation relay。
+
+当前 `:8789` 5GC refs/handlers 是 migration compatibility；Runtime 切换后删除。
+
+## 13. Provenance / revision / freshness
+
+Simulator fact/read seam 至少支持：
 
 ```text
 source/world identity
-world revision/fence where needed
+world revision/fence
 subject/query identity
 fact value
 ```
 
-Runtime ObservationSource 负责补充并治理：
+Runtime ObservationSource 管理：
 
 ```text
 binding identity
-acquiredAt / observedAt semantics
+source identity validation
 normalization
-provenance validation
-freshness policy
-cache/reuse policy
+acquiredAt/observedAt
+freshness
+cache/reuse
+Evidence refs
 ```
 
-因此 simulator 不拥有 Runtime freshness 判定。
+Network Observation 则保留 Service Fabric 自己的 owner sequence、message refs、acquisition mode 和 correlation provenance。
 
-## 13. GroundTruth
+## 14. Missing / absent / invalid
 
-GroundTruth 的 evaluator-only access policy 不属于普通 fact/read seam。
-
-Simulator 可以提供 private deterministic oracle primitives，例如：
+必须区分：
 
 ```text
-pending mutation committed disposition
-hidden fault state
-exact internal world truth needed for evaluator comparison
+KNOWN_ABSENT
+KNOWN_NEGATIVE
+UNKNOWN / UNAVAILABLE
+INVALID_QUERY
 ```
 
-但这些接口必须明确 trusted/private，并且：
+普通 Assurance 中 source unavailable/stale/invalid 通常进入 Runtime `UNKNOWN`，而不是 adapter 自己形成 PASS/FAIL。
+
+## 15. Real Open5GS mapping
+
+Real NF 侧：
 
 ```text
-not ordinary Runtime Observation
-not Agent Tool
-not Console public truth
+5GC domain facts
+  -> ca-provider-5gc -> modified Open5GS inspection/probe
+
+Network Observation
+  -> Service Fabric REAL_INLINE
 ```
 
-Sandbox/Benchmark evaluator 可以消费 private oracle seam，但是否通过统一 Sandbox GroundTruth API 对外发布由 evaluation owner 决定。
-
-## 14. Real Open5GS mapping
-
-真实 modified Open5GS 侧通过 `ca-provider-5gc` 等 adapter 使用：
+Simulation：
 
 ```text
-AMF /ue-info
-SMF /pdu-info
-modified Open5GS inspection APIs
-active probes
-Service Fabric network facts where applicable
+5GC domain facts
+  -> ca-5gc-sim
+
+Network Observation
+  -> Service Fabric SIMULATED
 ```
 
-组合出与 simulator 对齐的 semantic facts。
+目标是同 semantic expectation，不要求同 source API。
 
-关键目标：
+## 16. GroundTruth
+
+Private evaluator truth 可以包括：
 
 ```text
-same semantic fact / Observation expectation
-!= same source API
+exact internal commit disposition
+hidden fixture state
+oracle-only world state
 ```
 
-例如 `ue.registration` 在 simulation target 来自 `ca-5gc-sim`；在 real_nf target 来自 Open5GS AMF adapter。Runtime Predicate 与 Agent-facing read-only Capability 不应因此改语义。
+它不进入普通 Agent/Runtime path。
 
-## 15. Migration consequence
+Sandbox/Benchmark evaluator 如何发布/访问 GroundTruth 由 evaluation owner 决定。
 
-当前 `ca-sandbox/simulator/observation.go` 中混合了：
+## 17. Migration consequence
+
+Legacy `ca-sandbox/simulator/observation.go` 中：
 
 ```text
-5GC source-state read logic
-Sandbox Observation transport/provenance
-non-5GC source reads
+5GC fact read logic
+  -> move/rewrite into ca-5gc-sim
+
+Sandbox observation transport/provenance
+  -> keep only for Sandbox-owned facts
+
+Network-message/fault evidence
+  -> target ca-service-fabric
 ```
 
-迁移时应拆成：
+不得把 legacy mixed Observation API 原样搬进新仓。
+
+## 18. 不变量
 
 ```text
-5GC source reads
-  -> ca-5gc-sim stable fact/read seam
-
-Sandbox environment/fault facts
-  -> ca-sandbox observation surface as needed
-
-Runtime 5GC ObservationSource
-  -> direct binding to ca-5gc-sim fact seam
-```
-
-旧的 `ca-5gc-sim -> Sandbox Observation relay -> Runtime` 路径只作为迁移兼容，不作为目标架构。
-
-## 16. 不变量
-
-```text
-ca-5gc-sim owns simulated 5GC source facts.
-Runtime may consume the same fact source from read-only Capability and Assurance paths.
-ToolResult is planning input; Predicate verdict remains Runtime authority.
-Sandbox does not relay 5GC domain Observation in the target architecture.
-Sandbox still owns environment/fault facts and evaluator/control concerns.
-Known absent, known negative and unknown/unavailable remain distinct.
+ca-5gc-sim owns simulated 5GC domain facts.
+ca-service-fabric owns Network Observation in simulation and real_nf.
+Runtime may consume both fact classes but remains verdict authority.
+Agent read and Assurance may share one ca-5gc-sim source read.
+ToolResult is planning input, not Predicate verdict.
+Sandbox is not a universal 5GC Observation relay.
+Known absence is not source unavailability.
 PDU session existence does not prove connectivity.
-Network Observation and 5GC domain Observation remain separate fact classes.
-GroundTruth-only facts never become Agent-visible reads by convenience.
-Freshness/provenance validation remains governed by Runtime ObservationSource.
+GroundTruth remains evaluator-only.
