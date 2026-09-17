@@ -1,29 +1,29 @@
 # ca-5gc-sim 文档入口
 
 Status: Accepted  
-Version: v0.3  
+Version: v0.4  
 Date: 2026-09-17
 
-本目录是 `ca-5gc-sim` 的唯一开发文档入口。
-
-当前已经完成文档治理，并形成第一轮仓库边界、5GC domain model、Open5GS semantic alignment、状态机、Capability/Observation 和 Sandbox 抽取迁移设计。除治理规则与 ADR 外，这些领域设计当前仍为 `Proposed`，用于评审，不表示已经冻结实现。
+本目录是 `ca-5gc-sim` 的唯一开发文档入口。当前仍处于文档设计阶段，尚未开始代码迁移。
 
 ## 1. 固定阅读顺序
 
-开发、评审或让 Agent 修改本仓前，按以下顺序阅读：
+1. [`WORK.md`](WORK.md) — 当前真实进度、已冻结事项和 blocker；
+2. [`DOCUMENTATION.md`](DOCUMENTATION.md) — 文档治理与唯一正文规则；
+3. [`decisions/ADR-0001-extract-5gc-reference-simulator.md`](decisions/ADR-0001-extract-5gc-reference-simulator.md) — 抽离 simulator；
+4. [`decisions/ADR-0002-fact-owner-direct-observation.md`](decisions/ADR-0002-fact-owner-direct-observation.md) — 5GC fact-owner direct；
+5. [`decisions/ADR-0003-network-observation-via-service-fabric.md`](decisions/ADR-0003-network-observation-via-service-fabric.md) — simulation Network Observation 统一经 Service Fabric；
+6. [`architecture/ca-5gc-sim-architecture.md`](architecture/ca-5gc-sim-architecture.md) — 仓库边界；
+7. [`architecture/domain-model.md`](architecture/domain-model.md) — 5GC domain model；
+8. [`design/open5gs-alignment.md`](design/open5gs-alignment.md) — Open5GS semantic baseline；
+9. [`design/state-machine.md`](design/state-machine.md) — 状态机；
+10. [`design/capabilities.md`](design/capabilities.md) — operation/read semantics；
+11. [`design/observations.md`](design/observations.md) — domain fact / Observation semantics；
+12. [`design/network-observation-and-service-fabric.md`](design/network-observation-and-service-fabric.md) — simulated protocol 与 Fabric 边界；
+13. [`migration/sandbox-simulator-extraction.md`](migration/sandbox-simulator-extraction.md) — 抽取迁移；
+14. 根目录 [`AGENTS.md`](../AGENTS.md) — 修改规则。
 
-1. [`WORK.md`](WORK.md) — 当前真实进度、已冻结事项、blocker 和下一步；
-2. [`DOCUMENTATION.md`](DOCUMENTATION.md) — 文档治理、目录职责、唯一正文和清理规则；
-3. [`decisions/ADR-0001-extract-5gc-reference-simulator.md`](decisions/ADR-0001-extract-5gc-reference-simulator.md) — 为什么从 Sandbox 抽离 5GC reference simulator；
-4. [`decisions/ADR-0002-fact-owner-direct-observation.md`](decisions/ADR-0002-fact-owner-direct-observation.md) — 为什么 5GC Observation 改为 fact-owner direct；
-5. [`architecture/ca-5gc-sim-architecture.md`](architecture/ca-5gc-sim-architecture.md) — 仓库定位、ownership、跨仓边界；
-6. [`architecture/domain-model.md`](architecture/domain-model.md) — 5GC reference domain objects 与事实分层；
-7. [`design/open5gs-alignment.md`](design/open5gs-alignment.md) — Open5GS baseline 与 semantic mapping；
-8. [`design/state-machine.md`](design/state-machine.md) — 注册、会话、PFCP、QoS、Connectivity 状态机原则；
-9. [`design/capabilities.md`](design/capabilities.md) — simulation operation、read-only Capability 与 fact-read 边界；
-10. [`design/observations.md`](design/observations.md) — simulator fact source、Runtime ObservationSource、ToolResult/Evidence 边界；
-11. [`migration/sandbox-simulator-extraction.md`](migration/sandbox-simulator-extraction.md) — 从 `ca-sandbox/simulator` 的抽取迁移方案；
-12. 仓库根目录 [`AGENTS.md`](../AGENTS.md) — 实施与维护规则。
+跨仓完整端到端 simulation 流程以 `odango-chan/connectionagent/docs/simulation-end-to-end.md` 为 authority。
 
 ## 2. 当前文档结构
 
@@ -41,82 +41,111 @@ docs/
 │   ├── open5gs-alignment.md
 │   ├── state-machine.md
 │   ├── capabilities.md
-│   └── observations.md
+│   ├── observations.md
+│   └── network-observation-and-service-fabric.md
 ├── decisions/
 │   ├── ADR-0001-extract-5gc-reference-simulator.md
-│   └── ADR-0002-fact-owner-direct-observation.md
+│   ├── ADR-0002-fact-owner-direct-observation.md
+│   └── ADR-0003-network-observation-via-service-fabric.md
 └── migration/
     └── sandbox-simulator-extraction.md
 ```
-
-`notes/`、`user-guide.md` 等只有真正需要时再创建，不做空占位。
 
 ## 3. Canonical Source Map
 
 | 主题 | 唯一正文 | 状态 |
 |---|---|---|
 | 文档治理 | [`DOCUMENTATION.md`](DOCUMENTATION.md) | Accepted |
-| 当前真实状态 / 下一步 | [`WORK.md`](WORK.md) | Accepted status source |
-| 抽离 5GC simulator 的决策 | [`decisions/ADR-0001-extract-5gc-reference-simulator.md`](decisions/ADR-0001-extract-5gc-reference-simulator.md) | Accepted |
-| 5GC fact-owner direct Observation | [`decisions/ADR-0002-fact-owner-direct-observation.md`](decisions/ADR-0002-fact-owner-direct-observation.md) | Accepted |
-| 仓库定位、ownership、跨仓边界 | [`architecture/ca-5gc-sim-architecture.md`](architecture/ca-5gc-sim-architecture.md) | Proposed |
-| 5GC domain objects / state relationships | [`architecture/domain-model.md`](architecture/domain-model.md) | Proposed |
-| Open5GS 语义对齐与 baseline | [`design/open5gs-alignment.md`](design/open5gs-alignment.md) | Proposed |
-| 模拟状态机与 transition semantics | [`design/state-machine.md`](design/state-machine.md) | Proposed |
-| Simulation Capability semantics | [`design/capabilities.md`](design/capabilities.md) | Proposed |
-| 5GC fact/read / Observation semantics | [`design/observations.md`](design/observations.md) | Proposed |
-| 从 `ca-sandbox/simulator` 抽取迁移 | [`migration/sandbox-simulator-extraction.md`](migration/sandbox-simulator-extraction.md) | Proposed |
+| 当前状态 | [`WORK.md`](WORK.md) | Accepted status source |
+| 抽离 simulator | [`decisions/ADR-0001-extract-5gc-reference-simulator.md`](decisions/ADR-0001-extract-5gc-reference-simulator.md) | Accepted |
+| 5GC fact-owner direct | [`decisions/ADR-0002-fact-owner-direct-observation.md`](decisions/ADR-0002-fact-owner-direct-observation.md) | Accepted |
+| Simulation Network Observation 统一经 Fabric | [`decisions/ADR-0003-network-observation-via-service-fabric.md`](decisions/ADR-0003-network-observation-via-service-fabric.md) | Accepted |
+| 仓库定位/ownership | [`architecture/ca-5gc-sim-architecture.md`](architecture/ca-5gc-sim-architecture.md) | Proposed |
+| 5GC domain model | [`architecture/domain-model.md`](architecture/domain-model.md) | Proposed |
+| Open5GS 对齐 | [`design/open5gs-alignment.md`](design/open5gs-alignment.md) | Proposed |
+| 状态机 | [`design/state-machine.md`](design/state-machine.md) | Proposed |
+| Operation/Capability semantics | [`design/capabilities.md`](design/capabilities.md) | Proposed |
+| 5GC fact/read semantics | [`design/observations.md`](design/observations.md) | Proposed |
+| Simulated protocol / Service Fabric | [`design/network-observation-and-service-fabric.md`](design/network-observation-and-service-fabric.md) | Proposed |
+| Sandbox 抽取迁移 | [`migration/sandbox-simulator-extraction.md`](migration/sandbox-simulator-extraction.md) | Proposed |
 
-一个主题只维护上表对应的一份正文；其他文档只能引用。
+一个主题只维护一份正文。
 
 ## 4. 当前最短心智模型
 
 ```text
 ca-5gc-sim
-  = deterministic 5GC reference simulator
-  = simulated 5GC source-state / fact owner
-  = deterministic 5GC reference-behavior owner
+  = simulated 5GC domain state / NF behavior / 5GC fact source
 
-ca-sandbox
-  = Environment lifecycle / composition
-  = fault orchestration / FaultReceipt
-  = Sandbox-owned Environment/Fault facts
-  = evaluator GroundTruth access/publication
-  = Control
+ca-service-fabric
+  = protocol-boundary mediation
+  = Network Observation
+  = network-fault enforcement
+  = REAL_INLINE + SIMULATED acquisition
+
+ca-sandbox / ca-lab
+  = Environment lifecycle/composition
+  = fault policy/trigger/scheduling
+  = Control / evaluator composition
 
 ca-runtime
-  = Runtime Capability / ProviderBinding /
-    ObservationSource governance / Evidence /
-    Assurance / Outcome / Reconcile / Tool eligibility authority
+  = ProviderBinding / read binding / ObservationSource
+  = Assurance / Outcome / Reconcile / Tool eligibility
 
 ca-mcp
-  = single Agent-facing ConnectionAgent MCP surface
-
-ca-provider-5gc
-  = real 5GC operation + fact-source adapter family
+  = single Agent-facing MCP
 ```
 
-5GC fact consumption target：
+### 5GC fact
 
 ```text
-                         5GC fact owner
-                    ca-5gc-sim / real Open5GS adapter
-                         ▲          ▲
-                         │          │
-Runtime read-only Capability        Runtime ObservationSource
-           │                        │
-           ▼                        ▼
-       ToolResult            NormalizedObservation / Evidence
-           │                        │
-           ▼                        ▼
-         Agent                  Predicate
+Runtime read-only Capability ─┐
+                              ├─> ca-5gc-sim fact/read seam
+Runtime ObservationSource ────┘
 ```
 
-Sandbox 不再是 5GC domain Observation 的长期中转层。
+### Network Observation
 
-## 5. Open5GS baseline
+```text
+ca-5gc-sim simulated endpoint
+  -> simulated protocol envelope
+  -> Service Fabric SIMULATED
+  -> FabricEvent / Network Observation
+```
 
-当前 Proposed alignment 使用：
+所以：
+
+```text
+ca-5gc-sim does not own Network Observation.
+```
+
+## 5. 最重要的 response-loss 语义
+
+```text
+SMF-sim -> PFCP Request -> Fabric -> UPF-sim
+UPF-sim commits PFCP resource
+UPF-sim -> PFCP Response -> Fabric --DROP-->
+Runtime cannot know final result from response path alone
+```
+
+此时可以同时成立：
+
+```text
+Service Fabric:
+  response dropped
+
+ca-5gc-sim:
+  PFCP resource exists
+
+Runtime:
+  OUTCOME_UNKNOWN until reconcile
+```
+
+旧 `UnknownDisposition / StateMutation / responseSuppressed` shortcut 不进入新长期 contract。
+
+## 6. Open5GS baseline
+
+当前 Proposed alignment：
 
 ```text
 open5gs/open5gs
@@ -124,18 +153,9 @@ main @ 3fcf0d0a2395cfd19b4aa9a2a10d4443f3c25012
 2026-09-17
 ```
 
-重点核对 AMF GMM/UE context、SMF Session/PFCP context，以及 `/ue-info`、`/pdu-info` 的派生读取语义。具体见 [`design/open5gs-alignment.md`](design/open5gs-alignment.md)。
+目标是 semantic/observable-view alignment，不复制 internal C struct。
 
-## 6. 当前设计核心
-
-第一轮 Proposed 设计明确避免继续使用：
-
-```text
-Registered bool = registration whole truth
-Session ACTIVE = PDU Session whole truth
-```
-
-而分开：
+## 7. 当前设计核心
 
 ```text
 Registration RM state
@@ -150,36 +170,34 @@ QoS flows
 traffic/reachability
 ```
 
-并保持：
+保持：
 
 ```text
-known absent != known negative != unknown/unavailable
+AMF session != SMF session != PFCP resource != connectivity
+known absent != known negative != unavailable
+5GC domain fact != Network Observation
 ToolResult != Predicate verdict
-ordinary Observation != GroundTruth
-Environment Observation != Sandbox ownership label
-Agent/runtime caller knowledge != simulator private truth
+Runtime OUTCOME_UNKNOWN != simulator private truth unknown
 ```
 
-## 7. 文档状态与实现状态
+## 8. 文档状态与实现状态
 
 ```text
 Accepted ADR/governance
-!= Proposed domain design accepted
-!= simulator implemented
-!= Open5GS parity verified
-!= Sandbox migration completed
+!= Proposed design accepted
+!= machine contract ready
+!= implementation complete
+!= Sandbox migration complete
 ```
 
-实际进度只看 [`WORK.md`](WORK.md)。
+实际状态只看 [`WORK.md`](WORK.md)。
 
-## 8. 修改规则摘要
+## 9. 修改规则
 
-- 一个主题只保留一份 canonical 正文；
-- 同主题原地修改，用 Git 查历史；
-- 不建立 `v2/final/latest/new` 平行正文；
-- architecture 写稳定边界，design 写具体契约，ADR 写原因，migration 写迁移；
-- 跨仓 authority 只引用 owner contract，不复制成第二 authority；
-- Open5GS 内部 struct 不是天然 public contract；
-- 临时过程件进入 issue/PR 或 `docs/notes/`，结束后提炼并清理。
-
-完整规则见 [`DOCUMENTATION.md`](DOCUMENTATION.md)。
+- 一个主题一份 canonical 正文；
+- 同主题原地修改，通过 Git 查历史；
+- 不建 `v2/final/latest/new` 平行文档；
+- architecture 写 ownership，design 写具体语义，ADR 写原因，migration 写迁移；
+- Service Fabric machine schema 不能在本仓复制成第二 authority；
+- Open5GS internal struct 不是 public contract；
+- 临时讨论进入 issue/PR 或 `docs/notes/`，关闭后提炼并清理。
