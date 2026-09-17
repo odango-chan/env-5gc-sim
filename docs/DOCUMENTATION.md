@@ -1,7 +1,7 @@
 # ca-5gc-sim 文档规范与唯一正文
 
 Status: Accepted  
-Version: v0.1  
+Version: v0.2  
 Date: 2026-09-17
 
 ## 1. 目的
@@ -41,7 +41,7 @@ docs/design/
   = 本仓自己拥有的具体实现契约、状态机、API/数据模型与集成设计
 
 docs/decisions/
-  = ADR；记录为什么做出重要架构决定
+  = ADR；记录为什么作出重要架构决定
 
 docs/migration/
   = 从旧实现迁移到当前设计的计划、兼容关系、删除 Gate
@@ -53,7 +53,7 @@ docs/notes/
   = 临时调查/讨论；不得成为长期 canonical source
 ```
 
-Git 不保存空目录，因此 `architecture/`、`design/`、`decisions/`、`migration/`、`notes/` 在第一次出现对应正文时再创建。
+Git 不保存空目录；尚无正文的目录不创建占位。
 
 ## 3. 唯一正文原则
 
@@ -146,7 +146,7 @@ Design 可以引用 Open5GS、3GPP 或 ConnectionAgent owner contract，但不�
 
 ## 6. 本仓与 Open5GS 的文档原则
 
-`ca-5gc-sim` 后续会参考 Open5GS 的 5GC 状态与生命周期语义，但必须区分：
+`ca-5gc-sim` 参考 Open5GS 的 5GC 状态与生命周期语义，但必须区分：
 
 ```text
 Open5GS implementation detail
@@ -163,7 +163,7 @@ Open5GS implementation detail
 
 禁止把 Open5GS 某个内部 C struct、字段名或进程内数据结构直接升级成本仓长期 public contract，除非明确通过 ADR 接受这种耦合。
 
-若引用上游 Open5GS 行为，必须记录可定位的版本/ref 或文档来源；后续升级时通过 Git/ADR 说明语义变化。
+若引用上游 Open5GS 行为，必须记录可定位的版本/ref 或文档来源；后续升级时必须重新做 semantic review，不能只更新 SHA。
 
 ## 7. Cross-repo ownership
 
@@ -278,26 +278,23 @@ compatibility/migration impact
 
 ## 12. 当前 canonical source map
 
-仓库刚建立，当前 canonical source 很少：
-
 | 主题 | 唯一正文 |
 |---|---|
 | 文档治理 | `docs/DOCUMENTATION.md` |
 | 当前真实状态 / 下一步 | `docs/WORK.md` |
-| 文档入口 / 后续正文地图 | `docs/README.md` |
+| 文档入口 / 阅读顺序 | `docs/README.md` |
+| 为什么抽离 5GC simulator | `docs/decisions/ADR-0001-extract-5gc-reference-simulator.md` |
+| 仓库定位 / ownership / dependency boundary | `docs/architecture/ca-5gc-sim-architecture.md` |
+| 5GC domain objects / fact layering | `docs/architecture/domain-model.md` |
+| Open5GS baseline / semantic mapping | `docs/design/open5gs-alignment.md` |
+| Registration/Session/PFCP/QoS/connectivity transition semantics | `docs/design/state-machine.md` |
+| Simulation operation / Runtime Capability boundary | `docs/design/capabilities.md` |
+| simulator source fact / Sandbox Observation / Runtime Evidence boundary | `docs/design/observations.md` |
+| 从 `ca-sandbox/simulator` 抽取的迁移方案 | `docs/migration/sandbox-simulator-extraction.md` |
 
-以下正文尚未建立，不能从 README/讨论文本反推成正式 contract：
+状态由各正文 metadata 表达；当前除 ADR/治理外，核心领域正文仍为 `Proposed`，不能因为已经存在就当作 Accepted 实施基线。
 
-```text
-repository architecture
-5GC domain model
-Open5GS semantic alignment
-Capability semantics
-Observation semantics
-Sandbox migration plan
-```
-
-建立后必须同步更新本表。
+若未来新增 public machine contract、acceptance matrix 或 evidence contract，先在本表登记唯一正文，再开始实现。
 
 ## 13. 文档不变量
 
@@ -311,4 +308,3 @@ ADRs explain why; migration explains transition.
 External owner contracts are referenced, not copied into a new authority.
 Open5GS implementation structures are not automatically ca-5gc-sim public contracts.
 Git history replaces v2/final/latest document copies.
-```
