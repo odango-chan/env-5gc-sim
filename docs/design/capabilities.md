@@ -1,191 +1,189 @@
 # Simulation Capability Semantics
 
 Status: Proposed  
-Version: v0.2  
+Version: v0.3  
 Date: 2026-09-17
 
 ## 1. 目的
 
-本文定义 `ca-5gc-sim` 作为 5GC reference world 时需要支持的业务操作语义，以及这些操作与 `ca-runtime` Runtime Capability、read-only Tool 和 ObservationSource 的边界。
-
-这里的“Simulation Capability/operation”表示 simulator 可以执行的领域操作，不建立新的 ConnectionAgent Capability authority。
+本文定义 `ca-5gc-sim` 的业务 operation、fact/read operation 与 `ca-runtime` Runtime Capability 的边界，并明确哪些 mutation 会产生 simulated protocol exchange、如何经过 Service Fabric。
 
 保持：
 
 ```text
-ca-runtime Runtime Capability
-  = admission / authorization / assurance / provider semantic authority
+Runtime Capability
+  = admission / authorization / assurance / model-visible semantic authority
 
-ca-5gc-sim simulation operation
-  = reference backend behavior
+ca-5gc-sim operation
+  = deterministic reference backend behavior
 
 ca-5gc-sim fact/read seam
-  = simulated 5GC source-fact authority
+  = simulated 5GC fact authority
+
+ca-service-fabric
+  = Network Observation / protocol-boundary fault authority
 ```
 
-它们可以映射，但 ownership 不合并。
+## 2. Agent/Runtime 调用路径
 
-## 2. 调用路径
-
-Mutation 正常路径：
-
-```text
-Agent
-  -> ca-mcp Tool
-  -> RuntimeHost
-  -> ca-runtime admitted Capability
-  -> Runtime-side Provider Adapter
-  -> ca-5gc-sim mutation operation
-```
-
-Read 正常路径：
+### Read
 
 ```text
 Agent
   -> ca-mcp read-only Tool
   -> Runtime read-only Capability
-  -> Runtime read adapter / Observation acquisition
-  -> ca-5gc-sim stable fact/read seam
+  -> ca-5gc-sim fact/read seam
   -> Runtime governed ToolResult
 ```
 
-Assurance：
+普通管理/状态查询不需要伪造 N11/N4/N2/N3 traffic。
+
+### Mutation
+
+```text
+Agent
+  -> ca-mcp Tool
+  -> RuntimeHost
+  -> Runtime admitted Capability
+  -> Runtime Provider Adapter
+  -> ca-5gc-sim operation
+```
+
+当 operation 需要模拟协议交互时：
+
+```text
+ca-5gc-sim source endpoint
+  -> simulated protocol message
+  -> Service Fabric SIMULATED lane
+  -> destination ca-5gc-sim endpoint if delivered
+```
+
+因此高层 Provider call 可以进入 simulator，但 simulator 内部的网络 exchange 不绕过 Fabric。
+
+### Assurance
 
 ```text
 Predicate
   -> Runtime ObservationSource
-  -> ca-5gc-sim stable fact/read seam
-  -> NormalizedObservation / Evidence
+     ├─ ca-5gc-sim domain facts
+     └─ Service Fabric Network Observation when required
+  -> Evidence
   -> PASS / FAIL / UNKNOWN
-```
-
-因此 `ca-5gc-sim`：
-
-```text
-does not expose Agent-facing MCP
-does not decide Tool visibility
-does not decide Runtime Authorization/Assurance
-does not produce Runtime Predicate verdict
 ```
 
 ## 3. Operation 分类
 
-首版分为：
-
 ```text
 read / inspect
-mutation
-trusted simulator control primitive
+mutation / business operation
+simulated endpoint primitive
+trusted fixture/control primitive
 private evaluator/oracle read
 ```
 
-其中：
+### read / inspect
 
-```text
-read / inspect
-  = 无业务状态副作用的 5GC fact query
-  = 可同时支撑 Runtime read-only Capability 与 ObservationSource
+无业务副作用，读取当前 5GC domain fact。
 
-mutation
-  = 确定性改变 simulated 5GC world
+### mutation / business operation
 
-trusted simulator control primitive
-  = Sandbox/qualification/fixture 使用的受控内部操作
-  = 不自动成为 Runtime/Agent Capability
+面向 Provider semantic 的业务操作，例如 ensure/create/release session。
 
-private evaluator/oracle read
-  = 仅用于 evaluator/ground-truth 的隐藏 truth
-  = 不进入普通 Runtime ObservationSource
-```
+### simulated endpoint primitive
+
+AMF/SMF/UPF 等 reference endpoint 对协议消息的确定性处理函数；通常不是 Agent Tool。
+
+### trusted fixture/control primitive
+
+用于 seed/reset/test fixture 的内部受控操作，不自动成为 Runtime Capability。
+
+### private evaluator/oracle read
+
+仅 evaluation side 使用，不能进入普通 Runtime ObservationSource。
 
 ## 4. Registration operations
 
-首版业务操作族建议：
+首版语义至少包括：
 
 ```text
-inspect UE registration/current AMF context summary
+inspect registration/current AMF context
 resolve UE identity
-perform/authenticate registration step
-establish security context step
-prepare/complete registration context
-finalize registration
-initiate/complete deregistration where needed
+registration/auth/security/context transition primitives
+ensure/finalize registration where Runtime contract needs it
+deregistration where required
 ```
 
-Runtime-facing Capability 是否暴露成多个步骤，仍由 Skill/ProviderContract 设计决定。
-
-例如 simulator 可以内部提供细粒度 transition primitive，而 Runtime 只暴露：
+Simulator 内部 transition 粒度与 model-visible Tool 粒度不同：
 
 ```text
-ue.inspect_registration
-ue.ensure_registration
+simulator endpoint/state-machine primitive
+!= Runtime Capability
+!= MCP Tool
 ```
 
-因此：
-
-```text
-simulator operation granularity
-!= model-visible Tool granularity
-```
+例如 Runtime 可以只暴露 `ue.ensure_registration`，而 simulator 内部仍保留 identity/auth/security/context phases。
 
 ## 5. PDU Session operations
 
-首版至少支持：
+至少支持：
 
 ```text
 inspect session
 create / establish session
 modify supported session parameters
-modify QoS flow(s)
+modify QoS flows
 release session
-inspect user-plane connectivity
-probe user-plane connectivity when modeled as an operation
+inspect connectivity
+active probe when explicitly modeled
 ```
 
-创建/释放必须经过 `design/state-machine.md` 定义的多维状态变化，而不是一次性：
+创建/释放不能一次性 `Session=ACTIVE/ABSENT`，而应按 state-machine + protocol exchange 推进。
+
+## 6. PFCP / N4 endpoint behavior
+
+至少需要：
 
 ```text
-session.State = ACTIVE
+SMF emits PFCP establishment/modification/deletion requests
+UPF validates and mutates PFCP resource state
+UPF generates response
+SMF consumes delivered response and updates SM-side state
 ```
 
-## 6. PFCP / resource operations
+请求/响应通过 Service Fabric simulated lane。
 
-PFCP/N4 operation 用于支撑真实可靠性语义。
-
-首版至少需要模拟：
+因此：
 
 ```text
-establish PFCP/resource state
-modify PFCP/resource state
-release PFCP/resource state
-inspect resulting resource state
+UPF resource commit
+!= PFCP response successfully delivered to SMF
 ```
 
-这些 operation 默认是 simulator 内部或 Runtime Provider Adapter 使用的领域 primitive，不要求直接成为 Agent Tool。
+这一区分是 response-loss / OUTCOME_UNKNOWN 的基础。
 
-## 7. QoS operations
+## 7. QoS / user-plane
 
-按 QoS Flow 建模：
-
-```text
-create/default flow
-modify flow QoS profile
-remove flow when required
-inspect current flow set
-```
-
-最低字段：
+QoS 首版按 flow 建模：
 
 ```text
 QFI
 5QI
 ```
 
-更多 GBR/MBR/ARP 等字段只在 Skill/Benchmark/real Open5GS parity 有明确需求时加入。
+更多 GBR/MBR/ARP 等字段按 Skill/Benchmark/real parity 需求增加。
+
+Connectivity / reachability 是独立事实：
+
+```text
+PDU Session exists
+!= user-plane reachable
+```
+
+active probe 如果真正模拟 N3/traffic 行为，应产生对应 Service Fabric Network Observation；纯状态 inspect 不需要。
 
 ## 8. Read semantics
 
-Read operation 必须区分：
+Read 必须区分：
 
 ```text
 FOUND
@@ -195,19 +193,18 @@ UNAVAILABLE / UNKNOWN_TO_QUERY
 INVALID_QUERY
 ```
 
-不要继续沿用一个 `NOT_FOUND` 同时承载：
+不得用一个 `NOT_FOUND` 同时表示：
 
 ```text
-session 明确不存在
-subject 根本未知
-source 无法读取
+明确不存在
+subject 未知
+source 不可用
+query 非法
 ```
 
-Read result 应携带足够 source/world identity 或 revision material，使 Runtime 能建立可信 binding/provenance；但 Runtime freshness、Evidence 和 Predicate verdict 不下沉给 simulator。
+Read 结果需要支持 source/world identity + revision/fence，使 Runtime 能验证 binding/provenance/reuse。
 
-## 9. Read operation 与 Observation 的关系
-
-一个 read operation 可以成为 Runtime 两条路径的共同底层：
+## 9. Read 与 Observation 共用 source
 
 ```text
 ca-5gc-sim InspectX()
@@ -215,34 +212,37 @@ ca-5gc-sim InspectX()
        └─ Runtime ObservationSource -> NormalizedObservation -> Predicate
 ```
 
-这不是两套查询实现，也不是“Tool 提供 Observation authority”。
-
-正确边界是：
+允许一次 source read 被两条路径复用，但：
 
 ```text
-simulator read operation = fact acquisition primitive
-Runtime Capability       = Agent-facing governed semantic entry
-Runtime ObservationSource= Assurance-facing trusted acquisition/normalization
+ToolResult != Predicate verdict
 ```
 
-允许 Runtime 复用一次 source read，但 ToolResult 不自动变成 Predicate PASS。
+Tool 不拥有事实 authority。
 
-## 10. Mutation result 与 domain truth
+## 10. Mutation result 与 Runtime Outcome
 
-Simulator operation result 表示 simulator backend 对这次调用的直接结果。
+Simulator mutation/result 只描述 backend/reference behavior，不复制 Runtime Outcome 状态机。
 
-它不应直接使用 Runtime 的完整 Outcome 枚举作为自己的 source-of-truth 状态机。
-
-至少分清：
+本仓需要表达的核心是：
 
 ```text
-transition committed
-transition not committed
-operation rejected/invalid
-public response suppressed by fault layer
+endpoint accepted/rejected
+endpoint domain transition committed/not committed
+message candidate generated/not generated
+operation cannot progress due deterministic backend condition
 ```
 
-Runtime 再基于 Provider result、transport knowledge、Evidence 和 Procedure 形成：
+Runtime 再结合：
+
+```text
+Provider/call knowledge
+Service Fabric Network Evidence
+5GC domain Evidence
+Procedure/Assurance
+```
+
+形成：
 
 ```text
 SUCCEEDED / FAILED / DENIED / OUTCOME_UNKNOWN / ...
@@ -251,70 +251,110 @@ SUCCEEDED / FAILED / DENIED / OUTCOME_UNKNOWN / ...
 因此：
 
 ```text
-simulator mutation disposition
+simulator disposition
 != Runtime Outcome
 ```
 
-## 11. Idempotency
-
-若某个 Runtime Capability contract 要求幂等或 request identity，Runtime/Provider Adapter 负责跨调用的业务幂等 authority。
-
-Simulator 可以提供 deterministic operation identity/fence 支撑测试，但不定义第二套 ConnectionAgent requestId authority。
-
-## 12. Pre-state validation
-
-每个 mutation 应明确允许的前置状态。
-
-例：
-
-```text
-finalize registration
-  requires required registration procedure prerequisites
-
-create session
-  requires configured/eligible UE context according to scenario contract
-
-modify QoS
-  requires target session + flow or a rule for creating it
-
-release session
-  may be idempotent only when its public semantic contract explicitly says so
-```
-
-非法组合得到明确 deterministic error；除非调用语义本来就是 `ensure_*`，否则不得自动补齐状态。
-
-## 13. Ensure 与 primitive action 分开
-
-区分：
+## 11. Primitive vs ensure
 
 ```text
 create/register primitive
-  = 假定明确 pre-state
+  = requires explicit pre-state
 
-ensure_* semantic operation
-  = 可以检查当前状态并确定是否需要 mutation
+ensure_*
+  = may inspect current state and decide whether mutation is needed
 ```
 
-Simulator 可以为两者提供实现，但不能让 `create_*` 偷偷变成 ensure，从而掩盖重复调用/UNKNOWN/retry 问题。
+Primitive 不得偷偷升级成 ensure，否则会掩盖 duplicate/UNKNOWN/retry 问题。
 
-## 14. Fault interaction
+## 12. Protocol fault interaction
 
-Fault orchestration 属于 Sandbox；simulator operation 只接受明确 deterministic intervention。
+协议边界 fault 不属于 simulator operation result shortcut。
 
-必须能够表达：
+以下由 Service Fabric 执行：
 
 ```text
-request rejected before transition
-transition commits but response is suppressed
-transition does not commit and response is suppressed/failed
-partial domain effect only when explicitly modeled
+drop
+delay
+reorder
+message-level mutate/corrupt when supported
 ```
 
-禁止只传一个笼统 `OUTCOME_UNKNOWN` 让 simulator 自己猜究竟有没有 commit。
+旧 simulator 中这类字段：
 
-## 15. Legacy `ca-sandbox/simulator` mapping
+```text
+UnknownDisposition
+StateMutation
+responseSuppressed
+requestDropped
+```
 
-当前 legacy tool refs，例如：
+只作为 migration inventory，不作为新 public operation contract。
+
+正确 response-loss 流程：
+
+```text
+UPF-sim commits resource
+  -> emits success response
+  -> Service Fabric drops response
+```
+
+而不是：
+
+```text
+simulator operation receives 'commit + suppress response' shortcut
+```
+
+## 13. Endpoint failure fixture
+
+Simulator 可以有 deterministic endpoint behavior，例如：
+
+```text
+request validation fails
+subscription not eligible
+policy rejects
+resource unavailable
+unsupported operation
+```
+
+它们属于 simulated NF behavior。
+
+必须区分：
+
+```text
+endpoint rejects request
+!= network drops response
+```
+
+## 14. Idempotency
+
+Runtime/Provider contract owns ConnectionAgent request identity/idempotency authority。
+
+Simulator 可以接受 operation identity/fence 用于 deterministic behavior，但不建立第二套 `requestId` authority。
+
+## 15. Pre-state validation
+
+每个 mutation 明确 pre-state，例如：
+
+```text
+registration finalize
+  -> required procedure phases satisfied
+
+session create
+  -> eligible UE/AMF context
+
+QoS modify
+  -> target session/flow exists or contract explicitly allows creation
+
+session release
+  -> idempotent only when public semantic says so
+```
+
+非法组合 deterministic fail；除非 semantic 是 `ensure_*`，否则不自动修复 pre-state。
+
+## 16. Legacy mapping
+
+Legacy refs：
 
 ```text
 amf/resolve_ue_identity
@@ -330,48 +370,50 @@ smf/modify_pdu_session_qos
 probe/user_plane
 ```
 
-只能作为 migration inventory，不自动冻结成新仓 public API 名称。
-
-迁移时逐项判断：
+只作为 inventory。迁移时逐项：
 
 ```text
 KEEP semantic behavior
-CHANGE granularity/contract
-SPLIT into operation + fact read
+CHANGE granularity
+SPLIT business operation / endpoint primitive / fact read
+MOVE network-fault behavior to Service Fabric
 DROP legacy-only facade
 ```
 
-## 16. 与 modified Open5GS 的 parity
+## 17. Simulation / real_nf parity
 
-`ca-provider-5gc` 后续应把相同 Runtime Capability 和 Observation expectation 映射到 modified Open5GS。
-
-目标不是：
+目标：
 
 ```text
-simulator operation name == Open5GS API path
+same Runtime semantic Capability
+same Predicate/business fact expectation
+same Network Observation vocabulary where fidelity permits
 ```
 
-而是：
+Simulation：
 
 ```text
-same Runtime semantic request / fact expectation
-       │
-  ┌────┴────┐
-  ▼         ▼
-ca-5gc-sim  ca-provider-5gc -> modified Open5GS
-  │         │
-  └─ comparable business fact/effect ─┘
+Runtime -> ca-5gc-sim
+ca-5gc-sim protocol event -> Service Fabric SIMULATED
 ```
 
-## 17. 不变量
+Real NF：
 
 ```text
-Simulation operations implement reference backend behavior; Runtime Capability remains the CA authority.
-Simulator fact/read seam is the simulated 5GC fact source, not Tool or Predicate authority.
-Read operation may serve Agent read and Assurance acquisition without merging their authority.
-Simulator operation granularity is not model-visible Tool granularity.
-Read semantics distinguish known absent, known negative and unknown/unavailable.
-Simulator mutation disposition is not Runtime Outcome.
-Primitive action is not silently upgraded into ensure semantics.
-Fault intervention explicitly states whether the domain transition commits.
-Legacy Sandbox tool names are migration inventory, not automatic new public contracts.
+Runtime -> ca-provider-5gc -> Open5GS
+Open5GS traffic -> Service Fabric REAL_INLINE
+```
+
+不要求 simulator operation 名称等于 Open5GS API/path。
+
+## 18. 不变量
+
+```text
+Simulation operations implement reference backend behavior; Runtime Capability remains CA authority.
+Read-only Capability and Assurance may share the same ca-5gc-sim fact read.
+Simulator endpoint behavior and Service Fabric network behavior are separate.
+Protocol-boundary fault is not encoded as a simulator outcome shortcut.
+Endpoint commit is independent from response delivery.
+Primitive action is not silently upgraded into ensure.
+Known absent / negative / unavailable / invalid remain distinct.
+Runtime Outcome remains outside ca-5gc-sim.
