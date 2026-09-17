@@ -22,6 +22,7 @@
 ```text
 Documentation governance             ACCEPTED
 Simulator extraction decision        ACCEPTED
+Fact-owner direct Observation ADR    ACCEPTED
 Repository boundary design           PROPOSED
 5GC domain/state model               PROPOSED
 Open5GS semantic alignment           PROPOSED / source-reviewed
@@ -36,20 +37,40 @@ Implementation                       NOT STARTED
 
 ```text
 ca-5gc-sim
-  = simulated 5GC source-state/reference-behavior owner
+  = simulated 5GC source-state / fact owner
+  = deterministic 5GC reference-behavior owner
 
 ca-sandbox
-  = Environment lifecycle / fault orchestration /
-    Environment Observation publication / GroundTruth / Control owner
+  = Environment lifecycle / composition
+  = fault orchestration / FaultReceipt
+  = Sandbox-owned Environment/Fault facts
+  = evaluator GroundTruth access/publication
+  = Control
 
 ca-runtime
-  = ProviderBinding / Assurance / Outcome / Reconcile / Tool eligibility authority
+  = ProviderBinding / ObservationSource governance /
+    Evidence / Assurance / Outcome / Reconcile / Tool eligibility authority
 
 ca-mcp
   = single Agent-facing ConnectionAgent MCP surface
 
 ca-provider-5gc
-  = real 5GC integration adapter family -> modified Open5GS
+  = real 5GC operation + fact-source adapter -> modified Open5GS
 ```
+
+5GC facts 的目标消费方式：
+
+```text
+                         5GC fact owner
+                    ca-5gc-sim / real Open5GS adapter
+                         ▲          ▲
+                         │          │
+Runtime read-only Capability        Runtime ObservationSource
+           │                        │
+           ▼                        ▼
+       ToolResult            Evidence / Predicate
+```
+
+Sandbox 不再是 5GC domain Observation 的长期中转层。
 
 目标是 simulator 与 modified Open5GS **语义可对照**，不是复制 Open5GS 内部 C struct 或实现结构。
