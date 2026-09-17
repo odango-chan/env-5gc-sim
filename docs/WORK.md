@@ -1,7 +1,7 @@
 # ca-5gc-sim 当前工作状态
 
 Status: Accepted  
-Version: v0.4  
+Version: v0.5  
 Date: 2026-09-17
 
 `WORK.md` 是本仓当前真实进度、readiness、blocker 和下一步的唯一人类可读来源。
@@ -9,74 +9,79 @@ Date: 2026-09-17
 ## 1. 当前阶段
 
 ```text
-M0 Documentation Governance        COMPLETE
-M1 Repository Boundary             PROPOSED / REVIEW REQUIRED
-M2 5GC Domain Model                PROPOSED / REVIEW REQUIRED
-M3 Open5GS Semantic Alignment      PROPOSED / REVIEW REQUIRED
-M4 Capability / Observation Design PROPOSED / REVIEW REQUIRED
-M5 Sandbox Simulator Migration     PROPOSED / REVIEW REQUIRED
-Implementation                     NOT STARTED
+M0 Documentation Governance             COMPLETE
+M1 Repository Boundary                  PROPOSED / REVIEW REQUIRED
+M2 5GC Domain Model                     PROPOSED / REVIEW REQUIRED
+M3 Open5GS Semantic Alignment           PROPOSED / SOURCE-REVIEWED
+M4 Capability / Observation Design      PROPOSED / REVIEW REQUIRED
+M4.5 Simulated Network/Fabric Design    PROPOSED / REVIEW REQUIRED
+M5 Sandbox Simulator Migration          PROPOSED / REVIEW REQUIRED
+Implementation                          NOT STARTED
 ```
 
-第一轮设计正文已形成；本轮进一步修正了 5GC Observation ownership：**5GC domain facts 在目标架构中由真正 fact owner 直接提供给 Runtime，Sandbox 不再作为统一 5GC Observation relay。**
+本轮把 simulation 的端到端链路补齐到 Network Observation / Fault / OUTCOME_UNKNOWN / Reconcile 层，但仍然只是在文档阶段。
 
-除治理规则与 Accepted ADR 外，领域设计仍为 `Proposed`，尚未进入代码迁移。
-
-## 2. M0 — Documentation Governance
-
-状态：`COMPLETE`
-
-已冻结：
-
-```text
-one topic -> one canonical source
-README = navigation only
-architecture != design != migration != current status
-Accepted design != implementation complete
-WORK = current implementation-status authority
-Git history replaces v2/final/latest copies
-cross-repo authority is referenced, not duplicated
-Open5GS internal structs are not automatically ca-5gc-sim contracts
-```
-
-## 3. Accepted architectural decisions
+## 2. Accepted governance / decisions
 
 已接受：
 
 ```text
-docs/decisions/ADR-0001-extract-5gc-reference-simulator.md
-docs/decisions/ADR-0002-fact-owner-direct-observation.md
+docs/DOCUMENTATION.md
+ADR-0001 extract 5GC reference simulator
+ADR-0002 5GC fact-owner direct Observation
+ADR-0003 simulation Network Observation via Service Fabric
 ```
 
-冻结方向：
+冻结：
 
 ```text
 ca-5gc-sim
-  = independent deterministic 5GC reference simulator
-  = simulated 5GC source-state/reference-behavior/fact owner
+  = simulated 5GC domain state / NF behavior / domain fact source
 
-ca-sandbox
-  = Environment lifecycle / fault orchestration /
-    Sandbox-owned environment/fault facts / GroundTruth access / Control owner
+ca-service-fabric
+  = Network Observation owner in SIMULATED + REAL_INLINE
+  = protocol-boundary fault enforcement
+
+ca-sandbox / ca-lab
+  = Environment lifecycle/composition
+  = fault intent/trigger/scheduling
+  = Control/evaluator composition
 
 ca-runtime
-  = execution / ProviderBinding / Observation acquisition governance /
-    Evidence / Assurance / Outcome / Reconcile / Tool eligibility authority
+  = Provider/read/ObservationSource
+  = Assurance / Outcome / Reconcile / Tool eligibility
 
 ca-mcp
-  = single Agent-facing ConnectionAgent MCP surface
+  = single Agent-facing MCP
 ```
 
-同时冻结：
+## 3. Cross-repo E2E authority
+
+跨仓完整 simulation flow：
 
 ```text
-Environment Observation != Sandbox ownership label
-Runtime read-only Capability and Assurance may share the same 5GC fact source
-ToolResult != Predicate verdict
-Sandbox 5GC Observation relay = migration-only target for removal
+odango-chan/connectionagent/docs/simulation-end-to-end.md
 ```
 
-Sandbox MCP 继续是退役目标；新仓不会重建 Agent-facing MCP。
+它已经描述：
+
+```text
+Environment materialization
+Agent read-only flow
+mutation happy path
+simulated protocol exchange
+Service Fabric SIMULATED acquisition
+Runtime Assurance
+protocol fault injection
+PFCP response-loss -> OUTCOME_UNKNOWN
+Reconcile
+Benchmark evaluation
+reset/cleanup
+correlation / deterministic ordering
+simulation vs real_nf parity
+```
+
+该文档仍为 Proposed human contract，不代表 machine API 已存在。
 
 ## 4. M1 — Repository Boundary
 
@@ -86,39 +91,19 @@ Canonical：
 docs/architecture/ca-5gc-sim-architecture.md
 ```
 
-状态：`Proposed`
-
 当前边界：
 
 ```text
-5GC source state/reference behavior/facts -> ca-5gc-sim
-Environment lifecycle/fault/control/evaluator access -> ca-sandbox
-Runtime execution/assurance/observation governance -> ca-runtime
-real 5GC integration/fact adapter -> ca-provider-5gc
-network/protocol observation -> ca-service-fabric
+5GC state/NF behavior/domain facts -> ca-5gc-sim
+Network Observation/network fault   -> ca-service-fabric
+Environment/fault intent/control    -> Sandbox/Lab side
+Runtime execution/assurance         -> ca-runtime
+real 5GC integration                -> ca-provider-5gc
 ```
 
-关键变化：
+本轮删除了旧的“Sandbox 直接让 simulator suppress response / 指定 commit”作为目标模型的表述。
 
-```text
-OLD target:
-ca-5gc-sim -> Sandbox Observation -> Runtime
-
-NEW target:
-Runtime read-only Capability -> ca-5gc-sim fact/read seam
-Runtime ObservationSource    -> ca-5gc-sim fact/read seam
-```
-
-评审重点：
-
-```text
-1. fact/read seam 的最小 stable machine contract
-2. fault application seam 的 owner/transport
-3. private simulator truth 与 evaluator GroundTruth 的最小 contract
-4. world/source identity 与 revision/fence 怎么表达
-```
-
-## 5. M2 — 5GC Domain Model
+## 5. M2 — Domain Model
 
 Canonical：
 
@@ -127,87 +112,53 @@ docs/architecture/domain-model.md
 docs/design/state-machine.md
 ```
 
-状态：`Proposed`
-
-第一版已经从旧模型：
-
-```text
-Registered bool
-Session ACTIVE
-FiveQi pointer
-Connectivity string
-```
-
-升级为多维 source facts：
+当前多维事实模型：
 
 ```text
 AMF UE Context
-  - registration RM state
-  - procedure phase
+  - RM state
+  - registration procedure phase
   - CM state
-  - security context
-  - AMF session refs/context
+  - security
+  - AMF-side session context
 
 SMF
-  - UE context
-  - SM Session context
+  - SM Session lifecycle
   - DNN / S-NSSAI / PDU address
-  - UP connection state
+  - UP connection
   - QoS flows
 
-User-plane/PFCP
-  - PFCP resource state
-  - N3/resource summary where modeled
+UPF/PFCP
+  - PFCP resources
+  - N3/resource summary
   - traffic/reachability
 ```
 
-核心不变量：
+保持：
 
 ```text
 AMF session != SMF session != PFCP resource != connectivity
-known absent != known negative != unknown
-one mutable fact -> one authoritative source location
-derived view != second mutable truth
+one mutable fact -> one authoritative source
 ```
 
-## 6. M3 — Open5GS Semantic Alignment
+## 6. M3 — Open5GS Alignment
 
-Canonical：
+Baseline：
 
 ```text
-docs/design/open5gs-alignment.md
+open5gs/open5gs
+main @ 3fcf0d0a2395cfd19b4aa9a2a10d4443f3c25012
+2026-09-17
 ```
 
-状态：`Proposed`
-
-已核对 Open5GS upstream：
-
-```text
-repository: open5gs/open5gs
-branch: main
-commit: 3fcf0d0a2395cfd19b4aa9a2a10d4443f3c25012
-date: 2026-09-17
-```
-
-重点：
-
-```text
-AMF UE context + GMM FSM
-registered/deregistered steady state vs transient auth/security/setup
-CM connected/idle as separate dimension
-SMF session FSM + PFCP/resource context
-UP connection / DNN / S-NSSAI / PDU address / QoS as separate facts
-/pdu-info pdu_state as derived view
-```
-
-目标仍是：
+目标：
 
 ```text
 semantic alignment + observable-view alignment
 NOT internal-struct mirroring
 ```
 
-## 7. M4 — Capability / Observation Design
+## 7. M4 — Capability / Domain Observation
 
 Canonical：
 
@@ -216,85 +167,87 @@ docs/design/capabilities.md
 docs/design/observations.md
 ```
 
-状态：`Proposed`
-
 已明确：
 
 ```text
-simulation operation
-!= Runtime Capability authority
-
-simulator source fact
-!= Runtime NormalizedObservation/Evidence
-!= Runtime Predicate verdict
-
-ToolResult
-= Agent planning input
+Runtime read-only Capability ─┐
+                              ├─> ca-5gc-sim fact/read seam
+Runtime ObservationSource ────┘
 ```
 
-目标 read/assurance 结构：
+普通 inspect/read 不需要伪造网络消息。
+
+ToolResult 是 Agent planning input；Predicate verdict 是 Runtime authority。
+
+## 8. M4.5 — Simulated Network / Service Fabric
+
+Canonical：
 
 ```text
-                         ca-5gc-sim fact/read seam
-                            ▲          ▲
-                            │          │
-Runtime read-only Capability           Runtime ObservationSource
-            │                          │
-            ▼                          ▼
-        ToolResult              NormalizedObservation/Evidence
-            │                          │
-            ▼                          ▼
-          Agent                    Predicate
+docs/design/network-observation-and-service-fabric.md
+ADR-0003-network-observation-via-service-fabric.md
 ```
 
-允许两条路径共用一次可信 source read，但不能合并 authority。
-
-Read 语义需要明确区分：
+目标：
 
 ```text
-FOUND
-KNOWN_ABSENT
-KNOWN_NEGATIVE
-UNKNOWN / UNAVAILABLE
-INVALID_QUERY
+ca-5gc-sim source endpoint
+  -> SimulatedProtocolEnvelope
+  -> Service Fabric SIMULATED
+  -> Network Observation / fault enforcement
+  -> destination ca-5gc-sim endpoint when delivered
 ```
 
-具体 wire schema / transport 尚未冻结。
-
-## 8. Sandbox Observation 新边界
-
-目标架构中 Sandbox 不再拥有“所有 Environment/业务 Observation”。
-
-Sandbox 继续拥有自己 domain 的事实：
+Real target：
 
 ```text
-Environment lifecycle/status
-fault configuration/application
-FaultReceipt
-environment composition/control-related public facts
+modified Open5GS traffic
+  -> Service Fabric REAL_INLINE
+  -> same semantic Network Observation vocabulary
 ```
 
-5GC domain facts：
+### 首版 fidelity
 
 ```text
-UE registration
-PDU Session
-SM/PFCP/QoS state
-user-plane connectivity
+Level 1 = semantic protocol envelope
 ```
 
-在 simulation target 下由 `ca-5gc-sim` 提供；在 real_nf target 下由 `ca-provider-5gc -> modified Open5GS` 等真实 fact owner 提供。
-
-因此：
+先支撑：
 
 ```text
-Environment Observation
-!= Sandbox-owned Observation
+N4/PFCP request/response
+drop / delay / reorder
+transaction correlation
+response-loss
+OUTCOME_UNKNOWN
 ```
 
-它是事实类别，不是 repository ownership 标签。
+以后按需加 Level 2 encoded packet/message。
 
-## 9. M5 — Sandbox Simulator Migration
+## 9. PFCP response-loss reference flow
+
+当前设计基线：
+
+```text
+SMF-sim -> PFCP Request -> Fabric -> UPF-sim
+UPF-sim commits PFCP resource
+UPF-sim -> PFCP Response -> Fabric --DROP-->
+Runtime receives no success knowledge
+Runtime -> OUTCOME_UNKNOWN
+Runtime -> domain fact + Network Evidence -> reconcile
+```
+
+因此旧 shortcut：
+
+```text
+UnknownDisposition
+StateMutation
+responseSuppressed
+```
+
+不进入新长期 contract。
+
+## 10. M5 — Sandbox extraction
 
 Canonical：
 
@@ -302,86 +255,94 @@ Canonical：
 docs/migration/sandbox-simulator-extraction.md
 ```
 
-状态：`Proposed`
-
-第一轮 ownership inventory：
+关键迁移分类：
 
 ```text
-registration.go   -> 5GC semantics migrate/rewrite
-simulation.go     -> mixed, split by ownership
-observation.go    -> 5GC source reads migrate; 5GC Sandbox relay removed after cutover
-groundtruth.go    -> evaluator access stays Sandbox, adapt to private simulator truth seam
-environment.go    -> stays Sandbox
-types.go          -> split by authority
-mcp/              -> DO NOT MIGRATE; retired target
+registration/session/PFCP/QoS/connectivity state -> ca-5gc-sim
+5GC fact/read logic                            -> ca-5gc-sim
+simulated protocol endpoint/message producer   -> ca-5gc-sim
+Network Observation / network fault            -> ca-service-fabric
+Environment lifecycle / fault intent/control   -> Sandbox/Lab
+GroundTruth access policy                      -> evaluation side
+Sandbox MCP                                    -> DO NOT MIGRATE
 ```
 
-目标迁移顺序：
+## 11. 当前 machine-contract gaps
+
+进入实现前还需冻结：
 
 ```text
-Runtime Provider/read/ObservationSource switch
--> remove Sandbox 5GC Observation relay
+A. ca-5gc-sim operation contract
+B. ca-5gc-sim fact/read contract
+C. SimulatedProtocolEnvelope
+D. endpoint identity
+E. Service Fabric SIMULATED acquisition + delivery disposition
+F. FabricEvent / Network Observation schema
+G. fault instruction/lease + FaultReceipt
+H. deterministic ordering/scheduler binding
+I. world/source identity + revision/fence
+J. private evaluator/oracle seam
+K. Runtime Provider/read/ObservationSource binding
 ```
 
-不整体搬走当前 `simulator/` package，也不把 weather/file/group/Wi-Fi 等非 5GC workload 塞进新仓。
+## 12. 建议首个 implementation slice
 
-## 10. 当前需要评审的关键选择
+不要一次实现整个 5GC。
 
-进入代码前建议按顺序确认：
+优先：
 
 ```text
-A. Registration/Session/PFCP/Connectivity 多维 domain model
-B. Open5GS alignment level
-C. stable fact/read contract 的最小字段与 identity/revision
-D. simulator mutation operation contract 的最小粒度
-E. Sandbox fault -> simulator transition intervention seam
-F. private oracle / GroundTruth seam
-G. first implementation scope
+1. Environment creates one ca-5gc-sim world
+2. one UE registered seed
+3. SMF/UPF minimal PDU Session state
+4. N4 PFCP semantic request/response envelope
+5. Service Fabric SIMULATED forward/drop
+6. pdu/PFCP fact reads
+7. Runtime create-session binding
+8. response-loss -> OUTCOME_UNKNOWN
+9. reconcile based on domain + network evidence
+10. reset/replay deterministic
 ```
 
-不建议先冻结 Go struct；先接受语义，再设计 machine schema/type。
+这条 slice 闭环后，再扩 registration dynamic flow、N11、N2/N3、QoS 等。
 
-## 11. 当前禁止事项
-
-在 Proposed 文档评审完成前，不做：
+## 13. 当前禁止事项
 
 ```text
-直接复制 ca-sandbox/simulator 代码进新仓
-把 Open5GS C struct 当 public schema
-实现第二个 Agent-facing MCP
-新增 Sandbox MCP 消费者
-让 ca-5gc-sim 拥有 Runtime Outcome / Predicate verdict / Tool eligibility
-继续把 Sandbox 定义成所有 5GC Observation 的长期中转 owner
-把 legacy ToolRef 当成新 public API 名称直接冻结
-为了兼容保留双份 mutable business truth
+直接搬整个 ca-sandbox/simulator
+把 Open5GS struct 当 public schema
+重建 Sandbox/Simulator MCP
+让 ca-5gc-sim 发布第二套 Network Observation
+让 protocol fault 通过 simulator outcome shortcut 实现
+把 private GroundTruth 暴露给普通 Runtime/Agent
+用 wall-clock proximity 做跨组件 correlation
+在 machine contract 未冻结前宣称 integration ready
 ```
 
-## 12. 当前验收判断
+## 14. 当前验收判断
 
 ```text
-Documentation governance         PASS
-Extraction decision              ACCEPTED
-Fact-owner Observation decision  ACCEPTED
-Repository boundary design       PROPOSED / NOT FROZEN
-5GC domain/state design          PROPOSED / NOT FROZEN
-Open5GS alignment                PROPOSED / SOURCE-REVIEWED
-Capability/Observation design    PROPOSED / NOT FROZEN
-Migration design                 PROPOSED / NOT EXECUTED
-Code / tests                     NOT STARTED
-Sandbox migration                NOT STARTED
-Open5GS real parity              NOT RUN
+Documentation governance              PASS
+Extraction decision                   ACCEPTED
+Fact-owner Observation decision       ACCEPTED
+Network Observation/Fabric decision   ACCEPTED
+Repository boundary design            PROPOSED / NOT FROZEN
+5GC domain/state design               PROPOSED / NOT FROZEN
+Open5GS alignment                     PROPOSED / SOURCE-REVIEWED
+Capability/domain-observation design  PROPOSED / NOT FROZEN
+Simulated network design              PROPOSED / NOT IMPLEMENTED
+Migration design                      PROPOSED / NOT EXECUTED
+Code / tests                          NOT STARTED
 ```
 
-## 13. 下一步
+## 15. 下一步
 
-下一步仍是文档评审：
+下一步仍然是文档/contract review：
 
 ```text
-review M1-M5 Proposed docs
--> resolve semantic questions
--> selectively promote Accepted docs
--> design stable fact/read + operation machine contracts
--> only then start extraction implementation
+review domain + state-machine
+-> freeze N4/PFCP E2E semantic slice
+-> design machine contracts A-K
+-> promote selected Proposed docs to Accepted
+-> only then implement
 ```
-
-任何后续实现都必须以 Accepted canonical design 和更新后的 WORK 为准。
