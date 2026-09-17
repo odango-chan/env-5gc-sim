@@ -2,33 +2,41 @@
 
 `ca-5gc-sim` 是 ConnectionAgent 的 deterministic 5GC reference simulator 仓库。
 
-它将当前内嵌在 `ca-sandbox` 中的 5GC source state / reference behavior 独立出来，并以 Open5GS 的真实 5GC 状态与生命周期语义为重要参考，为后续 modified Open5GS real_nf 集成建立可对照的 semantic baseline。
+它将原先内嵌在 `ca-sandbox` 中的 5GC source state / reference behavior 独立出来，并以 Open5GS 的真实 5GC 状态与生命周期语义为重要参考，为后续 modified Open5GS `real_nf` 集成建立可对照的 semantic baseline。
 
 当前仍处于**文档设计阶段**，尚未开始代码迁移。
 
 ## 文档入口
 
-开发或评审前按以下顺序阅读：
+开发或评审前：
 
-1. [`docs/WORK.md`](docs/WORK.md) — 当前真实进度、已冻结事项和未完成项；
+1. [`docs/WORK.md`](docs/WORK.md) — 当前真实进度、已冻结事项和 blocker；
 2. [`docs/README.md`](docs/README.md) — 固定阅读顺序和 canonical source map；
-3. [`docs/DOCUMENTATION.md`](docs/DOCUMENTATION.md) — 文档治理、目录职责、状态和清理规则；
-4. [`AGENTS.md`](AGENTS.md) — 本仓实施与文档维护规则。
+3. [`docs/DOCUMENTATION.md`](docs/DOCUMENTATION.md) — 文档治理；
+4. [`AGENTS.md`](AGENTS.md) — 实施与维护规则。
 
-核心设计正文统一由 [`docs/README.md`](docs/README.md) 导航；README 不复制第二份规范。
+跨仓完整 reference-simulation 流程位于：
+
+```text
+odango-chan/connectionagent/docs/simulation-end-to-end.md
+```
+
+本仓只维护 simulator 自己拥有的局部 contract，不复制第二份跨仓总流程。
 
 ## 当前状态
 
 ```text
-Documentation governance             ACCEPTED
-Simulator extraction decision        ACCEPTED
-Fact-owner direct Observation ADR    ACCEPTED
-Repository boundary design           PROPOSED
-5GC domain/state model               PROPOSED
-Open5GS semantic alignment           PROPOSED / source-reviewed
-Capability / Observation design      PROPOSED
-Sandbox simulator migration design   PROPOSED
-Implementation                       NOT STARTED
+Documentation governance              ACCEPTED
+Simulator extraction decision         ACCEPTED
+Fact-owner direct Observation ADR     ACCEPTED
+Network Observation via Fabric ADR    ACCEPTED
+Repository boundary design            PROPOSED
+5GC domain/state model                PROPOSED
+Open5GS semantic alignment            PROPOSED / source-reviewed
+Capability / Observation design       PROPOSED
+Simulated Network/Fabric design       PROPOSED
+Sandbox simulator migration design    PROPOSED
+Implementation                        NOT STARTED
 ```
 
 具体状态以 [`docs/WORK.md`](docs/WORK.md) 为准。
@@ -37,40 +45,67 @@ Implementation                       NOT STARTED
 
 ```text
 ca-5gc-sim
-  = simulated 5GC source-state / fact owner
-  = deterministic 5GC reference-behavior owner
+  = simulated 5GC domain state / fact owner
+  = deterministic AMF/SMF/UPF-like reference behavior
+  = simulated protocol message/envelope source
 
-ca-sandbox
+ca-service-fabric
+  = Network Observation owner
+  = protocol-boundary mediation / network-fault enforcement
+  = SIMULATED + REAL_INLINE acquisition
+
+ca-sandbox / ca-lab
   = Environment lifecycle / composition
-  = fault orchestration / FaultReceipt
-  = Sandbox-owned Environment/Fault facts
-  = evaluator GroundTruth access/publication
-  = Control
+  = fault intent / trigger / scheduling
+  = Control / evaluator composition
 
 ca-runtime
-  = ProviderBinding / ObservationSource governance /
-    Evidence / Assurance / Outcome / Reconcile / Tool eligibility authority
+  = Provider/read/ObservationSource bindings
+  = Evidence / Assurance / Outcome / Reconcile / Tool eligibility
 
 ca-mcp
-  = single Agent-facing ConnectionAgent MCP surface
+  = single Agent-facing MCP
 
 ca-provider-5gc
   = real 5GC operation + fact-source adapter -> modified Open5GS
 ```
 
-5GC facts 的目标消费方式：
+### 5GC domain fact
 
 ```text
-                         5GC fact owner
-                    ca-5gc-sim / real Open5GS adapter
-                         ▲          ▲
-                         │          │
-Runtime read-only Capability        Runtime ObservationSource
-           │                        │
-           ▼                        ▼
-       ToolResult            Evidence / Predicate
+Runtime read-only Capability ─┐
+                              ├─> ca-5gc-sim fact/read seam
+Runtime ObservationSource ────┘
 ```
 
-Sandbox 不再是 5GC domain Observation 的长期中转层。
+### Network Observation
 
-目标是 simulator 与 modified Open5GS **语义可对照**，不是复制 Open5GS 内部 C struct 或实现结构。
+```text
+ca-5gc-sim simulated endpoint
+  -> semantic/encoded protocol envelope
+  -> ca-service-fabric SIMULATED
+  -> FabricEvent / Network Observation
+```
+
+所以：
+
+```text
+ca-5gc-sim owns 5GC domain facts.
+ca-5gc-sim does NOT own Network Observation.
+```
+
+## 关键可靠性语义
+
+PFCP response-loss 必须自然表达为：
+
+```text
+SMF-sim -> Request -> Fabric -> UPF-sim
+UPF-sim commits PFCP resource
+UPF-sim -> Response -> Fabric --DROP-->
+Runtime -> OUTCOME_UNKNOWN
+Runtime -> domain fact + Network Evidence -> reconcile
+```
+
+不再把 `commit + suppress response` 做成 simulator mutation shortcut。
+
+目标是 simulator 与 modified Open5GS **语义可对照**，而不是复制 Open5GS 内部 C struct、协议栈或实现结构。
