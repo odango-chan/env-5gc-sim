@@ -1,50 +1,60 @@
 # 5GC Simulator State-Machine Design
 
 Status: Proposed  
-Version: v0.1  
+Version: v0.2  
 Date: 2026-09-17
 
 ## 1. 目的
 
-本文定义 `ca-5gc-sim` 首版状态机的建模规则。
+本文定义 `ca-5gc-sim` 首版状态机建模规则。
 
-它不是 Open5GS FSM 的逐状态复制，也不是 3GPP 全流程模拟器；目标是保留 ConnectionAgent 当前 Skill、Harness、故障恢复和 Benchmark 所需要的关键中间状态，使同一可靠性问题可以在 reference simulation 与 modified Open5GS 上做语义对照。
+它不是 Open5GS FSM 的逐状态复制，也不是 3GPP 全流程模拟器；目标是保留 ConnectionAgent Skill、Harness、故障恢复与 Benchmark 所需要的关键 domain/intermediate state，使同一可靠性问题可在 reference simulation 与 modified Open5GS 上语义对照。
+
+跨组件 protocol exchange / Network Observation 见 `network-observation-and-service-fabric.md`；跨仓 E2E 见 `odango-chan/connectionagent/docs/simulation-end-to-end.md`。
 
 ## 2. 总体原则
 
-所有状态变化遵守：
-
-```text
-Command / Capability invocation
-        ↓
-validate identity + pre-state
-        ↓
-enter / advance procedure phase
-        ↓
-apply deterministic domain transition
-        ↓
-update one authoritative source fact
-        ↓
-produce public operation result
-```
-
-必须分开：
+Simulator state machine 只拥有：
 
 ```text
 domain truth
-procedure progress
-public response
-caller knowledge
+endpoint procedure progress
+endpoint-local commit state
 ```
 
-尤其：
+不拥有：
 
 ```text
-public response lost
+network delivery truth      -> Service Fabric
+caller knowledge            -> caller/Runtime
+Runtime Outcome             -> ca-runtime
+Benchmark Verdict           -> ca-benchmark-engine
+```
+
+因此普通 endpoint transition：
+
+```text
+input command or delivered protocol message
+        ↓
+validate identity + pre-state
+        ↓
+advance endpoint procedure phase
+        ↓
+apply deterministic domain transition at explicit commit point
+        ↓
+update one authoritative source fact
+        ↓
+optionally generate next protocol-message candidate / backend result
+```
+
+必须保持：
+
+```text
+response lost
 != domain transition rolled back
 
-caller receives OUTCOME_UNKNOWN
-!= simulator ground truth unknown
+Runtime OUTCOME_UNKNOWN
+!= simulator domain truth unknown
 ```
 
 ## 3. Registration state machine
@@ -56,11 +66,9 @@ DEREGISTERED
 REGISTERED
 ```
 
-这是稳定业务状态。
-
 ### 3.2 Procedure phase
 
-首版建议：
+首版：
 
 ```text
 IDLE
@@ -73,9 +81,9 @@ REMOVING
 EXCEPTION
 ```
 
-这些 phase 参考 Open5GS GMM FSM 的语义区分，但不是其 handler 名的 public ABI。
+参考 Open5GS GMM 语义，但 handler 名不是 public ABI。
 
-### 3.3 典型注册流程
+### 3.3 典型流程
 
 ```text
 DEREGISTERED / IDLE
@@ -86,14 +94,14 @@ DEREGISTERED / IDLE
   -> REGISTERED / IDLE-or-CONNECTED
 ```
 
-失败可以：
+失败时：
 
 ```text
 procedure phase -> EXCEPTION
-RM state remains previous committed value
+RM state remains last committed value
 ```
 
-例如 authentication 失败不能先把 RM state 改成 REGISTERED 再靠补偿修回。
+Authentication failure 不能先写 REGISTERED 再靠补偿撤回。
 
 ### 3.4 CM state
 
@@ -104,18 +112,18 @@ IDLE
 CONNECTED
 ```
 
-合法组合包括：
+可能组合：
 
 ```text
 REGISTERED + CONNECTED
 REGISTERED + IDLE
-DEREGISTERED + CONNECTED   # transient/procedure situations may exist
+DEREGISTERED + CONNECTED  # transient where explicitly allowed
 DEREGISTERED + IDLE
 ```
 
-是否允许某个具体 transient 组合由 transition invariant 约束，而不是简单依靠 enum 排斥。
+具体合法 transient 由 invariant 控制。
 
-### 3.5 Security context summary
+### 3.5 Security context
 
 建议：
 
@@ -126,22 +134,16 @@ VALID
 INVALID
 ```
 
-首版只模拟影响流程判定的语义，不模拟真实密钥推导。
+首版只模拟流程判定需要的语义，不模拟真实密钥推导。
 
-注册完成的业务判定不能只看：
-
-```text
-procedure phase == IDLE
-```
-
-至少应由：
+注册业务完成至少由：
 
 ```text
-RM state == REGISTERED
+RM == REGISTERED
 + required context consistency
 ```
 
-派生。
+派生，而不是看 `procedure phase == IDLE`。
 
 ## 4. PDU Session / SM state machine
 
@@ -149,7 +151,7 @@ PDU Session 不用一个 `ACTIVE` enum 覆盖所有事实。
 
 ### 4.1 SM lifecycle
 
-首版概念状态建议：
+首版建议：
 
 ```text
 ABSENT
@@ -160,23 +162,9 @@ RELEASING
 FAILED_OR_RECOVERY
 ```
 
-这是 simulator 的稳定 semantic abstraction，不保证与 Open5GS `smf_gsm_state_*` 一一对应。
-
-Open5GS 当前实际 FSM 包含诸如：
-
-```text
-initial
-wait_pfcp_establishment
-operational
-wait_pfcp_deletion
-exception
-```
-
-因此保留创建/等待 PFCP/operational/release 中间阶段是必要的。
+Open5GS 实际存在 wait_pfcp_establishment / operational / wait_pfcp_deletion 等阶段，因此保留中间状态是必要的。
 
 ### 4.2 UP connection state
-
-独立维度：
 
 ```text
 ACTIVATED
@@ -184,11 +172,13 @@ DEACTIVATED
 UNKNOWN
 ```
 
-不能从 SM lifecycle 自动等价推导。
+它与 SM lifecycle 独立。
+
+这里的 `UNKNOWN` 只有在它确实是 5GC domain semantic value 时才允许；“查询不到/调用方不知道”属于 acquisition/caller knowledge，不写入 source state。
 
 ### 4.3 PFCP resource state
 
-首版建议：
+首版 domain state：
 
 ```text
 ABSENT
@@ -196,182 +186,240 @@ ESTABLISHING
 ESTABLISHED
 MODIFYING
 DELETING
+```
+
+**不包含：**
+
+```text
 UNKNOWN_TO_CALLER
+COMMITTED / NOT_COMMITTED caller-knowledge state
 ```
 
-注意 `UNKNOWN_TO_CALLER` 不是“simulator 不知道”。simulator 内部仍应有 private disposition，例如：
+Simulator 对自己的 world state 是确定的；caller 是否知道该状态是 Runtime/Provider knowledge，不属于 PFCP resource enum。
+
+必要时 endpoint operation 可以记录自己的明确 transition/commit fact，例如某 transaction 已应用，但这仍是 source fact，不是 Runtime Outcome。
+
+## 5. Session establishment — protocol-aware flow
+
+首版 N4/PFCP 路径：
 
 ```text
-COMMITTED
-NOT_COMMITTED
+SM ABSENT
+  -> Runtime/provider requests create
+  -> SM CREATING
+  -> allocate semantic session identity/config
+  -> SMF-sim builds PFCP Establishment Request candidate
+  -> Service Fabric SIMULATED lane
+       observe / fault-match / deliver
+  -> UPF-sim receives request only if delivered
+  -> PFCP ESTABLISHING
+  -> validate request
+  -> COMMIT POINT: PFCP resource becomes ESTABLISHED
+  -> UPF-sim builds PFCP Response candidate
+  -> Service Fabric SIMULATED lane
+       observe / fault-match / deliver
+  -> SMF-sim receives response only if delivered
+  -> establish required N3/UP summary where modeled
+  -> SM ESTABLISHED
 ```
 
-只是不把该 private truth直接暴露给 SUT/Agent。
-
-更准确的实现可以将：
+这里有两个独立事实：
 
 ```text
-resource source state
-+
-caller knowledge state
+UPF-side PFCP resource committed
+SMF-side success response received
 ```
 
-拆成两个字段，避免把 epistemic state 写进业务 state enum。
+不能合成一个 bool。
 
-## 5. Session establishment
+### 5.1 Response loss
+
+正确语义：
+
+```text
+Request delivered to UPF-sim
+UPF-sim commits PFCP resource
+UPF-sim generates success response
+Service Fabric drops response
+SMF-sim does not receive it
+```
+
+因此可以同时成立：
+
+```text
+ca-5gc-sim domain fact:
+  PFCP resource = ESTABLISHED
+
+Service Fabric Network Observation:
+  PFCP response = DROPPED
+
+Runtime knowledge:
+  OUTCOME_UNKNOWN until reconciled
+```
+
+Simulator 不通过 `public response suppressed` shortcut 直接制造这个场景。
+
+## 6. Session modification
 
 概念流程：
 
 ```text
-SM ABSENT
-  -> create request admitted by simulator business surface
-  -> SM CREATING
-  -> allocate semantic session identity/config
-  -> PFCP ESTABLISHING
-  -> PFCP disposition committed
-  -> PFCP ESTABLISHED
-  -> N3 / UP resource summary established as modeled
-  -> SM ESTABLISHED
-```
-
-Public result 可以在不同点被 fault layer 抑制。
-
-例如 response loss：
-
-```text
-PFCP request applied
-PFCP truth = ESTABLISHED
-SM transition may already continue
-public response suppressed
-Runtime knowledge = OUTCOME_UNKNOWN
-```
-
-这正是 simulator 需要独立 PFCP/SM state 的原因。
-
-## 6. Session modification
-
-```text
-ESTABLISHED
+SM ESTABLISHED
   -> MODIFYING
-  -> validate target QoS/config
-  -> update affected QoS flow / PFCP resource
+  -> build required protocol message candidate(s)
+  -> Service Fabric mediation where protocol boundary is modeled
+  -> destination endpoint applies transition at explicit commit point
+  -> response mediation
+  -> source endpoint advances state when response delivered
   -> ESTABLISHED
 ```
 
-修改失败默认保留最后一个 committed stable state；若 fault case 故意制造 partial effect，则 partial fact 必须明确落在对应 domain object，不使用一个 generic `FAILED` 覆盖真实状态。
+修改失败保留最后 committed source facts；如果真实 case 要模拟 partial effect，必须落到明确 domain object/commit point，不用 generic `FAILED` 覆盖真实状态。
 
 ## 7. Session release
 
+典型 N4-aware release：
+
 ```text
-ESTABLISHED
+SM ESTABLISHED
   -> RELEASING
+  -> SMF-sim emits PFCP Deletion Request
+  -> Fabric mediation
+  -> UPF-sim receives request
   -> PFCP DELETING
-  -> PFCP ABSENT
-  -> remove/deactivate dependent N3/UP resources
+  -> COMMIT POINT: PFCP resource becomes ABSENT
+  -> response candidate
+  -> Fabric mediation
+  -> SMF-sim receives response
+  -> remove/deactivate dependent SM/N3 state
   -> SM ABSENT
 ```
 
-`SM context removed`、`PFCP resource removed`、`traffic no longer reachable` 可以在故障场景中处于不同步的短暂阶段。
+故障时可能短暂出现：
+
+```text
+PFCP resource absent
+but SMF-side SM context still present/recovery
+```
+
+这正是多维状态模型的价值。
 
 ## 8. QoS transitions
 
-QoS 变化以 flow 为单位：
+QoS 按 Flow：
 
 ```text
-Session
-  -> QoSFlow[qfi]
+Session -> QoSFlow[qfi]
 ```
 
-首版至少支持：
+首版支持：
 
 ```text
 create default flow
-modify 5QI or supported QoS profile
+modify 5QI / supported profile
 remove flow where required
 ```
 
-Session-level `qosSatisfied` 之类状态应为派生判断，不作为第二份 mutable truth。
+Session-level `qosSatisfied` 只能是 derived view，不是第二份 mutable truth。
+
+涉及 N4/N2 等协议变化时，同样通过 Service Fabric mediated exchange 推进，而不是直接把网络消息效果折叠成一个 operation result。
 
 ## 9. Connectivity state
 
-Connectivity 代表实际模拟用户面是否能够满足 probe/traffic test。
+Connectivity 表示模拟用户面能否满足定义的 probe/traffic expectation。
 
-建议 source state 最少：
+Source state 最少：
 
 ```text
 REACHABLE
 UNREACHABLE
 ```
 
-查询层可以额外返回：
+查询/acquisition 可另外得到：
 
 ```text
 UNKNOWN / NOT_OBSERVABLE
 ```
 
-但 Unknown 属于 observation/acquisition 语义，不是 simulator world 必须持有的业务状态。
+但 query unknown 不写进 simulator business state。
 
-Connectivity 的 deterministic derivation 可以依赖：
+Connectivity 可由明确 simulator facts/traffic behavior决定，例如：
 
 ```text
-required UP/PFCP resources exist
-N3 endpoint/resource available
-explicit fault / traffic gate state
+required PFCP/N3 resources
+UP connection state
+traffic gate / endpoint state
 ```
 
-但不能只写：
+不能简单：
 
 ```text
 SM ESTABLISHED -> REACHABLE
 ```
 
-否则无法模拟“控制面成功但用户面失败”。
+Active probe 若产生网络 traffic，Network Observation 由 Service Fabric 提供。
 
-## 10. Fault application seam
+## 10. Fault 边界
 
-Sandbox 仍拥有 fault orchestration；simulator 只提供确定性的干预点。
+### 10.1 Protocol/network fault
 
-建议干预语义分为：
+不属于 simulator state-machine fault seam。
 
 ```text
-BEFORE_TRANSITION
-AFTER_TRANSITION_BEFORE_RESPONSE
-RESPONSE
+drop
+delay
+reorder
+message-level mutate/corrupt
 ```
 
-典型 effect：
+由 Service Fabric 执行；fault intent/trigger/scheduling 由 Sandbox/Lab control side 提供。
+
+### 10.2 Endpoint/reference-behavior fixture
+
+Simulator 可以提供 deterministic endpoint fixture：
 
 ```text
-DELAY
-RETURN_ERROR_WITHOUT_COMMIT
+reject request before commit
+subscription/policy not eligible
+resource unavailable
+unsupported operation
+internal endpoint error
+```
+
+它们明确改变 endpoint behavior/domain transition，而不是冒充 network drop。
+
+### 10.3 禁止的长期 shortcut
+
+不建立：
+
+```text
 COMMIT_AND_SUPPRESS_RESPONSE
-SKIP_SPECIFIC_STATE_EFFECT      # only for explicit qualification fixture
+UnknownDisposition
+StateMutation controlling network outcome
+generic Outcome field deciding commit + response + caller knowledge
 ```
 
-具体机器 schema 后续与 Sandbox migration 共同冻结。
-
-原则：
-
-> fault effect 应明确改变“transition / response / caller knowledge”中的哪一层，不能只用一个 `Outcome` 字符串让实现自己猜。
+这些只能作为 legacy migration inventory。
 
 ## 11. Reconcile 支持
 
-Simulator 可以提供 trusted state/query primitive 帮助 Runtime Reconciler 判断外部效果，但：
-
-```text
-reconcile policy belongs to ca-runtime
-```
-
-simulator 只回答受控世界事实，例如：
+Simulator 提供可信 source facts：
 
 ```text
 PFCP resource exists?
-SM session exists?
+SM session exists/current state?
 QoS flow current value?
 user-plane reachable?
 ```
 
-Runtime 决定：
+Service Fabric 提供 Network Evidence：
+
+```text
+request forwarded?
+response dropped/forwarded?
+```
+
+Runtime owns reconcile policy：
 
 ```text
 continue
@@ -380,11 +428,11 @@ controlled retry
 safe stop
 ```
 
-## 12. Derived business predicates
+普通 Runtime 不读取 evaluator-only private truth。
 
-Simulator 可以提供稳定 read model，但不直接拥有 Runtime Predicate PASS/FAIL/UNKNOWN。
+## 12. Derived business views
 
-例如：
+Simulator 可以提供 stable read model，但不拥有 Runtime Predicate verdict。
 
 ```text
 RegistrationView.registered
@@ -394,39 +442,59 @@ PduSessionView.established
   <- SM lifecycle + required resource criteria
 
 ConnectivityView.reachable
-  <- traffic/reference UP state
+  <- user-plane/reference traffic facts
 ```
 
-Runtime Predicate 再基于这些 trusted facts形成 assurance verdict。
+Derived view 不是第二份 mutable source state。
 
-## 13. Determinism
+## 13. Deterministic ordering / time
 
 相同：
 
 ```text
-initial state
-command sequence
-fault script
-simulation clock/seed
+initial world seed
+Runtime/business operation sequence
+simulated endpoint behavior fixtures
+Service Fabric delivery/fault schedule
+shared deterministic scheduler/time inputs
 ```
 
 必须得到相同：
 
 ```text
-source-state transition sequence
-public results
-private GroundTruth input facts
+ca-5gc-sim domain transition sequence
+Service Fabric Network-event ordering/dispositions
+public backend results
+private evaluator truth inputs
 ```
 
-Wall-clock 时间不得偷偷决定业务 outcome。需要时间行为时使用 simulator clock / deterministic scheduler。
+`ca-5gc-sim` 与 Service Fabric simulated lane 必须共享 Environment-scoped deterministic ordering/scheduler domain。
 
-## 14. 不变量
+本地 wall clock 不能决定 authoritative business/network outcome。
+
+## 14. State machine 与 Network Observation 的边界
 
 ```text
-Committed domain state and caller knowledge are separate.
-Registration RM state, procedure phase, CM state and security state are separate.
-SM lifecycle, PFCP resource state, UP connection state and traffic reachability are separate.
+ca-5gc-sim state machine
+  -> owns what each endpoint does when it receives an input
+  -> owns endpoint commit point / domain state
+
+ca-service-fabric
+  -> owns whether/when a protocol message reaches that endpoint
+  -> owns Network Observation and boundary fault evidence
+```
+
+这个分工同时适用于 simulation/real_nf 的 semantic parity：真实 Open5GS 也可能在 response 被 Fabric drop 前已经 commit 内部资源。
+
+## 15. 不变量
+
+```text
+Simulator source state contains domain truth, not caller knowledge.
+Registration RM, procedure phase, CM and security remain separate.
+SM lifecycle, PFCP resource, UP connection and connectivity remain separate.
 One mutable fact has one authoritative storage location.
-Faults state explicitly whether they affect transition, response or both.
-Reconcile policy remains in Runtime; simulator only supplies deterministic facts/operations.
+Protocol delivery/fault state belongs to Service Fabric, not simulator state enums.
+Endpoint commit point is independent from response delivery.
+Reconcile policy remains in Runtime; simulator supplies facts/operations only.
 Derived business views are not secondary mutable state.
+Determinism spans simulator + Fabric through a shared ordering/scheduler domain.
