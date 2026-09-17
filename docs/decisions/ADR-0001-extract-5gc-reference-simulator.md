@@ -1,8 +1,10 @@
 # ADR-0001 — 从 ca-sandbox 抽离 5GC Reference Simulator
 
 Status: Accepted  
-Version: v0.1  
+Version: v0.2  
 Date: 2026-09-17
+
+> Observation ownership 的后续细化见 [`ADR-0002-fact-owner-direct-observation.md`](ADR-0002-fact-owner-direct-observation.md)。本文早期“Environment Observation publication 全部留在 Sandbox”的表述，以 ADR-0002 为准：Sandbox 只保留自己拥有的 Environment/Fault facts；5GC domain facts 由真正 5GC fact owner 直接提供给 Runtime。
 
 ## Context
 
@@ -17,10 +19,10 @@ simulated UE/registration/session state
 5GC deterministic business behavior
 ```
 
-随着 ConnectionAgent 后续要接入 modified Open5GS，继续把 5GC domain model 固定在 Sandbox 内部会造成两个问题：
+随着 ConnectionAgent 后续要接入 modified Open5GS，继续把 5GC domain model 固定在 Sandbox 内部会造成：
 
 1. Sandbox 平台演进与 5GC domain 演进互相耦合；
-2. simulation 与 real Open5GS 很难建立一份独立、稳定、可验证的 semantic parity contract。
+2. simulation 与 real Open5GS 难以建立独立、稳定、可验证的 semantic parity contract。
 
 ## Decision
 
@@ -39,20 +41,23 @@ ca-5gc-sim
   = deterministic 5GC reference behavior owner
 ```
 
-Sandbox 保留：
+Sandbox 保留平台职责：
 
 ```text
-Environment lifecycle
+Environment lifecycle / composition
 fault orchestration / FaultReceipt
-trusted Environment Observation publication
-private GroundTruth publication/access control
+Sandbox-owned Environment/Fault facts
+private GroundTruth publication/access control where required
 Control
 ```
+
+5GC domain Observation 的 fact ownership 由 ADR-0002 进一步规定为 fact-owner direct。
 
 Runtime 保留：
 
 ```text
 ProviderContract / ProviderBinding
+ObservationSource governance / Evidence
 Authorization / Assurance
 Outcome / Reconcile
 Predicate verdict
@@ -97,8 +102,9 @@ same ConnectionAgent semantic expectation
 代价：
 
 - 需要拆分当前 `ca-sandbox/simulator` 中混合的 5GC 与非 5GC 状态；
-- Sandbox Observation/GroundTruth/Fault 需要适配新 simulator contract；
-- Runtime reference Provider integration 需要迁移；
+- Sandbox lifecycle/fault/GroundTruth composition 需要适配新 simulator contract；
+- Runtime Provider/read/ObservationSource integration 需要迁移；
+- legacy Sandbox 5GC Observation relay 需要 consumer cutover 后清理；
 - 需要短期 compatibility adapter 和明确删除 Gate。
 
 ## Rejected alternatives
@@ -109,7 +115,7 @@ same ConnectionAgent semantic expectation
 
 ### B. 直接 fork/copy Open5GS 作为 simulator
 
-拒绝。目标是 deterministic reference model，不是再维护一个简化版 Open5GS fork；完整协议/NF implementation 与 reference simulator 的复杂度和用途不同。
+拒绝。目标是 deterministic reference model，不是再维护一个简化版 Open5GS fork。
 
 ### C. 复制 Open5GS internal structs 作为公共模型
 
@@ -123,8 +129,9 @@ same ConnectionAgent semantic expectation
 
 ```text
 5GC domain state/reference behavior moves out of Sandbox.
-Environment lifecycle/Observation publication/GroundTruth/Fault/Control remain Sandbox-owned.
-Runtime execution/assurance authority does not move.
+Sandbox keeps Environment lifecycle/composition, fault, Sandbox-owned facts, evaluator GroundTruth access and Control.
+5GC Observation ownership follows ADR-0002 fact-owner-direct semantics.
+Runtime execution/observation-governance/assurance authority does not move.
 ca-mcp remains the single Agent-facing MCP surface.
 Open5GS provides semantic reference, not public-struct authority.
-Legacy code is removed only after replacement integration is verified.
+Legacy code/relay is removed only after replacement integration is verified.
