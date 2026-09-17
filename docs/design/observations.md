@@ -1,12 +1,12 @@
 # Simulator Observation Semantics
 
 Status: Proposed  
-Version: v0.3  
+Version: v0.4  
 Date: 2026-09-17
 
 ## 1. 目的
 
-本文定义 `ca-5gc-sim` 的 5GC source facts、Runtime read-only Capability、Runtime Assurance 与 Service Fabric Network Observation 的边界。
+本文定义 `ca-5gc-sim` 的 5GC source facts、Runtime read-only Capability、Runtime Assurance、Service Fabric Network Observation 与离线评测保真的边界。
 
 核心：
 
@@ -17,7 +17,7 @@ ca-runtime owns observation binding/acquisition governance and Predicate verdict
 ca-sandbox does not relay ordinary 5GC facts in the target architecture.
 ```
 
-跨仓完整流程见 `odango-chan/connectionagent/docs/simulation-end-to-end.md`。
+跨仓完整流程见 `odango-chan/connectionagent/docs/simulation-end-to-end.md`；轨迹/离线评测原则见 `odango-chan/connectionagent/docs/trajectory-and-offline-evaluation.md`。
 
 ## 2. 四层必须区分
 
@@ -26,7 +26,7 @@ Layer 1 — 5GC Source Fact
   = simulator world 当前真实业务状态
 
 Layer 2 — Network Observation
-  = Service Fabric 对协议/网络边界的事实投影
+  = Service Fabric 对协议/网络边界的事实
 
 Layer 3 — Runtime NormalizedObservation / Evidence
   = Runtime 从 admitted fact source 获取并归一化
@@ -243,15 +243,7 @@ ca-5gc-sim endpoint
   -> FabricEvent / Network Observation
 ```
 
-例如：
-
-```text
-PFCP request forwarded
-PFCP response dropped
-N11 request observed
-```
-
-这些属于 Service Fabric。
+例如 `PFCP request forwarded`、`PFCP response dropped`、`N11 request observed` 属于 Service Fabric。
 
 而：
 
@@ -307,6 +299,7 @@ Simulator fact/read seam 至少支持：
 source/world identity
 world revision/fence
 subject/query identity
+fact family/type
 fact value
 ```
 
@@ -337,7 +330,51 @@ INVALID_QUERY
 
 普通 Assurance 中 source unavailable/stale/invalid 通常进入 Runtime `UNKNOWN`，而不是 adapter 自己形成 PASS/FAIL。
 
-## 15. Real Open5GS mapping
+## 15. 离线评测 / typed retention
+
+离线评测需要 5GC domain 事实时，必须保存或冻结 `ca-5gc-sim` 的 **owner-native typed source material**，而不是只保留 Benchmark 的归一化值。
+
+每个必要 source fact/read material 至少应可机械确定：
+
+```text
+sourceAuthority = ca-5gc-sim
+recordFamily / recordType
+schema/profile identity + version/digest
+stable factRef / materialRef
+worldRef + world revision/fence
+subject/query identity
+content digest when immutable material is retained
+explicit causal/correlation refs
+availability / retention state
+```
+
+例如 response-loss case，不应只保存：
+
+```text
+pfcpResourceExists = true
+```
+
+还应能够知道这是哪个 world/revision、哪个 subject/session/resource、哪类 source fact、由哪个 schema/profile 表达，以及如何与 Runtime invocation / protocol transaction 关联。
+
+Benchmark 可以派生 `SemanticEvidenceRecord`：
+
+```text
+5GC typed fact
+  -> evaluator semantic value
+```
+
+但必须保持：
+
+```text
+SemanticEvidence
+  -> traceable to original ca-5gc-sim typed fact/material
+```
+
+如果 live simulator world 在 Environment reset 后会消失，evaluation/retention layer 可以冻结 immutable bytes/content-addressed snapshot；但必须保留原 sourceAuthority、type/schema/ref/world revision/digest。复制 material 不转移 5GC fact authority。
+
+Private oracle/GroundTruth material 若进入 evaluator typed evidence closure，仍保持 evaluator-only 权限，不能因此进入 Agent/Runtime ordinary read path。
+
+## 16. Real Open5GS mapping
 
 Real NF 侧：
 
@@ -359,9 +396,9 @@ Network Observation
   -> Service Fabric SIMULATED
 ```
 
-目标是同 semantic expectation，不要求同 source API。
+目标是同 semantic expectation，不要求同 source API；离线材料必须保留实际 source implementation/provenance，不能假装 simulation fact 和 real Open5GS fact 是同一个物理类型。
 
-## 16. GroundTruth
+## 17. GroundTruth
 
 Private evaluator truth 可以包括：
 
@@ -375,7 +412,7 @@ oracle-only world state
 
 Sandbox/Benchmark evaluator 如何发布/访问 GroundTruth 由 evaluation owner 决定。
 
-## 17. Migration consequence
+## 18. Migration consequence
 
 Legacy `ca-sandbox/simulator/observation.go` 中：
 
@@ -390,9 +427,25 @@ Network-message/fault evidence
   -> target ca-service-fabric
 ```
 
-不得把 legacy mixed Observation API 原样搬进新仓。
+不得把 legacy mixed Observation API 原样搬进新仓，也不得为了离线评测再建立一个 generic simulator trajectory/evidence API。
 
-## 18. 不变量
+## 19. 当前 machine gaps
+
+实现前仍需冻结：
+
+```text
+5GC fact/read typed schema/profile
+stable fact/material refs
+world/source revision/fence semantics
+subject/query identity
+immutable retention/materialization shape where needed
+private oracle material identity/access boundary
+correlation to Runtime invocation and Fabric transaction refs
+```
+
+这些 machine contract 未完成前，不能宣称 simulator domain facts 已可无损用于任意离线评测。
+
+## 20. 不变量
 
 ```text
 ca-5gc-sim owns simulated 5GC domain facts.
@@ -404,3 +457,7 @@ Sandbox is not a universal 5GC Observation relay.
 Known absence is not source unavailability.
 PDU session existence does not prove connectivity.
 GroundTruth remains evaluator-only.
+Owner-native 5GC fact type/schema/world revision survives offline retention.
+Derived SemanticEvidence never replaces the original typed 5GC source material.
+No generic simulator trajectory/event projection is introduced for offline evaluation.
+```
