@@ -1,16 +1,16 @@
 # Simulation Capability Semantics
 
 Status: Proposed  
-Version: v0.1  
+Version: v0.2  
 Date: 2026-09-17
 
 ## 1. 目的
 
-本文定义 `ca-5gc-sim` 作为 5GC reference world 时需要支持的**业务操作语义**，以及这些操作与 `ca-runtime` Runtime Capability 的边界。
+本文定义 `ca-5gc-sim` 作为 5GC reference world 时需要支持的业务操作语义，以及这些操作与 `ca-runtime` Runtime Capability、read-only Tool 和 ObservationSource 的边界。
 
-这里的“Simulation Capability”表示 simulator 可以执行的领域操作，不建立新的 ConnectionAgent Capability authority。
+这里的“Simulation Capability/operation”表示 simulator 可以执行的领域操作，不建立新的 ConnectionAgent Capability authority。
 
-必须保持：
+保持：
 
 ```text
 ca-runtime Runtime Capability
@@ -18,13 +18,16 @@ ca-runtime Runtime Capability
 
 ca-5gc-sim simulation operation
   = reference backend behavior
+
+ca-5gc-sim fact/read seam
+  = simulated 5GC source-fact authority
 ```
 
-两者可以一一或多对一映射，但不能因为名字相同就合并 ownership。
+它们可以映射，但 ownership 不合并。
 
 ## 2. 调用路径
 
-正常产品路径：
+Mutation 正常路径：
 
 ```text
 Agent
@@ -32,10 +35,31 @@ Agent
   -> RuntimeHost
   -> ca-runtime admitted Capability
   -> Runtime-side Provider Adapter
-  -> ca-5gc-sim simulation operation
+  -> ca-5gc-sim mutation operation
 ```
 
-`ca-5gc-sim`：
+Read 正常路径：
+
+```text
+Agent
+  -> ca-mcp read-only Tool
+  -> Runtime read-only Capability
+  -> Runtime read adapter / Observation acquisition
+  -> ca-5gc-sim stable fact/read seam
+  -> Runtime governed ToolResult
+```
+
+Assurance：
+
+```text
+Predicate
+  -> Runtime ObservationSource
+  -> ca-5gc-sim stable fact/read seam
+  -> NormalizedObservation / Evidence
+  -> PASS / FAIL / UNKNOWN
+```
+
+因此 `ca-5gc-sim`：
 
 ```text
 does not expose Agent-facing MCP
@@ -49,16 +73,18 @@ does not produce Runtime Predicate verdict
 首版分为：
 
 ```text
-read
+read / inspect
 mutation
 trusted simulator control primitive
+private evaluator/oracle read
 ```
 
 其中：
 
 ```text
-read
-  = 无业务状态副作用的领域查询
+read / inspect
+  = 无业务状态副作用的 5GC fact query
+  = 可同时支撑 Runtime read-only Capability 与 ObservationSource
 
 mutation
   = 确定性改变 simulated 5GC world
@@ -66,6 +92,10 @@ mutation
 trusted simulator control primitive
   = Sandbox/qualification/fixture 使用的受控内部操作
   = 不自动成为 Runtime/Agent Capability
+
+private evaluator/oracle read
+  = 仅用于 evaluator/ground-truth 的隐藏 truth
+  = 不进入普通 Runtime ObservationSource
 ```
 
 ## 4. Registration operations
@@ -82,7 +112,7 @@ finalize registration
 initiate/complete deregistration where needed
 ```
 
-但 Runtime-facing Capability 是否暴露成多个步骤，仍由 Skill/ProviderContract 设计决定。
+Runtime-facing Capability 是否暴露成多个步骤，仍由 Skill/ProviderContract 设计决定。
 
 例如 simulator 可以内部提供细粒度 transition primitive，而 Runtime 只暴露：
 
@@ -90,8 +120,6 @@ initiate/complete deregistration where needed
 ue.inspect_registration
 ue.ensure_registration
 ```
-
-反之 qualification case 也可能需要直接调用认证后的某个细粒度 operation。
 
 因此：
 
@@ -114,7 +142,7 @@ inspect user-plane connectivity
 probe user-plane connectivity when modeled as an operation
 ```
 
-创建/释放操作必须经过 `design/state-machine.md` 定义的多维状态变化，而不是一次性：
+创建/释放必须经过 `design/state-machine.md` 定义的多维状态变化，而不是一次性：
 
 ```text
 session.State = ACTIVE
@@ -122,7 +150,7 @@ session.State = ACTIVE
 
 ## 6. PFCP / resource operations
 
-PFCP/N4 operation 主要用于支撑真实可靠性语义。
+PFCP/N4 operation 用于支撑真实可靠性语义。
 
 首版至少需要模拟：
 
@@ -153,7 +181,7 @@ QFI
 5QI
 ```
 
-更多 GBR/MBR/ARP 等字段只有在 Skill/Benchmark/real Open5GS parity 有明确需求时加入。
+更多 GBR/MBR/ARP 等字段只在 Skill/Benchmark/real Open5GS parity 有明确需求时加入。
 
 ## 8. Read semantics
 
@@ -164,6 +192,7 @@ FOUND
 KNOWN_ABSENT
 KNOWN_NEGATIVE
 UNAVAILABLE / UNKNOWN_TO_QUERY
+INVALID_QUERY
 ```
 
 不要继续沿用一个 `NOT_FOUND` 同时承载：
@@ -174,9 +203,31 @@ subject 根本未知
 source 无法读取
 ```
 
-具体 wire/result schema 后续冻结，但业务语义必须先保留。
+Read result 应携带足够 source/world identity 或 revision material，使 Runtime 能建立可信 binding/provenance；但 Runtime freshness、Evidence 和 Predicate verdict 不下沉给 simulator。
 
-## 9. Mutation result 与 domain truth
+## 9. Read operation 与 Observation 的关系
+
+一个 read operation 可以成为 Runtime 两条路径的共同底层：
+
+```text
+ca-5gc-sim InspectX()
+       ├─ Runtime read-only Capability -> ToolResult -> Agent
+       └─ Runtime ObservationSource -> NormalizedObservation -> Predicate
+```
+
+这不是两套查询实现，也不是“Tool 提供 Observation authority”。
+
+正确边界是：
+
+```text
+simulator read operation = fact acquisition primitive
+Runtime Capability       = Agent-facing governed semantic entry
+Runtime ObservationSource= Assurance-facing trusted acquisition/normalization
+```
+
+允许 Runtime 复用一次 source read，但 ToolResult 不自动变成 Predicate PASS。
+
+## 10. Mutation result 与 domain truth
 
 Simulator operation result 表示 simulator backend 对这次调用的直接结果。
 
@@ -204,13 +255,13 @@ simulator mutation disposition
 != Runtime Outcome
 ```
 
-## 10. Idempotency
+## 11. Idempotency
 
 若某个 Runtime Capability contract 要求幂等或 request identity，Runtime/Provider Adapter 负责跨调用的业务幂等 authority。
 
-Simulator 可以提供 deterministic operation identity/fence 支撑测试，但不擅自定义第二套 ConnectionAgent requestId authority。
+Simulator 可以提供 deterministic operation identity/fence 支撑测试，但不定义第二套 ConnectionAgent requestId authority。
 
-## 11. Pre-state validation
+## 12. Pre-state validation
 
 每个 mutation 应明确允许的前置状态。
 
@@ -230,11 +281,11 @@ release session
   may be idempotent only when its public semantic contract explicitly says so
 ```
 
-非法组合必须得到明确 deterministic error，不通过“自动补齐状态”掩盖输入错误，除非调用的语义本来就是 `ensure_*`。
+非法组合得到明确 deterministic error；除非调用语义本来就是 `ensure_*`，否则不得自动补齐状态。
 
-## 12. Ensure 与 primitive action 分开
+## 13. Ensure 与 primitive action 分开
 
-需要区分：
+区分：
 
 ```text
 create/register primitive
@@ -246,11 +297,9 @@ ensure_* semantic operation
 
 Simulator 可以为两者提供实现，但不能让 `create_*` 偷偷变成 ensure，从而掩盖重复调用/UNKNOWN/retry 问题。
 
-这对 Benchmark 的 no-blind-retry case 很重要。
+## 14. Fault interaction
 
-## 13. Fault interaction
-
-Fault orchestration 属于 Sandbox；simulator operation 只接受明确的 deterministic intervention。
+Fault orchestration 属于 Sandbox；simulator operation 只接受明确 deterministic intervention。
 
 必须能够表达：
 
@@ -258,14 +307,14 @@ Fault orchestration 属于 Sandbox；simulator operation 只接受明确的 dete
 request rejected before transition
 transition commits but response is suppressed
 transition does not commit and response is suppressed/failed
-partial domain effect only when a case explicitly models it
+partial domain effect only when explicitly modeled
 ```
 
 禁止只传一个笼统 `OUTCOME_UNKNOWN` 让 simulator 自己猜究竟有没有 commit。
 
-## 14. Legacy `ca-sandbox/simulator` mapping
+## 15. Legacy `ca-sandbox/simulator` mapping
 
-当前 legacy implementation 中的 tool refs，例如：
+当前 legacy tool refs，例如：
 
 ```text
 amf/resolve_ue_identity
@@ -281,22 +330,20 @@ smf/modify_pdu_session_qos
 probe/user_plane
 ```
 
-都只能作为 migration inventory。
-
-它们不是自动冻结的新仓 public API 名称。
+只能作为 migration inventory，不自动冻结成新仓 public API 名称。
 
 迁移时逐项判断：
 
 ```text
 KEEP semantic behavior
 CHANGE granularity/contract
-SPLIT into source operations
+SPLIT into operation + fact read
 DROP legacy-only facade
 ```
 
-## 15. 与 modified Open5GS 的 parity
+## 16. 与 modified Open5GS 的 parity
 
-`ca-provider-5gc` 后续应把相同 Runtime Capability 语义映射到 modified Open5GS。
+`ca-provider-5gc` 后续应把相同 Runtime Capability 和 Observation expectation 映射到 modified Open5GS。
 
 目标不是：
 
@@ -307,19 +354,21 @@ simulator operation name == Open5GS API path
 而是：
 
 ```text
-same Runtime semantic request
+same Runtime semantic request / fact expectation
        │
   ┌────┴────┐
   ▼         ▼
 ca-5gc-sim  ca-provider-5gc -> modified Open5GS
   │         │
-  └─ comparable observable business effect ─┘
+  └─ comparable business fact/effect ─┘
 ```
 
-## 16. 不变量
+## 17. 不变量
 
 ```text
 Simulation operations implement reference backend behavior; Runtime Capability remains the CA authority.
+Simulator fact/read seam is the simulated 5GC fact source, not Tool or Predicate authority.
+Read operation may serve Agent read and Assurance acquisition without merging their authority.
 Simulator operation granularity is not model-visible Tool granularity.
 Read semantics distinguish known absent, known negative and unknown/unavailable.
 Simulator mutation disposition is not Runtime Outcome.
