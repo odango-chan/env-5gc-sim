@@ -1,7 +1,7 @@
 # ca-5gc-sim 当前工作状态
 
 Status: Accepted  
-Version: v0.3  
+Version: v0.4  
 Date: 2026-09-17
 
 `WORK.md` 是本仓当前真实进度、readiness、blocker 和下一步的唯一人类可读来源。
@@ -20,7 +20,7 @@ Implementation                     NOT STARTED
 
 第一轮设计正文已形成；本轮进一步修正了 5GC Observation ownership：**5GC domain facts 在目标架构中由真正 fact owner 直接提供给 Runtime，Sandbox 不再作为统一 5GC Observation relay。**
 
-除治理规则与抽仓 ADR 外，领域设计仍为 `Proposed`，尚未进入代码迁移。
+除治理规则与 Accepted ADR 外，领域设计仍为 `Proposed`，尚未进入代码迁移。
 
 ## 2. M0 — Documentation Governance
 
@@ -39,12 +39,13 @@ cross-repo authority is referenced, not duplicated
 Open5GS internal structs are not automatically ca-5gc-sim contracts
 ```
 
-## 3. Accepted architectural decision
+## 3. Accepted architectural decisions
 
 已接受：
 
 ```text
 docs/decisions/ADR-0001-extract-5gc-reference-simulator.md
+docs/decisions/ADR-0002-fact-owner-direct-observation.md
 ```
 
 冻结方向：
@@ -52,7 +53,7 @@ docs/decisions/ADR-0001-extract-5gc-reference-simulator.md
 ```text
 ca-5gc-sim
   = independent deterministic 5GC reference simulator
-  = simulated 5GC source-state/reference-behavior owner
+  = simulated 5GC source-state/reference-behavior/fact owner
 
 ca-sandbox
   = Environment lifecycle / fault orchestration /
@@ -60,10 +61,19 @@ ca-sandbox
 
 ca-runtime
   = execution / ProviderBinding / Observation acquisition governance /
-    Assurance / Outcome / Reconcile / Tool eligibility authority
+    Evidence / Assurance / Outcome / Reconcile / Tool eligibility authority
 
 ca-mcp
   = single Agent-facing ConnectionAgent MCP surface
+```
+
+同时冻结：
+
+```text
+Environment Observation != Sandbox ownership label
+Runtime read-only Capability and Assurance may share the same 5GC fact source
+ToolResult != Predicate verdict
+Sandbox 5GC Observation relay = migration-only target for removal
 ```
 
 Sandbox MCP 继续是退役目标；新仓不会重建 Agent-facing MCP。
@@ -78,7 +88,7 @@ docs/architecture/ca-5gc-sim-architecture.md
 
 状态：`Proposed`
 
-当前第一版边界：
+当前边界：
 
 ```text
 5GC source state/reference behavior/facts -> ca-5gc-sim
@@ -88,7 +98,7 @@ real 5GC integration/fact adapter -> ca-provider-5gc
 network/protocol observation -> ca-service-fabric
 ```
 
-本轮关键变化：
+关键变化：
 
 ```text
 OLD target:
@@ -208,7 +218,7 @@ docs/design/observations.md
 
 状态：`Proposed`
 
-当前已明确：
+已明确：
 
 ```text
 simulation operation
@@ -299,14 +309,14 @@ docs/migration/sandbox-simulator-extraction.md
 ```text
 registration.go   -> 5GC semantics migrate/rewrite
 simulation.go     -> mixed, split by ownership
-observation.go    -> 5GC source reads migrate; 5GC Sandbox relay is removed after cutover
+observation.go    -> 5GC source reads migrate; 5GC Sandbox relay removed after cutover
 groundtruth.go    -> evaluator access stays Sandbox, adapt to private simulator truth seam
 environment.go    -> stays Sandbox
 types.go          -> split by authority
 mcp/              -> DO NOT MIGRATE; retired target
 ```
 
-目标迁移顺序新增一项：
+目标迁移顺序：
 
 ```text
 Runtime Provider/read/ObservationSource switch
@@ -351,6 +361,7 @@ G. first implementation scope
 ```text
 Documentation governance         PASS
 Extraction decision              ACCEPTED
+Fact-owner Observation decision  ACCEPTED
 Repository boundary design       PROPOSED / NOT FROZEN
 5GC domain/state design          PROPOSED / NOT FROZEN
 Open5GS alignment                PROPOSED / SOURCE-REVIEWED
