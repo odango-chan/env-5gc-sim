@@ -41,6 +41,9 @@ Implementation plan                   ACCEPTED / S0-S7
 S0 contract gate design               ACCEPTED / impl not started
 S2 owner-local core design            ACCEPTED / starts after S0 PASS
 Process/bindings design                ACCEPTED / owner-process impl open
+S3-S5 integration design               ACCEPTED / owner contracts gated
+S6 reliability E2E design              ACCEPTED / execution gated
+S7 legacy removal design               ACCEPTED / destructive phase gated
 Acceptance matrix                     ACCEPTED / 62 cases / NOT RUN
 Machine-contract dependency ledger    ACCEPTED / live blocker view
 Implementation                        NOT STARTED
@@ -50,7 +53,7 @@ Implementation                        NOT STARTED
 
 C2/C6 canonical machine schema 入口：[`schemas/README.md`](schemas/README.md)。
 
-零背景实施入口：[`docs/migration/implementation-plan.md`](docs/migration/implementation-plan.md)；S0 详细设计：[`docs/design/contract-gate.md`](docs/design/contract-gate.md)；S2 详细设计：[`docs/design/owner-local-core.md`](docs/design/owner-local-core.md)；进程与绑定：[`docs/design/process-and-bindings.md`](docs/design/process-and-bindings.md)；行为验收入口：[`docs/migration/phase-acceptance.md`](docs/migration/phase-acceptance.md)；跨仓阻塞以 [`docs/migration/machine-contract-ledger.md`](docs/migration/machine-contract-ledger.md) 为准。
+零背景实施入口：[`docs/migration/implementation-plan.md`](docs/migration/implementation-plan.md)；S0 详细设计：[`docs/design/contract-gate.md`](docs/design/contract-gate.md)；S2 详细设计：[`docs/design/owner-local-core.md`](docs/design/owner-local-core.md)；进程与绑定：[`docs/design/process-and-bindings.md`](docs/design/process-and-bindings.md)；S3～S5：[`docs/design/cross-repo-integration.md`](docs/design/cross-repo-integration.md)；S6：[`docs/design/reliability-e2e.md`](docs/design/reliability-e2e.md)；S7：[`docs/design/legacy-removal.md`](docs/design/legacy-removal.md)；行为验收入口：[`docs/migration/phase-acceptance.md`](docs/migration/phase-acceptance.md)；跨仓阻塞以 [`docs/migration/machine-contract-ledger.md`](docs/migration/machine-contract-ledger.md) 为准。
 
 ## 最短心智模型
 
