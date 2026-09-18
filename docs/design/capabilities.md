@@ -28,6 +28,8 @@ ca-service-fabric
   = Network Observation / protocol-boundary fault authority
 ```
 
+S2 OperationService/SMF/UPF/PFCP 的 owner-local 实现拓扑与 commit/wait 规则见 `owner-local-core.md`；本文仍是 C6 semantic authority。
+
 ## 2. Agent/Runtime 调用路径
 
 ### Read
