@@ -486,3 +486,4 @@ Known absent, known negative and unknown are distinct.
 One domain fact has one authoritative mutable location.
 Simulator domain truth remains deterministic even when caller outcome is unknown.
 Open5GS semantic layering is referenced; Open5GS internal struct layout is not copied as public contract.
+```
