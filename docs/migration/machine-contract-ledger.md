@@ -1,7 +1,7 @@
 # ca-5gc-sim Machine Contract Dependency Ledger
 
 Status: Accepted  
-Version: v0.1  
+Version: v0.2  
 Date: 2026-09-18
 
 ## 1. 目的
@@ -42,14 +42,17 @@ Human contract frozen 不自动等于 READY。
 
 ```text
 docs/design/process-and-bindings.md
+schemas/v1alpha1/fivegc-sim-process-*.schema.yaml
+schemas/v1alpha1/fivegc-sim-world-reset-*.schema.yaml
+schemas/v1alpha1/fivegc-sim.openapi.yaml
 ```
 
 因此可以在 owner contract READY 前先实现：
 
 ```text
 one-process-one-world shell
-strict process config
-C2/C6 HTTP owner API
+strict process config backed by canonical schema
+C2/C6 HTTP owner API backed by OpenAPI + canonical payload schemas
 identity/health/readiness
 host-only reset
 C1SchedulerAdapter seam
