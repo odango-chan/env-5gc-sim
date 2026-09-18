@@ -1,7 +1,7 @@
 # ca-5gc-sim 文档规范与唯一正文
 
 Status: Accepted  
-Version: v0.5  
+Version: v0.6  
 Date: 2026-09-18
 
 ## 1. 目的
@@ -45,6 +45,9 @@ docs/decisions/
 
 docs/migration/
   = 从 legacy 到 target 的迁移路径、兼容、实施与删除 Gate
+
+schemas/
+  = 本仓 owning 的 canonical machine schema / contract fixtures；machine shape authority
 
 docs/work/<workstream>/
   = 仅在跨多个 PR/Agent 且确需长期协作时使用的过程工作；结束后提炼并删除
@@ -337,8 +340,8 @@ protocol-event mapping where relevant
 | 5GC domain model | `docs/architecture/domain-model.md` | Proposed |
 | Open5GS alignment | `docs/design/open5gs-alignment.md` | Proposed / source-reviewed |
 | state machine | `docs/design/state-machine.md` | Proposed; first N4/PFCP slice frozen |
-| C6 operation semantics | `docs/design/capabilities.md` | Accepted / design frozen; schema open |
-| C2 domain fact/read semantics | `docs/design/observations.md` | Accepted / design frozen; schema open |
+| C6 operation semantics | `docs/design/capabilities.md` | Accepted / canonical schema present; implementation open |
+| C2 domain fact/read semantics | `docs/design/observations.md` | Accepted / canonical schema present; implementation open |
 | simulated protocol / Service Fabric | `docs/design/network-observation-and-service-fabric.md` | Accepted / semantic baseline |
 | Sandbox extraction migration | `docs/migration/sandbox-simulator-extraction.md` | Proposed |
 
@@ -363,6 +366,7 @@ Service Fabric machine authority is referenced, not copied.
 Open5GS internal structs are not simulator public contracts.
 ca-5gc-sim owns domain facts, not Network Observation.
 Git history replaces version-copy documents.
+Machine schema field/wire shape outranks prose examples after schema creation.
 ```
 
 ## GroundTruth terminology freeze
