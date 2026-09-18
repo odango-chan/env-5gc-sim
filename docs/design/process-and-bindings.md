@@ -183,19 +183,20 @@ interactive shell
 
 Process config 是本仓 deployment input，不是 Sandbox/Fabric/Runtime machine contract。
 
-建议 machine family：
+Canonical machine contract：
 
 ```text
-FiveGCSimProcessConfig.v1
+schemas/v1alpha1/fivegc-sim-process-config.schema.yaml
+kind = FiveGCSimProcessConfig
+contractVersion = v1
 ```
 
-最低语义：
+当前 shape 摘要：
 
 ```text
 process
   listen
   stateDir?                  # 仅 process-local metadata，如确有需要
-  bootstrapTimeout?
 
 world
   worldRef
@@ -214,7 +215,8 @@ bindings.fabric
   connectionRef
 
 contracts
-  expected schema/profile digests
+  apiProfile
+  schemaLockDigest
 ```
 
 其中：
@@ -228,6 +230,8 @@ adapter
   = locally registered implementation id
   = not owner protocol identity
 ```
+
+`seedParameters` 是显式 `seedProfile` 扩展对象；generic process schema不定义内部 key，具体参数由 seed profile validator fail closed 校验。它不是允许未知顶层配置字段的后门。
 
 C1/C3 owner machine contract READY 后，adapter消费 owner typed contract；本 config 不复制它们的字段。
 
@@ -321,8 +325,11 @@ supported C2/C6 contract identities
 ```text
 HTTP
 JSON body
-canonical C2/C6 schemas as payload authority
+canonical C2/C6/process schemas as payload authority
+route/status/body binding = schemas/v1alpha1/fivegc-sim.openapi.yaml
 ```
+
+OpenAPI 3.1 只绑定 route/status/body；各 JSON Schema 仍是 payload machine authority。
 
 HTTP/1.1 或 HTTP/2 都可承载；HTTP版本不是 semantic contract。
 
@@ -343,7 +350,7 @@ HTTP/1.1 或 HTTP/2 都可承载；HTTP版本不是 semantic contract。
 GET /identity
 ```
 
-返回 process-safe identity，不返回 hidden domain state。
+返回 `FiveGCSimProcessIdentity.v1`（`fivegc-sim-process-identity.schema.yaml`），包括 process identity、current world fence 与 exact supported-contract advertisement；不返回 hidden domain state。
 
 ### 11.2 Health / readiness
 
@@ -358,7 +365,7 @@ GET /healthz
 503 -> alive but not ready / binding blocked / draining
 ```
 
-不要返回“HTTP 200 + ready=false”。
+Body 为 `FiveGCSimProcessHealth.v1`（`fivegc-sim-process-health.schema.yaml`）。不要返回“HTTP 200 + ready=false”。
 
 ### 11.3 WorldHandle
 
@@ -431,6 +438,13 @@ POST /internal/v1/world/reset
 ```
 
 这是 deployment/control surface，不是 Runtime Capability，不进入 Agent Toolset。
+
+request/response machine contract：
+
+```text
+FiveGCSimWorldResetRequest.v1
+FiveGCSimWorldResetResult.v1
+```
 
 它只调用本仓 WorldStore.Reset 和 binding refresh。
 
@@ -524,6 +538,8 @@ RESET_BUSY
 BINDING_UNAVAILABLE
 CONFIGURATION_INVALID
 ```
+
+`FiveGCSimProcessError.v1` 是 canonical process/control error body，当前 codes 包括 `MALFORMED_REQUEST / CONFIGURATION_INVALID / LISTEN_IN_USE / SERVICE_NOT_READY / SERVICE_DRAINING / BINDING_UNAVAILABLE / RESET_BUSY / WORLD_REF_MISMATCH / WORLD_GENERATION_MISMATCH / INTERNAL_ERROR`。
 
 process错误不能伪装成 SourceFact `UNAVAILABLE` 或 C6 `WAIT_EXPIRED`。
 
@@ -1269,7 +1285,8 @@ generation match
 
 ```text
 cmd/ca-5gc-sim exists
-strict process config exists
+strict process config exists and validates `FiveGCSimProcessConfig.v1`
+OpenAPI/JSON Schema contract tests pass
 check-config works
 one-process-one-world enforced
 identity/health/world/C2/C6/reset HTTP surfaces implemented
@@ -1303,13 +1320,14 @@ owner-process ready
 ```text
 S2 owner-local executable design      READY
 process/binding human design          READY
-C2/C6 owner HTTP transport design     READY
+C2/C6/process HTTP machine contract   CANONICAL SCHEMA + OPENAPI PRESENT
 
 C1 scheduler machine binding          BLOCKED
 C3 endpoint registration/delivery     BLOCKED
 C4 Network Observation                BLOCKED
 C7 Runtime concrete binding           PARTIAL / OPEN
 
+process machine artifacts             PRESENT / IMPLEMENTATION OPEN
 process implementation                NOT STARTED
 cross-repo integration                NOT READY
 ```
