@@ -1,7 +1,7 @@
 # ca-5gc-sim 文档入口
 
 Status: Accepted  
-Version: v1.2  
+Version: v1.3  
 Date: 2026-09-18
 
 本目录是 `ca-5gc-sim` 的唯一开发文档入口。当前仍处于文档设计阶段，尚未开始代码迁移。
@@ -13,25 +13,28 @@ Date: 2026-09-18
 3. [`decisions/ADR-0001-extract-5gc-reference-simulator.md`](decisions/ADR-0001-extract-5gc-reference-simulator.md) — 抽离 simulator；
 4. [`decisions/ADR-0002-fact-owner-direct-observation.md`](decisions/ADR-0002-fact-owner-direct-observation.md) — 5GC fact-owner direct；
 5. [`decisions/ADR-0003-network-observation-via-service-fabric.md`](decisions/ADR-0003-network-observation-via-service-fabric.md) — simulation Network Observation 统一经 Service Fabric；
-6. [`architecture/ca-5gc-sim-architecture.md`](architecture/ca-5gc-sim-architecture.md) — 已接受的仓库边界；
-7. [`architecture/domain-model.md`](architecture/domain-model.md) — 5GC domain model；
-8. [`design/open5gs-alignment.md`](design/open5gs-alignment.md) — Open5GS semantic baseline；
-9. [`design/state-machine.md`](design/state-machine.md) — 状态机；
-10. [`design/observations.md`](design/observations.md) — C2 world / typed fact-read / Source Fact contract；
-11. [`design/capabilities.md`](design/capabilities.md) — C6 operation / backend knowledge contract；
-12. [`design/network-observation-and-service-fabric.md`](design/network-observation-and-service-fabric.md) — simulated protocol 与 Fabric 边界；
-13. [`design/contract-gate.md`](design/contract-gate.md) — S0 schema/fixture/canonicalization/digest/invariant Gate 详细设计；
-14. [`design/owner-local-core.md`](design/owner-local-core.md) — S2 World/C2/C6/SMF/UPF/PFCP owner-local core 施工图；
-15. [`design/process-and-bindings.md`](design/process-and-bindings.md) — 进程生命周期、配置、C2/C6 HTTP 与跨仓 consumer binding；
-16. [`design/cross-repo-integration.md`](design/cross-repo-integration.md) — S3～S5 scheduler/Fabric/Environment/Runtime 集成施工图；
-17. [`design/reliability-e2e.md`](design/reliability-e2e.md) — S6 response-loss/UNKNOWN/reconcile/recovery/replay 施工图；
-18. [`design/legacy-removal.md`](design/legacy-removal.md) — S7 consumer switch、fallback kill、hidden-consumer 与删除 Gate；
-19. [`migration/implementation-plan.md`](migration/implementation-plan.md) — zero-context 实施顺序、包边界与 Definition of Done；
-20. [`migration/machine-contract-ledger.md`](migration/machine-contract-ledger.md) — C1～C8 依赖状态与 BLOCKED 边界；
-21. [`migration/phase-acceptance.md`](migration/phase-acceptance.md) — S0～S7 唯一行为验收编号；
-22. [`migration/acceptance-evidence.md`](migration/acceptance-evidence.md) — PASS/FAIL/BLOCKED 证据落盘规范；
-23. [`migration/sandbox-simulator-extraction.md`](migration/sandbox-simulator-extraction.md) — legacy 抽取迁移；
-24. 根目录 [`AGENTS.md`](../AGENTS.md) — 修改规则。
+6. [`decisions/ADR-0004-one-process-one-world.md`](decisions/ADR-0004-one-process-one-world.md) — 首片 one-process-one-world / generation reset；
+7. [`decisions/ADR-0005-http-json-owner-api.md`](decisions/ADR-0005-http-json-owner-api.md) — C2/C6 owner API 使用 HTTP/JSON，不恢复 Agent-facing MCP；
+8. [`architecture/ca-5gc-sim-architecture.md`](architecture/ca-5gc-sim-architecture.md) — 已接受的仓库边界；
+9. [`architecture/domain-model.md`](architecture/domain-model.md) — 5GC domain model；
+10. [`design/open5gs-alignment.md`](design/open5gs-alignment.md) — Open5GS semantic baseline；
+11. [`design/state-machine.md`](design/state-machine.md) — 状态机；
+12. [`design/observations.md`](design/observations.md) — C2 world / typed fact-read / Source Fact contract；
+13. [`design/capabilities.md`](design/capabilities.md) — C6 operation / backend knowledge contract；
+14. [`design/network-observation-and-service-fabric.md`](design/network-observation-and-service-fabric.md) — simulated protocol 与 Fabric 边界；
+15. [`design/versioning-and-compatibility.md`](design/versioning-and-compatibility.md) — apiVersion/contractVersion/schemaDigest/HTTP route 兼容规则；
+16. [`design/contract-gate.md`](design/contract-gate.md) — S0 schema/fixture/canonicalization/digest/invariant Gate 详细设计；
+17. [`design/owner-local-core.md`](design/owner-local-core.md) — S2 World/C2/C6/SMF/UPF/PFCP owner-local core 施工图；
+18. [`design/process-and-bindings.md`](design/process-and-bindings.md) — 进程生命周期、配置、C2/C6 HTTP 与跨仓 consumer binding；
+19. [`design/cross-repo-integration.md`](design/cross-repo-integration.md) — S3～S5 scheduler/Fabric/Environment/Runtime 集成施工图；
+20. [`design/reliability-e2e.md`](design/reliability-e2e.md) — S6 response-loss/UNKNOWN/reconcile/recovery/replay 施工图；
+21. [`design/legacy-removal.md`](design/legacy-removal.md) — S7 consumer switch、fallback kill、hidden-consumer 与删除 Gate；
+22. [`migration/implementation-plan.md`](migration/implementation-plan.md) — zero-context 实施顺序、包边界与 Definition of Done；
+23. [`migration/machine-contract-ledger.md`](migration/machine-contract-ledger.md) — C1～C8 依赖状态与 BLOCKED 边界；
+24. [`migration/phase-acceptance.md`](migration/phase-acceptance.md) — S0～S7 唯一行为验收编号；
+25. [`migration/acceptance-evidence.md`](migration/acceptance-evidence.md) — PASS/FAIL/BLOCKED 证据落盘规范；
+26. [`migration/sandbox-simulator-extraction.md`](migration/sandbox-simulator-extraction.md) — legacy 抽取迁移；
+27. 根目录 [`AGENTS.md`](../AGENTS.md) — 修改规则。
 
 跨仓完整端到端 simulation 流程以 `odango-chan/connectionagent/docs/simulation-end-to-end.md` 为 authority。
 
@@ -53,6 +56,7 @@ docs/
 │   ├── capabilities.md
 │   ├── observations.md
 │   ├── network-observation-and-service-fabric.md
+│   ├── versioning-and-compatibility.md
 │   ├── contract-gate.md
 │   ├── owner-local-core.md
 │   ├── process-and-bindings.md
@@ -62,7 +66,9 @@ docs/
 ├── decisions/
 │   ├── ADR-0001-extract-5gc-reference-simulator.md
 │   ├── ADR-0002-fact-owner-direct-observation.md
-│   └── ADR-0003-network-observation-via-service-fabric.md
+│   ├── ADR-0003-network-observation-via-service-fabric.md
+│   ├── ADR-0004-one-process-one-world.md
+│   └── ADR-0005-http-json-owner-api.md
 └── migration/
     ├── implementation-plan.md
     ├── machine-contract-ledger.md
@@ -80,6 +86,8 @@ docs/
 | 抽离 simulator | [`decisions/ADR-0001-extract-5gc-reference-simulator.md`](decisions/ADR-0001-extract-5gc-reference-simulator.md) | Accepted |
 | 5GC fact-owner direct | [`decisions/ADR-0002-fact-owner-direct-observation.md`](decisions/ADR-0002-fact-owner-direct-observation.md) | Accepted |
 | Simulation Network Observation 统一经 Fabric | [`decisions/ADR-0003-network-observation-via-service-fabric.md`](decisions/ADR-0003-network-observation-via-service-fabric.md) | Accepted |
+| One process / one world | [`decisions/ADR-0004-one-process-one-world.md`](decisions/ADR-0004-one-process-one-world.md) | Accepted |
+| HTTP/JSON owner API / no Agent-facing MCP | [`decisions/ADR-0005-http-json-owner-api.md`](decisions/ADR-0005-http-json-owner-api.md) | Accepted |
 | 仓库定位/ownership | [`architecture/ca-5gc-sim-architecture.md`](architecture/ca-5gc-sim-architecture.md) | Accepted |
 | 5GC domain model | [`architecture/domain-model.md`](architecture/domain-model.md) | Proposed |
 | Open5GS 对齐 | [`design/open5gs-alignment.md`](design/open5gs-alignment.md) | Proposed / source-reviewed |
@@ -87,9 +95,10 @@ docs/
 | C6 Operation semantics | [`design/capabilities.md`](design/capabilities.md) | Accepted / canonical schema present; implementation open |
 | C2 5GC fact/read semantics | [`design/observations.md`](design/observations.md) | Accepted / canonical schema present; implementation open |
 | Simulated protocol / Service Fabric | [`design/network-observation-and-service-fabric.md`](design/network-observation-and-service-fabric.md) | Accepted / semantic baseline |
+| Versioning / Compatibility | [`design/versioning-and-compatibility.md`](design/versioning-and-compatibility.md) | Accepted |
 | S0 Contract Gate | [`design/contract-gate.md`](design/contract-gate.md) | Accepted / implementation not started |
 | S2 Owner-local Core | [`design/owner-local-core.md`](design/owner-local-core.md) | Accepted / starts after S0 PASS |
-| Process / Bindings | [`design/process-and-bindings.md`](design/process-and-bindings.md) | Accepted / owner-process implementation open; cross-repo adapters gated |
+| Process / Bindings | [`design/process-and-bindings.md`](design/process-and-bindings.md) | Accepted / canonical process schemas + OpenAPI present; implementation open; cross-repo adapters gated |
 | S3～S5 Cross-repo Integration | [`design/cross-repo-integration.md`](design/cross-repo-integration.md) | Accepted design / authoritative wire integration gated |
 | S6 Reliability E2E | [`design/reliability-e2e.md`](design/reliability-e2e.md) | Accepted design / execution blocked by owner chain |
 | S7 Legacy Removal | [`design/legacy-removal.md`](design/legacy-removal.md) | Accepted design / destructive removal blocked until S4～S6 PASS |
@@ -101,7 +110,7 @@ docs/
 
 一个主题只维护一份正文。
 
-Machine schema 导航见根目录 `schemas/README.md`。字段/wire shape 以 schema 为 machine authority；语义解释仍回到对应 Accepted design。
+Machine schema 导航见根目录 `schemas/README.md`。C2/C6/process JSON Schema 与 owner HTTP OpenAPI 已落盘；字段/wire shape 以 schema 为 machine authority，route/status/body binding 以 OpenAPI 为 authority；语义解释仍回到对应 Accepted design。
 
 ## 4. 当前最短心智模型
 
