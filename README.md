@@ -38,6 +38,8 @@ C6 operation                         ACCEPTED / canonical schema present / impl 
 Simulated Network/Fabric design       ACCEPTED / semantic baseline
 Sandbox simulator migration design    PROPOSED
 Implementation plan                   ACCEPTED / S0-S7
+S0 contract gate design               ACCEPTED / impl not started
+S2 owner-local core design            ACCEPTED / starts after S0 PASS
 Acceptance matrix                     ACCEPTED / 62 cases / NOT RUN
 Machine-contract dependency ledger    ACCEPTED / live blocker view
 Implementation                        NOT STARTED
