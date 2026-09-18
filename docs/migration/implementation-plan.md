@@ -67,7 +67,7 @@ C8 immutable typed-evidence closure/materialization
 
 ## 4. Go module 与目录
 
-首次进入代码实施时初始化 Go module，并在同一变更中按中央规范登记仓库。
+S0 Contract Gate 是首次可执行代码阶段，因此在 S0 初始化 Go module，并在同一变更中按中央规范登记仓库。S0 只引入 contract tooling，不创建假 simulator service；S2 才开始 World/C2/C6 production implementation。
 
 目标目录：
 
@@ -116,8 +116,11 @@ internal/fixture/
   seed.go
   endpoint_behavior.go
 
-internal/contracttest/
+internal/contractcodec/
+  canonical.go
   schema.go
+  digest.go
+internal/contracttest/
   fixtures.go
 ```
 
@@ -270,7 +273,7 @@ old generation fenced
 
 |顺序|交付|关键产物|对应验收|
 |---|---|---|---|
-|0|Contract gate|schema validator、fixture loader、cross-record assertions|S0-01～S0-05|
+|0|Contract gate|初始化 go.mod；schema validator、fixture loader、schema.lock、canonical/digest、cross-record assertions|S0-01～S0-05|
 |1|Legacy characterization|KEEP/CHANGE/MOVE/DROP inventory|S1-01～S1-05|
 |2|World core|generation/revision/atomic commit/reset|S2-01～S2-04|
 |3|C2 fact/read|typed read、SourceFact、negative semantics|S2-05～S2-09|
@@ -287,7 +290,9 @@ old generation fenced
 
 ## 8. S0 — Contract gate
 
-开工前先补齐当前缺失的正向 fixtures：
+详细实现设计以 [`../design/contract-gate.md`](../design/contract-gate.md) 为唯一正文。本节只保留阶段摘要。
+
+S0 首先初始化最小 Go module 与中央 layout profile，然后补齐当前缺失的正向 fixtures：
 
 ```text
 C2 registration FOUND + SourceFactMaterial
@@ -304,13 +309,15 @@ C6 expected revision mismatch
 
 随后建立：
 
-- Draft 2020-12 schema validation；
-- fixture positive/negative validation；
-- cross-record invariant test；
-- canonical digest helper；
-- unknown enum/profile fail-closed tests。
+- strict YAML/JSON parse；
+- Draft 2020-12 schema validation 与 offline local `$ref` closure；
+- derived `schema.lock.json`；
+- fixture manifest + positive/negative validation；
+- C2/C6 cross-record invariant tests；
+- canonical JSON / schema profile digest / SourceFact content digest helper；
+- unknown enum/version/profile/field fail-closed tests。
 
-S0 通过前不写业务实现。
+S0 通过前不写 World/FactReader/OperationService/endpoint 等 simulator 业务实现。
 
 ## 9. S1 — Legacy characterization
 
