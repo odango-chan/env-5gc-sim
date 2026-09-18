@@ -212,3 +212,14 @@ restricted evaluator view = evaluator-only Source Fact
 ```
 
 跨仓定义以 `odango-chan/connectionagent/docs/benchmark-groundtruth-and-oracle.md` 为准。
+
+
+## First implementation slice
+
+首个冻结的跨仓实现基线位于：
+
+~~~text
+odango-chan/connectionagent/docs/simulation-n4-pfcp-vertical-slice.md
+~~~
+
+本仓按该基线实现 world/domain state、SMF/UPF endpoint behavior 与 fact/read seam；Network Observation、SimulatedProtocolEnvelope acquisition、boundary fault enforcement 不在本仓重新定义。
