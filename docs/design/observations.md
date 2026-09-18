@@ -78,6 +78,59 @@ evaluator-only Source Fact not leaked through ordinary reads
 
 Transport 可以是 typed API / HTTP / gRPC 等，语义不随 transport 改变。
 
+### 3.1 C2 world / fact-read 最小合同
+
+首个 N4/PFCP slice 冻结以下 human semantics：
+
+~~~text
+worldRef
+worldGeneration
+worldRevision
+factRef / materialRef
+recordFamily / recordType
+schema/profile identity
+subject/query identity
+resolution
+value
+correlationRefs
+~~~
+
+定义：
+
+~~~text
+worldRef
+  = one materialized simulated 5GC world incarnation
+
+worldGeneration
+  = reset/recreate fence
+  = Runtime/evaluator must reject stale material from another generation
+
+worldRevision
+  = monotonic ca-5gc-sim domain-state revision inside one generation
+  = advances after committed mutable domain-state change
+  != Fabric sequence
+  != scheduler sequence
+  != global trajectory order
+
+factRef
+  = reference to one concrete fact/read material
+  = must be resolvable back to its world/generation/revision/type
+~~~
+
+Read resolution 至少：
+
+~~~text
+FOUND
+KNOWN_ABSENT
+KNOWN_NEGATIVE
+UNAVAILABLE
+INVALID_QUERY
+~~~
+
+KNOWN_ABSENT 是“权威查询成功且目标不存在”，不是 404-style unknown。
+
+对于同一次 read/material，Agent read-only Capability 与 Runtime Assurance 可以复用同一 source material，但必须保留相同 world/generation/revision/provenance；不能复制成 planning-only projection。
+
 ## 4. Agent read 与 Assurance 共用 domain fact source
 
 ```text
