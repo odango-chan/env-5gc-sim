@@ -1,8 +1,8 @@
 # Simulation Capability Semantics
 
 Status: Proposed  
-Version: v0.3  
-Date: 2026-09-17
+Version: v0.4  
+Date: 2026-09-18
 
 ## 1. 目的
 
@@ -13,6 +13,9 @@ Date: 2026-09-17
 ```text
 Runtime Capability
   = admission / authorization / assurance / model-visible semantic authority
+
+ProviderBinding
+  = Runtime-resolved Capability -> concrete implementation binding
 
 ca-5gc-sim operation
   = deterministic reference backend behavior
@@ -45,7 +48,7 @@ Agent
   -> ca-mcp Tool
   -> RuntimeHost
   -> Runtime admitted Capability
-  -> Runtime Provider Adapter
+  -> ProviderBinding
   -> ca-5gc-sim operation
 ```
 
@@ -78,7 +81,7 @@ read / inspect
 mutation / business operation
 simulated endpoint primitive
 trusted fixture/control primitive
-private evaluator/oracle read
+evaluator-only Source Fact read
 ```
 
 ### read / inspect
@@ -97,9 +100,9 @@ AMF/SMF/UPF 等 reference endpoint 对协议消息的确定性处理函数；通
 
 用于 seed/reset/test fixture 的内部受控操作，不自动成为 Runtime Capability。
 
-### private evaluator/oracle read
+### evaluator-only Source Fact read
 
-仅 evaluation side 使用，不能进入普通 Runtime ObservationSource。
+仅 evaluation side 使用，返回受限的 owner-native Source Fact；它不是 GroundTruth，也不是 Oracle，不能进入普通 Runtime ObservationSource。
 
 ## 4. Registration operations
 
@@ -443,8 +446,12 @@ same Network Observation vocabulary where fidelity permits
 Simulation：
 
 ```text
-Runtime -> ca-5gc-sim
-ca-5gc-sim protocol event -> Service Fabric SIMULATED
+Runtime Capability
+  -> ProviderBinding
+  -> ca-5gc-sim
+
+ca-5gc-sim protocol event
+  -> Service Fabric SIMULATED
 ```
 
 Real NF：
@@ -456,10 +463,43 @@ Open5GS traffic -> Service Fabric REAL_INLINE
 
 不要求 simulator operation 名称等于 Open5GS API/path。
 
-## 18. 不变量
+## 18. Caller mode / Context / Toolset independence
+
+Simulator 不感知 Agent 的调用模式，也不参与 Runtime Tool eligibility。
+
+```text
+RUNTIME_ONLY
+  deterministic Procedure
+    -> Runtime Capability
+    -> ProviderBinding
+    -> ca-5gc-sim
+
+AGENT_RUNTIME
+  Agent
+    -> ca-mcp
+    -> same Runtime Capability
+    -> same ProviderBinding
+    -> ca-5gc-sim
+```
+
+因此以下对象都不进入 simulator public contract：
+
+```text
+Runtime Context / Template
+AgentProfile / AgentInstance
+Runtime Resolved CA Toolset
+Host model-visible Tool registry
+Skill selection state
+```
+
+它们可以影响 Runtime 最终解析哪个 Environment/Capability/ProviderBinding，但解析完成后 simulator 只接受自己的 world binding、operation input、fact/read query、correlation 与 scheduler/protocol integration material。
+
+## 19. 不变量
 
 ```text
 Simulation operations implement reference backend behavior; Runtime Capability remains CA authority.
+Capability != ProviderBinding != ca-5gc-sim operation.
+Simulator does not own Context/AgentProfile/Toolset/Tool eligibility.
 Read-only Capability and Assurance may share the same ca-5gc-sim fact read.
 Simulator endpoint behavior and Service Fabric network behavior are separate.
 Protocol-boundary fault is not encoded as a simulator outcome shortcut.
