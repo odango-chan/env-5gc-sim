@@ -1,7 +1,7 @@
 # ca-5gc-sim 当前工作状态
 
 Status: Accepted  
-Version: v1.4  
+Version: v1.5  
 Date: 2026-09-18
 
 `WORK.md` 是本仓当前真实进度、readiness、blocker 和下一步的唯一人类可读来源。
@@ -21,6 +21,8 @@ M5 Sandbox Simulator Migration          PROPOSED / REVIEW REQUIRED
 Implementation Plan                     ACCEPTED / NOT EXECUTED
 S0 Contract Gate Design                 ACCEPTED / IMPLEMENTATION NOT STARTED
 S2 Owner-local Core Design              ACCEPTED / STARTS AFTER S0 PASS
+Process / Bindings Design               ACCEPTED / OWNER-PROCESS IMPL OPEN
+S1-S7 Implementation Runbook            ACCEPTED / NOT EXECUTED
 Acceptance Matrix                       ACCEPTED / 62 CASES / NOT RUN
 Acceptance Evidence Rules               ACCEPTED / NOT EXECUTED
 Machine Contract Ledger                 ACCEPTED / LIVE DEPENDENCY VIEW
@@ -655,7 +657,7 @@ TestScheduler:
   not C1 machine contract
 
 S2 does not require cmd/ca-5gc-sim or production transport
-process/config/readiness/C2-C6 transport remain a later design task
+process/config/readiness/C2-C6 transport are now frozen separately in process-and-bindings.md
 ```
 
 S2 acceptance implementation mapping is now explicit:
@@ -676,3 +678,92 @@ S2 code     NOT STARTED
 ```
 
 因此本轮提升的是 S2 design/readiness，不是 implementation/acceptance state。
+
+
+## 21. Process / Bindings design baseline
+
+Canonical：
+
+```text
+docs/design/process-and-bindings.md
+```
+
+本轮已冻结：
+
+```text
+first-slice process profile = one process / one live world
+CA Lab owns process materialization
+Sandbox owns Environment/scheduler semantics
+ca-5gc-sim owns C2/C6 HTTP owner API + local reset primitive
+Service Fabric owns simulated endpoint registration/delivery + Network Observation
+Runtime owns ProviderBinding/Outcome/Reconcile
+
+CLI:
+  ca-5gc-sim serve --config FILE
+  ca-5gc-sim check-config --config FILE
+
+owner HTTP:
+  GET  /identity
+  GET  /healthz
+  GET  /v1/world
+  POST /v1/facts/read
+  POST /v1/operations
+
+host control:
+  POST /internal/v1/world/reset
+
+process READY requires real required bindings
+no production fallback to TestScheduler/ImmediateLocalFabric
+HTTP caller disconnect does not cancel already-dispatched backend operation
+same process reset keeps worldRef, changes worldGeneration, revision resets
+live world/journal are in-memory in first slice
+```
+
+仍未冻结/实现：
+
+```text
+C1 scheduler wire adapter       BLOCKED
+C3 Fabric wire adapter          BLOCKED
+C4 Network Observation          BLOCKED
+C7 Runtime concrete binding     PARTIAL / OPEN
+process implementation          NOT STARTED
+```
+
+因此 process shell/config/HTTP/readiness/adapter seam 已经有施工基线，但不能据此宣称 S3/S4/S5 READY。
+
+## 22. Implementation runbook baseline
+
+`docs/migration/implementation-plan.md` 已扩展成 S1～S7 固定执行格式：
+
+```text
+Inputs
+Files/packages to implement
+Owner contracts required
+Implementation steps
+Commands
+Acceptance cases
+Expected evidence
+Common failure / diagnosis
+Exit criteria
+```
+
+并新增一个**非 acceptance stage**的 Process Preparation 段，明确：
+
+```text
+S2 PASS
+-> 可实现 owner process shell/C2-C6 HTTP
+-> 到 C1/C3/C4/C7 wire boundary停住
+-> owner contract READY 后继续 S3/S4/S5
+```
+
+当前执行状态仍然：
+
+```text
+S0-01..05   NOT RUN
+S1-01..05   NOT RUN
+S2-01..17   NOT RUN
+S3+          NOT RUN / owner-contract gated
+implementation NOT STARTED
+```
+
+本轮只提升 zero-context implementation readiness，没有提升任何行为验收状态。
