@@ -1,0 +1,390 @@
+# ca-5gc-sim Machine Contract Dependency Ledger
+
+Status: Accepted  
+Version: v0.1  
+Date: 2026-09-18
+
+## 1. 目的
+
+本文是 `ca-5gc-sim` 的工程依赖台账，回答四个问题：
+
+1. 每个实施阶段依赖哪个 owner；
+2. 需要哪些 machine contract；
+3. 当前 READY / PARTIAL / BLOCKED 到什么程度；
+4. contract 未 READY 时本仓最多允许开发到哪一层。
+
+如果本文与 owner machine contract 或 [../WORK.md](../WORK.md) 冲突，以 owner contract 与 WORK 为准，并同步修本文。
+
+## 2. 状态定义
+
+```text
+READY
+  = required machine identity/schema/error semantics 已足够 authoritative integration
+
+PARTIAL
+  = 部分 machine shape/consumer 已存在，但不能完成全部 required behavior
+
+BLOCKED
+  = 关键 machine contract 缺失，不允许实现 authoritative cross-repo path
+
+DEFERRED
+  = 当前首片明确不要求
+
+CONTRACT_READY / IMPL_OPEN
+  = 本仓 owning machine contract 已冻结，但 producer/consumer implementation 尚未完成
+```
+
+Human contract frozen 不自动等于 READY。
+
+## 3. C1～C8 总表
+
+|Contract|Owner|首片所需能力|当前状态|ca-5gc-sim 当前允许做|
+|---|---|---|---|---|
+|C1|ca-sandbox|Environment identity/generation、schedulerBindingRef、logical ordering/tie-break/reset fence|BLOCKED machine API / human semantics frozen|定义 `SchedulerPort` 消费 seam、local fake 仅做 component test；不得发布第二 scheduler schema|
+|C2|ca-5gc-sim|WorldHandle、FactRead、SourceFact、generation/revision/fact refs|CONTRACT_READY / IMPL_OPEN|直接实现 schema-driven producer、contract/component tests|
+|C3|ca-service-fabric|SimulatedProtocolEnvelope、endpoint registration/delivery|BLOCKED; Fabric machine contract NOT READY|定义内部 `FabricPort` seam；不得把内部 DTO 当跨仓 contract|
+|C4|ca-service-fabric|FabricEvent、delivery disposition、BoundaryFaultReceipt、Network Observation refs|BLOCKED; machine contract NOT READY|预留 owner refs/correlation consumer；不得自己生产 FabricEvent|
+|C5|ca-benchmark-engine + ca-service-fabric|InterventionInstance binding、executable one-shot boundary lease install/cancel/recovery|BLOCKED; machine contract OPEN|endpoint fixture 可做；protocol fault integration 不得伪造|
+|C6|ca-5gc-sim|OperationRequest/Result/Error、backend knowledge/dispatch semantics|CONTRACT_READY / IMPL_OPEN|直接实现 producer、contract/component tests|
+|C7|ca-runtime|Provider/read/ObservationSource binding、Outcome/Reconcile、Runtime dispatch identity|PARTIAL / reference-simulation path implementation open|实现 adapter target seam 与 fixtures；真实 Runtime switch 需 owner contract/implementation|
+|C8|ca-benchmark-engine / evidence owners|typed owner-native retention、closure manifest/digest/sufficiency|BLOCKED/PARTIAL; human design ready, machine representation open|保证 C2 material 可 canonicalize/freeze；不得发明 global trajectory/evidence authority|
+
+## 4. C1 — Sandbox Environment / Scheduler
+
+### Owner
+
+`ca-sandbox`
+
+### 首片最低 machine facts
+
+```text
+environmentRef
+environmentGeneration
+schedulerBindingRef
+schedulerProfileRef/version/digest
+logicalNow / deterministic duration semantics
+generation fence
+deterministic same-time tie-break
+reset invalidation
+```
+
+### 当前判断
+
+Human contract 已冻结，字段级 machine API 尚未冻结。
+
+因此：
+
+```text
+S2 owner-local deterministic tests      allowed
+S3 shared scheduler integration         BLOCKED
+S4 authoritative reset integration      BLOCKED
+```
+
+### 禁止
+
+- 在 ca-5gc-sim 创建第二个 authoritative scheduler；
+- 以 `time.Now` / sleep race 代替 owner scheduler；
+- 复制 Sandbox scheduler state machine 到本仓 schema。
+
+### 退出条件
+
+C1 versioned machine contract + consumer binding + generation/reset semantics 可被 contract test。
+
+## 5. C2 — World / Fact Read
+
+### Owner
+
+`ca-5gc-sim`
+
+### Canonical machine contract
+
+```text
+schemas/v1alpha1/fivegc-sim-world.schema.yaml
+schemas/v1alpha1/fivegc-sim-fact-read-request.schema.yaml
+schemas/v1alpha1/fivegc-sim-fact-read-result.schema.yaml
+schemas/v1alpha1/fivegc-sim-fact-read-error.schema.yaml
+schemas/v1alpha1/fivegc-sim-source-fact.schema.yaml
+```
+
+### 当前判断
+
+```text
+human semantic     ACCEPTED
+machine schema     PRESENT
+producer           NOT IMPLEMENTED
+consumer           NOT INTEGRATED
+full schema gate   OPEN
+```
+
+S0 补齐 fixtures/schema gate 后即可进入 S2 实现。
+
+### 退出条件
+
+S0-01～05 + S2-01～09 PASS。
+
+## 6. C3 — Simulated Acquisition
+
+### Owner
+
+`ca-service-fabric`
+
+### 首片最低 machine facts
+
+```text
+message/envelope identity
+sourceEndpointRef
+destinationEndpointRef
+environmentGeneration
+schedulerBindingRef
+interface/protocol/messageKind/direction
+transaction/session correlation
+typed match fields
+endpoint registration
+delivery input/result
+```
+
+### 当前判断
+
+Service Fabric human semantics 已冻结，但 machine contract 标记 NOT READY。
+
+因此 S3-02～08 BLOCKED。
+
+### 本仓允许提前做
+
+- 内部 endpoint abstraction；
+- `FabricPort` interface；
+- semantic PFCP endpoint tests；
+- adapter contract tests using owner fixture once published。
+
+### 禁止
+
+- 把本仓 internal `pfcp.Message` 直接宣布成 C3；
+- 建 simulator-owned NetworkObservationProjection；
+- 为“先跑起来”临时复制 Fabric event DTO。
+
+## 7. C4 — Fabric Event / Network Observation / Fault Receipt
+
+### Owner
+
+`ca-service-fabric`
+
+### 首片最低 machine facts
+
+```text
+FabricEvent stable ref
+owner sequence/order
+acquisitionMode=SIMULATED
+message disposition
+correlation refs
+BoundaryFaultReceipt
+capture/payload availability
+```
+
+### 当前判断
+
+BLOCKED / machine schema not ready。
+
+影响：
+
+```text
+S3-03..11
+S5-05
+S6-03..08 evidence closure
+```
+
+本仓只能保存 opaque explicit refs，不重新定义字段。
+
+## 8. C5 — Intervention Binding
+
+### Owner
+
+```text
+ca-benchmark-engine = intervention orchestration
+ca-service-fabric   = executable boundary lease + enforcement receipt
+```
+
+### 首片最低 machine facts
+
+```text
+InterventionInstance identity
+executor binding
+leaseRef
+environmentGeneration
+schedulerBindingRef
+trigger/match
+offset/expiry
+effect
+maxHitCount
+install result
+cancel/recovery semantics
+```
+
+### 当前判断
+
+Human contract accepted；machine contract open。
+
+因此 protocol response-loss 的 S3-09～11/S6-03 不得用 simulator shortcut 代替。
+
+## 9. C6 — Operation
+
+### Owner
+
+`ca-5gc-sim`
+
+### Canonical machine contract
+
+```text
+schemas/v1alpha1/fivegc-sim-operation-request.schema.yaml
+schemas/v1alpha1/fivegc-sim-operation-result.schema.yaml
+schemas/v1alpha1/fivegc-sim-operation-error.schema.yaml
+```
+
+### 当前判断
+
+```text
+human semantic     ACCEPTED
+machine schema     PRESENT
+producer           NOT IMPLEMENTED
+Runtime consumer   NOT INTEGRATED
+```
+
+S0 补齐 fixture/validation 后直接进入 S2-10～17。
+
+### 关键不变量
+
+```text
+C6 backendEffectDispatch != Runtime Provider dispatch
+WAIT_EXPIRED != committed/notCommitted oracle
+Runtime requestId != simulator dedupe key
+INVALID_PRESTATE -> no endpoint dispatch
+exact cleanup != delete all related resources
+```
+
+## 10. C7 — Runtime Binding / Outcome / Reconcile
+
+### Owner
+
+`ca-runtime`
+
+### 首片最低 machine facts
+
+```text
+ProviderBinding identity
+Runtime invocation/dispatch identity
+C6 adapter mapping
+C2 read binding
+ObservationSource binding
+Runtime Outcome
+Reconcile action/decision
+world/environment binding refs
+```
+
+### 当前判断
+
+Runtime 已有 Provider/Observation 基础，但 reference-simulation target path 仍是 implementation open。
+
+因此：
+
+```text
+S2                not blocked
+S5 authoritative  PARTIAL/BLOCKED by concrete owner readiness
+S6 UNKNOWN path   requires C7 real integration
+```
+
+### 禁止
+
+- simulator 自己输出 Runtime Outcome；
+- simulator 根据 WAIT_EXPIRED 推荐 retry；
+- adapter 用 C6 backend dispatch 覆盖 Runtime dispatch record。
+
+## 11. C8 — Typed Evidence Closure
+
+### Owner
+
+跨 owner evidence 保留由 Benchmark/Evaluation 体系闭合；原始记录 authority 仍属于各 source owner。
+
+### 首片最低 machine facts
+
+```text
+owner sourceAuthority
+recordFamily/type
+schema/profile identity
+stable sourceRef
+content digest/material locator
+world/generation/revision
+causal/correlation refs
+closure sufficiency
+immutable retention/materialization
+```
+
+### 当前判断
+
+Human design ready，machine closure representation / bindings implementation open。
+
+### ca-5gc-sim 当前应做
+
+- SourceFactMaterial 可稳定 canonicalize；
+- 支持 content digest/materialRef；
+- world fence/provenance 不丢失；
+- live world 销毁后不伪造历史 SourceFact。
+
+### 禁止
+
+- 新建 generic simulator trajectory 作为第二 authority；
+- 只保存 Benchmark derived bool/value；
+- retention copy 改写 sourceAuthority。
+
+## 12. 阶段依赖总表
+
+|阶段|Required contracts|当前判断|
+|---|---|---|
+|S0 Contract Gate|C2/C6|可立即执行文档/schema fixture closure；实现 Gate OPEN|
+|S1 Legacy Characterization|legacy sandbox code + current canonical design|可执行|
+|S2 Owner-local Core|C2/C6|可在 S0 PASS 后开工|
+|S3 Fabric Lane|C1/C3/C4/C5/C6|BLOCKED by C1/C3/C4/C5 machine readiness|
+|S4 Sandbox Composition|C1/C2/C3/C4|PARTIAL/BLOCKED|
+|S5 Runtime Integration|C2/C4/C6/C7|PARTIAL/BLOCKED|
+|S6 Reliability E2E|C1～C8 relevant subset|BLOCKED until owner chain ready|
+|S7 Legacy Removal|S4～S6 acceptance + hidden consumer clean|BLOCKED by previous stages|
+
+## 13. Developer Rule
+
+开始任一跨仓实现前：
+
+1. 查本 ledger；
+2. 打开 owner canonical machine contract；
+3. 确认版本/schema/错误语义；
+4. 先写 consumer contract fixture/test；
+5. 再写 adapter；
+6. 执行 [phase-acceptance.md](phase-acceptance.md) 对应 case；
+7. 把实际结果写 WORK。
+
+如果 ledger 显示 BLOCKED：
+
+```text
+allowed:
+  internal port/interface
+  component tests
+  owner-neutral adapter skeleton
+  consumer fixture once owner publishes it
+
+not allowed:
+  authoritative wire DTO
+  second schema authority
+  mock => cross-repo PASS
+  hard-coded owner behavior
+```
+
+## 14. 更新规则
+
+Owner machine contract 发生变化时，同一轮至少检查：
+
+```text
+this ledger
+implementation-plan.md
+phase-acceptance.md affected case
+consumer fixtures/tests
+WORK.md
+```
+
+开发 commit SHA 不长期固化在本文；实际使用版本写入 acceptance evidence。
