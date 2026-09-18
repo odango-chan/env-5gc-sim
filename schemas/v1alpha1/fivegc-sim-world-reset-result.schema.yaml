@@ -1,0 +1,27 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://connectionagent.io/schemas/v1alpha1/fivegc-sim-world-reset-result.schema.yaml
+title: FiveGCSimWorldResetResult.v1
+description: Successful host-only reset result after the new world generation and required bindings are ready.
+type: object
+additionalProperties: false
+required: [apiVersion, kind, contractVersion, spec]
+properties:
+  apiVersion: {const: connectionagent.io/v1alpha1}
+  kind: {const: FiveGCSimWorldResetResult}
+  contractVersion: {const: v1}
+  spec:
+    type: object
+    additionalProperties: false
+    required: [previousWorldGeneration, world, health]
+    properties:
+      previousWorldGeneration: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/opaqueRef'}
+      world: {$ref: 'fivegc-sim-world.schema.yaml'}
+      health:
+        allOf:
+          - {$ref: 'fivegc-sim-process-health.schema.yaml'}
+          - type: object
+            properties:
+              spec:
+                properties:
+                  phase: {const: READY}
+                  ready: {const: true}
