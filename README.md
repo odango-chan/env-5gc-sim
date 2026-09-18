@@ -37,6 +37,9 @@ C2 world / typed fact-read           ACCEPTED / canonical schema present / impl 
 C6 operation                         ACCEPTED / canonical schema present / impl open
 Simulated Network/Fabric design       ACCEPTED / semantic baseline
 Sandbox simulator migration design    PROPOSED
+Implementation plan                   ACCEPTED / S0-S7
+Acceptance matrix                     ACCEPTED / 62 cases / NOT RUN
+Machine-contract dependency ledger    ACCEPTED / live blocker view
 Implementation                        NOT STARTED
 ```
 
