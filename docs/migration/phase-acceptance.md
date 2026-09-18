@@ -17,7 +17,7 @@ Date: 2026-09-18
 |层级|含义|
 |---|---|
 |`CONTRACT`|schema、fixture、canonicalization、public contract/invariant 可机械验证|
-|`COMPONENT`|使用真实 ca-5gc-sim production code/process，不以 mock behavior 代替|
+|`COMPONENT`|使用该阶段对应的真实 production code/process；S1 可指 legacy ca-sandbox source，S2 起主要指 ca-5gc-sim；不以 mock behavior 代替|
 |`CROSS_REPO`|使用真实 owner 实现与 machine contract，例如 Sandbox/Fabric/Runtime/Engine|
 |`SYSTEM_E2E`|跨仓真实 reference-simulation 链路完成可靠性行为与证据闭环|
 
