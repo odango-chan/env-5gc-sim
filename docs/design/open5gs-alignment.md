@@ -464,3 +464,4 @@ SM session, PFCP resource and user-plane reachability remain separate.
 Open5GS derived info endpoints are reference views, not simulator source-of-truth schemas.
 Simulator and modified Open5GS target semantic parity, not implementation parity.
 Open5GS baseline upgrades require semantic review, not only SHA replacement.
+```
