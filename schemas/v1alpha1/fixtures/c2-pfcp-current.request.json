@@ -1,0 +1,30 @@
+{
+  "apiVersion": "connectionagent.io/v1alpha1",
+  "kind": "FiveGCSimFactReadRequest",
+  "contractVersion": "v1",
+  "spec": {
+    "worldRef": "world-demo-001",
+    "worldGeneration": "gen-001",
+    "factSemantic": "PFCP_RESOURCE",
+    "subjectRef": {
+      "kind": "PDU_SESSION",
+      "supi": "imsi-001010000000001",
+      "pduSessionId": 10
+    },
+    "readMode": {
+      "mode": "CURRENT"
+    },
+    "correlationRefs": [
+      {
+        "authority": "ca-runtime",
+        "type": "runId",
+        "ref": "run-demo-001"
+      },
+      {
+        "authority": "ca-runtime",
+        "type": "invocationRef",
+        "ref": "inv-demo-001"
+      }
+    ]
+  }
+}
