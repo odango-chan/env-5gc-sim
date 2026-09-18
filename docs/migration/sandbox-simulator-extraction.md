@@ -397,6 +397,8 @@ ca-benchmarks FaultProfile
 
 ## 14. Migration phases
 
+本节只定义 legacy→target 的迁移语义与阶段边界。详细实施顺序、package map 与 DoR/DoD 以 [implementation-plan.md](implementation-plan.md) 为准；稳定行为验收编号以 [phase-acceptance.md](phase-acceptance.md) 为唯一 authority；实际结果只写 [../WORK.md](../WORK.md)。
+
 ### S0 — First-slice contract gate
 
 首个 N4/PFCP slice 不再等待整个 5GC domain 全量 Accepted。开工前要求的是：
@@ -551,6 +553,8 @@ Sandbox universal 5GC Observation relay
 这些是 planned CHANGE，不是 migration regression。
 
 ## 16. Acceptance focus
+
+下面只保留迁移层面的高层验收关注点，不再作为独立编号或第二套通过标准。可执行 case 与最低验收层级统一见 [phase-acceptance.md](phase-acceptance.md)。
 
 ```text
 A. deterministic replay
