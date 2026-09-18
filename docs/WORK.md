@@ -1,7 +1,7 @@
 # ca-5gc-sim 当前工作状态
 
 Status: Accepted  
-Version: v0.7  
+Version: v0.8  
 Date: 2026-09-18
 
 `WORK.md` 是本仓当前真实进度、readiness、blocker 和下一步的唯一人类可读来源。
@@ -43,10 +43,18 @@ ca-service-fabric
   = Network Observation owner in SIMULATED + REAL_INLINE
   = protocol-boundary fault enforcement
 
-ca-sandbox / ca-lab
-  = Environment lifecycle/composition
-  = fault intent/trigger/scheduling
-  = Control/evaluator composition
+ca-sandbox
+  = Environment generation / deterministic scheduler
+  = Sandbox-owned Environment / control Source Facts
+
+ca-lab
+  = process / resource materialization
+
+ca-benchmarks
+  = Benchmark Case / GroundTruth / FaultProfile authoring
+
+ca-benchmark-engine
+  = Intervention orchestration / Oracle / Validity / Verdict
 
 ca-runtime
   = Provider/read/ObservationSource
@@ -86,8 +94,11 @@ Canonical：`docs/architecture/ca-5gc-sim-architecture.md`。
 
 ```text
 5GC state/NF behavior/domain facts -> ca-5gc-sim
-Network Observation/network fault   -> ca-service-fabric
-Environment/fault intent/control    -> Sandbox/Lab side
+Network Observation/boundary fault  -> ca-service-fabric
+Environment generation/scheduler    -> ca-sandbox
+process/resource materialization    -> ca-lab
+Case/GroundTruth/FaultProfile        -> ca-benchmarks
+Intervention/Oracle/Verdict          -> ca-benchmark-engine
 Runtime execution/assurance         -> ca-runtime
 real 5GC integration                -> ca-provider-5gc
 ```
@@ -238,7 +249,7 @@ Offline retention copy
 [OPEN] world revision/fence contract
 [OPEN] immutable materialization/retention shape
 [OPEN] correlation to Runtime invocation / Fabric transaction
-[OPEN] oracle material identity/access boundary
+[OPEN] evaluator-only Source Fact material identity/access boundary
 ```
 
 ## 10. PFCP response-loss reference flow
@@ -272,32 +283,65 @@ Canonical：`docs/migration/sandbox-simulator-extraction.md`。
 registration/session/PFCP/QoS/connectivity state -> ca-5gc-sim
 5GC fact/read logic                            -> ca-5gc-sim
 simulated protocol endpoint/message producer   -> ca-5gc-sim
-Network Observation / network fault            -> ca-service-fabric
-Environment lifecycle / fault intent/control   -> Sandbox/Lab
-evaluator-only Source Fact access policy       -> owning source + evaluation access policy
+Network Observation / boundary fault           -> ca-service-fabric
+Environment generation / scheduler             -> ca-sandbox
+process/resource materialization               -> ca-lab
+GroundTruth / FaultProfile authoring            -> ca-benchmarks
+Intervention / Oracle / Verdict                 -> ca-benchmark-engine
+evaluator-only Source Fact seam                 -> ca-5gc-sim + evaluation access policy
 Sandbox MCP                                    -> DO NOT MIGRATE
 ```
 
-## 12. 当前 machine-contract gaps
+## 12. 当前 machine-contract ownership / gaps
 
-进入实现前还需冻结：
+跨仓 machine contract 统一沿用 ConnectionAgent 的 C1-C8 编号；本仓不再维护第二套 A-N 清单。
+
+本仓直接 owning、进入实现前必须冻结：
 
 ```text
-A. ca-5gc-sim operation contract
-B. ca-5gc-sim typed fact/read contract
-C. SimulatedProtocolEnvelope
-D. endpoint identity
-E. Service Fabric SIMULATED acquisition + delivery disposition
-F. FabricEvent / Network Observation typed schema
-G. fault instruction/lease + boundary FaultReceipt
-H. deterministic scheduler binding
-I. world/source identity + revision/fence
-J. evaluator-only Source Fact seam
-K. Runtime Provider/read/ObservationSource binding
-L. stable 5GC fact/material refs + type/schema identity
-M. offline immutable materialization/retention
-N. explicit Runtime/Fabric/5GC causal correlation refs
+C2 ca-5gc-sim world identity / generation / revision
+   + typed fact/read schema/profile
+   + stable fact/material refs
+   + evaluator-only Source Fact access seam
+
+C6 ca-5gc-sim operation contract
+   + backend knowledge/result semantics
+   + explicit operation/correlation inputs
 ```
+
+本仓消费但不重新定义：
+
+```text
+C1 ca-sandbox Environment identity / deterministic scheduler binding
+C3 Service Fabric SimulatedProtocolEnvelope / endpoint registration-delivery
+C4 FabricEvent / Network Observation / boundary receipt
+C5 Benchmark Engine intervention binding + Fabric executable boundary lease
+C7 Runtime Provider/read/ObservationSource binding + Outcome/Reconcile
+C8 typed evidence closure / immutable retention
+```
+
+跨域 causal correlation 通过这些 owner contract 的显式 refs 组合，不新增 simulator-owned global correlation schema。
+
+## 12.1 Go implementation profile
+
+当前：
+
+```text
+go.mod                 NOT INITIALIZED
+Go implementation      NOT STARTED
+planned repository     application
+public Go packages     none by default
+```
+
+首次初始化 Go module 时遵循中央 `connectionagent/docs/engineering/go-repository-layout.md`：
+
+```text
+cmd/ca-5gc-sim/        executable composition
+internal/**            simulator implementation
+pkg/                    forbidden
+```
+
+创建 `go.mod` 的同一变更必须把 `ca-5gc-sim` 加入中央 `configs/go-repository-layout.json`；在此之前不得为了“看起来已纳管”提前登记，否则中央 validator 会正确报告 `go.mod missing`。
 
 ## 13. 建议首个 implementation slice
 
@@ -359,9 +403,12 @@ Code / tests                          NOT STARTED
 
 ```text
 review remaining domain + state-machine beyond first slice
--> N4/PFCP E2E semantic slice = FROZEN
--> design machine contracts in C1-C8 dependency order
--> include typed evidence retention from first vertical slice
+-> keep frozen N4/PFCP E2E semantics unchanged
+-> freeze owner-local C2 fact/world contract
+-> freeze owner-local C6 operation contract
+-> verify compatibility against consumed C1/C3/C4/C5/C7/C8 contracts
+-> include typed evidence retention requirements from the first vertical slice
 -> promote selected Proposed docs to Accepted
+-> initialize Go module under the planned application profile
 -> only then implement
 ```
