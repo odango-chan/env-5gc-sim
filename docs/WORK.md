@@ -1,7 +1,7 @@
 # ca-5gc-sim 当前工作状态
 
 Status: Accepted  
-Version: v1.5  
+Version: v1.6  
 Date: 2026-09-18
 
 `WORK.md` 是本仓当前真实进度、readiness、blocker 和下一步的唯一人类可读来源。
@@ -22,6 +22,9 @@ Implementation Plan                     ACCEPTED / NOT EXECUTED
 S0 Contract Gate Design                 ACCEPTED / IMPLEMENTATION NOT STARTED
 S2 Owner-local Core Design              ACCEPTED / STARTS AFTER S0 PASS
 Process / Bindings Design               ACCEPTED / OWNER-PROCESS IMPL OPEN
+S3-S5 Cross-repo Integration Design     ACCEPTED / EXECUTION OWNER-CONTRACT GATED
+S6 Reliability E2E Design               ACCEPTED / EXECUTION OWNER-CHAIN GATED
+S7 Legacy Removal Design                ACCEPTED / DESTRUCTIVE EXECUTION GATED
 S1-S7 Implementation Runbook            ACCEPTED / NOT EXECUTED
 Acceptance Matrix                       ACCEPTED / 62 CASES / NOT RUN
 Acceptance Evidence Rules               ACCEPTED / NOT EXECUTED
@@ -523,10 +526,11 @@ package responsibilities / order        READY
 local S0/S1 work                        READY
 S2 executable design                    ACCEPTED
 local S2 work                           READY AFTER S0 PASS
-S3 Fabric integration                   BLOCKED by C1/C3/C4/C5 machine readiness
-S4 Sandbox authoritative composition    PARTIAL / BLOCKED
-S5 Runtime authoritative integration    PARTIAL / BLOCKED
-S6 reliability system closure           BLOCKED by owner chain
+S3 Fabric integration design            READY / execution BLOCKED by C1/C3/C4/C5 machine readiness
+S4 Sandbox composition design           READY / execution PARTIAL-BLOCKED
+S5 Runtime integration design           READY / execution PARTIAL-BLOCKED
+S6 reliability system design            READY / execution BLOCKED by owner chain
+S7 removal design                       READY / destructive execution BLOCKED by S4-S6
 full broader 5GC scope                  NOT READY; remains Proposed
 ```
 
@@ -767,3 +771,71 @@ implementation NOT STARTED
 ```
 
 本轮只提升 zero-context implementation readiness，没有提升任何行为验收状态。
+
+
+## 23. S3-S7 detailed design baseline
+
+Canonical：
+
+```text
+S3-S5 -> docs/design/cross-repo-integration.md
+S6    -> docs/design/reliability-e2e.md
+S7    -> docs/design/legacy-removal.md
+```
+
+本轮进一步冻结：
+
+```text
+S3:
+  C1SchedulerAdapter consumer obligations
+  C3FabricAdapter translation/registration/delivery
+  Fabric disposition interpretation
+  C5 one-shot fault boundary
+  S3-01..11 test/evidence/diagnosis mapping
+
+S4:
+  Lab resource materialization order
+  Sandbox Environment readiness aggregation
+  cross-owner reset transaction
+  defense-in-depth generation fences
+  S4-01..05 test/evidence mapping
+
+S5:
+  Runtime C2/C6/C4/C7 topology
+  ProviderKnowledge mapping boundary
+  Runtime dispatch vs backendOperationRef identity
+  stale binding / evaluator access / transport ambiguity
+  S5-01..06 mapping
+
+S6:
+  exact happy/create/release choreography
+  response-loss-after-commit sequence
+  no-blind-retry negative evidence
+  reconcile admitted evidence boundary
+  exact cleanup + controlled retry reference branch
+  historical pollution check
+  reset/replay semantic equivalence
+  C8 typed evidence closure checklist
+
+S7:
+  behavior-level removal units
+  consumer switch order
+  dual-path verification window
+  automatic fallback kill rule
+  hidden-consumer search taxonomy
+  compatibility registry
+  post-delete S4-S6 rerun
+  owner-scoped cleanup
+```
+
+当前阶段判断：
+
+```text
+S3 design  READY; execution BLOCKED by owner machine contracts
+S4 design  READY; execution PARTIAL/BLOCKED
+S5 design  READY; execution PARTIAL/BLOCKED
+S6 design  READY; execution BLOCKED by owner chain/C8
+S7 design  READY; destructive execution waits S4-S6 PASS
+```
+
+这意味着 S3-S7 已经有 zero-context施工图，但文档不会把缺失的 owner machine contract伪装成 implementation readiness。
