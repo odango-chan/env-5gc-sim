@@ -195,7 +195,7 @@ simulated UPF
 Service Fabric
   -> matches one-shot fault
   -> DROP response
-  -> produces Network Observation / FaultReceipt
+  -> produces Network Observation / BoundaryFaultReceipt
 
 simulated SMF
   -> remains without successful response knowledge
@@ -218,7 +218,7 @@ Runtime:
 
 ## 9. Fault 分类
 
-首个 response-loss slice 额外冻结：协议 fault lease 在 mutation 开始前预安装。Sandbox/Lab 管理 fault intent/lease lifecycle；Service Fabric 持有预安装的 executable boundary lease，并依据自己的 FabricEvent 与 shared deterministic scheduler 本地激活/命中，避免事件发生后的控制面竞速。
+首个 response-loss slice 额外冻结：ca-benchmark-engine Intervention Controller 在 mutation 开始前直接向 Service Fabric 安装 executable boundary lease。Service Fabric 依据自己的 FabricEvent 与 shared deterministic scheduler 本地激活/命中；Sandbox/Lab 不作为 protocol intervention relay。
 
 
 
@@ -233,7 +233,7 @@ reorder
 message-level mutate/corrupt when fidelity supports it
 ```
 
-Sandbox/Lab owns fault policy/trigger/scheduling intent；Service Fabric owns actual boundary enforcement facts。
+ca-benchmarks owns authored FaultProfile；ca-benchmark-engine owns intervention orchestration；Service Fabric owns actual protocol-boundary enforcement facts。
 
 ### 9.2 Endpoint/reference-behavior fixture
 
