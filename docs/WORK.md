@@ -1,7 +1,7 @@
 # ca-5gc-sim 当前工作状态
 
 Status: Accepted  
-Version: v1.1  
+Version: v1.2  
 Date: 2026-09-18
 
 `WORK.md` 是本仓当前真实进度、readiness、blocker 和下一步的唯一人类可读来源。
@@ -18,6 +18,10 @@ M4.2 C6 Operation                     CANONICAL SCHEMA PRESENT / IMPL OPEN
 M4.5 Simulated Network/Fabric Design    SEMANTIC BASELINE FROZEN / CONTRACT OPEN
 M4.6 Offline Typed Fact Retention       DESIGN READY / C8 IMPLEMENTATION OPEN
 M5 Sandbox Simulator Migration          PROPOSED / REVIEW REQUIRED
+Implementation Plan                     ACCEPTED / NOT EXECUTED
+Acceptance Matrix                       ACCEPTED / 62 CASES / NOT RUN
+Acceptance Evidence Rules               ACCEPTED / NOT EXECUTED
+Machine Contract Ledger                 ACCEPTED / LIVE DEPENDENCY VIEW
 Implementation                          NOT STARTED
 ```
 
@@ -210,7 +214,7 @@ Runtime Capability
 
 普通 inspect/read 不需要伪造网络消息。ToolResult 是 Agent planning input；Predicate verdict 与 Runtime Outcome 仍由 Runtime 拥有。
 
-当前开放项是 canonical schema/transport/producer-consumer/tests，不是重新讨论 C2/C6 authority。
+当前开放项是 transport/producer-consumer/tests，不是重新讨论 C2/C6 authority。Canonical C2/C6 schema 已落盘。
 
 ## 8. M4.5 — Simulated Network / Service Fabric
 
@@ -278,7 +282,7 @@ Offline retention copy
 [DESIGN_FROZEN] stable factRef / materialRef distinction
 [DESIGN_FROZEN] world generation / revision / stale-fence semantics
 [DESIGN_FROZEN] evaluator-only Source Fact access boundary
-[OPEN] canonical C2 schema/profile files
+[PRESENT] canonical C2 schema/profile files
 [OPEN] C8 immutable materialization/retention implementation
 [OPEN] final cross-owner correlation field names from C3/C4/C7/C8
 ```
@@ -464,14 +468,93 @@ Code / tests                          NOT STARTED
 
 ## 16. 下一步
 
-下一步仍然是文档/contract review：
+当前不再以“继续补一轮总设计”为默认下一步，改为按已接受的实施/验收包推进：
 
 ```text
-complete remaining positive C2/C6 fixtures + schema validation gate
--> verify field-level compatibility against consumed C1/C3/C4/C5/C7/C8 contracts
--> initialize Go module under the planned application profile
--> generate Go/internal types from or against canonical schemas
--> implement the frozen N4/PFCP first slice
--> prove happy path + response-loss + OUTCOME_UNKNOWN + reconcile + deterministic replay
--> continue broader registration/N11/N2/N3/QoS domain review in parallel or before those features expand
+S0 Contract Gate
+  -> complete remaining positive C2/C6 fixtures
+  -> Draft 2020-12 validation
+  -> canonical digest + cross-record invariant gate
+
+S1 Legacy Characterization
+  -> inventory ca-sandbox/simulator
+  -> KEEP / CHANGE / MOVE_TO_FABRIC / MOVE_TO_SANDBOX / DROP
+
+S2 Owner-local Core
+  -> initialize Go module + central layout registration
+  -> implement world/generation/revision
+  -> implement C2 fact/read
+  -> implement C6 operation
+  -> implement local SMF/UPF/PFCP endpoint semantics
+
+S3+
+  -> only after required C1/C3/C4/C5 owner machine contracts are READY
+```
+
+S0/S1 可以立即执行；S2 在 S0 PASS 后可开工。S3/S4/S5/S6 的 authoritative integration 仍受跨仓 machine-contract Gate 约束。broader registration/N11/N2/N3/QoS review 可并行，但不得偷带进首片。
+
+
+## 17. Zero-context developer readiness
+
+本轮新增并接受：
+
+```text
+docs/migration/implementation-plan.md
+docs/migration/machine-contract-ledger.md
+docs/migration/phase-acceptance.md
+docs/migration/acceptance-evidence.md
+```
+
+当前对“会写 Go、但不了解 ConnectionAgent 的开发者”的交接判断：
+
+```text
+repository ownership / boundaries       READY
+C2/C6 semantic + machine schema         READY FOR IMPLEMENTATION
+package responsibilities / order        READY
+local S0/S1 work                        READY
+local S2 work                           READY AFTER S0 PASS
+S3 Fabric integration                   BLOCKED by C1/C3/C4/C5 machine readiness
+S4 Sandbox authoritative composition    PARTIAL / BLOCKED
+S5 Runtime authoritative integration    PARTIAL / BLOCKED
+S6 reliability system closure           BLOCKED by owner chain
+full broader 5GC scope                  NOT READY; remains Proposed
+```
+
+因此“新人可以直接从第一行代码做到哪里”已经有机械边界：允许推进的阶段有明确输入/输出/测试；跨仓 contract 缺失时必须标 BLOCKED，不再由实现者自行补协议。
+
+## 18. Acceptance baseline
+
+行为验收唯一清单：
+
+```text
+docs/migration/phase-acceptance.md
+62 stable cases
+S0-01 .. S7-05
+```
+
+验收层级：
+
+```text
+CONTRACT
+COMPONENT
+CROSS_REPO
+SYSTEM_E2E
+```
+
+实际执行结果当前全部为 `NOT_RUN`，因为本轮仍是文档/contract readiness 工作，没有实现代码。后续每轮结果只写本文件并链接 acceptance evidence，不把执行状态写回 phase-acceptance 定义。
+
+证据规范：
+
+```text
+docs/migration/acceptance-evidence.md
+```
+
+必须保持：
+
+```text
+BLOCKED != PASS
+mock/component PASS != CROSS_REPO/SYSTEM_E2E PASS
+case definition != execution result
+negative requirement requires negative evidence
+response-loss evidence must preserve domain + Fabric + Runtime owner records
 ```
