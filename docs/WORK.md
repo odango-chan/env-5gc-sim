@@ -1,7 +1,7 @@
 # ca-5gc-sim 当前工作状态
 
 Status: Accepted  
-Version: v0.9  
+Version: v1.0  
 Date: 2026-09-18
 
 `WORK.md` 是本仓当前真实进度、readiness、blocker 和下一步的唯一人类可读来源。
@@ -13,8 +13,8 @@ M0 Documentation Governance             COMPLETE
 M1 Repository Boundary                  ACCEPTED
 M2 5GC Domain Model                     PROPOSED / REVIEW REQUIRED
 M3 Open5GS Semantic Alignment           PROPOSED / SOURCE-REVIEWED
-M4.1 C2 World / Typed Fact-Read Design  DESIGN FROZEN / SCHEMA OPEN
-M4.2 C6 Operation Design                DESIGN FROZEN / SCHEMA OPEN
+M4.1 C2 World / Typed Fact-Read Design  SCHEMA GENERATION READY
+M4.2 C6 Operation Design                SCHEMA GENERATION READY
 M4.5 Simulated Network/Fabric Design    SEMANTIC BASELINE FROZEN / CONTRACT OPEN
 M4.6 Offline Typed Fact Retention       DESIGN READY / C8 IMPLEMENTATION OPEN
 M5 Sandbox Simulator Migration          PROPOSED / REVIEW REQUIRED
@@ -334,12 +334,12 @@ C2 ca-5gc-sim world identity / generation / revision
    + typed fact/read schema/profile
    + stable fact/material refs
    + evaluator-only Source Fact access seam
-   STATUS = DESIGN FROZEN / SCHEMA OPEN
+   STATUS = SCHEMA GENERATION READY
 
 C6 ca-5gc-sim operation contract
    + backend knowledge/result semantics
    + explicit operation/correlation inputs
-   STATUS = DESIGN FROZEN / SCHEMA OPEN
+   STATUS = SCHEMA GENERATION READY
 ```
 
 本仓消费但不重新定义：
@@ -423,8 +423,8 @@ Network Observation/Fabric decision   ACCEPTED
 Repository boundary design            ACCEPTED
 5GC domain/state design               PROPOSED / BROADER SCOPE OPEN
 Open5GS alignment                     PROPOSED / SOURCE-REVIEWED
-C2 world/fact-read design             ACCEPTED / DESIGN FROZEN / SCHEMA OPEN
-C6 operation design                   ACCEPTED / DESIGN FROZEN / SCHEMA OPEN
+C2 world/fact-read design             ACCEPTED / SCHEMA GENERATION READY
+C6 operation design                   ACCEPTED / SCHEMA GENERATION READY
 Simulated network semantic baseline   FROZEN / MACHINE CONTRACT OPEN
 Offline typed-fact retention design   DESIGN FROZEN / C8 IMPLEMENTATION OPEN
 Migration design                      PROPOSED / NOT EXECUTED
