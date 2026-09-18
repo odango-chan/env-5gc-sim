@@ -1,7 +1,7 @@
 # ca-5gc-sim 当前工作状态
 
 Status: Accepted  
-Version: v1.3  
+Version: v1.4  
 Date: 2026-09-18
 
 `WORK.md` 是本仓当前真实进度、readiness、blocker 和下一步的唯一人类可读来源。
@@ -20,6 +20,7 @@ M4.6 Offline Typed Fact Retention       DESIGN READY / C8 IMPLEMENTATION OPEN
 M5 Sandbox Simulator Migration          PROPOSED / REVIEW REQUIRED
 Implementation Plan                     ACCEPTED / NOT EXECUTED
 S0 Contract Gate Design                 ACCEPTED / IMPLEMENTATION NOT STARTED
+S2 Owner-local Core Design              ACCEPTED / STARTS AFTER S0 PASS
 Acceptance Matrix                       ACCEPTED / 62 CASES / NOT RUN
 Acceptance Evidence Rules               ACCEPTED / NOT EXECUTED
 Machine Contract Ledger                 ACCEPTED / LIVE DEPENDENCY VIEW
@@ -484,10 +485,13 @@ S1 Legacy Characterization
   -> KEEP / CHANGE / MOVE_TO_FABRIC / MOVE_TO_SANDBOX / DROP
 
 S2 Owner-local Core
-  -> implement world/generation/revision
-  -> implement C2 fact/read
-  -> implement C6 operation
+  -> follow docs/design/owner-local-core.md
+  -> implement schema-backed internal contract types
+  -> implement world Store/Snapshot/Commit/Reset
+  -> implement C2 FactReader/SourceFact producer
+  -> implement C6 OperationService + immutable operation journal
   -> implement local SMF/UPF/PFCP endpoint semantics
+  -> prove S2-01..17 with deterministic TestScheduler + ImmediateLocalFabric
 
 S3+
   -> only after required C1/C3/C4/C5 owner machine contracts are READY
@@ -515,6 +519,7 @@ repository ownership / boundaries       READY
 C2/C6 semantic + machine schema         READY FOR IMPLEMENTATION
 package responsibilities / order        READY
 local S0/S1 work                        READY
+S2 executable design                    ACCEPTED
 local S2 work                           READY AFTER S0 PASS
 S3 Fabric integration                   BLOCKED by C1/C3/C4/C5 machine readiness
 S4 Sandbox authoritative composition    PARTIAL / BLOCKED
@@ -595,3 +600,79 @@ S0 implementation   NOT STARTED
 ```
 
 因此本文只提升了 S0 的 design readiness，没有提升 implementation/acceptance 状态。
+
+
+## 20. S2 Owner-local Core design baseline
+
+Canonical：
+
+```text
+docs/design/owner-local-core.md
+```
+
+本轮已冻结 S2 的施工边界：
+
+```text
+one world.Store = one materialized world
+world.Store is the sole worldRevision authority
+Snapshot is immutable deep copy
+Commit uses generation/revision fence + atomic draft publish
+reset keeps worldRef and changes worldGeneration for same-world reset
+S2 historical retention is current-only; non-current AT_REVISION -> UNAVAILABLE
+
+internal/contract is the sole private schema-backed C2/C6 Go model
+FactReader never mutates world
+ordinary/evaluator access comes from trusted serving context, not request payload
+SourceFact schemaDigest comes from S0 schema.lock
+materialRef remains absent until a real retention implementation exists
+
+OperationService separates acceptance / semantic pre-state / dispatch / wait
+backendOperationRef is allocated only after acceptance passes
+caller correlation does not deduplicate backend invocations
+INVALID_PRESTATE performs no dispatch
+WAIT_EXPIRED result is immutable even if backend/domain progresses later
+
+normal create reference commit points:
+  session CREATING
+  PFCP resource ESTABLISHED
+  session ESTABLISHED
+
+endpoint reject:
+  no successful PFCP resource
+  session may move to FAILED_OR_RECOVERY
+
+exact cleanup:
+  exact resource only
+  ALREADY_ABSENT is no-dispatch/no-revision no-op
+
+ImmediateLocalFabric:
+  delivery only
+  no drop/delay/reorder/fault/event/observation
+
+TestScheduler:
+  deterministic logical test seam
+  no wall-clock authority
+  not C1 machine contract
+
+S2 does not require cmd/ca-5gc-sim or production transport
+process/config/readiness/C2-C6 transport remain a later design task
+```
+
+S2 acceptance implementation mapping is now explicit:
+
+```text
+world      -> S2-01..04
+fact       -> S2-05..09
+operation  -> S2-10..14
+endpoint   -> S2-15..17
+```
+
+Current execution status remains:
+
+```text
+S0-01..05   NOT RUN
+S2-01..17   NOT RUN
+S2 code     NOT STARTED
+```
+
+因此本轮提升的是 S2 design/readiness，不是 implementation/acceptance state。
