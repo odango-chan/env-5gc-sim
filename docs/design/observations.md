@@ -18,7 +18,7 @@ ca-runtime owns observation binding/acquisition governance and Predicate verdict
 ca-sandbox does not relay ordinary 5GC facts in the target architecture.
 ```
 
-跨仓完整流程见 `odango-chan/connectionagent/docs/simulation-end-to-end.md`；轨迹/离线评测原则见 `odango-chan/connectionagent/docs/trajectory-and-offline-evaluation.md`。
+跨仓完整流程见 `odango-chan/connectionagent/docs/simulation-end-to-end.md`；S2 FactReader/SourceFact producer 的 owner-local 实现拓扑见 `owner-local-core.md`；轨迹/离线评测原则见 `odango-chan/connectionagent/docs/trajectory-and-offline-evaluation.md`。
 
 ## 2. 四层必须区分
 
