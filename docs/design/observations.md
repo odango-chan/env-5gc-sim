@@ -3,7 +3,7 @@
 Status: Accepted  
 Version: v0.7  
 Date: 2026-09-18  
-Machine status: C2 SCHEMA GENERATION READY / NOT IMPLEMENTED
+Machine status: C2 CANONICAL SCHEMA PRESENT / PRODUCER-CONSUMER NOT IMPLEMENTED
 
 ## 1. 目的
 
@@ -932,8 +932,8 @@ Network-message/fault evidence
 [DESIGN_FROZEN] primitive wire/canonicalization rules
 [DESIGN_FROZEN] ordinary vs evaluator-only access boundary
 [DESIGN_FROZEN] factRef vs materialRef
-[SCHEMA_READY] canonical schema/profile generation
-[FIXTURE_READY] owner contract fixture generation
+[SCHEMA_PRESENT] canonical schema/profile files under schemas/v1alpha1
+[FIXTURE_PARTIAL] first negative/uncertainty fixtures present; positive SourceFact fixtures still open
 [OPEN] transport binding
 [OPEN] producer/consumer implementation
 [OPEN] C8 immutable retention implementation
