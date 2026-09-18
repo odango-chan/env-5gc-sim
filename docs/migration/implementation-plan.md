@@ -1,7 +1,7 @@
 # ca-5gc-sim 实施与验收计划
 
 Status: Accepted  
-Version: v0.2  
+Version: v0.3  
 Date: 2026-09-18
 
 ## 1. 文档职责
@@ -18,6 +18,7 @@ Date: 2026-09-18
 - [sandbox-simulator-extraction.md](sandbox-simulator-extraction.md)：legacy `ca-sandbox/simulator` 抽取迁移；
 - [../design/contract-gate.md](../design/contract-gate.md)：S0 executable design；
 - [../design/owner-local-core.md](../design/owner-local-core.md)：S2 executable design；
+- [../design/versioning-and-compatibility.md](../design/versioning-and-compatibility.md)：apiVersion/contractVersion/schemaDigest/HTTP route compatibility；
 - [../design/process-and-bindings.md](../design/process-and-bindings.md)：process/config/readiness/C2-C6 HTTP/external binding seam；
 - [../WORK.md](../WORK.md)：唯一实时进度与 PASS/FAIL/BLOCKED 状态来源。
 
@@ -27,7 +28,7 @@ Accepted implementation plan 不等于实现完成。实际状态只看 `WORK.md
 
 新开发者不需要先理解完整 ConnectionAgent，但必须遵守下面四条：
 
-1. **schema 驱动**：C2/C6 Go 类型与行为由 `schemas/v1alpha1/**` 和 canonical design 驱动，不从 legacy struct 反推新 contract；
+1. **schema 驱动**：C2/C6/process Go/HTTP 类型与行为由 `schemas/v1alpha1/**`、OpenAPI 和 canonical design 驱动，不从 legacy struct 反推新 contract；
 2. **owner 驱动**：C1/C3/C4/C5/C7/C8 缺 machine contract 时，停在 adapter seam，不自行发明 wire DTO、HTTP API、状态或错误码；
 3. **commit 与 delivery 分离**：5GC domain commit 由 simulator endpoint 决定，protocol message 是否到达由 Service Fabric 决定；
 4. **可验收再扩 scope**：先闭合 N4/PFCP vertical slice，再扩 registration dynamic flow、N11、N2/N3、QoS。
@@ -641,7 +642,7 @@ internal/app/
 internal/config/
 internal/httpapi/
 internal/binding/
-process config schema/tests
+canonical process config/identity/health/reset/error schemas + OpenAPI contract tests
 ```
 
 **Owner contracts required**
@@ -659,12 +660,12 @@ C3 READY
 
 **Implementation steps**
 
-1. 实现 `check-config`；
+1. 按 `FiveGCSimProcessConfig.v1` 实现 strict config decode/validate，并实现 `check-config`；
 2. 实现一进程一 world composition；
-3. 实现 `/identity`、`/healthz`；
-4. 实现 `GET /v1/world`；
-5. 实现 C2/C6 HTTP；
-6. 实现 host-only reset；
+3. 按 `FiveGCSimProcessIdentity.v1` / `FiveGCSimProcessHealth.v1` 实现 `/identity`、`/healthz`；
+4. 按 `fivegc-sim.openapi.yaml` 实现 `GET /v1/world`；
+5. 按 canonical C2/C6 schema + OpenAPI 实现 HTTP；
+6. 按 `FiveGCSimWorldResetRequest/Result.v1` 实现 host-only reset；
 7. 实现 readiness/drain；
 8. 实现 client disconnect 与 dispatched backend lifecycle解耦；
 9. 建 scheduler/fabric adapter seam；
@@ -687,7 +688,8 @@ go test -race ./internal/...
 
 ```text
 process config fixture/digest
-identity/health responses
+OpenAPI route/status/body contract validation
+identity/health canonical responses
 C2/C6 HTTP round-trip
 typed acceptance errors
 reset before/after generation
@@ -697,7 +699,7 @@ graceful-drain test
 
 **Exit criteria**
 
-满足 `process-and-bindings.md` owner-process DoD；C1/C3 adapter未 READY时显式保留 BLOCKED。
+满足 `process-and-bindings.md` owner-process DoD；process JSON Schema/OpenAPI contract tests PASS；C1/C3 adapter未 READY时显式保留 BLOCKED。
 
 ### 19.3 S2 — Owner-local Core
 
@@ -1288,3 +1290,5 @@ S7 -> legacy-removal.md + S1 inventory + owner acceptance
 ```
 
 如果 S3+ owner contract仍 BLOCKED，正确结果是停在明确 seam，不是继续猜。
+
+第一版 slice 的版本/兼容性判断统一使用 `versioning-and-compatibility.md`；禁止用“同为 v1”推断 exact schema compatible。
