@@ -1,0 +1,60 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://connectionagent.io/schemas/v1alpha1/fivegc-sim-fact-read-result.schema.yaml
+title: FiveGCSimFactReadResult.v1
+type: object
+additionalProperties: false
+required: [apiVersion, kind, contractVersion, spec]
+properties:
+  apiVersion: {const: connectionagent.io/v1alpha1}
+  kind: {const: FiveGCSimFactReadResult}
+  contractVersion: {const: v1}
+  spec:
+    type: object
+    additionalProperties: false
+    required:
+      - worldRef
+      - worldGeneration
+      - factSemantic
+      - subjectRef
+      - resolution
+      - evaluatedWorldRevision
+    properties:
+      worldRef: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/opaqueRef'}
+      worldGeneration: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/opaqueRef'}
+      factSemantic:
+        enum: [UE_REGISTRATION, PDU_SESSION, PFCP_RESOURCE]
+      subjectRef:
+        oneOf:
+          - {$ref: 'fivegc-sim-common.schema.yaml#/$defs/ueSubjectRef'}
+          - {$ref: 'fivegc-sim-common.schema.yaml#/$defs/pduSessionSubjectRef'}
+      resolution:
+        enum: [FOUND, KNOWN_ABSENT, KNOWN_NEGATIVE, UNAVAILABLE, INVALID_QUERY]
+      evaluatedWorldRevision: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/worldRevision'}
+      reasonCode: {type: string, minLength: 1}
+      summary: {type: string}
+      sourceFact: {$ref: 'fivegc-sim-source-fact.schema.yaml'}
+      correlationRefs: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/explicitRefs'}
+    allOf:
+      - if:
+          properties:
+            resolution: {enum: [FOUND, KNOWN_ABSENT, KNOWN_NEGATIVE]}
+        then:
+          required: [sourceFact]
+      - if:
+          properties:
+            resolution: {enum: [UNAVAILABLE, INVALID_QUERY]}
+        then:
+          required: [reasonCode]
+          properties:
+            sourceFact: false
+      - if:
+          properties: {factSemantic: {const: UE_REGISTRATION}}
+        then:
+          properties:
+            subjectRef: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/ueSubjectRef'}
+      - if:
+          properties:
+            factSemantic: {enum: [PDU_SESSION, PFCP_RESOURCE]}
+        then:
+          properties:
+            subjectRef: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/pduSessionSubjectRef'}
