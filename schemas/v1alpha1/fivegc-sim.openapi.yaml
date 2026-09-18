@@ -1,0 +1,148 @@
+openapi: 3.1.0
+info:
+  title: ca-5gc-sim Owner API
+  version: v1alpha1
+  description: |
+    Owner HTTP surface for one ca-5gc-sim process serving one live world.
+    C2/C6 JSON Schema files remain the payload machine authority.
+servers:
+  - url: http://127.0.0.1
+    description: Placeholder loopback base URL; deployment supplies the actual admitted endpoint.
+paths:
+  /identity:
+    get:
+      operationId: getProcessIdentity
+      responses:
+        '200':
+          description: Process identity and exact supported-contract advertisement.
+          content:
+            application/json:
+              schema:
+                $ref: './fivegc-sim-process-identity.schema.yaml'
+        '503':
+          $ref: '#/components/responses/ProcessUnavailable'
+  /healthz:
+    get:
+      operationId: getProcessHealth
+      responses:
+        '200':
+          description: Process is READY.
+          content:
+            application/json:
+              schema:
+                $ref: './fivegc-sim-process-health.schema.yaml'
+        '503':
+          description: Process is alive but not READY, or is draining/blocked.
+          content:
+            application/json:
+              schema:
+                $ref: './fivegc-sim-process-health.schema.yaml'
+  /v1/world:
+    get:
+      operationId: getWorld
+      responses:
+        '200':
+          description: Current C2 world handle.
+          content:
+            application/json:
+              schema:
+                $ref: './fivegc-sim-world.schema.yaml'
+        '503':
+          $ref: '#/components/responses/ProcessUnavailable'
+  /v1/facts/read:
+    post:
+      operationId: readFact
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: './fivegc-sim-fact-read-request.schema.yaml'
+      responses:
+        '200':
+          description: Accepted C2 semantic result, including UNAVAILABLE or INVALID_QUERY.
+          content:
+            application/json:
+              schema:
+                $ref: './fivegc-sim-fact-read-result.schema.yaml'
+        '400':
+          $ref: '#/components/responses/FactReadAcceptanceError'
+        '404':
+          $ref: '#/components/responses/FactReadAcceptanceError'
+        '409':
+          $ref: '#/components/responses/FactReadAcceptanceError'
+        '503':
+          $ref: '#/components/responses/ProcessUnavailable'
+  /v1/operations:
+    post:
+      operationId: executeOperation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: './fivegc-sim-operation-request.schema.yaml'
+      responses:
+        '200':
+          description: Accepted C6 semantic result, including REJECTED, WAIT_EXPIRED, or INVALID_PRESTATE.
+          content:
+            application/json:
+              schema:
+                $ref: './fivegc-sim-operation-result.schema.yaml'
+        '400':
+          $ref: '#/components/responses/OperationAcceptanceError'
+        '404':
+          $ref: '#/components/responses/OperationAcceptanceError'
+        '409':
+          $ref: '#/components/responses/OperationAcceptanceError'
+        '503':
+          $ref: '#/components/responses/ProcessUnavailable'
+  /internal/v1/world/reset:
+    post:
+      operationId: resetWorld
+      description: Host-only control surface. Not a Runtime business capability and never an Agent Tool.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: './fivegc-sim-world-reset-request.schema.yaml'
+      responses:
+        '200':
+          description: New generation and required bindings are READY.
+          content:
+            application/json:
+              schema:
+                $ref: './fivegc-sim-world-reset-result.schema.yaml'
+        '400':
+          $ref: '#/components/responses/ProcessError'
+        '409':
+          $ref: '#/components/responses/ProcessError'
+        '503':
+          $ref: '#/components/responses/ProcessError'
+components:
+  responses:
+    FactReadAcceptanceError:
+      description: C2 request acceptance failure.
+      content:
+        application/json:
+          schema:
+            $ref: './fivegc-sim-fact-read-error.schema.yaml'
+    OperationAcceptanceError:
+      description: C6 request acceptance failure.
+      content:
+        application/json:
+          schema:
+            $ref: './fivegc-sim-operation-error.schema.yaml'
+    ProcessError:
+      description: Process/control error outside accepted C2/C6 semantic results.
+      content:
+        application/json:
+          schema:
+            $ref: './fivegc-sim-process-error.schema.yaml'
+    ProcessUnavailable:
+      description: Process/control error because the owner service is not available for this request.
+      content:
+        application/json:
+          schema:
+            $ref: './fivegc-sim-process-error.schema.yaml'
