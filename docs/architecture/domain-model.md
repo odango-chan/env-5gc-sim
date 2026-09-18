@@ -1,8 +1,9 @@
 # 5GC Reference Domain Model
 
 Status: Proposed  
-Version: v0.2  
-Date: 2026-09-18
+Version: v0.3  
+Date: 2026-09-18  
+Scope status: N4/PFCP first-slice subset frozen; broader 5GC expansion remains Proposed
 
 ## 1. 目的
 
