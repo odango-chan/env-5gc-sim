@@ -1,7 +1,7 @@
 # ca-sandbox 5GC Simulator 抽取迁移
 
 Status: Proposed  
-Version: v0.5  
+Version: v0.6  
 Date: 2026-09-18
 
 ## 1. 目的
@@ -445,11 +445,11 @@ DROP
 
 ### S2 — C2/C6 machine artifacts + minimal domain core
 
-先把已冻结的 C2/C6 design 落成 canonical machine artifacts，再实现最小 domain core：
+C2/C6 canonical schema 已落盘；本阶段从 schema/fixtures 开始实现最小 domain core，而不是重新设计 DTO：
 
 ```text
-C2 schema/profile + contract tests
-C6 schema/profile + contract tests
+C2 schema/profile consumer + contract tests
+C6 schema/profile producer/consumer + contract tests
 world/domain types
 worldRef / generation / revision fence
 minimal SM/PFCP state machine
@@ -459,7 +459,7 @@ registered UE fixture/seed
 evaluator-only Source Fact access seam
 ```
 
-这一阶段同时初始化 Go module，按中央 application profile 使用 `cmd/ca-5gc-sim/ + internal/**`；不提前创建 public Go packages。
+这一阶段同时初始化 Go module，按中央 application profile 使用 `cmd/ca-5gc-sim/ + internal/**`；不提前创建 public Go packages。Go types 必须与 `schemas/v1alpha1/**` 一致，不能以 legacy `ca-sandbox/simulator` struct 反向定义新 contract。
 
 ### S3 — Simulated protocol + Service Fabric lane
 
