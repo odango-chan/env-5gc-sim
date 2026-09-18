@@ -1,0 +1,12 @@
+{
+  "apiVersion": "connectionagent.io/v1alpha1",
+  "kind": "FiveGCSimOperationAcceptanceError",
+  "contractVersion": "v1",
+  "spec": {
+    "code": "WORLD_GENERATION_MISMATCH",
+    "worldRef": "world-demo-001",
+    "worldGeneration": "gen-old",
+    "operationSemantic": "PDU_SESSION_CREATE",
+    "summary": "The operation targets a stale world generation."
+  }
+}
