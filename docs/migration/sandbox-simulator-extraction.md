@@ -445,6 +445,50 @@ MOVE TO FABRIC
 DROP
 ```
 
+#### S1 固定交付格式
+
+S1 的长期结果直接维护在本文，不再创建独立的 `legacy-characterization-v2/final` 文档。
+
+每个 legacy 行为至少一行：
+
+|字段|要求|
+|---|---|
+|`legacy_source`|文件 + symbol/test，可定位到旧实现|
+|`observed_behavior`|实际行为，不写目标设计|
+|`classification`|`KEEP / CHANGE / MOVE_TO_FABRIC / MOVE_TO_SANDBOX / DROP`|
+|`target_owner`|目标 repository/owner|
+|`target_package_or_contract`|已知时写具体 package/contract；未知但 owner contract BLOCKED 时写 BLOCKED，不猜|
+|`acceptance_case`|对应 S1/S2/S3/S4/S5/S6/S7 case|
+|`remaining_consumers`|当前调用方/引用方|
+|`removal_gate`|何时可删除 legacy|
+|`evidence`|characterization test/search locator|
+
+S1 inventory 至少分组：
+
+```text
+registration
+PDU session create/query/release
+PFCP/resource semantics
+QoS/connectivity
+fault/UnknownDisposition/StateMutation/responseSuppressed
+Observation/Predicate helper
+GroundTruth-named evaluator access
+Environment/reset
+MCP/provider compatibility
+non-5GC workload
+```
+
+要求：
+
+```text
+no unclassified legacy 5GC behavior
+no owner-less MOVE target
+no DROP without consumer search
+no KEEP solely because old tests pass
+```
+
+原始测试输出与搜索结果按 acceptance-evidence 规则落盘；本文只保留稳定结论和 evidence locator。
+
 ### S2 — C2/C6 machine artifacts + minimal domain core
 
 C2/C6 canonical schema 已落盘；本阶段从 schema/fixtures 开始实现最小 domain core，而不是重新设计 DTO：
@@ -461,7 +505,7 @@ registered UE fixture/seed
 evaluator-only Source Fact access seam
 ```
 
-这一阶段同时初始化 Go module，按中央 application profile 使用 `cmd/ca-5gc-sim/ + internal/**`；不提前创建 public Go packages。Go types 必须与 `schemas/v1alpha1/**` 一致，不能以 legacy `ca-sandbox/simulator` struct 反向定义新 contract。
+Go module 已在 S0 Contract Gate 初始化并纳入中央 application profile。S2 只新增 owner-local production packages，不要求 `cmd/ca-5gc-sim`；正式 process shell 在 S2 PASS 后按 `docs/design/process-and-bindings.md` 的 Process Preparation 实现。Go types 必须与 `schemas/v1alpha1/**` 一致，不能以 legacy `ca-sandbox/simulator` struct 反向定义新 contract。
 
 ### S3 — Simulated protocol + Service Fabric lane
 
