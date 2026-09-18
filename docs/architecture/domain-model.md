@@ -1,8 +1,8 @@
 # 5GC Reference Domain Model
 
 Status: Proposed  
-Version: v0.1  
-Date: 2026-09-17
+Version: v0.2  
+Date: 2026-09-18
 
 ## 1. 目的
 
@@ -81,8 +81,16 @@ World 是 simulator instance 内部的受控状态容器。
 
 ```text
 Sandbox Environment
-  -> lifecycle/fault/observation/groundtruth container
+  -> owns Environment generation + deterministic scheduler semantics
   -> binds one Simulated5GCWorld when using this backend
+
+ca-lab
+  -> materializes/process-hosts the required resources
+
+Benchmark/Fault/Evaluation ownership remains outside the World:
+  ca-benchmarks -> GroundTruth / FaultProfile
+  ca-benchmark-engine -> Intervention / Oracle / Verdict
+  ca-service-fabric -> boundary fault / Network Observation
 ```
 
 ## 4. UE Identity
@@ -311,7 +319,7 @@ QoS Flow
 
 ## 11. Derived Business Views
 
-Agent、Runtime read-only Capability、Sandbox Observation 不应直接依赖 simulator internal struct。
+Agent、Runtime read-only Capability、Runtime ObservationSource 或 evaluator 都不应直接依赖 simulator internal struct。
 
 应从 source state 派生稳定业务视图，例如概念上：
 
@@ -334,7 +342,7 @@ PduSessionView
 
 ConnectivityView
   - current reachability
-  - probe/evidence timestamp/provenance at Sandbox Observation layer
+  - probe/source provenance where the owning fact/read contract exposes it
 ```
 
 Derived view 是函数/投影结果，不是第二份独立可变状态。
@@ -359,7 +367,7 @@ UNKNOWN / NOT OBSERVABLE
 
 不能用一个 `NOT_FOUND` 同时表达“明确不存在”和“无法观察”。
 
-Observation status 的最终 wire 语义由 Sandbox Observation design 定义，但 simulator source query 必须保留这种信息差异。
+Source-query resolution 的 machine 语义由 ca-5gc-sim C2 fact/read contract 冻结；Runtime ObservationSource 可以再做受治理归一，但不能抹掉这种信息差异。
 
 ## 13. 单一 source of truth
 
@@ -401,14 +409,14 @@ command/input
   -> expose new source state
 ```
 
-Fault 可以干预 transition/result，但必须明确：
+Endpoint fixture 可以确定性改变 endpoint transition/result；protocol-boundary fault 只能通过 Service Fabric 是否/何时 delivery 来影响 endpoint 输入。必须明确：
 
 ```text
-response suppressed
+response dropped by Fabric
 != state transition skipped
 
 OUTCOME_UNKNOWN to caller
-!= simulator ground truth unknown
+!= simulator domain truth unknown
 ```
 
 simulator 内部必须始终知道受控世界真正发生了什么；Runtime 是否知道是另一层语义。
@@ -476,5 +484,5 @@ AMF session, SMF session, PFCP session and user-plane reachability are separate 
 Derived business views are not mutable source-of-truth copies.
 Known absent, known negative and unknown are distinct.
 One domain fact has one authoritative mutable location.
-Simulator ground truth remains deterministic even when caller outcome is unknown.
+Simulator domain truth remains deterministic even when caller outcome is unknown.
 Open5GS semantic layering is referenced; Open5GS internal struct layout is not copied as public contract.
