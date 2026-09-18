@@ -1,8 +1,8 @@
 # Simulated Protocol 与 Service Fabric 边界
 
-Status: Proposed  
-Version: v0.1  
-Date: 2026-09-17
+Status: Accepted / Semantic Baseline  
+Version: v0.2  
+Date: 2026-09-18
 
 ## 1. 目的
 
@@ -78,7 +78,7 @@ transition commits but response is lost
 
 `ca-5gc-sim` 在需要模拟协议交互时，应产生一个稳定的 protocol-message/envelope seam。
 
-machine 名称尚未冻结，human contract 至少需要表达：
+machine 字段仍待 owner schema 冻结，但 contract ownership 已冻结：`SimulatedProtocolEnvelope` 属于 `ca-service-fabric` 的 SIMULATED acquisition 输入合同；`ca-5gc-sim` 直接作为 producer 使用，不再定义平行 projection。human contract 至少需要表达：
 
 ```text
 source endpoint ref
@@ -218,6 +218,10 @@ Runtime:
 
 ## 9. Fault 分类
 
+首个 response-loss slice 额外冻结：协议 fault lease 在 mutation 开始前预安装。Sandbox/Lab 管理 fault intent/lease lifecycle；Service Fabric 持有预安装的 executable boundary lease，并依据自己的 FabricEvent 与 shared deterministic scheduler 本地激活/命中，避免事件发生后的控制面竞速。
+
+
+
 ### 9.1 Protocol-boundary fault
 
 以下由 Service Fabric 执行：
@@ -316,7 +320,7 @@ scheduled-delivery identity
 
 本仓不能用本地 wall clock 自行决定 delay/reorder 的 authoritative顺序。
 
-具体 scheduler machine contract 由跨仓设计后续冻结；Environment composition负责保证 simulator 与 Fabric 绑定到同一 ordering domain。
+deterministic scheduler/clock 的 reference-simulation 语义 owner 已冻结为 `ca-sandbox`；`ca-lab` 负责资源 materialization，simulator 与 Fabric 只消费同一 scheduler binding。Environment composition 必须保证二者位于同一 ordering domain。
 
 ## 13. Correlation
 
@@ -371,30 +375,33 @@ Domain:
 
 但是否据此判定 `PASS / FAIL / UNKNOWN` 属于 Runtime Predicate/Assurance，不属于 simulator/Fabric。
 
-## 16. 与 GroundTruth 的关系
+## 16. 与 GroundTruth / evaluator-only Source Fact 的关系
 
-private evaluator truth 可以知道：
+跨仓冻结：
 
-```text
-exact endpoint commit disposition
-hidden world state
-case-specific oracle material
-```
+~~~text
+GroundTruth
+  = ca-benchmarks 的 gold expected result
 
-该 private seam 不经过 Service Fabric，也不自动进入普通 Runtime ObservationSource。
+ca-5gc-sim hidden/current world facts
+  = ca-5gc-sim Authoritative Source Facts
+  = evaluator-only when access policy requires
+~~~
 
-Service Fabric 的 `response dropped` 是独立 Network Evidence，不是 GroundTruth 的替代品。
+因此 exact endpoint commit disposition、hidden world state 等若只允许 Evaluator 读取，称为 evaluator-only Source Facts，而不是 private GroundTruth / Oracle Fact。
+
+该 restricted seam 不经过 Service Fabric，也不自动进入普通 Runtime ObservationSource。Service Fabric 的 response dropped 则是独立 Network Source Fact/Evidence。
 
 ## 17. 首版 machine-contract gap
 
 后续至少冻结：
 
 ```text
-SimulatedProtocolEnvelope schema
+Service Fabric-owned SimulatedProtocolEnvelope schema + endpoint registration/delivery
 endpoint identity
 semantic message vocabulary
 Service Fabric simulated delivery result/disposition
-logical ordering/scheduler binding
+Sandbox-owned logical scheduler binding consumed by simulator/Fabric
 correlation refs
 fault match fields
 encoded-payload upgrade point
