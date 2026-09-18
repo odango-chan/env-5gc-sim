@@ -507,3 +507,4 @@ Endpoint commit is independent from response delivery.
 Primitive action is not silently upgraded into ensure.
 Known absent / negative / unavailable / invalid remain distinct.
 Runtime Outcome remains outside ca-5gc-sim.
+```
