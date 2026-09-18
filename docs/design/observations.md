@@ -73,7 +73,7 @@ no hidden mutation
 deterministic for fixed world revision
 known absence != unavailable
 source/world identity + revision/fence available
-private evaluator truth not leaked through ordinary reads
+evaluator-only Source Fact not leaked through ordinary reads
 ```
 
 Transport 可以是 typed API / HTTP / gRPC 等，语义不随 transport 改变。
@@ -121,13 +121,13 @@ Runtime ObservationSource
 
 不要建立 Tool-local shadow state 或“ToolResult 自动 PASS”。
 
-## 6. Public facts vs private evaluator truth
+## 6. Public facts vs evaluator-only Source Fact
 
 ```text
 ordinary fact/read seam
   = Runtime read-only Capability / ordinary Assurance 可读取
 
-private oracle seam
+evaluator-only Source Fact seam
   = evaluator-only hidden truth
 ```
 
@@ -143,7 +143,7 @@ Network Observation:
 Runtime:
   OUTCOME_UNKNOWN until reconciled
 
-private evaluator truth:
+evaluator-only Source Fact:
   exact commit disposition / hidden case truth when needed
 ```
 
@@ -398,19 +398,25 @@ Network Observation
 
 目标是同 semantic expectation，不要求同 source API；离线材料必须保留实际 source implementation/provenance，不能假装 simulation fact 和 real Open5GS fact 是同一个物理类型。
 
-## 17. GroundTruth
+## 17. GroundTruth / evaluator-only Source Fact
 
-Private evaluator truth 可以包括：
+跨仓术语已冻结：
 
 ```text
-exact internal commit disposition
-hidden fixture state
-oracle-only world state
+GroundTruth
+  = ca-benchmarks 定义的标准答案 / gold expected result
+
+ca-5gc-sim
+  = simulated 5GC Authoritative Source Fact owner
 ```
 
-它不进入普通 Agent/Runtime path。
+因此 simulator 的 hidden commit disposition、hidden fixture state、full world state 等不再称为 GroundTruth；如果只允许 Evaluator 读取，它们是：
 
-Sandbox/Benchmark evaluator 如何发布/访问 GroundTruth 由 evaluation owner 决定。
+```text
+evaluator-only Source Fact
+```
+
+Benchmark Engine 可以把这些 Source Facts 接纳为 Evidence，再由 Oracle 与 Benchmark GroundTruth 比较。访问限制不会转移事实 ownership。
 
 ## 18. Migration consequence
 
@@ -439,7 +445,7 @@ stable fact/material refs
 world/source revision/fence semantics
 subject/query identity
 immutable retention/materialization shape where needed
-private oracle material identity/access boundary
+evaluator-only Source Fact material identity/access boundary
 correlation to Runtime invocation and Fabric transaction refs
 ```
 
@@ -456,7 +462,7 @@ ToolResult is planning input, not Predicate verdict.
 Sandbox is not a universal 5GC Observation relay.
 Known absence is not source unavailability.
 PDU session existence does not prove connectivity.
-GroundTruth remains evaluator-only.
+GroundTruth remains Benchmark-authored gold truth; evaluator-only Source Facts remain restricted.
 Owner-native 5GC fact type/schema/world revision survives offline retention.
 Derived SemanticEvidence never replaces the original typed 5GC source material.
 No generic simulator trajectory/event projection is introduced for offline evaluation.
