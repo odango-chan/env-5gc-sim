@@ -227,7 +227,7 @@ C2/C6 transport
 Runtime adapter target
 ```
 
-均等待后续 process/binding design，不在 S2 猜实现。
+均不属于 S2；S2 PASS 后按已冻结的 [`../design/process-and-bindings.md`](../design/process-and-bindings.md) 进入 Process Preparation，实现 owner process/config/C2-C6 HTTP 与 adapter seam。
 
 ## 7. 首个 vertical slice 的实施顺序
 
