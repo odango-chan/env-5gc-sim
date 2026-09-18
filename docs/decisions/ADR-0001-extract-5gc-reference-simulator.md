@@ -1,10 +1,10 @@
 # ADR-0001 — 从 ca-sandbox 抽离 5GC Reference Simulator
 
 Status: Accepted  
-Version: v0.2  
-Date: 2026-09-17
+Version: v0.3  
+Date: 2026-09-18
 
-> Observation ownership 的后续细化见 [`ADR-0002-fact-owner-direct-observation.md`](ADR-0002-fact-owner-direct-observation.md)。本文早期“Environment Observation publication 全部留在 Sandbox”的表述，以 ADR-0002 为准：Sandbox 只保留自己拥有的 Environment/Fault facts；5GC domain facts 由真正 5GC fact owner 直接提供给 Runtime。
+> Observation ownership 的后续细化见 [`ADR-0002-fact-owner-direct-observation.md`](ADR-0002-fact-owner-direct-observation.md)，Network Observation 见 ADR-0003。本文早期把 fault/evaluator responsibility 统称为 Sandbox 平台职责的表述，按当前跨仓冻结基线解释：Sandbox 只保留 Environment generation/scheduler 与自己拥有的 control facts；Benchmark/Fault/Evaluation/Fabric responsibilities 分别由其 owner 承担。
 
 ## Context
 
@@ -41,14 +41,23 @@ ca-5gc-sim
   = deterministic 5GC reference behavior owner
 ```
 
-Sandbox 保留平台职责：
+抽离后平台职责进一步按 owner 分开：
 
 ```text
-Environment lifecycle / composition
-fault orchestration / FaultReceipt
-Sandbox-owned Environment/Fault facts
-private GroundTruth publication/access control where required
-Control
+ca-sandbox
+  = Environment generation / deterministic scheduler / Sandbox-owned control facts
+
+ca-lab
+  = process / resource materialization
+
+ca-benchmarks
+  = Benchmark Case / GroundTruth / FaultProfile authoring
+
+ca-benchmark-engine
+  = Intervention orchestration / Oracle / Validity / Verdict
+
+ca-service-fabric
+  = protocol-boundary enforcement / BoundaryFaultReceipt / Network Observation
 ```
 
 5GC domain Observation 的 fact ownership 由 ADR-0002 进一步规定为 fact-owner direct。
@@ -102,7 +111,7 @@ same ConnectionAgent semantic expectation
 代价：
 
 - 需要拆分当前 `ca-sandbox/simulator` 中混合的 5GC 与非 5GC 状态；
-- Sandbox lifecycle/fault/GroundTruth composition 需要适配新 simulator contract；
+- Sandbox Environment composition、Benchmark intervention/evaluation binding 与 Fabric simulated lane 需要适配新 simulator contract；
 - Runtime Provider/read/ObservationSource integration 需要迁移；
 - legacy Sandbox 5GC Observation relay 需要 consumer cutover 后清理；
 - 需要短期 compatibility adapter 和明确删除 Gate。
@@ -129,7 +138,7 @@ same ConnectionAgent semantic expectation
 
 ```text
 5GC domain state/reference behavior moves out of Sandbox.
-Sandbox keeps Environment lifecycle/composition, fault, Sandbox-owned facts, evaluator GroundTruth access and Control.
+Sandbox keeps Environment generation/scheduler and Sandbox-owned control facts; Benchmark/Fault/Evaluation/Fabric responsibilities stay with their owning repositories.
 5GC Observation ownership follows ADR-0002 fact-owner-direct semantics.
 Runtime execution/observation-governance/assurance authority does not move.
 ca-mcp remains the single Agent-facing MCP surface.
