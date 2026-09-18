@@ -340,7 +340,7 @@ Human design ready，machine closure representation / bindings implementation op
 |---|---|---|
 |S0 Contract Gate|C2/C6|详细设计已冻结（`docs/design/contract-gate.md`）；可立即初始化最小 Go module 并实现 Gate|
 |S1 Legacy Characterization|legacy sandbox code + current canonical design|可执行|
-|S2 Owner-local Core|C2/C6|可在 S0 PASS 后开工|
+|S2 Owner-local Core|C2/C6|`docs/design/owner-local-core.md` 已冻结施工图；S0 PASS 后可直接实现，且不依赖 C1/C3/C4/C5/C7/C8 authoritative wire API|
 |S3 Fabric Lane|C1/C3/C4/C5/C6|BLOCKED by C1/C3/C4/C5 machine readiness|
 |S4 Sandbox Composition|C1/C2/C3/C4|PARTIAL/BLOCKED|
 |S5 Runtime Integration|C2/C4/C6/C7|PARTIAL/BLOCKED|
