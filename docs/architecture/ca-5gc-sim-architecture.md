@@ -435,7 +435,7 @@ non-5GC workload state
 
 ```text
 protocol-boundary drop/delay/reorder/mutate
-Network Observation projection
+Network Observation owner-native output
 message forwarding disposition
 protocol-event FaultReceipt
 ```
@@ -504,3 +504,16 @@ evaluator-only = Source Fact access policy
 ```
 
 本仓不拥有 GroundTruth。需要隐藏评测事实时，本仓只提供 evaluator-only Source Fact seam；Evaluator/Engine 使用 Evidence + Oracle 与 Benchmark GroundTruth 比较。
+
+
+## No mandatory projection layer
+
+Reference simulation core path does not insert a simulator-owned projection between source facts/protocol semantics and their consumers.
+
+~~~text
+5GC fact -> direct governed read
+protocol candidate -> Service Fabric acquisition input
+Fabric -> owner-native Network Observation output
+~~~
+
+UI/evaluator derived views remain optional end-stage consumers, not intermediate authorities.
