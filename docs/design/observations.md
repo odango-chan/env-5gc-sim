@@ -1,8 +1,8 @@
 # Simulator Observation Semantics
 
 Status: Proposed  
-Version: v0.4  
-Date: 2026-09-17
+Version: v0.5  
+Date: 2026-09-18
 
 ## 1. 目的
 
@@ -328,19 +328,32 @@ Domain:
 
 Service Fabric 不能从 `response forwarded` 推导 Session ACTIVE；`ca-5gc-sim` 也不能从自己的 domain state 伪造“response observed on network”。
 
-## 12. Sandbox 还提供什么 Observation
+## 12. Sandbox 与 intervention/fault owner 还提供什么事实
 
-Sandbox 只拥有自己的 domain facts：
+Sandbox 只拥有自己的 Environment/control Source Facts：
 
 ```text
 Environment lifecycle/status
-fault policy/application status
-FaultReceipt / lease state where Sandbox owns it
+deterministic scheduler binding
 environment composition facts
+Sandbox-owned control facts
 non-5GC workload facts that remain Sandbox-owned
 ```
 
-Sandbox 不是普通 5GC Observation relay。
+Intervention / boundary fault 分属其他 owner：
+
+```text
+ca-benchmarks
+  -> FaultProfile authoring
+
+ca-benchmark-engine
+  -> InterventionInstance / orchestration facts
+
+ca-service-fabric
+  -> ExecutableBoundaryLease / BoundaryFaultReceipt / Network Observation
+```
+
+Sandbox 不是普通 5GC Observation relay，也不是 protocol intervention relay。
 
 当前 `:8789` 5GC refs/handlers 是 migration compatibility；Runtime 切换后删除。
 
@@ -522,7 +535,7 @@ No generic simulator trajectory/event intermediate layer is introduced for offli
 ```
 
 
-## 19. Secondary reviewability
+## 21. Secondary reviewability
 
 5GC domain fact/read material 若用于人工/Judge LLM 二次判断，至少需要可机械恢复：
 
