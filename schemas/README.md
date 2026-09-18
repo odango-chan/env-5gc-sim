@@ -2,6 +2,8 @@
 
 本目录只保存 `ca-5gc-sim` owning 的 canonical machine schema。长期语义仍由对应 Accepted design 解释；schema 一旦存在，则字段/enum/wire shape 的 machine authority 高于 prose 示例。
 
+S0 schema validation、transitive schema profile digest、canonical JSON、fixture manifest 与 cross-record invariant 的详细实现设计见 `docs/design/contract-gate.md`。
+
 ## Current profile
 
 ```text
@@ -72,3 +74,5 @@ ExplicitRef[]
 修改 schema 前必须先确认是否改变 Accepted C2/C6 semantic。若改变 enum 含义、required field、idempotency、world fence、resolution 或 dispatch 语义，应先更新 canonical design/ADR，并按 breaking contract 处理；不能只改 YAML。
 
 schema 存在不代表 producer/consumer 已实现。实际 readiness 只看 `docs/WORK.md`。
+
+S0 完成前，`schema.lock.json`、fixture manifest、完整 Draft 2020-12 validation 和 cross-record invariant Gate 均不得写成 PASS。
