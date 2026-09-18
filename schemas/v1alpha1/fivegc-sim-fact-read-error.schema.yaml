@@ -1,0 +1,28 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://connectionagent.io/schemas/v1alpha1/fivegc-sim-fact-read-error.schema.yaml
+title: FiveGCSimFactReadAcceptanceError.v1
+type: object
+additionalProperties: false
+required: [apiVersion, kind, contractVersion, spec]
+properties:
+  apiVersion: {const: connectionagent.io/v1alpha1}
+  kind: {const: FiveGCSimFactReadAcceptanceError}
+  contractVersion: {const: v1}
+  spec:
+    type: object
+    additionalProperties: false
+    required: [code]
+    properties:
+      code:
+        enum:
+          - WORLD_NOT_FOUND
+          - WORLD_GENERATION_MISMATCH
+          - MALFORMED_REQUEST
+          - UNSUPPORTED_CONTRACT_VERSION
+          - UNSUPPORTED_FACT_SEMANTIC
+      worldRef: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/opaqueRef'}
+      worldGeneration: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/opaqueRef'}
+      factSemantic:
+        enum: [UE_REGISTRATION, PDU_SESSION, PFCP_RESOURCE]
+      summary: {type: string}
+      correlationRefs: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/explicitRefs'}
