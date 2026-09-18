@@ -1,0 +1,53 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://connectionagent.io/schemas/v1alpha1/fivegc-sim-fact-read-request.schema.yaml
+title: FiveGCSimFactReadRequest.v1
+type: object
+additionalProperties: false
+required: [apiVersion, kind, contractVersion, spec]
+properties:
+  apiVersion: {const: connectionagent.io/v1alpha1}
+  kind: {const: FiveGCSimFactReadRequest}
+  contractVersion: {const: v1}
+  spec:
+    type: object
+    additionalProperties: false
+    required: [worldRef, worldGeneration, factSemantic, subjectRef, readMode]
+    properties:
+      worldRef: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/opaqueRef'}
+      worldGeneration: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/opaqueRef'}
+      factSemantic:
+        enum: [UE_REGISTRATION, PDU_SESSION, PFCP_RESOURCE]
+      subjectRef:
+        oneOf:
+          - {$ref: 'fivegc-sim-common.schema.yaml#/$defs/ueSubjectRef'}
+          - {$ref: 'fivegc-sim-common.schema.yaml#/$defs/pduSessionSubjectRef'}
+      readMode:
+        type: object
+        additionalProperties: false
+        required: [mode]
+        properties:
+          mode: {enum: [CURRENT, AT_REVISION]}
+          revision: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/worldRevision'}
+        allOf:
+          - if:
+              properties: {mode: {const: AT_REVISION}}
+            then:
+              required: [revision]
+          - if:
+              properties: {mode: {const: CURRENT}}
+            then:
+              properties:
+                revision: false
+      correlationRefs: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/explicitRefs'}
+    allOf:
+      - if:
+          properties: {factSemantic: {const: UE_REGISTRATION}}
+        then:
+          properties:
+            subjectRef: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/ueSubjectRef'}
+      - if:
+          properties:
+            factSemantic: {enum: [PDU_SESSION, PFCP_RESOURCE]}
+        then:
+          properties:
+            subjectRef: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/pduSessionSubjectRef'}
