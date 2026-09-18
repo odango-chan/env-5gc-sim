@@ -14,7 +14,7 @@ producer implementation = NOT IMPLEMENTED
 consumer integration = NOT IMPLEMENTED
 ```
 
-`v1alpha1` 是生态当前 wire API profile；`contractVersion: v1` 表示本文档冻结的 contract semantic family。它不等于 integration VERIFIED。
+`v1alpha1` 是生态当前 wire API profile；`contractVersion: v1` 表示对应 contract semantic family。它不等于 integration VERIFIED。版本、兼容性、breaking-change 与 HTTP route version 规则统一见 `docs/design/versioning-and-compatibility.md`。
 
 ## Contract map
 
@@ -29,6 +29,19 @@ consumer integration = NOT IMPLEMENTED
 | C6 | `FiveGCSimOperation.v1` request | `v1alpha1/fivegc-sim-operation-request.schema.yaml` | `docs/design/capabilities.md` |
 | C6 | `FiveGCSimOperation.v1` result | `v1alpha1/fivegc-sim-operation-result.schema.yaml` | `docs/design/capabilities.md` |
 | C6 | `FiveGCSimOperation.v1` acceptance error | `v1alpha1/fivegc-sim-operation-error.schema.yaml` | `docs/design/capabilities.md` |
+| process | `FiveGCSimProcessConfig.v1` | `v1alpha1/fivegc-sim-process-config.schema.yaml` | `docs/design/process-and-bindings.md` |
+| process | `FiveGCSimProcessIdentity.v1` | `v1alpha1/fivegc-sim-process-identity.schema.yaml` | `docs/design/process-and-bindings.md` |
+| process | `FiveGCSimProcessHealth.v1` | `v1alpha1/fivegc-sim-process-health.schema.yaml` | `docs/design/process-and-bindings.md` |
+| process | `FiveGCSimWorldResetRequest.v1` | `v1alpha1/fivegc-sim-world-reset-request.schema.yaml` | `docs/design/process-and-bindings.md` |
+| process | `FiveGCSimWorldResetResult.v1` | `v1alpha1/fivegc-sim-world-reset-result.schema.yaml` | `docs/design/process-and-bindings.md` |
+| process | `FiveGCSimProcessError.v1` | `v1alpha1/fivegc-sim-process-error.schema.yaml` | `docs/design/process-and-bindings.md` |
+| HTTP | owner API OpenAPI 3.1 | `v1alpha1/fivegc-sim.openapi.yaml` | `docs/design/process-and-bindings.md` |
+
+## Process extension points
+
+`FiveGCSimProcessConfig.v1.spec.world.seedParameters` 是**显式 profile-scoped extension point**：generic process schema只保证它是 JSON object，具体 key/value 必须由所选 `seedProfile` 的本地 validator fail closed 校验。它不是允许任意未知顶层配置字段的后门。
+
+Process HTTP payload shape由上述 canonical schemas + `fivegc-sim.openapi.yaml`共同锁定；OpenAPI 只负责 route/status/body binding，不重新定义 C2/C6 schema。
 
 ## Cross-owner rule
 
@@ -71,7 +84,7 @@ ExplicitRef[]
 
 ## Change rule
 
-修改 schema 前必须先确认是否改变 Accepted C2/C6 semantic。若改变 enum 含义、required field、idempotency、world fence、resolution 或 dispatch 语义，应先更新 canonical design/ADR，并按 breaking contract 处理；不能只改 YAML。
+修改 schema 前必须先确认是否改变对应 Accepted semantic/process contract。若改变 enum 含义、required field、idempotency、world fence、resolution 或 dispatch 语义，应先更新 canonical design/ADR，并按 breaking contract 处理；不能只改 YAML。
 
 schema 存在不代表 producer/consumer 已实现。实际 readiness 只看 `docs/WORK.md`。
 
