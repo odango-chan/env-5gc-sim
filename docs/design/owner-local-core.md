@@ -32,7 +32,7 @@ S2 acceptance authority -> docs/migration/phase-acceptance.md
 evidence rules          -> docs/migration/acceptance-evidence.md
 ```
 
-本文也不定义 process/network transport。正式进程、配置、readiness、C2/C6 transport、Sandbox/Runtime binding 留给后续 `process-and-bindings.md`。S2 必须能够在**无真实 C1/C3/C4/C5/C7/C8**的情况下，以 production owner-local packages + deterministic local test seams 完成 COMPONENT acceptance。
+本文不重复定义 process/network transport。正式进程、配置、readiness、C2/C6 HTTP 与 external binding seam 已由 `process-and-bindings.md` 冻结；S2 本身仍必须能够在**无真实 C1/C3/C4/C5/C7/C8**的情况下，以 production owner-local packages + deterministic local test seams 完成 COMPONENT acceptance。
 
 ## 2. S2 Definition of Ready
 
@@ -180,17 +180,7 @@ internal/
 
 S2 是 owner-local production core，不是 process integration 阶段。
 
-在 `process-and-bindings.md` 冻结之前：
-
-```text
-do not invent CLI flags
-do not invent listen address
-do not invent HTTP/gRPC paths
-do not invent readiness endpoint
-do not invent Environment binding protocol
-```
-
-因此 S2 可以全部通过 Go package/component tests 完成。
+S2 不创建或测试正式进程 surface；这些内容统一按 `process-and-bindings.md` 在 S2 PASS 后的 Process Preparation 实现。S2 可以全部通过 Go package/component tests 完成。
 
 ### 4.2 `internal/amf` 暂不要求
 
