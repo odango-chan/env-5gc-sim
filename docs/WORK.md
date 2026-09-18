@@ -1,7 +1,7 @@
 # ca-5gc-sim 当前工作状态
 
 Status: Accepted  
-Version: v0.8  
+Version: v0.9  
 Date: 2026-09-18
 
 `WORK.md` 是本仓当前真实进度、readiness、blocker 和下一步的唯一人类可读来源。
@@ -10,12 +10,13 @@ Date: 2026-09-18
 
 ```text
 M0 Documentation Governance             COMPLETE
-M1 Repository Boundary                  PROPOSED / REVIEW REQUIRED
+M1 Repository Boundary                  ACCEPTED
 M2 5GC Domain Model                     PROPOSED / REVIEW REQUIRED
 M3 Open5GS Semantic Alignment           PROPOSED / SOURCE-REVIEWED
-M4 Capability / Observation Design      PROPOSED / REVIEW REQUIRED
+M4.1 C2 World / Typed Fact-Read Design  DESIGN FROZEN / SCHEMA OPEN
+M4.2 C6 Operation Design                DESIGN FROZEN / SCHEMA OPEN
 M4.5 Simulated Network/Fabric Design    SEMANTIC BASELINE FROZEN / CONTRACT OPEN
-M4.6 Offline Typed Fact Retention       DESIGN READY / CONTRACT OPEN
+M4.6 Offline Typed Fact Retention       DESIGN READY / C8 IMPLEMENTATION OPEN
 M5 Sandbox Simulator Migration          PROPOSED / REVIEW REQUIRED
 Implementation                          NOT STARTED
 ```
@@ -160,26 +161,56 @@ semantic alignment + observable-view alignment
 NOT internal-struct mirroring
 ```
 
-## 7. M4 — Capability / Domain Observation
+## 7. M4 — C2 Fact-Read / C6 Operation
 
 Canonical：
 
 ```text
-docs/design/capabilities.md
-docs/design/observations.md
+C2 -> docs/design/observations.md
+C6 -> docs/design/capabilities.md
 ```
 
-已明确：
+当前已经冻结 human/machine semantic design：
+
+```text
+C2
+  WorldHandle
+  FactReadRequest
+  FactReadResult
+  SourceFactMaterial
+  worldGeneration stale fence
+  worldRevision snapshot semantics
+  FOUND / KNOWN_ABSENT / KNOWN_NEGATIVE / UNAVAILABLE / INVALID_QUERY
+  ordinary vs evaluator-only access
+  factRef vs retained materialRef
+
+C6
+  OperationRequest
+  OperationResult
+  BackendOperationRef
+  COMPLETED / REJECTED / WAIT_EXPIRED / INVALID_PRESTATE
+  sideEffectDispatch = DISPATCHED | NOT_DISPATCHED
+  PDU_SESSION_CREATE
+  PDU_SESSION_RELEASE
+  PFCP_RESOURCE_CLEANUP
+  deterministic timeout / idempotency / concurrency rules
+```
+
+仍保持：
 
 ```text
 Runtime read-only Capability ─┐
-                              ├─> ca-5gc-sim fact/read seam
+                              ├─> ca-5gc-sim C2 fact/read seam
 Runtime ObservationSource ────┘
+
+Runtime Capability
+  -> ProviderBinding
+  -> ca-5gc-sim C6 operation seam
 ```
 
-普通 inspect/read 不需要伪造网络消息。
+普通 inspect/read 不需要伪造网络消息。ToolResult 是 Agent planning input；Predicate verdict 与 Runtime Outcome 仍由 Runtime 拥有。
 
-ToolResult 是 Agent planning input；Predicate verdict 是 Runtime authority。
+当前开放项是 canonical schema/transport/producer-consumer/tests，不是重新讨论 C2/C6 authority。
 
 ## 8. M4.5 — Simulated Network / Service Fabric
 
@@ -243,13 +274,13 @@ Offline retention copy
 当前状态：
 
 ```text
-[DESIGN_READY] typed source preservation semantics
-[OPEN] machine fact/read schema/profile
-[OPEN] stable fact/material refs
-[OPEN] world revision/fence contract
-[OPEN] immutable materialization/retention shape
-[OPEN] correlation to Runtime invocation / Fabric transaction
-[OPEN] evaluator-only Source Fact material identity/access boundary
+[DESIGN_FROZEN] typed source preservation semantics
+[DESIGN_FROZEN] stable factRef / materialRef distinction
+[DESIGN_FROZEN] world generation / revision / stale-fence semantics
+[DESIGN_FROZEN] evaluator-only Source Fact access boundary
+[OPEN] canonical C2 schema/profile files
+[OPEN] C8 immutable materialization/retention implementation
+[OPEN] final cross-owner correlation field names from C3/C4/C7/C8
 ```
 
 ## 10. PFCP response-loss reference flow
@@ -296,17 +327,19 @@ Sandbox MCP                                    -> DO NOT MIGRATE
 
 跨仓 machine contract 统一沿用 ConnectionAgent 的 C1-C8 编号；本仓不再维护第二套 A-N 清单。
 
-本仓直接 owning、进入实现前必须冻结：
+本仓直接 owning；human/machine semantic design 已冻结，下一步落 canonical schema + implementation：
 
 ```text
 C2 ca-5gc-sim world identity / generation / revision
    + typed fact/read schema/profile
    + stable fact/material refs
    + evaluator-only Source Fact access seam
+   STATUS = DESIGN FROZEN / SCHEMA OPEN
 
 C6 ca-5gc-sim operation contract
    + backend knowledge/result semantics
    + explicit operation/correlation inputs
+   STATUS = DESIGN FROZEN / SCHEMA OPEN
 ```
 
 本仓消费但不重新定义：
@@ -387,12 +420,13 @@ Documentation governance              PASS
 Extraction decision                   ACCEPTED
 Fact-owner Observation decision       ACCEPTED
 Network Observation/Fabric decision   ACCEPTED
-Repository boundary design            PROPOSED / NOT FROZEN
-5GC domain/state design               PROPOSED / NOT FROZEN
+Repository boundary design            ACCEPTED
+5GC domain/state design               PROPOSED / BROADER SCOPE OPEN
 Open5GS alignment                     PROPOSED / SOURCE-REVIEWED
-Capability/domain-observation design  PROPOSED / NOT FROZEN
+C2 world/fact-read design             ACCEPTED / DESIGN FROZEN / SCHEMA OPEN
+C6 operation design                   ACCEPTED / DESIGN FROZEN / SCHEMA OPEN
 Simulated network semantic baseline   FROZEN / MACHINE CONTRACT OPEN
-Offline typed-fact retention design   DESIGN READY / NOT IMPLEMENTED
+Offline typed-fact retention design   DESIGN FROZEN / C8 IMPLEMENTATION OPEN
 Migration design                      PROPOSED / NOT EXECUTED
 Code / tests                          NOT STARTED
 ```
@@ -402,13 +436,12 @@ Code / tests                          NOT STARTED
 下一步仍然是文档/contract review：
 
 ```text
-review remaining domain + state-machine beyond first slice
--> keep frozen N4/PFCP E2E semantics unchanged
--> freeze owner-local C2 fact/world contract
--> freeze owner-local C6 operation contract
--> verify compatibility against consumed C1/C3/C4/C5/C7/C8 contracts
--> include typed evidence retention requirements from the first vertical slice
--> promote selected Proposed docs to Accepted
+generate canonical C2 schema/profile from accepted observations.md
+-> generate canonical C6 schema/profile from accepted capabilities.md
+-> verify field-level compatibility against consumed C1/C3/C4/C5/C7/C8 contracts
+-> define schema/negative/reset/fault contract tests
 -> initialize Go module under the planned application profile
--> only then implement
+-> implement the frozen N4/PFCP first slice
+-> prove happy path + response-loss + OUTCOME_UNKNOWN + reconcile + deterministic replay
+-> continue broader registration/N11/N2/N3/QoS domain review in parallel or before those features expand
 ```
