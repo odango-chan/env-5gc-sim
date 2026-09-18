@@ -33,8 +33,8 @@ Network Observation via Fabric ADR    ACCEPTED
 Repository boundary design            ACCEPTED
 5GC domain/state model                PROPOSED / broader scope open
 Open5GS semantic alignment            PROPOSED / source-reviewed
-C2 world / typed fact-read design     ACCEPTED / design frozen / schema open
-C6 operation design                   ACCEPTED / design frozen / schema open
+C2 world / typed fact-read design     ACCEPTED / schema generation ready
+C6 operation design                   ACCEPTED / schema generation ready
 Simulated Network/Fabric design       ACCEPTED / semantic baseline
 Sandbox simulator migration design    PROPOSED
 Implementation                        NOT STARTED
