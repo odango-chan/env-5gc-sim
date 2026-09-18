@@ -268,7 +268,7 @@ registration/session/PFCP/QoS/connectivity state -> ca-5gc-sim
 simulated protocol endpoint/message producer   -> ca-5gc-sim
 Network Observation / network fault            -> ca-service-fabric
 Environment lifecycle / fault intent/control   -> Sandbox/Lab
-GroundTruth access policy                      -> evaluation side
+evaluator-only Source Fact access policy                      -> evaluation side
 Sandbox MCP                                    -> DO NOT MIGRATE
 ```
 
@@ -286,7 +286,7 @@ F. FabricEvent / Network Observation typed schema
 G. fault instruction/lease + boundary FaultReceipt
 H. deterministic scheduler binding
 I. world/source identity + revision/fence
-J. private evaluator/oracle seam
+J. evaluator-only Source Fact seam
 K. Runtime Provider/read/ObservationSource binding
 L. stable 5GC fact/material refs + type/schema identity
 M. offline immutable materialization/retention
