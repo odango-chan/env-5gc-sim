@@ -1,7 +1,7 @@
 # ca-5gc-sim 文档入口
 
 Status: Accepted  
-Version: v1.1  
+Version: v1.2  
 Date: 2026-09-18
 
 本目录是 `ca-5gc-sim` 的唯一开发文档入口。当前仍处于文档设计阶段，尚未开始代码迁移。
@@ -23,12 +23,15 @@ Date: 2026-09-18
 13. [`design/contract-gate.md`](design/contract-gate.md) — S0 schema/fixture/canonicalization/digest/invariant Gate 详细设计；
 14. [`design/owner-local-core.md`](design/owner-local-core.md) — S2 World/C2/C6/SMF/UPF/PFCP owner-local core 施工图；
 15. [`design/process-and-bindings.md`](design/process-and-bindings.md) — 进程生命周期、配置、C2/C6 HTTP 与跨仓 consumer binding；
-16. [`migration/implementation-plan.md`](migration/implementation-plan.md) — zero-context 实施顺序、包边界与 Definition of Done；
-17. [`migration/machine-contract-ledger.md`](migration/machine-contract-ledger.md) — C1～C8 依赖状态与 BLOCKED 边界；
-18. [`migration/phase-acceptance.md`](migration/phase-acceptance.md) — S0～S7 唯一行为验收编号；
-19. [`migration/acceptance-evidence.md`](migration/acceptance-evidence.md) — PASS/FAIL/BLOCKED 证据落盘规范；
-20. [`migration/sandbox-simulator-extraction.md`](migration/sandbox-simulator-extraction.md) — legacy 抽取迁移；
-21. 根目录 [`AGENTS.md`](../AGENTS.md) — 修改规则。
+16. [`design/cross-repo-integration.md`](design/cross-repo-integration.md) — S3～S5 scheduler/Fabric/Environment/Runtime 集成施工图；
+17. [`design/reliability-e2e.md`](design/reliability-e2e.md) — S6 response-loss/UNKNOWN/reconcile/recovery/replay 施工图；
+18. [`design/legacy-removal.md`](design/legacy-removal.md) — S7 consumer switch、fallback kill、hidden-consumer 与删除 Gate；
+19. [`migration/implementation-plan.md`](migration/implementation-plan.md) — zero-context 实施顺序、包边界与 Definition of Done；
+20. [`migration/machine-contract-ledger.md`](migration/machine-contract-ledger.md) — C1～C8 依赖状态与 BLOCKED 边界；
+21. [`migration/phase-acceptance.md`](migration/phase-acceptance.md) — S0～S7 唯一行为验收编号；
+22. [`migration/acceptance-evidence.md`](migration/acceptance-evidence.md) — PASS/FAIL/BLOCKED 证据落盘规范；
+23. [`migration/sandbox-simulator-extraction.md`](migration/sandbox-simulator-extraction.md) — legacy 抽取迁移；
+24. 根目录 [`AGENTS.md`](../AGENTS.md) — 修改规则。
 
 跨仓完整端到端 simulation 流程以 `odango-chan/connectionagent/docs/simulation-end-to-end.md` 为 authority。
 
@@ -52,7 +55,10 @@ docs/
 │   ├── network-observation-and-service-fabric.md
 │   ├── contract-gate.md
 │   ├── owner-local-core.md
-│   └── process-and-bindings.md
+│   ├── process-and-bindings.md
+│   ├── cross-repo-integration.md
+│   ├── reliability-e2e.md
+│   └── legacy-removal.md
 ├── decisions/
 │   ├── ADR-0001-extract-5gc-reference-simulator.md
 │   ├── ADR-0002-fact-owner-direct-observation.md
@@ -84,6 +90,9 @@ docs/
 | S0 Contract Gate | [`design/contract-gate.md`](design/contract-gate.md) | Accepted / implementation not started |
 | S2 Owner-local Core | [`design/owner-local-core.md`](design/owner-local-core.md) | Accepted / starts after S0 PASS |
 | Process / Bindings | [`design/process-and-bindings.md`](design/process-and-bindings.md) | Accepted / owner-process implementation open; cross-repo adapters gated |
+| S3～S5 Cross-repo Integration | [`design/cross-repo-integration.md`](design/cross-repo-integration.md) | Accepted design / authoritative wire integration gated |
+| S6 Reliability E2E | [`design/reliability-e2e.md`](design/reliability-e2e.md) | Accepted design / execution blocked by owner chain |
+| S7 Legacy Removal | [`design/legacy-removal.md`](design/legacy-removal.md) | Accepted design / destructive removal blocked until S4～S6 PASS |
 | 实施顺序 / package map / DoR-DoD | [`migration/implementation-plan.md`](migration/implementation-plan.md) | Accepted |
 | Machine contract 依赖台账 | [`migration/machine-contract-ledger.md`](migration/machine-contract-ledger.md) | Accepted status ledger |
 | 行为验收编号 | [`migration/phase-acceptance.md`](migration/phase-acceptance.md) | Accepted |
