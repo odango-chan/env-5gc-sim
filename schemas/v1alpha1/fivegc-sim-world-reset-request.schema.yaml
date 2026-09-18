@@ -1,0 +1,27 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://connectionagent.io/schemas/v1alpha1/fivegc-sim-world-reset-request.schema.yaml
+title: FiveGCSimWorldResetRequest.v1
+description: Host-only owner-local reset request. It is not a Runtime business capability.
+type: object
+additionalProperties: false
+required: [apiVersion, kind, contractVersion, spec]
+properties:
+  apiVersion: {const: connectionagent.io/v1alpha1}
+  kind: {const: FiveGCSimWorldResetRequest}
+  contractVersion: {const: v1}
+  spec:
+    type: object
+    additionalProperties: false
+    required:
+      - expectedWorldRef
+      - expectedWorldGeneration
+      - newWorldGeneration
+      - newSchedulerBindingRef
+      - seedProfile
+    properties:
+      expectedWorldRef: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/opaqueRef'}
+      expectedWorldGeneration: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/opaqueRef'}
+      newWorldGeneration: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/opaqueRef'}
+      newSchedulerBindingRef: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/opaqueRef'}
+      seedProfile: {type: string, minLength: 1}
+      seedParameters: {type: object}
