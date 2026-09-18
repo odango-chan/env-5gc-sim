@@ -526,3 +526,15 @@ Environment lifecycle/fault intent/control/evaluator concerns remain Sandbox/Lab
 Runtime owns execution/assurance/outcome.
 Legacy network-fault shortcuts are not new simulator contracts.
 Delete legacy only after replacement acceptance.
+
+
+## GroundTruth legacy naming
+
+迁移期间可以保留 `groundtruth.go`、`:8790` 等既有名称作为 compatibility inventory，但长期语义以跨仓冻结基线为准：
+
+```text
+GroundTruth = Benchmark gold answer
+legacy sandbox/simulator groundtruth material = evaluator-only Authoritative Source Facts
+```
+
+文件名兼容不构成新的 GroundTruth ownership。
