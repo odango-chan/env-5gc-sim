@@ -420,3 +420,4 @@ Response loss does not roll back an already committed domain transition by defin
 Management fact reads do not need fake protocol traffic.
 Simulation Level 1 uses semantic protocol events; full packet encoding is optional later fidelity.
 Runtime Outcome and Predicate verdict remain outside ca-5gc-sim.
+```
