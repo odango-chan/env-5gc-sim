@@ -1,7 +1,7 @@
 # 5GC Simulator State-Machine Design
 
 Status: Proposed  
-Version: v0.3  
+Version: v0.4  
 Date: 2026-09-18
 
 ## 1. 目的
@@ -56,6 +56,29 @@ response lost
 Runtime OUTCOME_UNKNOWN
 != simulator domain truth unknown
 ```
+
+### 2.1 Commit point 与 C2 worldRevision
+
+每个明确的 simulator domain commit 都必须与 C2 revision 语义一致：
+
+```text
+one committed domain-state mutation batch
+  -> advance worldRevision exactly once
+
+read-only query
+  -> no revision change
+
+Fabric observes/forwards/drops a message
+  -> no simulator revision change by itself
+
+Fabric delivers a message
+  -> destination endpoint may perform zero or more validated transitions
+  -> each committed mutation batch advances revision deterministically
+```
+
+同一 protocol transaction 可以跨越多个 `worldRevision`；revision 不是 transaction sequence，也不是 Fabric sequence。
+
+若一次 endpoint handler 原子地同时更新多个属于同一 commit point 的 domain fields，它们应共享同一个新 revision，避免消费者看到人为拆碎的中间状态。若真实可靠性场景需要暴露 partial commit，则必须显式拆成多个 commit point/revision，而不是在 read side 猜测。
 
 ## 3. Registration state machine
 
