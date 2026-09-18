@@ -1,7 +1,7 @@
 # ca-5gc-sim 文档规范与唯一正文
 
 Status: Accepted  
-Version: v1.1  
+Version: v1.2  
 Date: 2026-09-18
 
 ## 1. 目的
@@ -47,7 +47,7 @@ docs/migration/
   = 从 legacy 到 target 的迁移路径、实施计划、machine-contract ledger、行为验收、证据规范、兼容与删除 Gate
 
 schemas/
-  = 本仓 owning 的 canonical machine schema / contract fixtures；machine shape authority
+  = 本仓 owning 的 canonical JSON Schema / OpenAPI / contract fixtures；payload shape 与 HTTP route/status/body binding authority
 
 docs/work/<workstream>/
   = 仅在跨多个 PR/Agent 且确需长期协作时使用的过程工作；结束后提炼并删除
@@ -342,6 +342,8 @@ protocol-event mapping where relevant
 | 抽离 simulator | `docs/decisions/ADR-0001-extract-5gc-reference-simulator.md` | Accepted |
 | 5GC fact-owner direct | `docs/decisions/ADR-0002-fact-owner-direct-observation.md` | Accepted |
 | Network Observation 经 Service Fabric | `docs/decisions/ADR-0003-network-observation-via-service-fabric.md` | Accepted |
+| One process / one world | `docs/decisions/ADR-0004-one-process-one-world.md` | Accepted |
+| HTTP/JSON owner API / no Agent-facing MCP | `docs/decisions/ADR-0005-http-json-owner-api.md` | Accepted |
 | 仓库边界 | `docs/architecture/ca-5gc-sim-architecture.md` | Accepted |
 | 5GC domain model | `docs/architecture/domain-model.md` | Proposed |
 | Open5GS alignment | `docs/design/open5gs-alignment.md` | Proposed / source-reviewed |
@@ -349,9 +351,10 @@ protocol-event mapping where relevant
 | C6 operation semantics | `docs/design/capabilities.md` | Accepted / canonical schema present; implementation open |
 | C2 domain fact/read semantics | `docs/design/observations.md` | Accepted / canonical schema present; implementation open |
 | simulated protocol / Service Fabric | `docs/design/network-observation-and-service-fabric.md` | Accepted / semantic baseline |
+| Versioning / Compatibility | `docs/design/versioning-and-compatibility.md` | Accepted |
 | S0 Contract Gate | `docs/design/contract-gate.md` | Accepted / implementation not started |
 | S2 Owner-local Core | `docs/design/owner-local-core.md` | Accepted / starts after S0 PASS |
-| Process / Bindings | `docs/design/process-and-bindings.md` | Accepted / owner-process implementation open; cross-repo adapters gated |
+| Process / Bindings | `docs/design/process-and-bindings.md` | Accepted / canonical process schemas + OpenAPI present; implementation open; cross-repo adapters gated |
 | S3～S5 Cross-repo Integration | `docs/design/cross-repo-integration.md` | Accepted design / owner contract gated |
 | S6 Reliability E2E | `docs/design/reliability-e2e.md` | Accepted design / execution blocked by owner chain |
 | S7 Legacy Removal | `docs/design/legacy-removal.md` | Accepted design / destructive phase gated |
@@ -415,6 +418,8 @@ Open5GS internal structs are not simulator public contracts.
 ca-5gc-sim owns domain facts, not Network Observation.
 Git history replaces version-copy documents.
 Machine schema field/wire shape outranks prose examples after schema creation.
+OpenAPI route/status/body binding outranks prose examples after OpenAPI creation.
+Version/compatibility changes follow `docs/design/versioning-and-compatibility.md`; strict schemas make optional-field/enum additions explicit profile changes, not silent compatibility.
 Acceptance case definitions live only in phase-acceptance.md; actual case results live only in WORK.md.
 Cross-repo BLOCKED boundaries are explicit and cannot be bypassed with local duplicate contracts.
 ```
