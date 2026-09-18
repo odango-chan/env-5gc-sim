@@ -493,3 +493,14 @@ Runtime owns Assurance/Outcome/Reconcile/Tool eligibility.
 Sandbox/Lab owns Environment lifecycle and fault intent/scheduling.
 GroundTruth remains evaluator-only.
 Open5GS is a semantic reference, not a struct-copy template.
+
+
+## GroundTruth 术语基线
+
+```text
+GroundTruth = ca-benchmarks 标准答案 / gold expected result
+ca-5gc-sim = simulated 5GC Authoritative Source Fact owner
+evaluator-only = Source Fact access policy
+```
+
+本仓不拥有 GroundTruth。需要隐藏评测事实时，本仓只提供 evaluator-only Source Fact seam；Evaluator/Engine 使用 Evidence + Oracle 与 Benchmark GroundTruth 比较。
