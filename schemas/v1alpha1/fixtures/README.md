@@ -2,6 +2,8 @@
 
 这些 fixture 用于锁定首个 N4/PFCP slice 的 machine contract 行为。它们不是 Benchmark Case，也不是第二份设计 authority。
 
+S0 的 fixture 分类、manifest、strict parse、schema digest、canonicalization 与 negative matrix 以 `docs/design/contract-gate.md` 为唯一详细设计。
+
 ## Present
 
 ```text
@@ -25,6 +27,18 @@ C6 WAIT_EXPIRED + backendEffectDispatch=DISPATCHED
 C6 explicit idempotent no-op
 C6 stale generation acceptance error
 ```
+
+## S0 target layout
+
+S0 实施时新增：
+
+```text
+schema.lock.json
+fixtures/manifest.yaml
+fixtures/invalid/*.json
+```
+
+其中 `schema.lock.json` 是 generated/derived artifact；`manifest.yaml` 是 repository test metadata，不是 public wire contract。
 
 ## Required next fixtures
 
@@ -59,3 +73,26 @@ same Runtime requestId may correlate multiple distinct backendOperationRef value
 ```
 
 fixture 中的人类 `summary` 不参与 semantic equality/digest。
+
+## S0 negative fixture classes
+
+S0 不再只保留“合法 error payload”。还需要显式 invalid fixture，至少覆盖：
+
+```text
+unknown version/kind/enum/field
+missing required
+duplicate JSON key
+CURRENT + revision
+AT_REVISION missing revision
+malformed subject
+invalid worldRevision / S-NSSAI
+UNAVAILABLE + sourceFact
+FOUND missing sourceFact
+dispatch/result incompatible combination
+cross-record world/subject/revision mismatch
+resourceCount mismatch / duplicate resourceRef
+schemaDigest/contentDigest mismatch
+ALREADY_ABSENT revision changed
+```
+
+完整清单与 canonical order 规则见 `docs/design/contract-gate.md`。
