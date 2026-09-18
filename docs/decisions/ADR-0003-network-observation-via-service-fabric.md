@@ -1,8 +1,8 @@
 # ADR-0003 — Simulation Network Observation 统一经 Service Fabric
 
 Status: Accepted  
-Version: v0.1  
-Date: 2026-09-17
+Version: v0.2  
+Date: 2026-09-18
 
 ## Context
 
@@ -84,7 +84,7 @@ message-level mutate/corrupt where supported
 
 由 Service Fabric 执行。
 
-Sandbox/Lab owns fault policy/trigger/scheduling intent；Service Fabric owns concrete boundary enforcement and Network Observation/FaultReceipt；`ca-5gc-sim` owns endpoint/domain effects after a delivered message.
+ca-benchmarks owns authored FaultProfile；ca-benchmark-engine owns intervention orchestration / executor binding；Service Fabric owns executable boundary lease、concrete boundary enforcement、Network Observation 与 BoundaryFaultReceipt；`ca-5gc-sim` owns endpoint/domain effects after a delivered message。对于 Fabric-local intervention，Sandbox/Lab 不作为事件后的 relay。
 
 Simulator 可以保留 deterministic endpoint failure fixture，例如 NF reject、资源不足或 policy failure，但不得把它伪装成“network response dropped”。
 
