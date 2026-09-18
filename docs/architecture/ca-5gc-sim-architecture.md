@@ -1,8 +1,8 @@
 # ca-5gc-sim 架构与仓库边界
 
 Status: Proposed  
-Version: v0.3  
-Date: 2026-09-17
+Version: v0.4  
+Date: 2026-09-18
 
 ## 1. 目的
 
@@ -85,8 +85,8 @@ Deterministic simulated NF/state-machine behavior
 Simulation fixtures / seeds
   - deterministic initial 5GC domain state
 
-Private evaluator truth seam
-  - only where evaluation needs hidden deterministic truth
+Evaluator-only Source Fact read seam
+  - only where evaluation needs restricted access to owner-native facts
 ```
 
 具体字段、状态和值域由 domain/state/design 正文冻结，不能把 legacy Go struct 直接当 public contract。
@@ -124,11 +124,19 @@ simulated 5GC source fact
 
 ```text
 ca-sandbox
-  = Environment lifecycle / composition
-  = fault policy / orchestration / scheduling intent
-  = Sandbox-owned Environment/Fault facts
-  = host-only Control
-  = evaluator GroundTruth access/publication where configured
+  = Environment generation / lifecycle semantics
+  = deterministic scheduler / clock semantic owner
+  = Sandbox-owned Environment / control Source Facts
+
+ca-lab
+  = Environment process / resource materialization
+
+ca-benchmarks
+  = Benchmark Case / GroundTruth / FaultProfile authoring
+
+ca-benchmark-engine
+  = Intervention orchestration
+  = Oracle / Validity / Verdict
 
 ca-5gc-sim
   = simulated 5GC world/state
@@ -138,7 +146,7 @@ ca-5gc-sim
 
 ### 6.1 Environment lifecycle
 
-Sandbox/Lab 创建、重置、关闭 Environment，并 materialize/attach `ca-5gc-sim` world：
+Sandbox owns the Environment generation/reset semantics；ca-lab materializes/process-hosts the required resources，并由 composition attach `ca-5gc-sim` world：
 
 ```text
 Environment
@@ -162,18 +170,24 @@ Runtime ObservationSource ────┘
 
 Sandbox 当前 `:8789` 中 5GC Observation 只属于迁移兼容；消费者切换后删除 relay。
 
-Sandbox 继续发布自己拥有的 Environment/Fault facts，但不复制 5GC state 形成第二 truth。
+Sandbox 继续发布自己拥有的 Environment/control Source Facts，但不复制 5GC state，也不接管 Benchmark intervention 或 Fabric boundary-fault facts。
 
-### 6.3 GroundTruth
+### 6.3 GroundTruth 与 evaluator-only Source Fact
 
-普通 Runtime 只能使用 admitted ordinary facts/evidence；evaluator-only private truth 通过明确 trusted/oracle seam 暴露给 evaluation owner。
+普通 Runtime 只能使用 admitted ordinary facts/evidence；评测若需要读取受限的 simulator state，则通过明确的 evaluator-only Source Fact seam 访问。
 
 ```text
-private simulator truth
-!= ordinary Runtime Observation
-!= Agent ToolResult
-!= Predicate verdict
+ca-benchmarks GroundTruth
+  = gold expected result
+
+ca-5gc-sim evaluator-only Source Fact
+  = restricted owner-native actual fact
+
+ca-benchmark-engine
+  = Oracle / comparison / Verdict
 ```
+
+因此 evaluator-only Source Fact 不是 private GroundTruth，也不是 Oracle。
 
 ## 7. 与 ca-service-fabric 的边界
 
@@ -230,7 +244,7 @@ reorder
 message-level mutate/corrupt when supported
 ```
 
-Sandbox/Lab owns fault policy/trigger/scheduling intent；Service Fabric owns concrete enforcement + Network Observation/FaultReceipt；simulator endpoint only changes domain state when a message is delivered and handled。
+ca-benchmarks owns authored FaultProfile；ca-benchmark-engine owns intervention orchestration / binding；Service Fabric owns executable boundary lease、concrete enforcement、Network Observation 与 BoundaryFaultReceipt；simulator endpoint only changes domain state when a message is delivered and handled。
 
 Simulator 可以支持 deterministic endpoint fixture，例如：
 
@@ -301,7 +315,8 @@ Agent
 Agent
   -> ca-mcp
   -> RuntimeHost
-  -> Runtime Provider Adapter
+  -> Runtime admitted Capability
+  -> ProviderBinding
   -> ca-5gc-sim business operation
 ```
 
@@ -357,7 +372,7 @@ same Runtime semantic Capability / Predicate expectation
 
 ## 12. Deterministic ordering / scheduler
 
-Simulation Environment 必须为 `ca-5gc-sim` 与 Service Fabric simulated lane 绑定同一 deterministic ordering/scheduler domain。
+ca-sandbox 拥有 reference-simulation deterministic scheduler/clock 语义；ca-lab 负责相应资源 materialization。Simulation Environment 必须为 `ca-5gc-sim` 与 Service Fabric simulated lane 绑定同一 scheduler domain。
 
 需要支持：
 
@@ -402,7 +417,7 @@ stable operation contract
 stable 5GC fact/read contract
 simulated protocol-envelope producer contract
 private simulator implementation
-private evaluator-only truth seam
+evaluator-only Source Fact seam
 ```
 
 内部 map/cache/FSM bookkeeping 不是 public schema。
@@ -420,15 +435,23 @@ registration/session/PFCP/QoS/connectivity transitions
 5GC fixtures/seeds
 ```
 
-留在 Sandbox：
+按 owner 分流、不能迁入 simulator：
 
 ```text
-EnvironmentManager / lifecycle
-fault policy/orchestration/scheduling
-Sandbox-owned Environment/Fault facts
-GroundTruth access-control/publication
-Control
-non-5GC workload state
+ca-sandbox
+  - Environment generation / lifecycle semantics
+  - deterministic scheduler
+  - Sandbox-owned Environment/control facts
+  - non-5GC workload state where owned
+
+ca-lab
+  - process/resource materialization
+
+ca-benchmarks
+  - Benchmark Case / GroundTruth / FaultProfile authoring
+
+ca-benchmark-engine
+  - Intervention orchestration / Oracle / Validity / Verdict
 ```
 
 迁到/绑定 Service Fabric，而不是搬入 simulator：
@@ -445,9 +468,18 @@ protocol-event FaultReceipt
 ## 16. Dependency direction
 
 ```text
-Sandbox/Lab composition
-   -> ca-5gc-sim lifecycle/seed/oracle seams
-   -> ca-service-fabric fault/acquisition setup
+Sandbox Environment composition + scheduler binding
+   -> ca-5gc-sim lifecycle/seed/evaluator-only Source Fact seams
+
+ca-lab
+   -> process/resource materialization
+
+ca-benchmark-engine
+   -> pre-resolved intervention binding
+   -> ca-service-fabric executable boundary lease
+
+ca-5gc-sim protocol candidate
+   -> ca-service-fabric simulated acquisition
 
 Runtime Provider/read adapter
    -> ca-5gc-sim stable operation/fact contract
@@ -466,18 +498,22 @@ ca-5gc-sim
 
 ## 17. 当前 machine-contract gap
 
-进入实现前至少冻结：
+本仓进入实现前必须直接冻结：
 
 ```text
-5GC operation contract
-5GC fact/read contract
-SimulatedProtocolEnvelope
-endpoint identity
-shared deterministic scheduler/ordering
-Service Fabric simulated delivery contract
-fault lease/match contract
-world/source revision/fence
-private oracle seam
+C2 ca-5gc-sim world identity / generation / revision + typed fact/read
+C6 ca-5gc-sim operation contract
+evaluator-only Source Fact seam as part of C2 access semantics
+```
+
+本仓同时消费但不重新定义：
+
+```text
+C1 Sandbox Environment identity / deterministic scheduler binding
+C3/C4 Service Fabric simulated acquisition / Network Observation contracts
+C5 Benchmark Engine intervention binding + Fabric executable lease
+C7 Runtime Provider/read/ObservationSource binding
+C8 typed evidence closure / retention requirements
 ```
 
 ## 18. 不变量
@@ -490,10 +526,13 @@ Protocol-boundary faults are enforced at Service Fabric, not by editing simulato
 5GC domain facts remain direct from the actual fact owner to Runtime.
 Response delivery is separate from destination-side domain commit.
 Runtime owns Assurance/Outcome/Reconcile/Tool eligibility.
-Sandbox/Lab owns Environment lifecycle and fault intent/scheduling.
-GroundTruth remains evaluator-only.
+ca-sandbox owns Environment generation and deterministic scheduler semantics.
+ca-lab owns process/resource materialization.
+ca-benchmarks owns Benchmark Case/GroundTruth/FaultProfile authoring.
+ca-benchmark-engine owns intervention orchestration and Oracle/Validity/Verdict.
+GroundTruth is Benchmark-authored gold truth; evaluator-only Source Fact is a restricted access policy.
 Open5GS is a semantic reference, not a struct-copy template.
-
+```
 
 ## GroundTruth 术语基线
 
