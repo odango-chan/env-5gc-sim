@@ -1,7 +1,7 @@
 # ca-5gc-sim 文档入口
 
 Status: Accepted  
-Version: v0.7  
+Version: v0.8  
 Date: 2026-09-18
 
 本目录是 `ca-5gc-sim` 的唯一开发文档入口。当前仍处于文档设计阶段，尚未开始代码迁移。
@@ -20,8 +20,12 @@ Date: 2026-09-18
 10. [`design/observations.md`](design/observations.md) — C2 world / typed fact-read / Source Fact contract；
 11. [`design/capabilities.md`](design/capabilities.md) — C6 operation / backend knowledge contract；
 12. [`design/network-observation-and-service-fabric.md`](design/network-observation-and-service-fabric.md) — simulated protocol 与 Fabric 边界；
-13. [`migration/sandbox-simulator-extraction.md`](migration/sandbox-simulator-extraction.md) — 抽取迁移；
-14. 根目录 [`AGENTS.md`](../AGENTS.md) — 修改规则。
+13. [`migration/implementation-plan.md`](migration/implementation-plan.md) — zero-context 实施顺序、包边界与 Definition of Done；
+14. [`migration/machine-contract-ledger.md`](migration/machine-contract-ledger.md) — C1～C8 依赖状态与 BLOCKED 边界；
+15. [`migration/phase-acceptance.md`](migration/phase-acceptance.md) — S0～S7 唯一行为验收编号；
+16. [`migration/acceptance-evidence.md`](migration/acceptance-evidence.md) — PASS/FAIL/BLOCKED 证据落盘规范；
+17. [`migration/sandbox-simulator-extraction.md`](migration/sandbox-simulator-extraction.md) — legacy 抽取迁移；
+18. 根目录 [`AGENTS.md`](../AGENTS.md) — 修改规则。
 
 跨仓完整端到端 simulation 流程以 `odango-chan/connectionagent/docs/simulation-end-to-end.md` 为 authority。
 
@@ -48,6 +52,10 @@ docs/
 │   ├── ADR-0002-fact-owner-direct-observation.md
 │   └── ADR-0003-network-observation-via-service-fabric.md
 └── migration/
+    ├── implementation-plan.md
+    ├── machine-contract-ledger.md
+    ├── phase-acceptance.md
+    ├── acceptance-evidence.md
     └── sandbox-simulator-extraction.md
 ```
 
@@ -67,6 +75,10 @@ docs/
 | C6 Operation semantics | [`design/capabilities.md`](design/capabilities.md) | Accepted / canonical schema present; implementation open |
 | C2 5GC fact/read semantics | [`design/observations.md`](design/observations.md) | Accepted / canonical schema present; implementation open |
 | Simulated protocol / Service Fabric | [`design/network-observation-and-service-fabric.md`](design/network-observation-and-service-fabric.md) | Accepted / semantic baseline |
+| 实施顺序 / package map / DoR-DoD | [`migration/implementation-plan.md`](migration/implementation-plan.md) | Accepted |
+| Machine contract 依赖台账 | [`migration/machine-contract-ledger.md`](migration/machine-contract-ledger.md) | Accepted status ledger |
+| 行为验收编号 | [`migration/phase-acceptance.md`](migration/phase-acceptance.md) | Accepted |
+| 验收证据规范 | [`migration/acceptance-evidence.md`](migration/acceptance-evidence.md) | Accepted |
 | Sandbox 抽取迁移 | [`migration/sandbox-simulator-extraction.md`](migration/sandbox-simulator-extraction.md) | Proposed |
 
 一个主题只维护一份正文。
@@ -224,6 +236,26 @@ restricted evaluator view = evaluator-only Source Fact
 跨仓定义以 `odango-chan/connectionagent/docs/benchmark-groundtruth-and-oracle.md` 为准。
 
 
+## Zero-context developer handoff
+
+当前已经补齐从设计到实施/验收的中间层：
+
+```text
+implementation-plan.md
+  -> 告诉开发者按什么顺序写、代码放哪里、每一步交付什么
+
+machine-contract-ledger.md
+  -> 告诉开发者依赖谁、哪些可以继续、哪些必须 BLOCKED
+
+phase-acceptance.md
+  -> 告诉开发者每个阶段必须证明什么
+
+acceptance-evidence.md
+  -> 告诉开发者 PASS/FAIL/BLOCKED 要留下什么原始证据
+```
+
+因此当前建议不是“读完全部架构后自由实现”，而是严格按 S0→S7 推进。S0/S1 可以立即执行；S2 在 S0 PASS 后可实施；S3 及以后必须服从跨仓 machine-contract Gate。
+
 ## First implementation slice
 
 首个冻结的跨仓实现基线位于：
@@ -233,3 +265,6 @@ odango-chan/connectionagent/docs/simulation-n4-pfcp-vertical-slice.md
 ~~~
 
 本仓按该基线实现 world/domain state、SMF/UPF endpoint behavior 与 fact/read seam；Network Observation、SimulatedProtocolEnvelope acquisition、boundary fault enforcement 不在本仓重新定义。
+
+
+本仓实施入口：[`migration/implementation-plan.md`](migration/implementation-plan.md)。行为完成度只按 [`migration/phase-acceptance.md`](migration/phase-acceptance.md) 的 case 与 [`WORK.md`](WORK.md) 中实际 evidence 判断。
