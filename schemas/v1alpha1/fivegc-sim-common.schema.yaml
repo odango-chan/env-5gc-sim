@@ -1,0 +1,105 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://connectionagent.io/schemas/v1alpha1/fivegc-sim-common.schema.yaml
+title: FiveGCSim Common Definitions v1
+description: Shared machine definitions for ca-5gc-sim C2/C6 contracts.
+$defs:
+  opaqueRef:
+    type: string
+    minLength: 1
+  worldRevision:
+    type: string
+    pattern: '^(0|[1-9][0-9]*)$'
+    description: Unsigned monotonic revision encoded as a decimal string on JSON/YAML wire surfaces.
+  explicitRef:
+    type: object
+    additionalProperties: false
+    required: [authority, type, ref]
+    properties:
+      authority: {type: string, minLength: 1}
+      type: {type: string, minLength: 1}
+      ref: {type: string, minLength: 1}
+  explicitRefs:
+    type: array
+    uniqueItems: true
+    items: {$ref: '#/$defs/explicitRef'}
+  ueSubjectRef:
+    type: object
+    additionalProperties: false
+    required: [kind, supi]
+    properties:
+      kind: {const: UE}
+      supi: {type: string, minLength: 1}
+  pduSessionSubjectRef:
+    type: object
+    additionalProperties: false
+    required: [kind, supi, pduSessionId]
+    properties:
+      kind: {const: PDU_SESSION}
+      supi: {type: string, minLength: 1}
+      pduSessionId: {type: integer, minimum: 1}
+  pfcpResourceSubjectRef:
+    type: object
+    additionalProperties: false
+    required: [kind, supi, pduSessionId, pfcpResourceRef]
+    properties:
+      kind: {const: PFCP_RESOURCE}
+      supi: {type: string, minLength: 1}
+      pduSessionId: {type: integer, minimum: 1}
+      pfcpResourceRef: {type: string, minLength: 1}
+  snssai:
+    type: object
+    additionalProperties: false
+    required: [sst]
+    properties:
+      sst: {type: integer, minimum: 0, maximum: 255}
+      sd:
+        type: string
+        pattern: '^[0-9A-Fa-f]{6}$'
+  schedulerWaitBudget:
+    type: object
+    additionalProperties: false
+    required: [schedulerBindingRef, logicalDuration]
+    properties:
+      schedulerBindingRef: {type: string, minLength: 1}
+      logicalDuration:
+        type: string
+        minLength: 1
+        description: Deterministic logical duration encoded according to the owning C1 scheduler profile.
+  registrationFactValue:
+    type: object
+    additionalProperties: false
+    required: [registrationManagementState]
+    properties:
+      registrationManagementState:
+        enum: [REGISTERED, DEREGISTERED]
+  pduSessionFactValue:
+    type: object
+    additionalProperties: false
+    required: [supi, pduSessionId, smLifecycle, dnn, sNssai]
+    properties:
+      supi: {type: string, minLength: 1}
+      pduSessionId: {type: integer, minimum: 1}
+      smLifecycle:
+        enum: [CREATING, ESTABLISHED, MODIFYING, RELEASING, FAILED_OR_RECOVERY]
+      dnn: {type: string, minLength: 1}
+      sNssai: {$ref: '#/$defs/snssai'}
+      upConnectionState:
+        enum: [ACTIVATED, DEACTIVATED, UNKNOWN]
+  pfcpResourceSummary:
+    type: object
+    additionalProperties: false
+    required: [pfcpResourceRef, lifecycle]
+    properties:
+      pfcpResourceRef: {type: string, minLength: 1}
+      lifecycle:
+        enum: [ESTABLISHING, ESTABLISHED, MODIFYING, DELETING]
+  pfcpResourceFactValue:
+    type: object
+    additionalProperties: false
+    required: [resourceCount, resources]
+    properties:
+      resourceCount: {type: integer, minimum: 1}
+      resources:
+        type: array
+        minItems: 1
+        items: {$ref: '#/$defs/pfcpResourceSummary'}
