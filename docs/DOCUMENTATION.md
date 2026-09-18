@@ -1,7 +1,7 @@
 # ca-5gc-sim 文档规范与唯一正文
 
 Status: Accepted  
-Version: v0.4  
+Version: v0.5  
 Date: 2026-09-18
 
 ## 1. 目的
@@ -333,13 +333,13 @@ protocol-event mapping where relevant
 | 抽离 simulator | `docs/decisions/ADR-0001-extract-5gc-reference-simulator.md` | Accepted |
 | 5GC fact-owner direct | `docs/decisions/ADR-0002-fact-owner-direct-observation.md` | Accepted |
 | Network Observation 经 Service Fabric | `docs/decisions/ADR-0003-network-observation-via-service-fabric.md` | Accepted |
-| 仓库边界 | `docs/architecture/ca-5gc-sim-architecture.md` | Proposed |
+| 仓库边界 | `docs/architecture/ca-5gc-sim-architecture.md` | Accepted |
 | 5GC domain model | `docs/architecture/domain-model.md` | Proposed |
-| Open5GS alignment | `docs/design/open5gs-alignment.md` | Proposed |
-| state machine | `docs/design/state-machine.md` | Proposed |
-| operation/capability semantics | `docs/design/capabilities.md` | Proposed |
-| domain fact/read semantics | `docs/design/observations.md` | Proposed |
-| simulated protocol / Service Fabric | `docs/design/network-observation-and-service-fabric.md` | Proposed |
+| Open5GS alignment | `docs/design/open5gs-alignment.md` | Proposed / source-reviewed |
+| state machine | `docs/design/state-machine.md` | Proposed; first N4/PFCP slice frozen |
+| C6 operation semantics | `docs/design/capabilities.md` | Accepted / design frozen; schema open |
+| C2 domain fact/read semantics | `docs/design/observations.md` | Accepted / design frozen; schema open |
+| simulated protocol / Service Fabric | `docs/design/network-observation-and-service-fabric.md` | Accepted / semantic baseline |
 | Sandbox extraction migration | `docs/migration/sandbox-simulator-extraction.md` | Proposed |
 
 ## 14. 清理规则
