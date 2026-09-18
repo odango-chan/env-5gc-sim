@@ -1,7 +1,7 @@
 # ca-5gc-sim 架构与仓库边界
 
-Status: Proposed  
-Version: v0.4  
+Status: Accepted  
+Version: v0.5  
 Date: 2026-09-18
 
 ## 1. 目的
@@ -496,17 +496,25 @@ ca-5gc-sim
 
 如需 neutral shared schema，应通过 owner contract/ADR 明确，不直接反向依赖 private package。
 
-## 17. 当前 machine-contract gap
+## 17. Machine-contract readiness
 
-本仓进入实现前必须直接冻结：
+仓库边界与 C2/C6 的 owner-local human design 已冻结；当前不再把 ownership 当成开放问题。
+
+本仓拥有：
 
 ```text
 C2 ca-5gc-sim world identity / generation / revision + typed fact/read
+   -> DESIGN FROZEN
+   -> canonical schema / implementation OPEN
+
 C6 ca-5gc-sim operation contract
-evaluator-only Source Fact seam as part of C2 access semantics
+   -> DESIGN FROZEN
+   -> canonical schema / implementation OPEN
 ```
 
-本仓同时消费但不重新定义：
+C2 同时包含 evaluator-only Source Fact 的访问边界，但不拥有 Benchmark GroundTruth / Oracle。
+
+本仓消费但不重新定义：
 
 ```text
 C1 Sandbox Environment identity / deterministic scheduler binding
@@ -515,6 +523,8 @@ C5 Benchmark Engine intervention binding + Fabric executable lease
 C7 Runtime Provider/read/ObservationSource binding
 C8 typed evidence closure / retention requirements
 ```
+
+首个 N4/PFCP slice 可以在 broader 5GC domain 扩展仍处于 Proposed 时开始实现；前提是只使用已经冻结的首片 state/operation/fact semantic，不把未冻结的 registration/N11/N2/N3/QoS 扩展偷带进实现。
 
 ## 18. 不变量
 
