@@ -45,6 +45,7 @@ docs/architecture/ = 稳定边界、ownership、authority、domain high-level mo
 docs/design/       = ca-5gc-sim 自己拥有的具体契约和行为
 docs/decisions/    = ADR / why
 docs/migration/    = legacy -> target 的实施、兼容和删除 Gate
+schemas/           = 本仓 owning 的 canonical machine schema / fixtures
 docs/WORK.md       = current truth about progress/readiness
 ```
 
@@ -126,6 +127,36 @@ docs/README.md canonical source map
 ```
 
 如果只完成文档，不得把代码/集成状态标记为 VERIFIED。
+
+## 8.1 Machine schema
+
+C2/C6 已有 canonical schema 后：
+
+```text
+schema field/wire shape
+  > prose example
+
+Accepted semantic design
+  = schema 含义 / authority / invariants 的解释来源
+
+schema present
+  != producer implemented
+  != consumer integrated
+  != VERIFIED
+```
+
+修改 `schemas/**` 时必须同时检查：
+
+```text
+docs/design/observations.md   # C2
+docs/design/capabilities.md   # C6
+schemas/v1alpha1/fixtures/
+docs/WORK.md
+known Runtime/Sandbox/Fabric consumers
+```
+
+禁止在 Go 实现里另起一套长期 DTO 再让 schema 追着代码改。实现应由 canonical schema/profile 驱动，或至少通过 contract tests 证明完全一致。
+
 ## Cross-repository Documentation Governance
 
 跨仓统一文档治理以 `odango-chan/connectionagent/docs/documentation.md` 的 **跨仓统一文档治理 Profile** 为基线。本仓可以补充更严格的本地规则，但不得建立冲突的第二套生命周期或 authority 模型。
