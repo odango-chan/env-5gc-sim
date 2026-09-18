@@ -4,7 +4,7 @@ Status: Accepted
 Version: v1.3  
 Date: 2026-09-18
 
-本目录是 `ca-5gc-sim` 的唯一开发文档入口。当前仍处于文档设计阶段，尚未开始代码迁移。
+本目录是 `ca-5gc-sim` 的唯一开发文档入口。第一版 N4/PFCP slice 的设计文档已收口，当前进入 implementation-ready / code not started 状态。
 
 ## 1. 固定阅读顺序
 
