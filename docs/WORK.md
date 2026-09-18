@@ -189,7 +189,7 @@ C6
   OperationResult
   BackendOperationRef
   COMPLETED / REJECTED / WAIT_EXPIRED / INVALID_PRESTATE
-  sideEffectDispatch = DISPATCHED | NOT_DISPATCHED
+  backendEffectDispatch = DISPATCHED | NOT_DISPATCHED
   PDU_SESSION_CREATE
   PDU_SESSION_RELEASE
   PFCP_RESOURCE_CLEANUP
@@ -394,6 +394,8 @@ schemas/v1alpha1/fivegc-sim-operation-error.schema.yaml
 ```
 
 首批 fixtures 已覆盖 stale-generation、UNAVAILABLE、create request、response-loss `WAIT_EXPIRED` 与 cleanup idempotent no-op。正向 `SourceFactMaterial` fixtures 暂不伪造 schema digest，等 digest/materialization helper 落地后补齐。
+
+已完成 structural self-check：9 个 schema `$id` 唯一、仓内相对 `$ref` 可解析、7 个首批 fixture JSON 可解析，未发现残留旧 dispatch 字段名。完整 Draft 2020-12 schema validation / cross-record invariant gate 仍为 OPEN，不能写成 PASS。
 
 当前状态只表示 canonical machine shape 已存在：
 
