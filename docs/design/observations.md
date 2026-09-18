@@ -418,6 +418,7 @@ FiveGCSimWorld.v1
 FiveGCSimFactRead.v1
   -> FactReadRequest
   -> FactReadResult
+  -> FactReadAcceptanceError
 
 FiveGCSimSourceFact.v1
   -> SourceFactMaterial
@@ -922,7 +923,7 @@ Network-message/fault evidence
 
 ```text
 [DESIGN_FROZEN] FiveGCSimWorld.v1 family
-[DESIGN_FROZEN] FiveGCSimFactRead.v1 family
+[DESIGN_FROZEN] FiveGCSimFactRead.v1 family incl. acceptance error
 [DESIGN_FROZEN] FiveGCSimSourceFact.v1 family
 [DESIGN_FROZEN] worldRef / worldGeneration / worldRevision semantics
 [DESIGN_FROZEN] FactReadRequest / FactReadResult / SourceFactMaterial role split
