@@ -1,8 +1,9 @@
 # Simulator Observation Semantics
 
-Status: Proposed  
-Version: v0.5  
-Date: 2026-09-18
+Status: Accepted  
+Version: v0.6  
+Date: 2026-09-18  
+Machine status: C2 DESIGN FROZEN / CANONICAL SCHEMA NOT IMPLEMENTED
 
 ## 1. 目的
 
@@ -130,6 +131,281 @@ INVALID_QUERY
 KNOWN_ABSENT 是“权威查询成功且目标不存在”，不是 404-style unknown。
 
 对于同一次 read/material，Agent read-only Capability 与 Runtime Assurance 可以复用同一 source material，但必须保留相同 world/generation/revision/provenance；不能复制成 planning-only 中间记录；模型侧只引用/消费同一 owner-native source material。
+
+### 3.2 C2 设计对象
+
+C2 首版只需要四个 owner-local machine role。这里的名称是设计类型名，不提前冻结最终 schema 文件名或 transport：
+
+```text
+WorldHandle
+  = 当前 ca-5gc-sim world identity / generation / revision view
+
+FactReadRequest
+  = 对一个明确 world + subject + fact semantic 的只读查询
+
+FactReadResult
+  = 本次查询的 acquisition/result envelope
+
+SourceFactMaterial
+  = 查询成功建立的 owner-native authoritative fact material
+```
+
+保持：
+
+```text
+FactReadResult
+  != SourceFactMaterial
+
+UNAVAILABLE / INVALID_QUERY
+  -> may have a read-result/audit record
+  -> must NOT be promoted into an authoritative SourceFactMaterial
+```
+
+只有能够由 source authority 明确建立的：
+
+```text
+FOUND
+KNOWN_ABSENT
+KNOWN_NEGATIVE
+```
+
+才形成可供 Runtime/Evaluator 引用的 authoritative Source Fact material。
+
+### 3.3 WorldHandle / fence 语义
+
+首版 machine contract 必须能机械表达：
+
+```text
+sourceAuthority = ca-5gc-sim
+worldRef
+worldGeneration
+worldRevision
+schedulerBindingRef   # external C1 ref; ca-5gc-sim does not own its semantics
+```
+
+规则：
+
+```text
+(worldRef, worldGeneration)
+  = one live world fence
+
+worldGeneration
+  = equality fence
+  = not a cross-world ordering counter
+
+worldRevision
+  = monotonic uint-like revision inside one generation
+  = advances once for each committed simulator domain-state mutation batch
+  = read-only query does not advance revision
+  = Fabric message observation/delivery alone does not advance revision
+    unless the delivered input causes a simulator domain transition
+```
+
+Reset/recreate 必须产生新的 world fence：
+
+```text
+new worldRef
+or
+same logical world identity + new worldGeneration
+
+old generation material
+  -> stale for new execution
+  -> never silently rebound to the new world
+```
+
+新 generation 可以从新的 initial revision 开始；revision 只在同一 generation 内有顺序意义。
+
+### 3.4 FactReadRequest
+
+首片查询至少需要表达：
+
+```text
+worldRef
+worldGeneration
+factSemantic
+subjectRef
+query parameters
+optional exact-revision requirement
+caller correlation refs when explicitly supplied
+```
+
+首片 semantic 至少覆盖：
+
+```text
+registration
+PDU/SM session
+PFCP resource
+```
+
+查询规则：
+
+```text
+CURRENT
+  -> evaluate against one mechanically identified current worldRevision
+
+AT_REVISION
+  -> only valid when that revision is still available/retained
+  -> if unavailable, return UNAVAILABLE
+  -> never silently fall back to CURRENT
+```
+
+`worldGeneration` 不匹配必须 fail closed；不得为了“尽量返回数据”读取当前 generation。
+
+### 3.5 FactReadResult 与 SourceFactMaterial
+
+`FactReadResult` 至少需要机械区分：
+
+```text
+resolution:
+  FOUND
+  KNOWN_ABSENT
+  KNOWN_NEGATIVE
+  UNAVAILABLE
+  INVALID_QUERY
+
+materialRef? / factRef?
+worldRef / worldGeneration
+evaluatedWorldRevision?
+reasonCode?
+summary?
+```
+
+当 resolution 可以建立 authoritative Source Fact 时，`SourceFactMaterial` 至少包含：
+
+```text
+sourceAuthority
+factRef
+recordFamily
+recordType
+schema/profile identity + immutable version/digest
+worldRef
+worldGeneration
+worldRevision
+subjectRef
+query identity
+resolution
+typed value when applicable
+explicit correlation refs when known
+content digest when immutable material is retained
+access class determined by the serving surface
+```
+
+值约束：
+
+```text
+FOUND
+  -> typed value required
+
+KNOWN_ABSENT
+  -> authoritative target absence
+  -> no fake zero-value object
+
+KNOWN_NEGATIVE
+  -> authoritative negative domain value
+  -> preserve its typed negative value/code
+
+UNAVAILABLE
+  -> no authoritative fact material
+
+INVALID_QUERY
+  -> no authoritative fact material
+```
+
+`factRef` 是一份 owner-native fact material 的稳定引用，**不是** UE/PDU/PFCP domain entity identity。Domain entity/subject identity 单独表达，不能靠解析 `factRef` 获得。
+
+### 3.6 Snapshot / consistency 规则
+
+每一份 `SourceFactMaterial` 必须绑定一个明确 `worldRevision`。
+
+如果未来提供 batch read：
+
+```text
+same-snapshot batch
+  -> all returned materials share one declared worldRevision
+
+multi-read aggregation
+  -> each material carries its own revision
+  -> consumer must not assume cross-item atomicity
+```
+
+禁止：
+
+```text
+read session at revision 20
+read PFCP at revision 23
+-> silently package as if both were revision 23 的同一快照
+```
+
+需要一致快照时，由 C2 明确提供 same-revision acquisition，而不是由 Runtime/Benchmark 通过时间邻近猜测。
+
+### 3.7 Ordinary / evaluator-only access
+
+访问级别由**服务面/binding/authorization**决定，不由查询者在 payload 中请求提升。
+
+目标：
+
+```text
+ordinary fact-read surface
+  -> Runtime read-only Capability
+  -> Runtime ObservationSource
+
+evaluator-only source-fact surface
+  -> trusted evaluation binding only
+```
+
+明确禁止：
+
+```text
+includeHidden: true
+accessClass: evaluator
+oracle: true
+```
+
+这类由普通 caller 自报即可扩大权限的字段。
+
+同一底层 world fact 可以被不同受权 surface 读取，但返回 material 必须保留真实 sourceAuthority / world fence / schema identity；访问路径不转移事实 ownership。
+
+### 3.8 Retention / materialization
+
+Live `factRef` 不等于永久 archive。
+
+如果 Environment teardown/reset 后还需要离线复判：
+
+```text
+C2 SourceFactMaterial
+  -> C8/evaluation retention freezes immutable material
+  -> assign/retain materialRef + contentDigest
+  -> preserve original sourceAuthority / schema / world fence / subject
+```
+
+因此：
+
+```text
+archive copy
+  != new Source Fact authority
+
+factRef
+  != materialRef by definition
+```
+
+若 owner-native material 未被保留且 world 已销毁，consumer 必须承认 material unavailable，不能用 derived SemanticEvidence 反向伪造原始 Source Fact。
+
+### 3.9 C2 首片 acceptance
+
+C2 canonical schema/implementation 后至少验证：
+
+```text
+[ ] read has no hidden domain mutation
+[ ] stale worldGeneration fails closed
+[ ] one read binds exactly one worldRevision
+[ ] reset never makes old fact material look current
+[ ] FOUND / KNOWN_ABSENT / KNOWN_NEGATIVE / UNAVAILABLE / INVALID_QUERY remain distinguishable
+[ ] UNAVAILABLE / INVALID_QUERY do not become authoritative SourceFactMaterial
+[ ] same world/revision/query yields deterministic typed semantic result
+[ ] ordinary surface cannot request evaluator-only expansion
+[ ] factRef is resolvable to type/schema/world fence while retained
+[ ] required first-slice material can be frozen for C8 offline evidence closure
+```
 
 ## 4. Agent read 与 Assurance 共用 domain fact source
 
@@ -501,21 +777,31 @@ Network-message/fault evidence
 
 不得把 legacy mixed Observation API 原样搬进新仓，也不得为了离线评测再建立一个 generic simulator trajectory/evidence API。
 
-## 19. 当前 machine gaps
+## 19. C2 machine status
 
-实现前仍需冻结：
+本文件已经冻结 C2 的 human/machine semantic design；当前剩余工作是把上述设计落成 canonical machine artifacts，而不是重新讨论 authority：
 
 ```text
-5GC fact/read typed schema/profile
-stable fact/material refs
-world/source revision/fence semantics
-subject/query identity
-immutable retention/materialization shape where needed
-evaluator-only Source Fact material identity/access boundary
-correlation to Runtime invocation and Fabric transaction refs
+[DESIGN_FROZEN] worldRef / worldGeneration / worldRevision semantics
+[DESIGN_FROZEN] FactReadRequest / FactReadResult / SourceFactMaterial role split
+[DESIGN_FROZEN] resolution semantics
+[DESIGN_FROZEN] ordinary vs evaluator-only access boundary
+[DESIGN_FROZEN] factRef vs materialRef
+[OPEN] canonical schema/profile identifiers and files
+[OPEN] transport binding
+[OPEN] producer/consumer implementation
+[OPEN] schema + negative + reset/fence contract tests
+[OPEN] C8 immutable retention implementation
 ```
 
-这些 machine contract 未完成前，不能宣称 simulator domain facts 已可无损用于任意离线评测。
+C3/C4/C7/C8 的具体 cross-owner ref 字段名由对应 owner contract 冻结；C2 只保证能够携带显式 correlation refs，不自行建立 GlobalCorrelation 对象。
+
+在 canonical schema + producer/consumer + tests 完成前，状态仍是：
+
+```text
+C2 DESIGN FROZEN
+C2 MACHINE CONTRACT NOT IMPLEMENTED
+```
 
 ## 20. 不变量
 
