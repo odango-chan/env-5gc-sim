@@ -36,6 +36,28 @@ CONTRACT_READY / IMPL_OPEN
 
 Human contract frozen 不自动等于 READY。
 
+## 2.1 本仓 process seam readiness
+
+跨仓 machine contract 状态不变，但本仓已经冻结：
+
+```text
+docs/design/process-and-bindings.md
+```
+
+因此可以在 owner contract READY 前先实现：
+
+```text
+one-process-one-world shell
+strict process config
+C2/C6 HTTP owner API
+identity/health/readiness
+host-only reset
+C1SchedulerAdapter seam
+C3FabricAdapter seam
+```
+
+不能据此实现 authoritative C1/C3/C4/C7 wire mapping，也不能把 local adapter fake 记成 CROSS_REPO PASS。
+
 ## 3. C1～C8 总表
 
 |Contract|Owner|首片所需能力|当前状态|ca-5gc-sim 当前允许做|
