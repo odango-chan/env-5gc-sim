@@ -3,7 +3,7 @@
 Status: Accepted  
 Version: v0.7  
 Date: 2026-09-18  
-Machine status: C2 DESIGN FROZEN / CANONICAL SCHEMA NOT IMPLEMENTED
+Machine status: C2 SCHEMA GENERATION READY / NOT IMPLEMENTED
 
 ## 1. 目的
 
@@ -461,6 +461,17 @@ evaluator-only 访问不创建第二套 Source Fact authority。若 evaluator-on
 所有 map/set-like collection 在需要 digest/fixture 比较时必须按 schema 定义的 stable identity 排序后 canonicalize；不得使用 Go map iteration order。
 
 `worldRevision` 的十进制字符串是 wire/canonical JSON 规则，不意味着 Runtime/Go 内部不能使用 `uint64` 等等价表示。
+
+`correlationRefs` 使用显式 ref entry，不允许自由字符串拼接：
+
+```text
+ExplicitRef:
+  authority: non-empty stable owner id
+  type: non-empty ref type
+  ref: opaque non-empty value
+```
+
+canonicalization 时按 `(authority, type, ref)` 排序并去重。它只携带 caller/source 已经明确知道的 ref，不允许 ca-5gc-sim 根据时间、payload 相似度或当前默认 Context 推断缺失关联。
 
 ### 3.12 首片 factSemantic / SubjectRef profile
 
