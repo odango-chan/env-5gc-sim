@@ -10,7 +10,7 @@
 2. `docs/README.md`
 3. `docs/DOCUMENTATION.md`
 4. 与当前任务直接相关的 architecture/design/ADR/migration canonical 正文；
-5. 进入 S0 时读 `docs/design/contract-gate.md`；进入 S2 时必须再读 `docs/design/owner-local-core.md`；进入 process/S3+ preparation 时必须再读 `docs/design/process-and-bindings.md`；进入后续代码实施时再读 `docs/migration/implementation-plan.md`、`docs/migration/machine-contract-ledger.md`、`docs/migration/phase-acceptance.md`、`docs/migration/acceptance-evidence.md`
+5. 进入 S0 时读 `docs/design/contract-gate.md`；进入 S2 时必须再读 `docs/design/owner-local-core.md`；进入 process preparation 时读 `docs/design/process-and-bindings.md`；进入 S3～S5 读 `docs/design/cross-repo-integration.md`；进入 S6 读 `docs/design/reliability-e2e.md`；进入 S7 读 `docs/design/legacy-removal.md`；最后再结合 `docs/migration/implementation-plan.md`、`docs/migration/machine-contract-ledger.md`、`docs/migration/phase-acceptance.md`、`docs/migration/acceptance-evidence.md`
 
 如果 canonical 文档与当前代码冲突，不要自行选择一边作为新 authority；先确认这是 design drift、implementation drift 还是 migration 中间态，并更新正确的 owner 文档。
 
@@ -230,7 +230,7 @@ internal/fixture/
 
 ## 10. Zero-context Implementation Rule
 
-代码任务默认按 `docs/migration/implementation-plan.md` 的 S0～S7 顺序执行。S0 的具体实现规则以 `docs/design/contract-gate.md` 为准；S2 的具体实现规则以 `docs/design/owner-local-core.md` 为准；正式进程、配置、C2/C6 HTTP 与 external binding seam 以 `docs/design/process-and-bindings.md` 为准。
+代码任务默认按 `docs/migration/implementation-plan.md` 的 S0～S7 顺序执行。S0 的具体实现规则以 `docs/design/contract-gate.md` 为准；S2 的具体实现规则以 `docs/design/owner-local-core.md` 为准；正式进程、配置、C2/C6 HTTP 与 external binding seam 以 `docs/design/process-and-bindings.md` 为准；S3～S5、S6、S7 分别以 `cross-repo-integration.md`、`reliability-e2e.md`、`legacy-removal.md` 为施工正文。
 
 开始跨仓 adapter 前必须先检查 `docs/migration/machine-contract-ledger.md`。如果依赖标记为 `BLOCKED`：
 
