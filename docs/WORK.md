@@ -1,7 +1,7 @@
 # ca-5gc-sim 当前工作状态
 
 Status: Accepted  
-Version: v1.0  
+Version: v1.1  
 Date: 2026-09-18
 
 `WORK.md` 是本仓当前真实进度、readiness、blocker 和下一步的唯一人类可读来源。
@@ -13,8 +13,8 @@ M0 Documentation Governance             COMPLETE
 M1 Repository Boundary                  ACCEPTED
 M2 5GC Domain Model                     PROPOSED / REVIEW REQUIRED
 M3 Open5GS Semantic Alignment           PROPOSED / SOURCE-REVIEWED
-M4.1 C2 World / Typed Fact-Read Design  SCHEMA GENERATION READY
-M4.2 C6 Operation Design                SCHEMA GENERATION READY
+M4.1 C2 World / Typed Fact-Read        CANONICAL SCHEMA PRESENT / IMPL OPEN
+M4.2 C6 Operation                     CANONICAL SCHEMA PRESENT / IMPL OPEN
 M4.5 Simulated Network/Fabric Design    SEMANTIC BASELINE FROZEN / CONTRACT OPEN
 M4.6 Offline Typed Fact Retention       DESIGN READY / C8 IMPLEMENTATION OPEN
 M5 Sandbox Simulator Migration          PROPOSED / REVIEW REQUIRED
@@ -334,12 +334,12 @@ C2 ca-5gc-sim world identity / generation / revision
    + typed fact/read schema/profile
    + stable fact/material refs
    + evaluator-only Source Fact access seam
-   STATUS = SCHEMA GENERATION READY
+   STATUS = CANONICAL SCHEMA PRESENT / IMPLEMENTATION OPEN
 
 C6 ca-5gc-sim operation contract
    + backend knowledge/result semantics
    + explicit operation/correlation inputs
-   STATUS = SCHEMA GENERATION READY
+   STATUS = CANONICAL SCHEMA PRESENT / IMPLEMENTATION OPEN
 ```
 
 本仓消费但不重新定义：
@@ -375,6 +375,35 @@ pkg/                    forbidden
 ```
 
 创建 `go.mod` 的同一变更必须把 `ca-5gc-sim` 加入中央 `configs/go-repository-layout.json`；在此之前不得为了“看起来已纳管”提前登记，否则中央 validator 会正确报告 `go.mod missing`。
+
+## 12.2 Canonical schema status
+
+已落盘：
+
+```text
+schemas/README.md
+schemas/v1alpha1/fivegc-sim-common.schema.yaml
+schemas/v1alpha1/fivegc-sim-world.schema.yaml
+schemas/v1alpha1/fivegc-sim-source-fact.schema.yaml
+schemas/v1alpha1/fivegc-sim-fact-read-request.schema.yaml
+schemas/v1alpha1/fivegc-sim-fact-read-result.schema.yaml
+schemas/v1alpha1/fivegc-sim-fact-read-error.schema.yaml
+schemas/v1alpha1/fivegc-sim-operation-request.schema.yaml
+schemas/v1alpha1/fivegc-sim-operation-result.schema.yaml
+schemas/v1alpha1/fivegc-sim-operation-error.schema.yaml
+```
+
+首批 fixtures 已覆盖 stale-generation、UNAVAILABLE、create request、response-loss `WAIT_EXPIRED` 与 cleanup idempotent no-op。正向 `SourceFactMaterial` fixtures 暂不伪造 schema digest，等 digest/materialization helper 落地后补齐。
+
+当前状态只表示 canonical machine shape 已存在：
+
+```text
+schema present
+!= producer implemented
+!= Runtime consumer integrated
+!= schema validation gate enforced
+!= vertical slice VERIFIED
+```
 
 ## 13. 建议首个 implementation slice
 
@@ -423,8 +452,8 @@ Network Observation/Fabric decision   ACCEPTED
 Repository boundary design            ACCEPTED
 5GC domain/state design               PROPOSED / BROADER SCOPE OPEN
 Open5GS alignment                     PROPOSED / SOURCE-REVIEWED
-C2 world/fact-read design             ACCEPTED / SCHEMA GENERATION READY
-C6 operation design                   ACCEPTED / SCHEMA GENERATION READY
+C2 world/fact-read                   ACCEPTED / SCHEMA PRESENT / IMPL OPEN
+C6 operation                         ACCEPTED / SCHEMA PRESENT / IMPL OPEN
 Simulated network semantic baseline   FROZEN / MACHINE CONTRACT OPEN
 Offline typed-fact retention design   DESIGN FROZEN / C8 IMPLEMENTATION OPEN
 Migration design                      PROPOSED / NOT EXECUTED
@@ -436,11 +465,10 @@ Code / tests                          NOT STARTED
 下一步仍然是文档/contract review：
 
 ```text
-generate canonical C2 schema/profile from accepted observations.md
--> generate canonical C6 schema/profile from accepted capabilities.md
+complete remaining positive C2/C6 fixtures + schema validation gate
 -> verify field-level compatibility against consumed C1/C3/C4/C5/C7/C8 contracts
--> define schema/negative/reset/fault contract tests
 -> initialize Go module under the planned application profile
+-> generate Go/internal types from or against canonical schemas
 -> implement the frozen N4/PFCP first slice
 -> prove happy path + response-loss + OUTCOME_UNKNOWN + reconcile + deterministic replay
 -> continue broader registration/N11/N2/N3/QoS domain review in parallel or before those features expand
