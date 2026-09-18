@@ -745,6 +745,8 @@ S2-01～17 全部达到 COMPONENT PASS，且 repository/race/layout Gate满足�
 
 ### 19.4 S3 — Shared Scheduler / Service Fabric Lane
 
+详细施工正文：[`../design/cross-repo-integration.md`](../design/cross-repo-integration.md)。本 runbook 只保留执行清单。
+
 **Inputs**
 
 ```text
@@ -848,6 +850,8 @@ S3-01～11 全 CROSS_REPO PASS；无 local fake被计为 owner evidence。
 
 ### 19.5 S4 — Sandbox Composition / Reset
 
+详细施工正文：[`../design/cross-repo-integration.md`](../design/cross-repo-integration.md)。
+
 **Inputs**
 
 ```text
@@ -941,6 +945,8 @@ S4-01～05 CROSS_REPO PASS，Environment READY/reset/cleanup lineage可复查。
 
 ### 19.6 S5 — Runtime Provider / Read / Observation
 
+详细施工正文：[`../design/cross-repo-integration.md`](../design/cross-repo-integration.md)。
+
 **Inputs**
 
 ```text
@@ -1030,6 +1036,8 @@ HTTP endpoint reachable就 admission
 S5-01～06 CROSS_REPO PASS；C2/C4/C6/C7 authority没有互相覆盖。
 
 ### 19.7 S6 — Reliability System E2E
+
+详细施工正文：[`../design/reliability-e2e.md`](../design/reliability-e2e.md)。
 
 **Inputs**
 
@@ -1141,6 +1149,8 @@ replay要求所有 opaque ref逐字相同
 S6-01～08 SYSTEM_E2E PASS，evidence closure完整，没有历史 UNKNOWN污染后续事务。
 
 ### 19.8 S7 — Legacy Removal
+
+详细施工正文：[`../design/legacy-removal.md`](../design/legacy-removal.md)。
 
 **Inputs**
 
@@ -1272,7 +1282,9 @@ WORK
 S0 -> contract-gate.md
 S2 -> owner-local-core.md
 process preparation -> process-and-bindings.md
-S3+ -> owner machine contracts + 本 runbook
+S3～S5 -> cross-repo-integration.md + owner machine contracts
+S6 -> reliability-e2e.md + owner machine contracts
+S7 -> legacy-removal.md + S1 inventory + owner acceptance
 ```
 
 如果 S3+ owner contract仍 BLOCKED，正确结果是停在明确 seam，不是继续猜。
