@@ -334,6 +334,31 @@ must not delete unrelated resource/session state
 
 把 recovery cleanup 明确成独立 semantic，避免把普通 release primitive 偷偷改成 `ensure_*`。
 
+### 6.4.1 Runtime dispatch 与 C6 backend dispatch 必须分开
+
+Runtime 在进入 Provider 前拥有自己的 authoritative dispatch barrier/fact；C6 不复制它。
+
+```text
+Runtime authoritative Provider dispatch
+  = ca-runtime fact
+  = Runtime 已经调用 concrete Provider
+
+C6 backendEffectDispatch
+  = ca-5gc-sim backend knowledge
+  = simulator operation 是否已经把 side-effecting protocol exchange 发往 Service Fabric
+```
+
+因此可以合法出现：
+
+```text
+Runtime Provider dispatch = crossed
+C6 backendEffectDispatch = NOT_DISPATCHED
+```
+
+例如 request 已到达 ca-5gc-sim，但 world generation/pre-state 导致 simulator 没有发出任何 PFCP mutation message。
+
+Runtime adapter 必须同时保留两层事实，不能用 C6 `backendEffectDispatch` 覆盖 Runtime 自己的 authoritative dispatch record。
+
 ### 6.5 接受校验 vs domain pre-state
 
 必须区分两层失败。
@@ -350,20 +375,22 @@ invalid typed parameter
 
 这些发生在 C6 operation 被正式接受前，不得伪装成 endpoint `REJECTED`。
 
+这里的“接受前”只指 **ca-5gc-sim backend operation acceptance**。Runtime 侧 Provider invocation 可能已经越过自己的 authoritative dispatch barrier；这一事实仍由 Runtime 保留，不能因为 C6 返回 acceptance error 就改写成“Runtime 未 dispatch”。
+
 **INVALID_PRESTATE**：
 
 ```text
 world binding valid
 request valid
 but current authoritative 5GC domain state does not satisfy this operation's pre-state
-and no side-effecting protocol dispatch has occurred
+and no backend side-effecting protocol dispatch has occurred
 ```
 
 因此：
 
 ```text
 INVALID_PRESTATE
-  -> sideEffectDispatch = NOT_DISPATCHED
+  -> backendEffectDispatch = NOT_DISPATCHED
   -> no new PFCP transaction created
 ```
 
@@ -378,7 +405,7 @@ worldRef / worldGeneration
 startWorldRevision
 endWorldRevision
 resultCode
-sideEffectDispatch
+backendEffectDispatch
 protocolTransactionRefs when created
 sourceFactRefs when directly produced/known
 reasonCode when applicable
@@ -395,7 +422,7 @@ WAIT_EXPIRED
 INVALID_PRESTATE
 ```
 
-稳定 `sideEffectDispatch`：
+稳定 `backendEffectDispatch`：
 
 ```text
 NOT_DISPATCHED
@@ -404,7 +431,7 @@ DISPATCHED
 
 首片约束：
 
-| resultCode | sideEffectDispatch | backend knowledge |
+| resultCode | backendEffectDispatch | backend knowledge |
 |---|---|---|
 | `COMPLETED` | `DISPATCHED` | normal mutation path 收到/形成终态成功 knowledge |
 | `COMPLETED` | `NOT_DISPATCHED` | **仅** operation semantic 明确允许的 idempotent no-op；首片为 targeted cleanup 的 `ALREADY_ABSENT` |
@@ -527,7 +554,7 @@ canonical schema/implementation 后至少验证：
 
 ```text
 [ ] stale worldGeneration rejected before operation acceptance
-[ ] INVALID_PRESTATE produces no side-effect dispatch
+[ ] INVALID_PRESTATE produces no backend effect dispatch
 [ ] create with existing conflicting PFCP resource cannot blind-retry
 [ ] PFCP request/response always traverse Fabric SIMULATED lane
 [ ] response drop after UPF commit yields WAIT_EXPIRED, not fake rollback
@@ -562,7 +589,7 @@ new required field
 resultCode semantic change
 operationSemantic meaning change
 idempotency change
-sideEffectDispatch reinterpretation
+backendEffectDispatch reinterpretation
   -> breaking; requires a new major family version
 ```
 
@@ -647,7 +674,7 @@ responseWaitBudget = required when deletion message is dispatched
 
 ### 6.15 OperationAcceptanceError
 
-以下错误发生在 `backendOperationRef` 被正式 accepted/side-effect dispatch 前：
+以下错误发生在 `backendOperationRef` 被正式 accepted/backend effect dispatch 前：
 
 ```text
 WORLD_NOT_FOUND
@@ -663,7 +690,7 @@ INVALID_PARAMETER
 
 ```text
 acceptance error
-  -> no side-effecting protocol dispatch
+  -> no backend side-effecting protocol dispatch
   -> no protocolTransactionRef
   -> not REJECTED
   -> not INVALID_PRESTATE
@@ -1001,7 +1028,7 @@ Skill selection state
 [DESIGN_FROZEN] FiveGCSimOperation.v1 family
 [DESIGN_FROZEN] OperationRequest / OperationResult / OperationAcceptanceError
 [DESIGN_FROZEN] BackendOperationRef vs Runtime request/run/invocation identity
-[DESIGN_FROZEN] resultCode + sideEffectDispatch matrix, including explicit idempotent no-op
+[DESIGN_FROZEN] resultCode + backendEffectDispatch matrix, including explicit idempotent no-op
 [DESIGN_FROZEN] first-slice typed SubjectRef / parameter profile
 [DESIGN_FROZEN] create/release/targeted cleanup semantics
 [DESIGN_FROZEN] provider-visible knowledge boundary
