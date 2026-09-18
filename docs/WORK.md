@@ -1,7 +1,7 @@
 # ca-5gc-sim 当前工作状态
 
 Status: Accepted  
-Version: v1.2  
+Version: v1.3  
 Date: 2026-09-18
 
 `WORK.md` 是本仓当前真实进度、readiness、blocker 和下一步的唯一人类可读来源。
@@ -19,6 +19,7 @@ M4.5 Simulated Network/Fabric Design    SEMANTIC BASELINE FROZEN / CONTRACT OPEN
 M4.6 Offline Typed Fact Retention       DESIGN READY / C8 IMPLEMENTATION OPEN
 M5 Sandbox Simulator Migration          PROPOSED / REVIEW REQUIRED
 Implementation Plan                     ACCEPTED / NOT EXECUTED
+S0 Contract Gate Design                 ACCEPTED / IMPLEMENTATION NOT STARTED
 Acceptance Matrix                       ACCEPTED / 62 CASES / NOT RUN
 Acceptance Evidence Rules               ACCEPTED / NOT EXECUTED
 Machine Contract Ledger                 ACCEPTED / LIVE DEPENDENCY VIEW
@@ -472,16 +473,17 @@ Code / tests                          NOT STARTED
 
 ```text
 S0 Contract Gate
-  -> complete remaining positive C2/C6 fixtures
-  -> Draft 2020-12 validation
-  -> canonical digest + cross-record invariant gate
+  -> initialize minimal Go module + central layout profile
+  -> strict schema/fixture parsing
+  -> complete positive + invalid C2/C6 fixtures
+  -> Draft 2020-12 + offline local $ref validation
+  -> schema.lock + canonical digest + cross-record invariant gate
 
 S1 Legacy Characterization
   -> inventory ca-sandbox/simulator
   -> KEEP / CHANGE / MOVE_TO_FABRIC / MOVE_TO_SANDBOX / DROP
 
 S2 Owner-local Core
-  -> initialize Go module + central layout registration
   -> implement world/generation/revision
   -> implement C2 fact/read
   -> implement C6 operation
@@ -499,6 +501,7 @@ S0/S1 可以立即执行；S2 在 S0 PASS 后可开工。S3/S4/S5/S6 的 authori
 本轮新增并接受：
 
 ```text
+docs/design/contract-gate.md
 docs/migration/implementation-plan.md
 docs/migration/machine-contract-ledger.md
 docs/migration/phase-acceptance.md
@@ -558,3 +561,37 @@ case definition != execution result
 negative requirement requires negative evidence
 response-loss evidence must preserve domain + Fabric + Runtime owner records
 ```
+
+
+## 19. S0 Contract Gate design baseline
+
+Canonical：
+
+```text
+docs/design/contract-gate.md
+```
+
+本轮已冻结 S0 的实现边界：
+
+```text
+S0 initializes go.mod
+S0 adds only contract tooling, not simulator business runtime
+schema validation is Draft 2020-12 and offline
+schemaDigest uses transitive local schema profile digest
+SourceFact contentDigest excludes only materialRef/contentDigest self-reference
+set-like arrays have explicit per-field canonical ordering
+fixture manifest distinguishes VALID / INVALID_SCHEMA / INVALID_INVARIANT
+S0 owns executable C2/C6 cross-record invariant tests
+```
+
+当前仍然：
+
+```text
+go.mod              NOT INITIALIZED
+schema.lock         NOT GENERATED
+fixture manifest    NOT CREATED
+S0-01..05           NOT RUN
+S0 implementation   NOT STARTED
+```
+
+因此本文只提升了 S0 的 design readiness，没有提升 implementation/acceptance 状态。
