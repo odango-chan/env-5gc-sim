@@ -161,7 +161,7 @@ Oracle / Verdict
 1. freeze ca-5gc-sim stable fact/read contract
 2. Runtime read-only Capability binds directly to it
 3. Runtime ObservationSource binds directly to it
-4. Sandbox keeps only Environment/Fault-owned Observation
+4. Sandbox keeps only Sandbox-owned Environment/control Source Facts
 5. remove Sandbox 5GC Observation relay
 ```
 
@@ -191,3 +191,4 @@ Sandbox is not a universal 5GC Observation relay.
 Environment Observation is a semantic class, not a Sandbox ownership label.
 Agent-facing MCP remains ca-mcp.
 GroundTruth remains Benchmark-authored gold truth; evaluator-only Source Facts remain restricted.
+```
