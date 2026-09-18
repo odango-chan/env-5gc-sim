@@ -1,7 +1,7 @@
 # ca-5gc-sim 文档入口
 
 Status: Accepted  
-Version: v0.6  
+Version: v0.7  
 Date: 2026-09-18
 
 本目录是 `ca-5gc-sim` 的唯一开发文档入口。当前仍处于文档设计阶段，尚未开始代码迁移。
@@ -64,12 +64,14 @@ docs/
 | 5GC domain model | [`architecture/domain-model.md`](architecture/domain-model.md) | Proposed |
 | Open5GS 对齐 | [`design/open5gs-alignment.md`](design/open5gs-alignment.md) | Proposed / source-reviewed |
 | 状态机 | [`design/state-machine.md`](design/state-machine.md) | Proposed; first N4/PFCP slice frozen |
-| C6 Operation semantics | [`design/capabilities.md`](design/capabilities.md) | Accepted / design frozen; schema open |
-| C2 5GC fact/read semantics | [`design/observations.md`](design/observations.md) | Accepted / design frozen; schema open |
+| C6 Operation semantics | [`design/capabilities.md`](design/capabilities.md) | Accepted / canonical schema present; implementation open |
+| C2 5GC fact/read semantics | [`design/observations.md`](design/observations.md) | Accepted / canonical schema present; implementation open |
 | Simulated protocol / Service Fabric | [`design/network-observation-and-service-fabric.md`](design/network-observation-and-service-fabric.md) | Accepted / semantic baseline |
 | Sandbox 抽取迁移 | [`migration/sandbox-simulator-extraction.md`](migration/sandbox-simulator-extraction.md) | Proposed |
 
 一个主题只维护一份正文。
+
+Machine schema 导航见根目录 `schemas/README.md`。字段/wire shape 以 schema 为 machine authority；语义解释仍回到对应 Accepted design。
 
 ## 4. 当前最短心智模型
 
