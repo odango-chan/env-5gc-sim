@@ -1,7 +1,7 @@
 # Simulator Observation Semantics
 
 Status: Accepted  
-Version: v0.6  
+Version: v0.7  
 Date: 2026-09-18  
 Machine status: C2 DESIGN FROZEN / CANONICAL SCHEMA NOT IMPLEMENTED
 
@@ -407,6 +407,134 @@ C2 canonical schema/implementation 后至少验证：
 [ ] required first-slice material can be frozen for C8 offline evidence closure
 ```
 
+### 3.10 C2 v1 contract family
+
+首片 schema generation 使用以下 machine family identity；这些名称用于版本治理，不改变 owner：
+
+```text
+FiveGCSimWorld.v1
+  -> WorldHandle
+
+FiveGCSimFactRead.v1
+  -> FactReadRequest
+  -> FactReadResult
+
+FiveGCSimSourceFact.v1
+  -> SourceFactMaterial
+```
+
+`v1` 兼容规则：
+
+```text
+optional additive field with unchanged meaning
+  -> compatible when old consumer can safely ignore
+
+required field addition
+enum meaning change
+field semantic reuse
+resolution reinterpretation
+world fence reinterpretation
+  -> breaking; requires a new major family version
+```
+
+未知 `resolution`、未知 required profile 或无法验证的 schema/profile identity 必须 fail closed；不得把未知值降级成 `FOUND`。
+
+evaluator-only 访问不创建第二套 Source Fact authority。若 evaluator-only material 包含 ordinary profile 没有的 typed record，其 `recordType/schemaProfile` 必须显式不同，但仍属于 `FiveGCSimSourceFact.v1` 的 ca-5gc-sim owner family。
+
+### 3.11 C2 primitive field typing
+
+首片 schema 生成时采用以下类型约束：
+
+| 字段 | 机器语义 | 约束 |
+|---|---|---|
+| `worldRef` | world identity | opaque non-empty string；consumer 不解析内部结构 |
+| `worldGeneration` | reset/recreate equality fence | opaque non-empty string；只比较相等，不排序 |
+| `worldRevision` | generation 内 domain revision | unsigned monotonic integer semantic；JSON profile 使用十进制字符串，避免跨语言整数精度漂移 |
+| `schedulerBindingRef` | C1 scheduler binding | opaque external ref；不由本仓解释 |
+| `factRef` | live/source fact material ref | opaque owner-local ref；不得当 subject id |
+| `materialRef` | retained immutable material ref | optional；由 retention/C8 materialization 建立 |
+| `subjectRef` | 5GC domain subject | typed object；不得只靠拼接字符串解析 |
+| `recordFamily` | fact family | stable closed identifier for v1 profile |
+| `recordType` | concrete typed record | stable versioned identifier |
+| `correlationRefs` | explicit external refs | pass-through/reference only；不形成 GlobalCorrelation authority |
+
+所有 map/set-like collection 在需要 digest/fixture 比较时必须按 schema 定义的 stable identity 排序后 canonicalize；不得使用 Go map iteration order。
+
+`worldRevision` 的十进制字符串是 wire/canonical JSON 规则，不意味着 Runtime/Go 内部不能使用 `uint64` 等等价表示。
+
+### 3.12 首片 factSemantic / SubjectRef profile
+
+首个 N4/PFCP slice 只冻结三个查询语义：
+
+| `factSemantic` | `subjectRef` 最小键 | `FOUND` typed value | absence 语义 |
+|---|---|---|---|
+| `UE_REGISTRATION` | `supi` | RM state + first-slice必要 registration summary | 未知 UE -> `KNOWN_ABSENT` |
+| `PDU_SESSION` | `supi` + `pduSessionId` | SM lifecycle + minimal DNN/S-NSSAI/UP summary | 无目标 session -> `KNOWN_ABSENT` |
+| `PFCP_RESOURCE` | `supi` + `pduSessionId` | `resourceCount >= 1` + stable `resourceRef[]` + lifecycle summary | 无目标 PFCP resource -> `KNOWN_ABSENT` |
+
+`PFCP_RESOURCE` 的 `FOUND` 必须允许表达 `resourceCount > 1`，因为 duplicate resource 是可靠性验收需要发现的异常，不能被 adapter 自动压成“取第一条”。返回的 `resourceRef[]` 必须按稳定 identity 排序。
+
+第一片中：
+
+```text
+KNOWN_ABSENT
+  = authority 确认目标不存在
+
+KNOWN_NEGATIVE
+  = 保留给确实存在的 predicate-like domain fact 的明确负值
+  = 不用来表示 UE/session/resource 不存在
+```
+
+因此 session/PFCP 的“不存在”统一用 `KNOWN_ABSENT`，避免 `KNOWN_NEGATIVE` 和 absence 重叠。
+
+### 3.13 C2 request-acceptance error 与 resolution 分离
+
+在产生 `FactReadResult` 前，contract/binding request 可以失败。首片至少区分：
+
+```text
+WORLD_NOT_FOUND
+WORLD_GENERATION_MISMATCH
+MALFORMED_REQUEST
+UNSUPPORTED_CONTRACT_VERSION
+UNSUPPORTED_FACT_SEMANTIC
+```
+
+这些属于 request acceptance/contract error，不得伪装成 `KNOWN_ABSENT`、`UNAVAILABLE` 或 `INVALID_QUERY`。
+
+`FactReadResult.resolution` 只在 world binding 与 contract 已成功接受后使用：
+
+```text
+INVALID_QUERY
+  = fact semantic 已支持，但 domain query 参数在该 semantic 下非法/不可解释
+
+UNAVAILABLE
+  = query 合法，但 source 当前无法建立该事实
+  = 例如 AT_REVISION 指向未保留 revision
+
+KNOWN_ABSENT
+  = query 合法且 authority 成功证明目标不存在
+```
+
+这样 Runtime 可以区分“请求打错了”“数据源不可用”“目标确实不存在”。
+
+### 3.14 C2 canonical fixture matrix
+
+生成 schema 后至少建立这些 owner fixtures；fixture 是 contract test input/output，不是第二 authority：
+
+| Fixture | 预期 |
+|---|---|
+| registered UE current read | `FOUND`，revision 不变化 |
+| absent PDU session | `KNOWN_ABSENT`，有 authoritative SourceFactMaterial |
+| one PFCP resource | `FOUND`，`resourceCount=1` |
+| duplicate PFCP resources | `FOUND`，`resourceCount>1`，不得自动去重 |
+| stale generation read | request error `WORLD_GENERATION_MISMATCH` |
+| historical revision not retained | `UNAVAILABLE` + stable reason code |
+| malformed subject | request error 或 accepted semantic 下 `INVALID_QUERY`，按 schema gate 固定，不得随机 |
+| evaluator-only request through ordinary surface | authorization/binding rejection；不得靠 payload 升权 |
+| identical world/revision/query replay | semantic value + canonical material digest deterministic |
+
+首片 contract fixture 必须同时验证 human-readable `summary/reasonText` 不参与事实 identity/digest，避免以后文案调整破坏 machine equality。
+
 ## 4. Agent read 与 Assurance 共用 domain fact source
 
 ```text
@@ -779,18 +907,23 @@ Network-message/fault evidence
 
 ## 19. C2 machine status
 
-本文件已经冻结 C2 的 human/machine semantic design；当前剩余工作是把上述设计落成 canonical machine artifacts，而不是重新讨论 authority：
+本文件已经冻结 C2 的字段级 semantic profile，当前可以直接生成 canonical schema/fixtures：
 
 ```text
+[DESIGN_FROZEN] FiveGCSimWorld.v1 family
+[DESIGN_FROZEN] FiveGCSimFactRead.v1 family
+[DESIGN_FROZEN] FiveGCSimSourceFact.v1 family
 [DESIGN_FROZEN] worldRef / worldGeneration / worldRevision semantics
 [DESIGN_FROZEN] FactReadRequest / FactReadResult / SourceFactMaterial role split
-[DESIGN_FROZEN] resolution semantics
+[DESIGN_FROZEN] resolution + request-acceptance error separation
+[DESIGN_FROZEN] first-slice factSemantic / SubjectRef profile
+[DESIGN_FROZEN] primitive wire/canonicalization rules
 [DESIGN_FROZEN] ordinary vs evaluator-only access boundary
 [DESIGN_FROZEN] factRef vs materialRef
-[OPEN] canonical schema/profile identifiers and files
+[SCHEMA_READY] canonical schema/profile generation
+[FIXTURE_READY] owner contract fixture generation
 [OPEN] transport binding
 [OPEN] producer/consumer implementation
-[OPEN] schema + negative + reset/fence contract tests
 [OPEN] C8 immutable retention implementation
 ```
 
