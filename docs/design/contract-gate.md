@@ -195,7 +195,14 @@ schemas/v1alpha1/fivegc-sim-fact-read-error.schema.yaml
 schemas/v1alpha1/fivegc-sim-operation-request.schema.yaml
 schemas/v1alpha1/fivegc-sim-operation-result.schema.yaml
 schemas/v1alpha1/fivegc-sim-operation-error.schema.yaml
+schemas/v1alpha1/fivegc-sim-process-config.schema.yaml
+schemas/v1alpha1/fivegc-sim-process-identity.schema.yaml
+schemas/v1alpha1/fivegc-sim-process-health.schema.yaml
+schemas/v1alpha1/fivegc-sim-world-reset-request.schema.yaml
+schemas/v1alpha1/fivegc-sim-world-reset-result.schema.yaml
+schemas/v1alpha1/fivegc-sim-process-error.schema.yaml
 
+schemas/v1alpha1/fivegc-sim.openapi.yaml
 schemas/v1alpha1/fixtures/**
 ```
 
@@ -204,6 +211,8 @@ schemas/v1alpha1/fixtures/**
 ```text
 docs/design/observations.md
 docs/design/capabilities.md
+docs/design/process-and-bindings.md
+docs/design/versioning-and-compatibility.md
 schemas/README.md
 ```
 
@@ -217,11 +226,12 @@ S0 产生：
 3. schema.lock.json
 4. deterministic canonicalization + digest helpers
 5. C2/C6 cross-record invariant tests
-6. one-command repository contract gate
-7. S0-01..05 evidence
+6. structural validation for process schemas and OpenAPI refs
+7. one-command repository contract gate
+8. S0-01..05 evidence
 ```
 
-S0 不产生 runtime SourceFact、OperationResult 或真实 world。
+S0 不产生 runtime SourceFact、OperationResult 或真实 world。Process schema/OpenAPI 在 S0 只做 structural/ref/digest Gate；其 route/status/behavior fixture tests 在 Process Preparation 实现。
 
 ## 6. Schema loading 与严格解析
 
@@ -958,7 +968,7 @@ S0 完成必须同时满足：
 ```text
 go.mod initialized
 central Go layout profile updated and validation PASS
-all 9 current root schemas load/validate
+all canonical `schemas/v1alpha1/*.schema.yaml` load/validate
 all local refs resolve offline
 schema.lock generated and freshness checked
 all existing fixtures classified
@@ -1000,4 +1010,4 @@ unknown enum 映射成默认值
 为 C1/C3/C4/C5/C7/C8 发明本仓 schema
 ```
 
-S0 的成功标准不是“测试框架搭好了”，而是 **C2/C6 canonical machine contract 已经被一个严格、可复现、会 fail closed 的本仓 Gate 锁住**。
+S0 的成功标准不是“测试框架搭好了”，而是 **本仓 canonical machine schemas 已被严格、可复现、fail-closed 的 Gate 锁住；其中 C2/C6 还完成 cross-record semantic invariant Gate，Process surface完成 structural/profile Gate**。
