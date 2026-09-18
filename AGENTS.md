@@ -9,7 +9,8 @@
 1. `docs/WORK.md`
 2. `docs/README.md`
 3. `docs/DOCUMENTATION.md`
-4. 与当前任务直接相关的 architecture/design/ADR/migration canonical 正文
+4. 与当前任务直接相关的 architecture/design/ADR/migration canonical 正文；
+5. 进入代码实施时再读 `docs/migration/implementation-plan.md`、`docs/migration/machine-contract-ledger.md`、`docs/migration/phase-acceptance.md`、`docs/migration/acceptance-evidence.md`
 
 如果 canonical 文档与当前代码冲突，不要自行选择一边作为新 authority；先确认这是 design drift、implementation drift 还是 migration 中间态，并更新正确的 owner 文档。
 
@@ -44,7 +45,7 @@ Git history replaces v2/final/latest copies
 docs/architecture/ = 稳定边界、ownership、authority、domain high-level model
 docs/design/       = ca-5gc-sim 自己拥有的具体契约和行为
 docs/decisions/    = ADR / why
-docs/migration/    = legacy -> target 的实施、兼容和删除 Gate
+docs/migration/    = legacy -> target 的实施、依赖台账、验收、证据、兼容和删除 Gate
 schemas/           = 本仓 owning 的 canonical machine schema / fixtures
 docs/WORK.md       = current truth about progress/readiness
 ```
@@ -128,6 +129,17 @@ docs/README.md canonical source map
 
 如果只完成文档，不得把代码/集成状态标记为 VERIFIED。
 
+实施与验收额外遵守：
+
+```text
+implementation plan defines delivery order
+phase-acceptance defines stable caseIds and required behavior
+acceptance-evidence defines proof shape
+WORK records only actual execution results
+```
+
+`BLOCKED` / `NOT_RUN` / `ENVIRONMENT_BLOCKED` 不能写成 PASS。组件或 mock 通过不能替代要求 CROSS_REPO/SYSTEM_E2E 的 case。
+
 ## 8.1 Machine schema
 
 C2/C6 已有 canonical schema 后：
@@ -207,3 +219,26 @@ internal/fixture/
 ```
 
 只有出现真实跨仓 Go consumer、明确 compatibility commitment 和 owner contract 时，才允许新增 public package。创建 `go.mod` 的同一变更必须同步把本仓加入 `connectionagent/configs/go-repository-layout.json`，并运行中央 Go layout validation。
+
+
+## 10. Zero-context Implementation Rule
+
+代码任务默认按 `docs/migration/implementation-plan.md` 的 S0～S7 顺序执行。
+
+开始跨仓 adapter 前必须先检查 `docs/migration/machine-contract-ledger.md`。如果依赖标记为 `BLOCKED`：
+
+```text
+可以：
+  写内部 port/interface
+  写 owner-neutral adapter skeleton
+  写 component test
+  等 owner fixture 后写 consumer contract test
+
+不可以：
+  自己发明 owner wire DTO
+  复制第二份 schema authority
+  用 mock 冒充跨仓 PASS
+  用 wall clock/sleep 替代 deterministic scheduler
+```
+
+每个实现阶段结束时按 `docs/migration/phase-acceptance.md` 跑对应 case，并按 `docs/migration/acceptance-evidence.md` 保存原始证据。没有证据的“看起来能跑”不算完成。
