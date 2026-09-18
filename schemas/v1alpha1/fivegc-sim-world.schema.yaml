@@ -1,0 +1,20 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://connectionagent.io/schemas/v1alpha1/fivegc-sim-world.schema.yaml
+title: FiveGCSimWorld.v1
+type: object
+additionalProperties: false
+required: [apiVersion, kind, contractVersion, spec]
+properties:
+  apiVersion: {const: connectionagent.io/v1alpha1}
+  kind: {const: FiveGCSimWorld}
+  contractVersion: {const: v1}
+  spec:
+    type: object
+    additionalProperties: false
+    required: [sourceAuthority, worldRef, worldGeneration, worldRevision, schedulerBindingRef]
+    properties:
+      sourceAuthority: {const: ca-5gc-sim}
+      worldRef: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/opaqueRef'}
+      worldGeneration: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/opaqueRef'}
+      worldRevision: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/worldRevision'}
+      schedulerBindingRef: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/opaqueRef'}
