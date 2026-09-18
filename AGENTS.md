@@ -10,7 +10,7 @@
 2. `docs/README.md`
 3. `docs/DOCUMENTATION.md`
 4. 与当前任务直接相关的 architecture/design/ADR/migration canonical 正文；
-5. 进入 S0 时读 `docs/design/contract-gate.md`；进入 S2 时必须再读 `docs/design/owner-local-core.md`；进入 process preparation 时读 `docs/design/process-and-bindings.md`；进入 S3～S5 读 `docs/design/cross-repo-integration.md`；进入 S6 读 `docs/design/reliability-e2e.md`；进入 S7 读 `docs/design/legacy-removal.md`；最后再结合 `docs/migration/implementation-plan.md`、`docs/migration/machine-contract-ledger.md`、`docs/migration/phase-acceptance.md`、`docs/migration/acceptance-evidence.md`
+5. 任何 machine contract 修改先读 `docs/design/versioning-and-compatibility.md`；进入 S0 时读 `docs/design/contract-gate.md`；进入 S2 时必须再读 `docs/design/owner-local-core.md`；进入 process preparation 时读 `docs/design/process-and-bindings.md`；进入 S3～S5 读 `docs/design/cross-repo-integration.md`；进入 S6 读 `docs/design/reliability-e2e.md`；进入 S7 读 `docs/design/legacy-removal.md`；最后再结合 `docs/migration/implementation-plan.md`、`docs/migration/machine-contract-ledger.md`、`docs/migration/phase-acceptance.md`、`docs/migration/acceptance-evidence.md`
 
 如果 canonical 文档与当前代码冲突，不要自行选择一边作为新 authority；先确认这是 design drift、implementation drift 还是 migration 中间态，并更新正确的 owner 文档。
 
@@ -46,7 +46,7 @@ docs/architecture/ = 稳定边界、ownership、authority、domain high-level mo
 docs/design/       = ca-5gc-sim 自己拥有的具体契约和行为
 docs/decisions/    = ADR / why
 docs/migration/    = legacy -> target 的实施、依赖台账、验收、证据、兼容和删除 Gate
-schemas/           = 本仓 owning 的 canonical machine schema / fixtures
+schemas/           = 本仓 owning 的 canonical JSON Schema / OpenAPI / fixtures
 docs/WORK.md       = current truth about progress/readiness
 ```
 
@@ -142,7 +142,7 @@ WORK records only actual execution results
 
 ## 8.1 Machine schema
 
-C2/C6 已有 canonical schema 后：
+C2/C6/process 已有 canonical schema，owner HTTP 已有 OpenAPI 后：
 
 ```text
 schema field/wire shape
@@ -157,12 +157,14 @@ schema present
   != VERIFIED
 ```
 
-修改 `schemas/**` 时必须同时检查：
+修改 `schemas/**` 时必须先按 `docs/design/versioning-and-compatibility.md` 分类 NON_WIRE / EXACT_PROFILE_CHANGE / CONTRACT_BREAKING / API_PROFILE_BREAKING，并同时检查：
 
 ```text
 docs/design/observations.md   # C2
 docs/design/capabilities.md   # C6
 schemas/v1alpha1/fixtures/
+schemas/v1alpha1/fivegc-sim.openapi.yaml
+schema.lock/profile digest impact
 docs/WORK.md
 known Runtime/Sandbox/Fabric consumers
 ```
@@ -278,6 +280,8 @@ S2 不要求 `cmd/ca-5gc-sim`、HTTP/readiness/Environment binding；这些在 S
 ```text
 one ca-5gc-sim process = one live world
 C2/C6 owner API = HTTP + canonical JSON
+ProcessConfig/Identity/Health/Reset/Error = canonical JSON Schema
+HTTP route/status/body binding = OpenAPI 3.1
 Lab owns process lifecycle
 Sandbox owns Environment/scheduler semantics
 Service Fabric owns simulated delivery/Network Observation
