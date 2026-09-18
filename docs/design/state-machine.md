@@ -1,7 +1,7 @@
 # 5GC Simulator State-Machine Design
 
 Status: Proposed  
-Version: v0.5  
+Version: v0.6  
 Date: 2026-09-18  
 Scope status: N4/PFCP first-slice subset frozen; broader registration/N11/N2/N3/QoS state machines remain Proposed
 
@@ -11,7 +11,7 @@ Scope status: N4/PFCP first-slice subset frozen; broader registration/N11/N2/N3/
 
 它不是 Open5GS FSM 的逐状态复制，也不是 3GPP 全流程模拟器；目标是保留 ConnectionAgent Skill、Harness、故障恢复与 Benchmark 所需要的关键 domain/intermediate state，使同一可靠性问题可在 reference simulation 与 modified Open5GS 上语义对照。
 
-跨组件 protocol exchange / Network Observation 见 `network-observation-and-service-fabric.md`；跨仓 E2E 见 `odango-chan/connectionagent/docs/simulation-end-to-end.md`。
+跨组件 protocol exchange / Network Observation 见 `network-observation-and-service-fabric.md`；S2 first-slice Store/commit/endpoint 的具体施工拓扑见 `owner-local-core.md`；跨仓 E2E 见 `odango-chan/connectionagent/docs/simulation-end-to-end.md`。
 
 ## 2. 总体原则
 
@@ -256,7 +256,21 @@ SMF-side success response received
 
 不能合成一个 bool。
 
-### 5.1 Response loss
+### 5.1 S2 reference commit topology
+
+S2 reference implementation 把 first-slice create 的可见 domain commit 固定为：
+
+```text
+CP-CREATE-1: session -> CREATING
+CP-CREATE-2: PFCP resource -> ESTABLISHED
+CP-CREATE-3: session -> ESTABLISHED after terminal success response
+```
+
+每个 commit point 各推进一次 `worldRevision`。这是首片 owner-local implementation baseline，不把“固定加 3”升级成长期 wire contract；具体 Store/atomic commit/endpoint component test 规则以 `owner-local-core.md` 为准。
+
+这使“PFCP 已提交但 SMF 尚未得到终态 response”的状态可以直接由 domain fact表达，而不用 private outcome shortcut。
+
+### 5.2 Response loss
 
 正确语义：
 
