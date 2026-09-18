@@ -1,8 +1,8 @@
 # 5GC Simulator State-Machine Design
 
 Status: Proposed  
-Version: v0.2  
-Date: 2026-09-17
+Version: v0.3  
+Date: 2026-09-18
 
 ## 1. 目的
 
@@ -372,7 +372,7 @@ reorder
 message-level mutate/corrupt
 ```
 
-由 Service Fabric 执行；fault intent/trigger/scheduling 由 Sandbox/Lab control side 提供。
+由 Service Fabric 执行；ca-benchmarks owns authored FaultProfile，ca-benchmark-engine owns intervention orchestration/binding，Service Fabric owns executable boundary lease 与 concrete enforcement。
 
 ### 10.2 Endpoint/reference-behavior fixture
 
@@ -428,7 +428,7 @@ controlled retry
 safe stop
 ```
 
-普通 Runtime 不读取 evaluator-only private truth。
+普通 Runtime 不读取 evaluator-only Source Facts。
 
 ## 12. Derived business views
 
