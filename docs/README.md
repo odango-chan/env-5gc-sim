@@ -1,7 +1,7 @@
 # ca-5gc-sim 文档入口
 
 Status: Accepted  
-Version: v0.5  
+Version: v0.6  
 Date: 2026-09-18
 
 本目录是 `ca-5gc-sim` 的唯一开发文档入口。当前仍处于文档设计阶段，尚未开始代码迁移。
@@ -13,12 +13,12 @@ Date: 2026-09-18
 3. [`decisions/ADR-0001-extract-5gc-reference-simulator.md`](decisions/ADR-0001-extract-5gc-reference-simulator.md) — 抽离 simulator；
 4. [`decisions/ADR-0002-fact-owner-direct-observation.md`](decisions/ADR-0002-fact-owner-direct-observation.md) — 5GC fact-owner direct；
 5. [`decisions/ADR-0003-network-observation-via-service-fabric.md`](decisions/ADR-0003-network-observation-via-service-fabric.md) — simulation Network Observation 统一经 Service Fabric；
-6. [`architecture/ca-5gc-sim-architecture.md`](architecture/ca-5gc-sim-architecture.md) — 仓库边界；
+6. [`architecture/ca-5gc-sim-architecture.md`](architecture/ca-5gc-sim-architecture.md) — 已接受的仓库边界；
 7. [`architecture/domain-model.md`](architecture/domain-model.md) — 5GC domain model；
 8. [`design/open5gs-alignment.md`](design/open5gs-alignment.md) — Open5GS semantic baseline；
 9. [`design/state-machine.md`](design/state-machine.md) — 状态机；
-10. [`design/capabilities.md`](design/capabilities.md) — operation/read semantics；
-11. [`design/observations.md`](design/observations.md) — domain fact / Observation semantics；
+10. [`design/observations.md`](design/observations.md) — C2 world / typed fact-read / Source Fact contract；
+11. [`design/capabilities.md`](design/capabilities.md) — C6 operation / backend knowledge contract；
 12. [`design/network-observation-and-service-fabric.md`](design/network-observation-and-service-fabric.md) — simulated protocol 与 Fabric 边界；
 13. [`migration/sandbox-simulator-extraction.md`](migration/sandbox-simulator-extraction.md) — 抽取迁移；
 14. 根目录 [`AGENTS.md`](../AGENTS.md) — 修改规则。
@@ -60,13 +60,13 @@ docs/
 | 抽离 simulator | [`decisions/ADR-0001-extract-5gc-reference-simulator.md`](decisions/ADR-0001-extract-5gc-reference-simulator.md) | Accepted |
 | 5GC fact-owner direct | [`decisions/ADR-0002-fact-owner-direct-observation.md`](decisions/ADR-0002-fact-owner-direct-observation.md) | Accepted |
 | Simulation Network Observation 统一经 Fabric | [`decisions/ADR-0003-network-observation-via-service-fabric.md`](decisions/ADR-0003-network-observation-via-service-fabric.md) | Accepted |
-| 仓库定位/ownership | [`architecture/ca-5gc-sim-architecture.md`](architecture/ca-5gc-sim-architecture.md) | Proposed |
+| 仓库定位/ownership | [`architecture/ca-5gc-sim-architecture.md`](architecture/ca-5gc-sim-architecture.md) | Accepted |
 | 5GC domain model | [`architecture/domain-model.md`](architecture/domain-model.md) | Proposed |
-| Open5GS 对齐 | [`design/open5gs-alignment.md`](design/open5gs-alignment.md) | Proposed |
-| 状态机 | [`design/state-machine.md`](design/state-machine.md) | Proposed |
-| Operation/Capability semantics | [`design/capabilities.md`](design/capabilities.md) | Proposed |
-| 5GC fact/read semantics | [`design/observations.md`](design/observations.md) | Proposed |
-| Simulated protocol / Service Fabric | [`design/network-observation-and-service-fabric.md`](design/network-observation-and-service-fabric.md) | Proposed |
+| Open5GS 对齐 | [`design/open5gs-alignment.md`](design/open5gs-alignment.md) | Proposed / source-reviewed |
+| 状态机 | [`design/state-machine.md`](design/state-machine.md) | Proposed; first N4/PFCP slice frozen |
+| C6 Operation semantics | [`design/capabilities.md`](design/capabilities.md) | Accepted / design frozen; schema open |
+| C2 5GC fact/read semantics | [`design/observations.md`](design/observations.md) | Accepted / design frozen; schema open |
+| Simulated protocol / Service Fabric | [`design/network-observation-and-service-fabric.md`](design/network-observation-and-service-fabric.md) | Accepted / semantic baseline |
 | Sandbox 抽取迁移 | [`migration/sandbox-simulator-extraction.md`](migration/sandbox-simulator-extraction.md) | Proposed |
 
 一个主题只维护一份正文。
