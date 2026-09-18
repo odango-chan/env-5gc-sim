@@ -1,0 +1,30 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://connectionagent.io/schemas/v1alpha1/fivegc-sim-operation-error.schema.yaml
+title: FiveGCSimOperationAcceptanceError.v1
+type: object
+additionalProperties: false
+required: [apiVersion, kind, contractVersion, spec]
+properties:
+  apiVersion: {const: connectionagent.io/v1alpha1}
+  kind: {const: FiveGCSimOperationAcceptanceError}
+  contractVersion: {const: v1}
+  spec:
+    type: object
+    additionalProperties: false
+    required: [code]
+    properties:
+      code:
+        enum:
+          - WORLD_NOT_FOUND
+          - WORLD_GENERATION_MISMATCH
+          - EXPECTED_REVISION_MISMATCH
+          - MALFORMED_REQUEST
+          - UNSUPPORTED_CONTRACT_VERSION
+          - UNSUPPORTED_OPERATION
+          - INVALID_PARAMETER
+      worldRef: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/opaqueRef'}
+      worldGeneration: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/opaqueRef'}
+      operationSemantic:
+        enum: [PDU_SESSION_CREATE, PDU_SESSION_RELEASE, PFCP_RESOURCE_CLEANUP]
+      summary: {type: string}
+      callerCorrelationRefs: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/explicitRefs'}
