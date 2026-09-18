@@ -331,7 +331,7 @@ Sandbox MCP                                    -> DO NOT MIGRATE
 
 跨仓 machine contract 统一沿用 ConnectionAgent 的 C1-C8 编号；本仓不再维护第二套 A-N 清单。
 
-本仓直接 owning；human/machine semantic design 已冻结，下一步落 canonical schema + implementation：
+本仓直接 owning；human/machine semantic design 已冻结，canonical schema 已落盘，下一步是 schema gate + implementation：
 
 ```text
 C2 ca-5gc-sim world identity / generation / revision
