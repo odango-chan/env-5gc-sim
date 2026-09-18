@@ -1,7 +1,7 @@
 # ca-5gc-sim 文档入口
 
 Status: Accepted  
-Version: v0.8  
+Version: v0.9  
 Date: 2026-09-18
 
 本目录是 `ca-5gc-sim` 的唯一开发文档入口。当前仍处于文档设计阶段，尚未开始代码迁移。
@@ -20,12 +20,13 @@ Date: 2026-09-18
 10. [`design/observations.md`](design/observations.md) — C2 world / typed fact-read / Source Fact contract；
 11. [`design/capabilities.md`](design/capabilities.md) — C6 operation / backend knowledge contract；
 12. [`design/network-observation-and-service-fabric.md`](design/network-observation-and-service-fabric.md) — simulated protocol 与 Fabric 边界；
-13. [`migration/implementation-plan.md`](migration/implementation-plan.md) — zero-context 实施顺序、包边界与 Definition of Done；
-14. [`migration/machine-contract-ledger.md`](migration/machine-contract-ledger.md) — C1～C8 依赖状态与 BLOCKED 边界；
-15. [`migration/phase-acceptance.md`](migration/phase-acceptance.md) — S0～S7 唯一行为验收编号；
-16. [`migration/acceptance-evidence.md`](migration/acceptance-evidence.md) — PASS/FAIL/BLOCKED 证据落盘规范；
-17. [`migration/sandbox-simulator-extraction.md`](migration/sandbox-simulator-extraction.md) — legacy 抽取迁移；
-18. 根目录 [`AGENTS.md`](../AGENTS.md) — 修改规则。
+13. [`design/contract-gate.md`](design/contract-gate.md) — S0 schema/fixture/canonicalization/digest/invariant Gate 详细设计；
+14. [`migration/implementation-plan.md`](migration/implementation-plan.md) — zero-context 实施顺序、包边界与 Definition of Done；
+15. [`migration/machine-contract-ledger.md`](migration/machine-contract-ledger.md) — C1～C8 依赖状态与 BLOCKED 边界；
+16. [`migration/phase-acceptance.md`](migration/phase-acceptance.md) — S0～S7 唯一行为验收编号；
+17. [`migration/acceptance-evidence.md`](migration/acceptance-evidence.md) — PASS/FAIL/BLOCKED 证据落盘规范；
+18. [`migration/sandbox-simulator-extraction.md`](migration/sandbox-simulator-extraction.md) — legacy 抽取迁移；
+19. 根目录 [`AGENTS.md`](../AGENTS.md) — 修改规则。
 
 跨仓完整端到端 simulation 流程以 `odango-chan/connectionagent/docs/simulation-end-to-end.md` 为 authority。
 
@@ -46,7 +47,8 @@ docs/
 │   ├── state-machine.md
 │   ├── capabilities.md
 │   ├── observations.md
-│   └── network-observation-and-service-fabric.md
+│   ├── network-observation-and-service-fabric.md
+│   └── contract-gate.md
 ├── decisions/
 │   ├── ADR-0001-extract-5gc-reference-simulator.md
 │   ├── ADR-0002-fact-owner-direct-observation.md
@@ -75,6 +77,7 @@ docs/
 | C6 Operation semantics | [`design/capabilities.md`](design/capabilities.md) | Accepted / canonical schema present; implementation open |
 | C2 5GC fact/read semantics | [`design/observations.md`](design/observations.md) | Accepted / canonical schema present; implementation open |
 | Simulated protocol / Service Fabric | [`design/network-observation-and-service-fabric.md`](design/network-observation-and-service-fabric.md) | Accepted / semantic baseline |
+| S0 Contract Gate | [`design/contract-gate.md`](design/contract-gate.md) | Accepted / implementation not started |
 | 实施顺序 / package map / DoR-DoD | [`migration/implementation-plan.md`](migration/implementation-plan.md) | Accepted |
 | Machine contract 依赖台账 | [`migration/machine-contract-ledger.md`](migration/machine-contract-ledger.md) | Accepted status ledger |
 | 行为验收编号 | [`migration/phase-acceptance.md`](migration/phase-acceptance.md) | Accepted |
@@ -241,6 +244,9 @@ restricted evaluator view = evaluator-only Source Fact
 当前已经补齐从设计到实施/验收的中间层：
 
 ```text
+contract-gate.md
+  -> 告诉开发者 S0 的 validator/fixture/digest/invariant Gate 具体怎么实现
+
 implementation-plan.md
   -> 告诉开发者按什么顺序写、代码放哪里、每一步交付什么
 
