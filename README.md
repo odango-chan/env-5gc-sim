@@ -30,11 +30,12 @@ Documentation governance              ACCEPTED
 Simulator extraction decision         ACCEPTED
 Fact-owner direct Observation ADR     ACCEPTED
 Network Observation via Fabric ADR    ACCEPTED
-Repository boundary design            PROPOSED
-5GC domain/state model                PROPOSED
+Repository boundary design            ACCEPTED
+5GC domain/state model                PROPOSED / broader scope open
 Open5GS semantic alignment            PROPOSED / source-reviewed
-Capability / Observation design       PROPOSED
-Simulated Network/Fabric design       PROPOSED
+C2 world / typed fact-read design     ACCEPTED / design frozen / schema open
+C6 operation design                   ACCEPTED / design frozen / schema open
+Simulated Network/Fabric design       ACCEPTED / semantic baseline
 Sandbox simulator migration design    PROPOSED
 Implementation                        NOT STARTED
 ```
