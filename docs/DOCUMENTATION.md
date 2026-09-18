@@ -1,7 +1,7 @@
 # ca-5gc-sim 文档规范与唯一正文
 
 Status: Accepted  
-Version: v0.6  
+Version: v0.7  
 Date: 2026-09-18
 
 ## 1. 目的
@@ -44,7 +44,7 @@ docs/decisions/
   = ADR
 
 docs/migration/
-  = 从 legacy 到 target 的迁移路径、兼容、实施与删除 Gate
+  = 从 legacy 到 target 的迁移路径、实施计划、machine-contract ledger、行为验收、证据规范、兼容与删除 Gate
 
 schemas/
   = 本仓 owning 的 canonical machine schema / contract fixtures；machine shape authority
@@ -343,9 +343,45 @@ protocol-event mapping where relevant
 | C6 operation semantics | `docs/design/capabilities.md` | Accepted / canonical schema present; implementation open |
 | C2 domain fact/read semantics | `docs/design/observations.md` | Accepted / canonical schema present; implementation open |
 | simulated protocol / Service Fabric | `docs/design/network-observation-and-service-fabric.md` | Accepted / semantic baseline |
+| 实施顺序 / package map / DoR-DoD | `docs/migration/implementation-plan.md` | Accepted |
+| Machine contract 依赖台账 | `docs/migration/machine-contract-ledger.md` | Accepted status ledger |
+| 行为验收编号 | `docs/migration/phase-acceptance.md` | Accepted |
+| 验收证据规范 | `docs/migration/acceptance-evidence.md` | Accepted |
 | Sandbox extraction migration | `docs/migration/sandbox-simulator-extraction.md` | Proposed |
 
-## 14. 清理规则
+## 14. 实施与验收文档规则
+
+实施期采用与 ca-lab / ca-console 一致的职责分离：
+
+```text
+implementation-plan.md
+  = 阶段范围、实现顺序、包职责、Definition of Ready/Done
+
+machine-contract-ledger.md
+  = owner 依赖、machine readiness、允许开发到哪一层
+
+phase-acceptance.md
+  = 稳定 caseId、最低验收层级、必须观察到
+
+acceptance-evidence.md
+  = evidence manifest、negative evidence、cleanup、PASS/FAIL/BLOCKED 规则
+
+WORK.md
+  = 本次实际执行结果和 evidence locator
+```
+
+必须保持：
+
+```text
+case definition != execution result
+mock/component PASS != cross-repo/system PASS
+BLOCKED != PASS
+schema present != producer implemented
+```
+
+已有 caseId 不因实现顺序调整而重编号；需要增加场景时在对应阶段追加编号。
+
+## 15. 清理规则
 
 - 同主题原地修改，不建 `v2/final/latest/new`；
 - 一次性研究优先 Issue/PR/review/local scratch；跨多个 PR/Agent 的长期工作才进入登记后的 `docs/work/<workstream>/` 或 migration workstream；
@@ -354,7 +390,7 @@ protocol-event mapping where relevant
 - 删除/改路径时同步 README、AGENTS、source map 和仓内引用；
 - Git history 是历史归档。
 
-## 15. 文档不变量
+## 16. 文档不变量
 
 ```text
 README is navigation, not a second specification.
@@ -367,6 +403,8 @@ Open5GS internal structs are not simulator public contracts.
 ca-5gc-sim owns domain facts, not Network Observation.
 Git history replaces version-copy documents.
 Machine schema field/wire shape outranks prose examples after schema creation.
+Acceptance case definitions live only in phase-acceptance.md; actual case results live only in WORK.md.
+Cross-repo BLOCKED boundaries are explicit and cannot be bypassed with local duplicate contracts.
 ```
 
 ## GroundTruth terminology freeze
