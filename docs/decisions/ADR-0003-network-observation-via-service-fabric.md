@@ -154,3 +154,4 @@ Protocol-boundary faults are enforced by Service Fabric.
 5GC domain facts remain fact-owner direct to Runtime.
 Response delivery is separate from destination domain commit.
 Simulation/real_nf share one semantic network-event vocabulary where fidelity permits.
+```
