@@ -3,7 +3,7 @@
 Status: Accepted  
 Version: v0.6  
 Date: 2026-09-18  
-Machine status: C6 SCHEMA GENERATION READY / NOT IMPLEMENTED
+Machine status: C6 CANONICAL SCHEMA PRESENT / PRODUCER-CONSUMER NOT IMPLEMENTED
 
 ## 1. 目的
 
@@ -1033,8 +1033,8 @@ Skill selection state
 [DESIGN_FROZEN] create/release/targeted cleanup semantics
 [DESIGN_FROZEN] provider-visible knowledge boundary
 [DESIGN_FROZEN] deterministic deadline / idempotency / concurrency rules
-[SCHEMA_READY] canonical schema/profile generation
-[FIXTURE_READY] owner contract fixture generation
+[SCHEMA_PRESENT] canonical schema/profile files under schemas/v1alpha1
+[FIXTURE_PARTIAL] first request/error/response-loss/no-op fixtures present
 [OPEN] transport binding
 [OPEN] producer implementation
 [OPEN] Runtime Provider adapter consumer
