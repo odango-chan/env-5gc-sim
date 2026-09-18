@@ -1,8 +1,8 @@
 # ca-5gc-sim 文档规范与唯一正文
 
 Status: Accepted  
-Version: v0.3  
-Date: 2026-09-17
+Version: v0.4  
+Date: 2026-09-18
 
 ## 1. 目的
 
@@ -44,10 +44,10 @@ docs/decisions/
   = ADR
 
 docs/migration/
-  = 从 legacy 到 target 的迁移路径与删除 Gate
+  = 从 legacy 到 target 的迁移路径、兼容、实施与删除 Gate
 
-docs/notes/
-  = 临时过程件；结束后提炼并删除
+docs/work/<workstream>/
+  = 仅在跨多个 PR/Agent 且确需长期协作时使用的过程工作；结束后提炼并删除
 ```
 
 不创建空目录占位。
@@ -144,8 +144,17 @@ ca-5gc-sim
 ca-service-fabric
   = Network Observation / protocol-boundary mediation / network-fault enforcement
 
-ca-sandbox / ca-lab
-  = Environment lifecycle/composition / fault intent+scheduling / Control / evaluation composition
+ca-sandbox
+  = Environment generation / deterministic scheduler / Sandbox-owned Environment/control facts
+
+ca-lab
+  = process / resource materialization
+
+ca-benchmarks
+  = Benchmark Case / GroundTruth / FaultProfile authoring
+
+ca-benchmark-engine
+  = Intervention orchestration / Oracle / Validity / Verdict
 
 ca-runtime
   = Capability / ProviderBinding / ObservationSource / Evidence /
@@ -187,15 +196,24 @@ real_nf    -> ca-service-fabric REAL_INLINE
 
 `ca-5gc-sim` 只产生 simulated protocol event/message candidate，不成为 Network Observation owner。
 
-### 8.3 Sandbox Environment/Fault fact
+### 8.3 Environment / intervention / fault facts
 
 ```text
-Environment lifecycle/status
-fault policy/application state
-FaultReceipt / control-related facts where owned
+ca-sandbox
+  = Environment lifecycle/status
+  = deterministic scheduler binding
+  = Sandbox-owned control/composition Source Facts
+
+ca-benchmark-engine
+  = InterventionInstance / orchestration lifecycle
+
+ca-service-fabric
+  = ExecutableBoundaryLease
+  = BoundaryFaultReceipt
+  = protocol-boundary enforcement facts
 ```
 
-Environment Observation 是事实类别，不等于 Sandbox 天然拥有所有业务状态。
+Environment Observation 是事实类别，不等于 Sandbox 天然拥有所有业务状态；fault authoring、intervention orchestration 与 concrete boundary enforcement 也不能重新合并进 Sandbox。
 
 ## 9. Tool / Observation / Verdict
 
@@ -216,7 +234,10 @@ Predicate
   = Runtime assurance verdict authority
 
 GroundTruth
-  = evaluator-only independent truth
+  = ca-benchmarks authored gold expected result
+
+Oracle / Verdict
+  = ca-benchmark-engine evaluation authority
 ```
 
 所以：
@@ -233,8 +254,14 @@ Runtime OUTCOME_UNKNOWN != simulator truth unknown
 新设计中：
 
 ```text
-network drop/delay/reorder/mutate
-  -> Service Fabric
+FaultProfile / authored intervention
+  -> ca-benchmarks
+
+Intervention orchestration / binding
+  -> ca-benchmark-engine
+
+network drop/delay/reorder/mutate + BoundaryFaultReceipt
+  -> ca-service-fabric
 
 simulated NF reject/resource failure
   -> ca-5gc-sim endpoint behavior
@@ -319,7 +346,7 @@ protocol-event mapping where relevant
 
 - 同主题原地修改，不建 `v2/final/latest/new`；
 - 临时研究优先 issue/PR，需要落盘则 `docs/notes/`；
-- `notes` 关闭后提炼并删除；
+- `docs/work/<workstream>/` 或 migration workstream 关闭后提炼并删除；
 - 不长期保留 redirect/shim；
 - 删除/改路径时同步 README、AGENTS、source map 和仓内引用；
 - Git history 是历史归档。
