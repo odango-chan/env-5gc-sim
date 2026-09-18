@@ -1,0 +1,26 @@
+{
+  "apiVersion": "connectionagent.io/v1alpha1",
+  "kind": "FiveGCSimFactReadResult",
+  "contractVersion": "v1",
+  "spec": {
+    "worldRef": "world-demo-001",
+    "worldGeneration": "gen-001",
+    "factSemantic": "PFCP_RESOURCE",
+    "subjectRef": {
+      "kind": "PDU_SESSION",
+      "supi": "imsi-001010000000001",
+      "pduSessionId": 10
+    },
+    "resolution": "UNAVAILABLE",
+    "evaluatedWorldRevision": "15",
+    "reasonCode": "REVISION_NOT_RETAINED",
+    "summary": "Requested historical revision is no longer available.",
+    "correlationRefs": [
+      {
+        "authority": "ca-runtime",
+        "type": "runId",
+        "ref": "run-demo-001"
+      }
+    ]
+  }
+}
