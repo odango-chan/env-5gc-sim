@@ -1,8 +1,8 @@
 # ca-5gc-sim 文档入口
 
 Status: Accepted  
-Version: v0.4  
-Date: 2026-09-17
+Version: v0.5  
+Date: 2026-09-18
 
 本目录是 `ca-5gc-sim` 的唯一开发文档入口。当前仍处于文档设计阶段，尚未开始代码迁移。
 
@@ -83,10 +83,18 @@ ca-service-fabric
   = network-fault enforcement
   = REAL_INLINE + SIMULATED acquisition
 
-ca-sandbox / ca-lab
-  = Environment lifecycle/composition
-  = fault policy/trigger/scheduling
-  = Control / evaluator composition
+ca-sandbox
+  = Environment generation / deterministic scheduler
+  = Sandbox-owned Environment / control Source Facts
+
+ca-lab
+  = process / resource materialization
+
+ca-benchmarks
+  = Case / GroundTruth / FaultProfile authoring
+
+ca-benchmark-engine
+  = Intervention orchestration / Oracle / Validity / Verdict
 
 ca-runtime
   = ProviderBinding / read binding / ObservationSource
@@ -200,7 +208,7 @@ Accepted ADR/governance
 - architecture 写 ownership，design 写具体语义，ADR 写原因，migration 写迁移；
 - Service Fabric machine schema 不能在本仓复制成第二 authority；
 - Open5GS internal struct 不是 public contract；
-- 临时讨论进入 issue/PR 或 `docs/notes/`，关闭后提炼并清理。
+- 一次性讨论进入 Issue/PR/review/local scratch；跨多个 PR/Agent 的长期实施工作才进入 `docs/migration/` 或登记后的 `docs/work/<workstream>/`，结束后提炼并清理。
 
 
 ## GroundTruth terminology
