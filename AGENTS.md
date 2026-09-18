@@ -36,7 +36,7 @@ Git history replaces v2/final/latest copies
 
 除非这些字符串本身就是稳定业务标识。
 
-临时调查优先使用 issue/PR；必须落盘时使用 `docs/notes/`，议题关闭后提炼到 canonical 正文并删除过程件。
+一次性调查、review、prompt、短期 inventory 优先留在 Issue/PR/review/local scratch；只有跨多个 PR/Agent 的长期实施工作才进入 `docs/migration/` 或经 `docs/DOCUMENTATION.md` 登记的 `docs/work/<workstream>/`，结束后提炼到 canonical 正文并清理过程件。
 
 ## 3. 目录职责
 
@@ -57,8 +57,11 @@ docs/WORK.md       = current truth about progress/readiness
 ```text
 ca-runtime execution / Outcome / Predicate verdict / Tool eligibility
 ca-mcp Agent-facing MCP semantics
-ca-sandbox Environment lifecycle / GroundTruth / Control authority
-ca-service-fabric Network Observation authority
+ca-sandbox Environment generation / deterministic scheduler / Sandbox-owned control facts
+ca-lab process / resource materialization
+ca-benchmarks Benchmark Case / GroundTruth / FaultProfile authoring
+ca-benchmark-engine Intervention orchestration / Oracle / Validity / Verdict
+ca-service-fabric Network Observation / protocol-boundary enforcement / BoundaryFaultReceipt
 connectionagent cross-repo architecture authority
 ca-provider-5gc real 5GC integration authority
 ```
@@ -89,7 +92,7 @@ deterministic state transitions
 reproducible fixtures
 fault-controllable behavior
 observable current state
-clear separation of business state / observation / ground truth / runtime outcome
+clear separation of 5GC Source Fact / Network Observation / Benchmark GroundTruth / Runtime Outcome
 ```
 
 禁止把 simulator 内部状态直接升级成跨仓 public contract，除非 canonical design 明确冻结。
@@ -141,3 +144,35 @@ docs/README.md canonical source map
 - 现存目录、状态或重复文档问题属于治理债务；除非当前任务就是 documentation-governance cleanup，不顺手大规模搬迁/重命名旧文档；
 - 文档变更后运行本仓已有的 docs/link/schema validation；没有自动检查时至少核对 canonical source、相对链接、状态元数据和引用闭合。未实际执行的 Gate 必须报告 `NOT RUN`，不得写成 PASS。
 
+
+
+## 9. Go Repository Layout
+
+跨仓 Go source-layout authority 是 `odango-chan/connectionagent/docs/engineering/go-repository-layout.md`。
+
+本仓当前尚未初始化 `go.mod`，因此仍属于 **design / implementation not started**，不得为了满足目录规范提前伪造已实现状态。首次初始化 Go module 时采用：
+
+```text
+repository class = application
+cmd/<binary>/    = executable composition only
+internal/**      = simulator implementation by default
+public package   = none by default
+pkg/             = forbidden
+```
+
+预期首版目录：
+
+```text
+cmd/ca-5gc-sim/
+internal/world/
+internal/amf/
+internal/smf/
+internal/upf/
+internal/pfcp/
+internal/fact/
+internal/operation/
+internal/endpoint/
+internal/fixture/
+```
+
+只有出现真实跨仓 Go consumer、明确 compatibility commitment 和 owner contract 时，才允许新增 public package。创建 `go.mod` 的同一变更必须同步把本仓加入 `connectionagent/configs/go-repository-layout.json`，并运行中央 Go layout validation。
