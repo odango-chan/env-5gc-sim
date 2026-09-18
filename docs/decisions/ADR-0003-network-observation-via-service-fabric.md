@@ -32,7 +32,7 @@ ca-5gc-sim
 ca-service-fabric
   = simulated protocol mediation
   = protocol-boundary fault enforcement
-  = Network Observation projection authority
+  = Network Observation owner / output authority
 ```
 
 目标链路：
