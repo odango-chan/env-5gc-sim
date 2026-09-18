@@ -1,7 +1,7 @@
 # ca-sandbox 5GC Simulator 抽取迁移
 
 Status: Proposed  
-Version: v0.4  
+Version: v0.5  
 Date: 2026-09-18
 
 ## 1. 目的
@@ -397,19 +397,29 @@ ca-benchmarks FaultProfile
 
 ## 14. Migration phases
 
-### S0 — Documentation freeze
+### S0 — First-slice contract gate
 
-Required Accepted docs:
+首个 N4/PFCP slice 不再等待整个 5GC domain 全量 Accepted。开工前要求的是：
 
 ```text
-repository boundary
-domain model
-Open5GS alignment
-state-machine
-capability/fact semantics
-Network Observation / Service Fabric boundary
-simulation E2E flow
+repository boundary                         Accepted
+C2 world / fact-read semantic design       Accepted / design frozen
+C6 operation semantic design               Accepted / design frozen
+Network Observation / Service Fabric       Accepted semantic baseline
+cross-repo N4/PFCP vertical slice          frozen
+N4/PFCP subset of domain/state-machine     frozen
 ```
+
+以下可以继续保持 Proposed，不阻塞首片：
+
+```text
+broader registration model
+full N11/N2/N3 behavior
+broader QoS/connectivity expansion
+full Open5GS parity mapping beyond used slice
+```
+
+但任何实现一旦需要超出冻结首片的语义，必须先回到对应 canonical design 评审，而不是在代码里自行扩 scope。
 
 ### S1 — Characterize legacy behavior
 
@@ -433,31 +443,40 @@ MOVE TO FABRIC
 DROP
 ```
 
-### S2 — New ca-5gc-sim domain core
+### S2 — C2/C6 machine artifacts + minimal domain core
 
-实现：
+先把已冻结的 C2/C6 design 落成 canonical machine artifacts，再实现最小 domain core：
 
 ```text
+C2 schema/profile + contract tests
+C6 schema/profile + contract tests
 world/domain types
-state machines
-endpoint behavior
-fact/read model
-fixture/seed
-evaluator-only Source Fact seam
+worldRef / generation / revision fence
+minimal SM/PFCP state machine
+OperationRequest / OperationResult implementation
+fact/read model + SourceFactMaterial
+registered UE fixture/seed
+evaluator-only Source Fact access seam
 ```
+
+这一阶段同时初始化 Go module，按中央 application profile 使用 `cmd/ca-5gc-sim/ + internal/**`；不提前创建 public Go packages。
 
 ### S3 — Simulated protocol + Service Fabric lane
 
-实现：
+实现并验证消费 owner contract：
 
 ```text
-SimulatedProtocolEnvelope
+C1 scheduler binding consumption
+C3 SimulatedProtocolEnvelope / endpoint registration-delivery
+C4 FabricEvent / Network Observation / BoundaryFaultReceipt
+C5 executable boundary lease integration
 endpoint identity/correlation
 Service Fabric SIMULATED acquisition
 forward/drop/delay/reorder
-Network Observation/FaultReceipt
 shared deterministic ordering/scheduler
 ```
+
+`ca-5gc-sim` 只实现 producer/consumer 适配，不复制 C1/C3/C4/C5 schema authority。
 
 先至少完成 N4/PFCP reliability path，再扩 N11/N2/N3。
 
