@@ -1,0 +1,37 @@
+{
+  "apiVersion": "connectionagent.io/v1alpha1",
+  "kind": "FiveGCSimOperationResult",
+  "contractVersion": "v1",
+  "spec": {
+    "backendOperationRef": "sim-op-demo-001",
+    "operationSemantic": "PDU_SESSION_CREATE",
+    "subjectRef": {
+      "kind": "PDU_SESSION",
+      "supi": "imsi-001010000000001",
+      "pduSessionId": 10
+    },
+    "worldRef": "world-demo-001",
+    "worldGeneration": "gen-001",
+    "startWorldRevision": "10",
+    "endWorldRevision": "12",
+    "resultCode": "WAIT_EXPIRED",
+    "backendEffectDispatch": "DISPATCHED",
+    "reasonCode": "PROTOCOL_RESPONSE_DEADLINE_EXPIRED",
+    "summary": "No terminal PFCP response was delivered before the deterministic deadline.",
+    "callerCorrelationRefs": [
+      {
+        "authority": "ca-runtime",
+        "type": "runId",
+        "ref": "run-demo-001"
+      },
+      {
+        "authority": "ca-runtime",
+        "type": "invocationRef",
+        "ref": "inv-demo-001"
+      }
+    ],
+    "protocolTransactionRefs": [
+      "pfcp-tx-demo-001"
+    ]
+  }
+}
