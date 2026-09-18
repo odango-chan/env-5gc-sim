@@ -129,7 +129,7 @@ INVALID_QUERY
 
 KNOWN_ABSENT 是“权威查询成功且目标不存在”，不是 404-style unknown。
 
-对于同一次 read/material，Agent read-only Capability 与 Runtime Assurance 可以复用同一 source material，但必须保留相同 world/generation/revision/provenance；不能复制成 planning-only projection。
+对于同一次 read/material，Agent read-only Capability 与 Runtime Assurance 可以复用同一 source material，但必须保留相同 world/generation/revision/provenance；不能复制成 planning-only 中间记录；模型侧只引用/消费同一 owner-native source material。
 
 ## 4. Agent read 与 Assurance 共用 domain fact source
 
@@ -518,5 +518,5 @@ PDU session existence does not prove connectivity.
 GroundTruth remains Benchmark-authored gold truth; evaluator-only Source Facts remain restricted.
 Owner-native 5GC fact type/schema/world revision survives offline retention.
 Derived SemanticEvidence never replaces the original typed 5GC source material.
-No generic simulator trajectory/event projection is introduced for offline evaluation.
+No generic simulator trajectory/event intermediate layer is introduced for offline evaluation.
 ```
