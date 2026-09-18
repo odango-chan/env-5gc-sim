@@ -1,17 +1,20 @@
 # ca-sandbox 5GC Simulator 抽取迁移
 
 Status: Proposed  
-Version: v0.3  
-Date: 2026-09-17
+Version: v0.4  
+Date: 2026-09-18
 
 ## 1. 目的
 
 本文定义如何把当前 `ca-sandbox/simulator` 中属于 5GC reference world 的实现迁入 `ca-5gc-sim`，同时：
 
 ```text
-保留 Sandbox 的 Environment/Fault/Control/evaluator responsibilities
+保留 Sandbox 的 Environment generation / scheduler / Sandbox-owned control responsibilities
+把 resource materialization 留给 ca-lab
+把 Benchmark Case/GroundTruth/FaultProfile authoring 留给 ca-benchmarks
+把 intervention orchestration / Oracle / Verdict 留给 ca-benchmark-engine
 移除 Sandbox 对普通 5GC Observation 的长期中转
-把 protocol/network Observation 与 fault enforcement 收敛到 Service Fabric
+把 protocol/network Observation 与 boundary-fault enforcement 收敛到 Service Fabric
 ```
 
 迁移不是：
@@ -29,7 +32,7 @@ inventory
 -> extract 5GC state + endpoint behavior
 -> route protocol exchange through Service Fabric
 -> switch Runtime Provider/read/Observation consumers
--> adapt Sandbox environment/fault/oracle composition
+-> adapt Sandbox Environment composition + Benchmark intervention/evaluation bindings
 -> acceptance
 -> delete legacy copies/relays/shortcuts
 ```
@@ -45,10 +48,18 @@ ca-service-fabric
   = protocol-boundary fault enforcement
 
 ca-sandbox
-  = Environment lifecycle/composition
-  = fault policy/trigger/scheduling intent
-  = Sandbox-owned Environment/Fault facts
-  = Control / evaluator GroundTruth access where configured
+  = Environment generation / lifecycle semantics
+  = deterministic scheduler / clock
+  = Sandbox-owned Environment / control Source Facts
+
+ca-lab
+  = process / resource materialization
+
+ca-benchmarks
+  = Benchmark Case / GroundTruth / FaultProfile authoring
+
+ca-benchmark-engine
+  = Intervention orchestration / Oracle / Validity / Verdict
 
 ca-runtime
   = ProviderBinding / read binding / ObservationSource
@@ -120,13 +131,20 @@ QoS/connectivity state
 simulated protocol message generation
 ```
 
-留在 Sandbox/其他 owner：
+按 owner 保留/迁移：
 
 ```text
-Environment lifecycle wiring
-fault policy/scheduling
-weather/file/group/Wi-Fi 等非 5GC workload
-Sandbox receipt/control/publication concerns
+ca-sandbox
+  - Environment generation/lifecycle wiring
+  - deterministic scheduler
+  - Sandbox-owned control/composition facts
+  - weather/file/group/Wi-Fi 等仍属 Sandbox 的非 5GC workload
+
+ca-benchmarks
+  - FaultProfile / GroundTruth authoring
+
+ca-benchmark-engine
+  - intervention orchestration / evaluation lifecycle
 ```
 
 如果旧 `Run` 同时装这些状态，必须 composition 拆分，不复制 god object。
@@ -158,16 +176,22 @@ Network/protocol observations
 
 ## 7. `groundtruth.go`
 
-GroundTruth access/publication 原则上留在 evaluation/Sandbox side，但删除对旧 simulator private struct 的直接耦合。
+旧文件名可以作为迁移 inventory，但其内容必须按冻结术语拆分，不能继续把 Source Fact、GroundTruth 与 Oracle 合在一起。
 
-改为：
+目标：
 
 ```text
-Evaluator
-  -> trusted/private ca-5gc-sim oracle seam
+ca-5gc-sim
+  -> evaluator-only Source Fact seam
+
+ca-benchmarks
+  -> GroundTruth / gold expected result
+
+ca-benchmark-engine
+  -> Oracle / comparison / Verdict
 ```
 
-普通 Runtime ObservationSource 不可自动使用该 private seam。
+普通 Runtime ObservationSource 不可使用 evaluator-only Source Fact seam；文件名兼容不构成 GroundTruth ownership。
 
 ## 8. `environment.go`
 
@@ -177,11 +201,17 @@ Environment lifecycle 留在 Sandbox。
 
 ```text
 Sandbox Environment
-  ├─ ca-5gc-sim world
-  ├─ Service Fabric SIMULATED lane
+  ├─ ca-5gc-sim world binding
+  ├─ Service Fabric SIMULATED lane binding
   ├─ shared deterministic ordering/scheduler context
-  ├─ non-5GC workloads
-  └─ fault/control/evaluator composition
+  ├─ Sandbox-owned control facts
+  └─ non-5GC workloads
+
+ca-lab
+  └─ materializes/process-hosts the required resources
+
+ca-benchmark-engine
+  └─ resolves/installs intervention bindings separately
 ```
 
 Environment create/reset/close 不迁进 simulator。
@@ -203,9 +233,19 @@ simulated endpoint/message-producer inputs as needed
 
 ```text
 EnvironmentView
-Fault policy/admin types
 Environment lifecycle/composition types
-Sandbox-owned Observation publication types
+deterministic scheduler types
+Sandbox-owned control/Observation publication types
+```
+
+转到 Benchmark owners：
+
+```text
+ca-benchmarks
+  - FaultProfile / GroundTruth authoring types
+
+ca-benchmark-engine
+  - InterventionInstance / evaluator lifecycle types
 ```
 
 迁到/由 Service Fabric 定义：
@@ -252,11 +292,14 @@ message-level mutation/corruption
 目标：
 
 ```text
-Sandbox/Benchmark fault intent
-  -> Service Fabric fault lease
+ca-benchmarks FaultProfile
+  -> ca-benchmark-engine resolves InterventionInstance / executor binding
+  -> pre-install Service Fabric ExecutableBoundaryLease
   -> concrete simulated protocol event match
-  -> enforcement + Network Observation/FaultReceipt
+  -> enforcement + Network Observation / BoundaryFaultReceipt
 ```
+
+首个 PFCP response-loss 属于 Fabric-local intervention：trigger fact owner 与 effect executor 都是 Service Fabric，因此 Sandbox/Lab 不参与事件后的 protocol intervention relay。
 
 ### 10.2 Domain commit 回到 endpoint state machine
 
@@ -344,10 +387,12 @@ Runtime Provider Adapter
 ### 13.4 Benchmark fault
 
 ```text
-Case/Sandbox control
-  -> Service Fabric fault lease
+ca-benchmarks FaultProfile
+  -> ca-benchmark-engine Intervention Controller
+  -> Service Fabric ExecutableBoundaryLease
   -> simulated message match
   -> drop/delay/reorder/...
+  -> BoundaryFaultReceipt
 ```
 
 ## 14. Migration phases
@@ -398,7 +443,7 @@ state machines
 endpoint behavior
 fact/read model
 fixture/seed
-private oracle seam
+evaluator-only Source Fact seam
 ```
 
 ### S3 — Simulated protocol + Service Fabric lane
@@ -418,15 +463,16 @@ shared deterministic ordering/scheduler
 
 ### S4 — Sandbox composition migration
 
-Sandbox Environment 改为 materialize/bind：
+Sandbox Environment 改为绑定：
 
 ```text
 ca-5gc-sim world
 Service Fabric simulation lane
 shared scheduler/order domain
-fault plans
-private evaluator binding
+Sandbox-owned control facts
 ```
+
+ca-lab 负责对应 process/resource materialization；Benchmark Engine 在执行前单独 resolve/install intervention；需要隐藏事实时 evaluator 使用 ca-5gc-sim evaluator-only Source Fact seam。
 
 ### S5 — Runtime integration migration
 
@@ -497,7 +543,7 @@ F. Fabric Network Observation has stable correlation/order
 G. response loss can occur after domain commit
 H. Runtime reaches OUTCOME_UNKNOWN without oracle truth
 I. reconcile uses admitted domain/network evidence
-J. GroundTruth remains evaluator-only
+J. GroundTruth remains Benchmark-authored and unavailable to Runtime; evaluator-only Source Facts remain restricted
 K. Sandbox MCP gains no new consumer
 L. simulation/real_nf share network-event vocabulary
 ```
@@ -522,11 +568,14 @@ Do not move ca-sandbox/simulator wholesale.
 Split by ownership, not legacy package boundary.
 5GC domain state/NF behavior moves to ca-5gc-sim.
 Protocol Network Observation/fault enforcement belongs to Service Fabric.
-Environment lifecycle/fault intent/control/evaluator concerns remain Sandbox/Lab side.
+Environment generation/scheduler and Sandbox-owned control remain with ca-sandbox.
+Process/resource materialization remains with ca-lab.
+GroundTruth/FaultProfile authoring remains with ca-benchmarks.
+Intervention orchestration/Oracle/Verdict remains with ca-benchmark-engine.
 Runtime owns execution/assurance/outcome.
 Legacy network-fault shortcuts are not new simulator contracts.
 Delete legacy only after replacement acceptance.
-
+```
 
 ## GroundTruth legacy naming
 
