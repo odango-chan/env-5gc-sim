@@ -1,7 +1,7 @@
 # ca-5gc-sim 阶段行为验收矩阵
 
 Status: Accepted  
-Version: v0.1  
+Version: v0.2  
 Date: 2026-09-18
 
 ## 1. 目的
@@ -58,7 +58,7 @@ cleanup result
 
 |编号|最低层级|场景与操作|必须观察到|
 |---|---|---|---|
-|S0-01|CONTRACT|对 `schemas/v1alpha1/**` 执行 Draft 2020-12 校验，并检查所有内部 `$ref`|`$id` 唯一、ref 全部可解析、合法 schema 全部通过；未知/损坏 schema 明确失败|
+|S0-01|CONTRACT|对 `schemas/v1alpha1/*.schema.yaml` 执行 Draft 2020-12 校验；对 `fivegc-sim.openapi.yaml` 执行 OpenAPI 3.1 structural/ref Gate|JSON Schema `$id` 唯一、local ref 全部可解析、合法 schema 全部通过；OpenAPI route/operationId/local schema refs 闭合且不复制 C2/C6 payload shape；未知/损坏 contract artifact 明确失败|
 |S0-02|CONTRACT|运行全部正反 fixture；加入 unknown enum、缺 required field、错误 contractVersion/profile|合法 fixture PASS；未知/畸形输入 fail closed，不按字符串相似度或默认值继续|
 |S0-03|CONTRACT|执行 C2 cross-record invariants：world/subject/resolution/resourceCount/order/digest|FactReadResult 与 SourceFactMaterial 的 world fence/subject/resolution 一致；resourceCount 精确，资源 stable ordered|
 |S0-04|CONTRACT|执行 C6 cross-record invariants：revision、dispatch、idempotent no-op、WAIT_EXPIRED|endRevision 不倒退；`COMPLETED+NOT_DISPATCHED` 仅出现在已声明 no-op；WAIT_EXPIRED 不暴露 generic commit truth|
