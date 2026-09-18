@@ -336,6 +336,37 @@ detect cyclic loader recursion safely
 
 `$schema: https://json-schema.org/draft/2020-12/schema` 是 meta-schema identity，不表示 Gate 每次运行需要联网。
 
+### 7.4 OpenAPI 3.1 Gate
+
+`schemas/v1alpha1/fivegc-sim.openapi.yaml` 不按 JSON Schema root 处理。
+
+S0 必须单独验证：
+
+```text
+openapi == 3.1.0
+YAML strict parse / duplicate-key rejection
+all local $ref targets exist
+all external schema refs stay under schemas/v1alpha1
+operationId unique
+documented routes unique
+request/response body refs point to canonical owner schemas
+C2/C6 payload shape is referenced, not redefined inline
+no arbitrary network-fetched schema dependency
+```
+
+首片 canonical routes：
+
+```text
+GET  /identity
+GET  /healthz
+GET  /v1/world
+POST /v1/facts/read
+POST /v1/operations
+POST /internal/v1/world/reset
+```
+
+OpenAPI 只拥有 route/status/body binding；payload field/enum shape 仍由对应 JSON Schema owning。
+
 ### 7.3 ID uniqueness
 
 所有 canonical root schema：
@@ -969,7 +1000,8 @@ S0 完成必须同时满足：
 go.mod initialized
 central Go layout profile updated and validation PASS
 all canonical `schemas/v1alpha1/*.schema.yaml` load/validate
-all local refs resolve offline
+all JSON Schema local refs resolve offline
+OpenAPI 3.1 structural/local-ref Gate PASS
 schema.lock generated and freshness checked
 all existing fixtures classified
 all required positive fixtures present
