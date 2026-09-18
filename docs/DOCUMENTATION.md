@@ -1,7 +1,7 @@
 # ca-5gc-sim 文档规范与唯一正文
 
 Status: Accepted  
-Version: v0.8  
+Version: v0.9  
 Date: 2026-09-18
 
 ## 1. 目的
@@ -313,6 +313,7 @@ capabilities.md
 observations.md
 network-observation-and-service-fabric.md
 contract-gate.md        # 若影响 schema/fixture/canonicalization/invariant
+owner-local-core.md     # 若影响 S2 world/read/operation/endpoint commit semantics
 sandbox-simulator-extraction.md
 WORK.md
 ```
@@ -345,6 +346,7 @@ protocol-event mapping where relevant
 | C2 domain fact/read semantics | `docs/design/observations.md` | Accepted / canonical schema present; implementation open |
 | simulated protocol / Service Fabric | `docs/design/network-observation-and-service-fabric.md` | Accepted / semantic baseline |
 | S0 Contract Gate | `docs/design/contract-gate.md` | Accepted / implementation not started |
+| S2 Owner-local Core | `docs/design/owner-local-core.md` | Accepted / starts after S0 PASS |
 | 实施顺序 / package map / DoR-DoD | `docs/migration/implementation-plan.md` | Accepted |
 | Machine contract 依赖台账 | `docs/migration/machine-contract-ledger.md` | Accepted status ledger |
 | 行为验收编号 | `docs/migration/phase-acceptance.md` | Accepted |
