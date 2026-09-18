@@ -44,6 +44,8 @@ Implementation                        NOT STARTED
 
 C2/C6 canonical machine schema 入口：[`schemas/README.md`](schemas/README.md)。
 
+零背景实施入口：[`docs/migration/implementation-plan.md`](docs/migration/implementation-plan.md)；行为验收入口：[`docs/migration/phase-acceptance.md`](docs/migration/phase-acceptance.md)；跨仓阻塞以 [`docs/migration/machine-contract-ledger.md`](docs/migration/machine-contract-ledger.md) 为准。
+
 ## 最短心智模型
 
 ```text
