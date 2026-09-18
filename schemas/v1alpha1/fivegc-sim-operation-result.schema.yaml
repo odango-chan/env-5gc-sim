@@ -1,0 +1,92 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://connectionagent.io/schemas/v1alpha1/fivegc-sim-operation-result.schema.yaml
+title: FiveGCSimOperationResult.v1
+type: object
+additionalProperties: false
+required: [apiVersion, kind, contractVersion, spec]
+properties:
+  apiVersion: {const: connectionagent.io/v1alpha1}
+  kind: {const: FiveGCSimOperationResult}
+  contractVersion: {const: v1}
+  spec:
+    type: object
+    additionalProperties: false
+    required:
+      - backendOperationRef
+      - operationSemantic
+      - subjectRef
+      - worldRef
+      - worldGeneration
+      - startWorldRevision
+      - endWorldRevision
+      - resultCode
+      - backendEffectDispatch
+    properties:
+      backendOperationRef: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/opaqueRef'}
+      operationSemantic:
+        enum: [PDU_SESSION_CREATE, PDU_SESSION_RELEASE, PFCP_RESOURCE_CLEANUP]
+      subjectRef:
+        oneOf:
+          - {$ref: 'fivegc-sim-common.schema.yaml#/$defs/pduSessionSubjectRef'}
+          - {$ref: 'fivegc-sim-common.schema.yaml#/$defs/pfcpResourceSubjectRef'}
+      worldRef: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/opaqueRef'}
+      worldGeneration: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/opaqueRef'}
+      startWorldRevision: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/worldRevision'}
+      endWorldRevision: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/worldRevision'}
+      resultCode:
+        enum: [COMPLETED, REJECTED, WAIT_EXPIRED, INVALID_PRESTATE]
+      backendEffectDispatch:
+        enum: [NOT_DISPATCHED, DISPATCHED]
+      reasonCode: {type: string, minLength: 1}
+      summary: {type: string}
+      callerCorrelationRefs: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/explicitRefs'}
+      protocolTransactionRefs:
+        type: array
+        minItems: 1
+        uniqueItems: true
+        items: {type: string, minLength: 1}
+      sourceFactRefs:
+        type: array
+        uniqueItems: true
+        items: {type: string, minLength: 1}
+    allOf:
+      - if:
+          properties: {operationSemantic: {const: PFCP_RESOURCE_CLEANUP}}
+        then:
+          properties:
+            subjectRef: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/pfcpResourceSubjectRef'}
+      - if:
+          properties:
+            operationSemantic: {enum: [PDU_SESSION_CREATE, PDU_SESSION_RELEASE]}
+        then:
+          properties:
+            subjectRef: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/pduSessionSubjectRef'}
+      - if:
+          properties: {backendEffectDispatch: {const: DISPATCHED}}
+        then:
+          required: [protocolTransactionRefs]
+      - if:
+          properties: {backendEffectDispatch: {const: NOT_DISPATCHED}}
+        then:
+          properties:
+            protocolTransactionRefs: false
+      - if:
+          properties: {resultCode: {enum: [REJECTED, WAIT_EXPIRED]}}
+        then:
+          properties:
+            backendEffectDispatch: {const: DISPATCHED}
+      - if:
+          properties: {resultCode: {const: INVALID_PRESTATE}}
+        then:
+          properties:
+            backendEffectDispatch: {const: NOT_DISPATCHED}
+      - if:
+          required: [resultCode, backendEffectDispatch]
+          properties:
+            resultCode: {const: COMPLETED}
+            backendEffectDispatch: {const: NOT_DISPATCHED}
+        then:
+          required: [reasonCode]
+          properties:
+            operationSemantic: {const: PFCP_RESOURCE_CLEANUP}
+            reasonCode: {const: ALREADY_ABSENT}
