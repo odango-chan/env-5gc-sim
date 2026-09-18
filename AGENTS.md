@@ -268,7 +268,7 @@ old-generation callback commits fail closed
 historical OperationResult is immutable
 ```
 
-S2 不要求 `cmd/ca-5gc-sim`、HTTP/gRPC/MCP/readiness/Environment binding。正式进程与跨仓 binding 需要独立 process/binding design；缺 C1/C3/C4/C5/C7/C8 时仍按 ledger BLOCKED。
+S2 不要求 `cmd/ca-5gc-sim`、HTTP/readiness/Environment binding；这些在 S2 PASS 后按 `docs/design/process-and-bindings.md` 的 Process Preparation 实现。缺 C1/C3/C4/C5/C7/C8 时仍按 ledger BLOCKED。
 
 
 ## 12. Process / Binding Rule
