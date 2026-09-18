@@ -520,3 +520,48 @@ Owner-native 5GC fact type/schema/world revision survives offline retention.
 Derived SemanticEvidence never replaces the original typed 5GC source material.
 No generic simulator trajectory/event intermediate layer is introduced for offline evaluation.
 ```
+
+
+## 19. Secondary reviewability
+
+5GC domain fact/read material 若用于人工/Judge LLM 二次判断，至少需要可机械恢复：
+
+~~~text
+factRef / materialRef
+sourceAuthority
+recordFamily / recordType
+schema/profile identity + immutable version/digest
+worldRef / worldGeneration / worldRevision
+subject/query identity
+resolution
+typed value
+transaction/invocation correlation
+content digest when retained
+summary/reasonText when useful
+~~~
+
+resolution 使用稳定机器语义：
+
+~~~text
+FOUND
+KNOWN_ABSENT
+KNOWN_NEGATIVE
+UNAVAILABLE
+INVALID_QUERY
+~~~
+
+schema/profile 必须把这些值的正式含义写清。例如：
+
+~~~text
+KNOWN_ABSENT
+  = authoritative query succeeded and proved the target does not exist
+
+UNAVAILABLE
+  = the source could not establish the requested fact
+~~~
+
+不能只靠自由 description 区分二者。
+
+业务 value 保持 typed，例如 resourceCount 为 integer、session state 为 enum/code；不要为了 Judge LLM 阅读方便把所有业务值字符串化。
+
+summary/reasonText 负责可读性，但事实是否成立仍由 typed value + source provenance 决定。
