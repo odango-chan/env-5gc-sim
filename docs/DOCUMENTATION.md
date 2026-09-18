@@ -1,7 +1,7 @@
 # ca-5gc-sim 文档规范与唯一正文
 
 Status: Accepted  
-Version: v1.0  
+Version: v1.1  
 Date: 2026-09-18
 
 ## 1. 目的
@@ -314,7 +314,10 @@ observations.md
 network-observation-and-service-fabric.md
 contract-gate.md        # 若影响 schema/fixture/canonicalization/invariant
 owner-local-core.md     # 若影响 S2 world/read/operation/endpoint commit semantics
-process-and-bindings.md # 若影响 process/config/readiness/C2-C6 transport/binding seam
+process-and-bindings.md   # 若影响 process/config/readiness/C2-C6 transport/binding seam
+cross-repo-integration.md # 若影响 S3-S5 owner integration order/seam
+reliability-e2e.md        # 若影响 S6 response-loss/reconcile/recovery/evidence choreography
+legacy-removal.md         # 若影响 S7 consumer switch/fallback/removal
 sandbox-simulator-extraction.md
 WORK.md
 ```
@@ -349,6 +352,9 @@ protocol-event mapping where relevant
 | S0 Contract Gate | `docs/design/contract-gate.md` | Accepted / implementation not started |
 | S2 Owner-local Core | `docs/design/owner-local-core.md` | Accepted / starts after S0 PASS |
 | Process / Bindings | `docs/design/process-and-bindings.md` | Accepted / owner-process implementation open; cross-repo adapters gated |
+| S3～S5 Cross-repo Integration | `docs/design/cross-repo-integration.md` | Accepted design / owner contract gated |
+| S6 Reliability E2E | `docs/design/reliability-e2e.md` | Accepted design / execution blocked by owner chain |
+| S7 Legacy Removal | `docs/design/legacy-removal.md` | Accepted design / destructive phase gated |
 | 实施顺序 / package map / DoR-DoD | `docs/migration/implementation-plan.md` | Accepted |
 | Machine contract 依赖台账 | `docs/migration/machine-contract-ledger.md` | Accepted status ledger |
 | 行为验收编号 | `docs/migration/phase-acceptance.md` | Accepted |
