@@ -1,0 +1,71 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://connectionagent.io/schemas/v1alpha1/fivegc-sim-process-health.schema.yaml
+title: FiveGCSimProcessHealth.v1
+description: Process readiness projection. It is not a 5GC domain fact.
+type: object
+additionalProperties: false
+required: [apiVersion, kind, contractVersion, spec]
+properties:
+  apiVersion: {const: connectionagent.io/v1alpha1}
+  kind: {const: FiveGCSimProcessHealth}
+  contractVersion: {const: v1}
+  spec:
+    type: object
+    additionalProperties: false
+    required:
+      - service
+      - processInstanceRef
+      - phase
+      - ready
+      - configDigest
+      - worldRef
+      - worldGeneration
+      - bindings
+    properties:
+      service: {const: ca-5gc-sim}
+      processInstanceRef: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/opaqueRef'}
+      phase:
+        enum: [BOOTING, BINDING, READY, DRAINING, STOPPED, FAILED]
+      ready: {type: boolean}
+      reasonCode: {type: string, minLength: 1}
+      configDigest:
+        type: string
+        pattern: '^sha256:[0-9a-f]{64}$'
+      worldRef: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/opaqueRef'}
+      worldGeneration: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/opaqueRef'}
+      bindings:
+        type: object
+        additionalProperties: false
+        required: [scheduler, fabric]
+        properties:
+          scheduler: {$ref: '#/$defs/bindingStatus'}
+          fabric: {$ref: '#/$defs/bindingStatus'}
+    allOf:
+      - if:
+          properties: {ready: {const: true}}
+          required: [ready]
+        then:
+          properties:
+            phase: {const: READY}
+            bindings:
+              properties:
+                scheduler:
+                  properties: {status: {const: READY}}
+                fabric:
+                  properties: {status: {const: READY}}
+      - if:
+          properties: {phase: {const: READY}}
+          required: [phase]
+        then:
+          properties:
+            ready: {const: true}
+$defs:
+  bindingStatus:
+    type: object
+    additionalProperties: false
+    required: [status]
+    properties:
+      status:
+        enum: [READY, BLOCKED, UNAVAILABLE, FAILED]
+      reasonCode: {type: string, minLength: 1}
+      bindingRef: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/opaqueRef'}
