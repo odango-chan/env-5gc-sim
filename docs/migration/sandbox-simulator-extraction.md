@@ -165,7 +165,7 @@ non-5GC source reads
 5GC source-state reads
   -> ca-5gc-sim stable fact/read contract
 
-Sandbox Environment/Fault reads
+Sandbox Environment/control reads
   -> remain Sandbox-owned as needed
 
 Network/protocol observations
