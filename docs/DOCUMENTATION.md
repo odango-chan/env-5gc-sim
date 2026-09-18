@@ -345,7 +345,7 @@ protocol-event mapping where relevant
 ## 14. 清理规则
 
 - 同主题原地修改，不建 `v2/final/latest/new`；
-- 临时研究优先 issue/PR，需要落盘则 `docs/notes/`；
+- 一次性研究优先 Issue/PR/review/local scratch；跨多个 PR/Agent 的长期工作才进入登记后的 `docs/work/<workstream>/` 或 migration workstream；
 - `docs/work/<workstream>/` 或 migration workstream 关闭后提炼并删除；
 - 不长期保留 redirect/shim；
 - 删除/改路径时同步 README、AGENTS、source map 和仓内引用；
@@ -363,7 +363,7 @@ Service Fabric machine authority is referenced, not copied.
 Open5GS internal structs are not simulator public contracts.
 ca-5gc-sim owns domain facts, not Network Observation.
 Git history replaces version-copy documents.
-
+```
 
 ## GroundTruth terminology freeze
 
