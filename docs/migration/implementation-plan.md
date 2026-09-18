@@ -67,207 +67,164 @@ C8 immutable typed-evidence closure/materialization
 
 ## 4. Go module 与目录
 
-S0 Contract Gate 是首次可执行代码阶段，因此在 S0 初始化 Go module，并在同一变更中按中央规范登记仓库。S0 只引入 contract tooling，不创建假 simulator service；S2 才开始 World/C2/C6 production implementation。
+S0 Contract Gate 是首次可执行代码阶段，因此在 S0 初始化 Go module，并在同一变更中按中央规范登记仓库。S0 只引入 contract tooling，不创建假 simulator service；S2 才开始 World/C2/C6 owner-local production implementation。
 
-目标目录：
+S0 最小目录：
 
 ```text
-cmd/ca-5gc-sim/
-  main.go
-
-internal/world/
-  world.go
-  handle.go
-  revision.go
-  store.go
-
-internal/amf/
-  state.go
-
-internal/smf/
-  state.go
-  transition.go
-
-internal/upf/
-  state.go
-  transition.go
-
-internal/pfcp/
-  semantic.go
-  correlation.go
-
-internal/fact/
-  reader.go
-  material.go
-  canonicalize.go
-
-internal/operation/
-  service.go
-  validate.go
-  result.go
-
-internal/endpoint/
-  smf.go
-  upf.go
-  fabric_port.go
-  scheduler_port.go
-
-internal/fixture/
-  seed.go
-  endpoint_behavior.go
-
 internal/contractcodec/
-  canonical.go
-  schema.go
-  digest.go
 internal/contracttest/
-  fixtures.go
 ```
 
-文件名允许在实现中微调，但**包职责和依赖方向不可随意改变**。不得新增 `pkg/`。
-
-## 5. 包职责与依赖方向
-
-### 5.1 `internal/world`
-
-唯一职责：
+S2 详细目录、依赖方向与构造方式以 [`../design/owner-local-core.md`](../design/owner-local-core.md) 为唯一施工正文。S2 主要增加：
 
 ```text
-world identity
-worldGeneration fence
-worldRevision authority
-atomic domain commit boundary
-current authoritative state container
-reset/invalidation mechanics
+internal/contract/
+internal/world/
+internal/pfcp/
+internal/scheduler/
+internal/endpoint/
+internal/smf/
+internal/upf/
+internal/fact/
+internal/operation/
+internal/fixture/
+internal/testkit/
 ```
 
-规则：
-
-- `worldRevision` 只能在明确 domain commit point 推进；
-- 一个原子 commit 同时改变多个字段时共享一个新 revision；
-- 需要暴露 partial effect 时必须拆成多个显式 commit point；
-- read 不推进 revision；
-- reset 必须生成新 generation，并使旧 generation 的 request/material fail closed。
-
-### 5.2 `internal/amf` / `smf` / `upf`
-
-只保存对应 NF/domain 状态与纯 transition 规则。
-
-禁止：
-
-- 持有 Runtime Outcome；
-- 持有 Fabric delivery truth；
-- 用 wall clock 决定 authoritative transition；
-- 直接生成 Benchmark Verdict/GroundTruth。
-
-### 5.3 `internal/pfcp`
-
-只保存 simulator 内部需要的 PFCP semantic vocabulary/correlation helper。
-
-它**不是 C3 SimulatedProtocolEnvelope authority**。跨进程/跨仓 envelope 必须消费 Service Fabric owner contract。
-
-### 5.4 `internal/fact`
-
-实现 C2：
+其中：
 
 ```text
-FactReadRequest
-  -> generation/revision/query validation
-  -> current world snapshot
-  -> typed FactReadResult
-  -> optional SourceFactMaterial
+internal/scheduler/
+  = C1 未 READY 前的 private consumer-side seam
+
+internal/endpoint/fabric_port.go
+  = C3 未 READY 前的 private consumer-side seam
+
+internal/testkit/
+  = deterministic local scheduler/fabric/ref/evidence test composition
+  = production packages must not import it
 ```
 
-必须：
+S2 **不要求创建 `cmd/ca-5gc-sim`**。正式 process lifecycle/config/readiness/C2-C6 transport/Sandbox binding 在 `process-and-bindings.md` 冻结后再实现；在此之前不得为了“先跑起来”发明 CLI/HTTP/gRPC/MCP surface。
 
-- read-only；
-- one read binds one evaluated worldRevision；
-- stable ordering/canonicalization；
-- evaluator-only access 通过显式授权入口，而不是 payload 自升权；
-- `UNAVAILABLE/INVALID_QUERY` 不伪造成 authoritative SourceFactMaterial。
+`internal/amf/` 也不属于 S2 first slice 的必需目录；首片 registration 使用 deterministic registered-UE seed，动态 registration FSM 后续再进入对应 feature。
 
-### 5.5 `internal/operation`
+不得新增 `pkg/`。
 
-实现 C6 acceptance 与 orchestration，不拥有协议 delivery。
+## 5. S2 package 职责摘要
 
-处理顺序：
+详细设计见 [`../design/owner-local-core.md`](../design/owner-local-core.md)。本页只保留实施摘要。
 
 ```text
-validate contract/profile
--> validate worldRef/generation/revision fence
--> validate semantic pre-state
--> allocate backendOperationRef
--> dispatch endpoint work when required
--> wait for modeled response/deadline
--> produce backend knowledge result
+internal/contract
+  = canonical C2/C6 schema-backed private Go representation
+
+internal/world
+  = one materialized world
+  = generation/revision authority
+  = immutable snapshot
+  = atomic commit/reset fence
+
+internal/fact
+  = C2 read-only acquisition
+  = SourceFact producer
+
+internal/operation
+  = C6 acceptance/pre-state/dispatch/wait/result
+  = private backend-operation journal
+
+internal/pfcp
+  = simulator-local PFCP semantic message/transaction vocabulary
+
+internal/smf / internal/upf
+  = first-slice endpoint behavior and explicit domain commit points
+
+internal/scheduler
+  = private consumer-side deterministic wait/schedule seam
+  != C1 machine contract
+
+internal/endpoint
+  = private endpoint registry/FabricPort seam
+  != C3/C4 machine contract
+
+internal/fixture
+  = deterministic seed + endpoint-local behavior fixture
+
+internal/testkit
+  = S2 component composition only
 ```
 
-`Runtime requestId` 只做 correlation，不作为 simulator dedupe authority。
-
-### 5.6 `internal/endpoint`
-
-实现 simulated SMF/UPF endpoint behavior。
-
-首片中：
+S2 必须保持：
 
 ```text
-SMF endpoint creates PFCP request candidate
-Service Fabric decides delivery
-UPF endpoint receives delivered request
-UPF commits PFCP resource
-UPF creates PFCP response candidate
-Service Fabric decides response delivery
-SMF endpoint receives delivered response or modeled wait expires
+read never mutates world
+one Store.Commit -> at most one revision increment
+reset -> new generation fence + revision reset
+old-generation callback -> commit rejected
+duplicate PFCP resources remain visible
+WAIT_EXPIRED result is immutable
+LocalFabric has no drop/delay/reorder/fault semantics
+TestScheduler has no wall-clock authority
 ```
-
-Service Fabric machine contract 未 READY 前，`fabric_port.go` 只能定义**本仓消费需要的最小内部 port/interface**，不能发布成跨仓 authority；owner contract READY 后由 adapter 实现。
-
-### 5.7 `internal/fixture`
-
-只保存：
-
-- deterministic initial seed；
-- explicit endpoint/reference-behavior fixture。
-
-不得把 protocol drop/delay/reorder 放回 simulator fixture。
 
 ## 6. 构造与生命周期
 
-推荐 composition：
+S2 不定义正式进程启动协议。owner-local component composition 固定由 `internal/testkit/composition.go` 组装：
 
 ```text
-cmd/ca-5gc-sim
-  -> WorldStore
-  -> FactReader
-  -> OperationService
-  -> EndpointRegistry
+SeedSpec
+  -> world.Store
+
+world.Store
+  -> fact.Reader
+
+TestScheduler
+  -> scheduler.Port
+
+endpoint.Registry
+  <- smf.Controller
+  <- upf.Endpoint
+
+ImmediateLocalFabric
+  -> endpoint.Registry
+
+smf.Controller / upf.Endpoint
+  -> world.Store
+  -> pfcp
+  -> private FabricPort
+  -> private SchedulerPort
+
+operation.Service
+  -> world.Store
+  -> smf/upf
   -> SchedulerPort
-  -> FabricPort
+  -> RefFactory
+  -> operation.Journal
 ```
 
-启动阶段：
-
-1. 校验本进程支持的 C2/C6 contract/profile；
-2. 构造空 WorldStore；
-3. 等待 Sandbox/Environment composition 创建或绑定 world；
-4. 安装 deterministic seed；
-5. 注册 simulated endpoints；
-6. 只有 owner bindings 可用后才进入 ready。
-
-`process alive != simulation ready`。
-
-Reset：
+S2 reset 的硬安全边界：
 
 ```text
-old generation fenced
--> pending old-generation work invalidated/cancelled by owner mechanics
--> endpoint registrations invalidated
--> new worldGeneration created
--> seed reapplied
--> new bindings registered
+new generation published
+-> any old-generation read/operation/callback commit fails closed
 ```
 
-不得把旧 material/ref 重新标成 current。
+主动 cancel pending work 是资源清理优化，不是正确性的唯一防线。
+
+正式：
+
+```text
+process start/stop
+configuration
+readiness
+endpoint registration across process boundary
+Sandbox world binding
+C2/C6 transport
+Runtime adapter target
+```
+
+均等待后续 process/binding design，不在 S2 猜实现。
 
 ## 7. 首个 vertical slice 的实施顺序
 
@@ -347,6 +304,8 @@ DROP
 结果是迁移输入，不是新 contract。
 
 ## 10. S2 — Owner-local minimal core
+
+详细施工图：[`../design/owner-local-core.md`](../design/owner-local-core.md)。本节只保留阶段目标。
 
 S2 的目标是**完全不依赖未冻结的跨仓 wire API，也能证明 C2/C6 本地语义正确**。
 
