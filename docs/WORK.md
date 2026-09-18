@@ -1,8 +1,8 @@
 # ca-5gc-sim 当前工作状态
 
 Status: Accepted  
-Version: v0.6  
-Date: 2026-09-17
+Version: v0.7  
+Date: 2026-09-18
 
 `WORK.md` 是本仓当前真实进度、readiness、blocker 和下一步的唯一人类可读来源。
 
@@ -14,13 +14,13 @@ M1 Repository Boundary                  PROPOSED / REVIEW REQUIRED
 M2 5GC Domain Model                     PROPOSED / REVIEW REQUIRED
 M3 Open5GS Semantic Alignment           PROPOSED / SOURCE-REVIEWED
 M4 Capability / Observation Design      PROPOSED / REVIEW REQUIRED
-M4.5 Simulated Network/Fabric Design    PROPOSED / REVIEW REQUIRED
+M4.5 Simulated Network/Fabric Design    SEMANTIC BASELINE FROZEN / CONTRACT OPEN
 M4.6 Offline Typed Fact Retention       DESIGN READY / CONTRACT OPEN
 M5 Sandbox Simulator Migration          PROPOSED / REVIEW REQUIRED
 Implementation                          NOT STARTED
 ```
 
-本轮把 simulation 的端到端链路补齐到 Network Observation / Fault / OUTCOME_UNKNOWN / Reconcile / Offline Evaluation typed retention 层，但仍然只是在文档阶段。
+本轮进一步冻结首个 N4/PFCP vertical slice：response-loss 必须真实经过 Service Fabric SIMULATED boundary；SimulatedProtocolEnvelope 为 Service Fabric acquisition input，不是 simulator projection。当前仍未开始实现。
 
 ## 2. Accepted governance / decisions
 
@@ -57,6 +57,12 @@ ca-mcp
 ```
 
 ## 3. Cross-repo E2E authority
+
+首个 N4/PFCP vertical slice 基线：
+
+```text
+odango-chan/connectionagent/docs/simulation-n4-pfcp-vertical-slice.md
+```
 
 跨仓完整 simulation flow：
 
@@ -256,7 +262,7 @@ responseSuppressed
 
 不进入新长期 contract。
 
-离线评测时不能只留下一个 `response_loss=true`；必须分别保留 typed Fabric facts、typed 5GC domain fact、Runtime typed Outcome/Reconcile facts 和必要 GroundTruth refs。
+离线评测时不能只留下一个 `response_loss=true`；必须分别保留 typed Fabric facts、typed 5GC domain fact、Runtime typed Outcome/Reconcile facts 和GroundTruth case identity +必要 evaluator-only Source Fact refs。
 
 ## 11. M5 — Sandbox extraction
 
@@ -268,7 +274,7 @@ registration/session/PFCP/QoS/connectivity state -> ca-5gc-sim
 simulated protocol endpoint/message producer   -> ca-5gc-sim
 Network Observation / network fault            -> ca-service-fabric
 Environment lifecycle / fault intent/control   -> Sandbox/Lab
-evaluator-only Source Fact access policy                      -> evaluation side
+evaluator-only Source Fact access policy       -> owning source + evaluation access policy
 Sandbox MCP                                    -> DO NOT MIGRATE
 ```
 
@@ -323,7 +329,7 @@ N. explicit Runtime/Fabric/5GC causal correlation refs
 重建 Sandbox/Simulator MCP
 让 ca-5gc-sim 发布第二套 Network Observation
 让 protocol fault 通过 simulator outcome shortcut 实现
-把 private GroundTruth 暴露给普通 Runtime/Agent
+把 Benchmark GroundTruth 或 evaluator-only Source Facts 暴露给普通 Runtime/Agent
 用 wall-clock proximity 做跨组件 correlation
 建立 generic simulator trajectory/event 作为离线证据
 只保留 Benchmark derived value 而丢掉 5GC source type/schema/world revision
@@ -341,7 +347,7 @@ Repository boundary design            PROPOSED / NOT FROZEN
 5GC domain/state design               PROPOSED / NOT FROZEN
 Open5GS alignment                     PROPOSED / SOURCE-REVIEWED
 Capability/domain-observation design  PROPOSED / NOT FROZEN
-Simulated network design              PROPOSED / NOT IMPLEMENTED
+Simulated network semantic baseline   FROZEN / MACHINE CONTRACT OPEN
 Offline typed-fact retention design   DESIGN READY / NOT IMPLEMENTED
 Migration design                      PROPOSED / NOT EXECUTED
 Code / tests                          NOT STARTED
@@ -352,9 +358,9 @@ Code / tests                          NOT STARTED
 下一步仍然是文档/contract review：
 
 ```text
-review domain + state-machine
--> freeze N4/PFCP E2E semantic slice
--> design machine contracts A-N
+review remaining domain + state-machine beyond first slice
+-> N4/PFCP E2E semantic slice = FROZEN
+-> design machine contracts in C1-C8 dependency order
 -> include typed evidence retention from first vertical slice
 -> promote selected Proposed docs to Accepted
 -> only then implement
