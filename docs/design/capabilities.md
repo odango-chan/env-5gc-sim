@@ -3,7 +3,7 @@
 Status: Accepted  
 Version: v0.6  
 Date: 2026-09-18  
-Machine status: C6 DESIGN FROZEN / CANONICAL SCHEMA NOT IMPLEMENTED
+Machine status: C6 SCHEMA GENERATION READY / NOT IMPLEMENTED
 
 ## 1. 目的
 
