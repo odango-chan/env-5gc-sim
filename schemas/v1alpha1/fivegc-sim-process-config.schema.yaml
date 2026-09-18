@@ -1,0 +1,62 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://connectionagent.io/schemas/v1alpha1/fivegc-sim-process-config.schema.yaml
+title: FiveGCSimProcessConfig.v1
+description: Deployment-owned process configuration for one ca-5gc-sim process serving one live world.
+type: object
+additionalProperties: false
+required: [apiVersion, kind, contractVersion, spec]
+properties:
+  apiVersion: {const: connectionagent.io/v1alpha1}
+  kind: {const: FiveGCSimProcessConfig}
+  contractVersion: {const: v1}
+  spec:
+    type: object
+    additionalProperties: false
+    required: [process, world, bindings, contracts]
+    properties:
+      process:
+        type: object
+        additionalProperties: false
+        required: [listen]
+        properties:
+          listen: {type: string, minLength: 1}
+          stateDir: {type: string, minLength: 1}
+      world:
+        type: object
+        additionalProperties: false
+        required: [worldRef, worldGeneration, schedulerBindingRef, seedProfile]
+        properties:
+          worldRef: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/opaqueRef'}
+          worldGeneration: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/opaqueRef'}
+          schedulerBindingRef: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/opaqueRef'}
+          seedProfile: {type: string, minLength: 1}
+          seedParameters: {type: object}
+      bindings:
+        type: object
+        additionalProperties: false
+        required: [scheduler, fabric]
+        properties:
+          scheduler:
+            type: object
+            additionalProperties: false
+            required: [adapter, bindingRef, connectionRef]
+            properties:
+              adapter: {type: string, minLength: 1}
+              bindingRef: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/opaqueRef'}
+              connectionRef: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/opaqueRef'}
+          fabric:
+            type: object
+            additionalProperties: false
+            required: [adapter, connectionRef]
+            properties:
+              adapter: {type: string, minLength: 1}
+              connectionRef: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/opaqueRef'}
+      contracts:
+        type: object
+        additionalProperties: false
+        required: [apiProfile, schemaLockDigest]
+        properties:
+          apiProfile: {const: connectionagent.io/v1alpha1}
+          schemaLockDigest:
+            type: string
+            pattern: '^sha256:[0-9a-f]{64}$'
