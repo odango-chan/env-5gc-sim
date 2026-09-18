@@ -144,3 +144,4 @@ Runtime execution/observation-governance/assurance authority does not move.
 ca-mcp remains the single Agent-facing MCP surface.
 Open5GS provides semantic reference, not public-struct authority.
 Legacy code/relay is removed only after replacement integration is verified.
+```
