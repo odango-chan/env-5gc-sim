@@ -1,8 +1,8 @@
 # ADR-0002 — 5GC Fact Owner Direct Observation
 
 Status: Accepted  
-Version: v0.1  
-Date: 2026-09-17
+Version: v0.2  
+Date: 2026-09-18
 
 ## Context
 
@@ -84,11 +84,22 @@ Sandbox 不再拥有“所有 Environment Observation”。
 Sandbox 继续拥有：
 
 ```text
-Environment lifecycle / composition
-fault orchestration / FaultReceipt
-Environment/Fault facts owned by Sandbox
-Control
-GroundTruth evaluator access/publication where required
+Environment generation / lifecycle semantics
+deterministic scheduler / clock
+Sandbox-owned Environment / control Source Facts
+```
+
+其他相关 authority 不因 fact-owner direct 而转移：
+
+```text
+ca-benchmarks
+  -> GroundTruth / FaultProfile authoring
+
+ca-benchmark-engine
+  -> Intervention orchestration / Oracle / Verdict
+
+ca-service-fabric
+  -> Network Observation / boundary enforcement / BoundaryFaultReceipt
 ```
 
 Sandbox 不再作为以下事实的目标中转 owner：
@@ -126,11 +137,21 @@ other admitted environment fact owners
 
 ## GroundTruth consequence
 
-Evaluator-only GroundTruth 与 ordinary 5GC Observation 保持分离。
+GroundTruth 与 actual Source Fact 必须分离：
 
-`ca-5gc-sim` 可以提供 private/trusted oracle seam；Sandbox/Benchmark evaluator 决定访问控制与 publication。
+```text
+GroundTruth
+  = ca-benchmarks authored gold expected result
 
-Private oracle truth 不自动进入 Runtime ordinary ObservationSource，也不成为 Agent Tool。
+ca-5gc-sim hidden/current world fact
+  = Authoritative Source Fact
+  = evaluator-only when access policy requires
+
+Oracle / Verdict
+  = ca-benchmark-engine
+```
+
+`ca-5gc-sim` 可以提供 evaluator-only Source Fact seam，但不提供 private GroundTruth/Oracle。该 seam 不自动进入 Runtime ordinary ObservationSource，也不成为 Agent Tool。
 
 ## Migration consequence
 
@@ -169,4 +190,4 @@ ToolResult is planning input; Predicate verdict remains Runtime authority.
 Sandbox is not a universal 5GC Observation relay.
 Environment Observation is a semantic class, not a Sandbox ownership label.
 Agent-facing MCP remains ca-mcp.
-GroundTruth remains evaluator-only.
+GroundTruth remains Benchmark-authored gold truth; evaluator-only Source Facts remain restricted.
