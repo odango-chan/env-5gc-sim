@@ -33,14 +33,16 @@ Network Observation via Fabric ADR    ACCEPTED
 Repository boundary design            ACCEPTED
 5GC domain/state model                PROPOSED / broader scope open
 Open5GS semantic alignment            PROPOSED / source-reviewed
-C2 world / typed fact-read design     ACCEPTED / schema generation ready
-C6 operation design                   ACCEPTED / schema generation ready
+C2 world / typed fact-read           ACCEPTED / canonical schema present / impl open
+C6 operation                         ACCEPTED / canonical schema present / impl open
 Simulated Network/Fabric design       ACCEPTED / semantic baseline
 Sandbox simulator migration design    PROPOSED
 Implementation                        NOT STARTED
 ```
 
 具体状态以 [`docs/WORK.md`](docs/WORK.md) 为准。
+
+C2/C6 canonical machine schema 入口：[`schemas/README.md`](schemas/README.md)。
 
 ## 最短心智模型
 
