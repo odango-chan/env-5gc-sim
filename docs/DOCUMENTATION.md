@@ -336,3 +336,8 @@ Service Fabric machine authority is referenced, not copied.
 Open5GS internal structs are not simulator public contracts.
 ca-5gc-sim owns domain facts, not Network Observation.
 Git history replaces version-copy documents.
+
+
+## GroundTruth terminology freeze
+
+GroundTruth / Authoritative Source Fact / Evidence / Oracle / Verdict 的跨仓定义由 `odango-chan/connectionagent/docs/benchmark-groundtruth-and-oracle.md` 冻结。本仓不得重新定义；旧 `groundtruth` 命名只作为 migration compatibility。
