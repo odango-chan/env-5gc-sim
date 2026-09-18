@@ -1,7 +1,7 @@
 # ca-5gc-sim 当前工作状态
 
 Status: Accepted  
-Version: v1.6  
+Version: v1.7  
 Date: 2026-09-18
 
 `WORK.md` 是本仓当前真实进度、readiness、blocker 和下一步的唯一人类可读来源。
@@ -21,7 +21,8 @@ M5 Sandbox Simulator Migration          PROPOSED / REVIEW REQUIRED
 Implementation Plan                     ACCEPTED / NOT EXECUTED
 S0 Contract Gate Design                 ACCEPTED / IMPLEMENTATION NOT STARTED
 S2 Owner-local Core Design              ACCEPTED / STARTS AFTER S0 PASS
-Process / Bindings Design               ACCEPTED / OWNER-PROCESS IMPL OPEN
+Versioning / Compatibility Design      ACCEPTED
+Process / Bindings Design               ACCEPTED / MACHINE ARTIFACTS PRESENT / IMPL OPEN
 S3-S5 Cross-repo Integration Design     ACCEPTED / EXECUTION OWNER-CONTRACT GATED
 S6 Reliability E2E Design               ACCEPTED / EXECUTION OWNER-CHAIN GATED
 S7 Legacy Removal Design                ACCEPTED / DESTRUCTIVE EXECUTION GATED
@@ -43,6 +44,8 @@ docs/DOCUMENTATION.md
 ADR-0001 extract 5GC reference simulator
 ADR-0002 5GC fact-owner direct Observation
 ADR-0003 simulation Network Observation via Service Fabric
+ADR-0004 one process / one world
+ADR-0005 HTTP/JSON owner API; no Agent-facing MCP
 ```
 
 冻结：
@@ -402,17 +405,24 @@ schemas/v1alpha1/fivegc-sim-fact-read-error.schema.yaml
 schemas/v1alpha1/fivegc-sim-operation-request.schema.yaml
 schemas/v1alpha1/fivegc-sim-operation-result.schema.yaml
 schemas/v1alpha1/fivegc-sim-operation-error.schema.yaml
+schemas/v1alpha1/fivegc-sim-process-config.schema.yaml
+schemas/v1alpha1/fivegc-sim-process-identity.schema.yaml
+schemas/v1alpha1/fivegc-sim-process-health.schema.yaml
+schemas/v1alpha1/fivegc-sim-world-reset-request.schema.yaml
+schemas/v1alpha1/fivegc-sim-world-reset-result.schema.yaml
+schemas/v1alpha1/fivegc-sim-process-error.schema.yaml
+schemas/v1alpha1/fivegc-sim.openapi.yaml
 ```
 
 首批 fixtures 已覆盖 stale-generation、UNAVAILABLE、create request、response-loss `WAIT_EXPIRED` 与 cleanup idempotent no-op。正向 `SourceFactMaterial` fixtures 暂不伪造 schema digest，等 digest/materialization helper 落地后补齐。
 
-已完成 structural self-check：9 个 schema `$id` 唯一、仓内相对 `$ref` 可解析、7 个首批 fixture JSON 可解析，未发现残留旧 dispatch 字段名。完整 Draft 2020-12 schema validation / cross-record invariant gate 仍为 OPEN，不能写成 PASS。
+已完成文档级 structural self-check：15 个 `*.schema.yaml` 的 `$id` 唯一；仓内相对 `$ref` 目标路径存在；OpenAPI 外部 schema refs 可解析到仓内文件；7 个首批 fixture JSON 仍为既有基线。该检查不是 Draft 2020-12/OpenAPI parser validation。完整 schema validation / cross-record invariant / OpenAPI contract Gate 仍为 OPEN，不能写成 PASS。
 
 当前状态只表示 canonical machine shape 已存在：
 
 ```text
-schema present
-!= producer implemented
+schema/OpenAPI present
+!= producer/server implemented
 != Runtime consumer integrated
 != schema validation gate enforced
 != vertical slice VERIFIED
@@ -839,3 +849,57 @@ S7 design  READY; destructive execution waits S4-S6 PASS
 ```
 
 这意味着 S3-S7 已经有 zero-context施工图，但文档不会把缺失的 owner machine contract伪装成 implementation readiness。
+
+
+## 24. Design-document closure baseline
+
+本轮完成第一版 N4/PFCP slice 的设计文档收尾：
+
+```text
+docs/design/versioning-and-compatibility.md
+docs/decisions/ADR-0004-one-process-one-world.md
+docs/decisions/ADR-0005-http-json-owner-api.md
+
+Process machine artifacts:
+  FiveGCSimProcessConfig.v1
+  FiveGCSimProcessIdentity.v1
+  FiveGCSimProcessHealth.v1
+  FiveGCSimWorldResetRequest.v1
+  FiveGCSimWorldResetResult.v1
+  FiveGCSimProcessError.v1
+  OpenAPI 3.1 owner HTTP surface
+```
+
+关键冻结：
+
+```text
+apiVersion != contractVersion != schemaDigest != HTTP route version != software release
+strict additionalProperties:false means optional-field/enum additions are not silently compatible
+exact schema/profile admission is required
+one process = one current live world for the first process profile
+same-world reset keeps worldRef and changes worldGeneration
+C2/C6 owner transport = HTTP/JSON
+ca-mcp remains the only Agent-facing MCP
+host reset is not a Runtime business capability
+```
+
+当前判断：
+
+```text
+first-slice human design documentation      CLOSED / READY FOR IMPLEMENTATION
+first-slice owner machine artifacts         PRESENT / S0 + process contract gates NOT RUN
+implementation                              NOT STARTED
+S3+ authoritative integration               still owner-contract gated
+broader 5GC / Open5GS parity expansion      intentionally deferred to later scope
+```
+
+后续默认工作方式应从“继续扩设计文档”切换为：
+
+```text
+implement
+-> run acceptance
+-> record evidence
+-> only amend design when implementation proves a real gap
+```
+
+除非 scope 进入 broader registration/N11/N2/N3/QoS 或 real_nf/Open5GS parity，否则不再为首片新增平行设计正文。
