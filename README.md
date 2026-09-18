@@ -54,10 +54,20 @@ ca-service-fabric
   = protocol-boundary mediation / network-fault enforcement
   = SIMULATED + REAL_INLINE acquisition
 
-ca-sandbox / ca-lab
-  = Environment lifecycle / composition
-  = fault intent / trigger / scheduling
-  = Control / evaluator composition
+ca-sandbox
+  = reference-simulation Environment generation
+  = deterministic scheduler / clock semantic owner
+  = Sandbox-owned Environment / control Source Facts
+
+ca-lab
+  = Environment process / resource materialization
+
+ca-benchmarks
+  = Benchmark Case / GroundTruth / FaultProfile authoring
+
+ca-benchmark-engine
+  = Intervention orchestration
+  = Oracle / Validity / Verdict
 
 ca-runtime
   = Provider/read/ObservationSource bindings
