@@ -1,8 +1,9 @@
 # Simulation Capability Semantics
 
-Status: Proposed  
-Version: v0.4  
-Date: 2026-09-18
+Status: Accepted  
+Version: v0.5  
+Date: 2026-09-18  
+Machine status: C6 DESIGN FROZEN / CANONICAL SCHEMA NOT IMPLEMENTED
 
 ## 1. 目的
 
@@ -213,6 +214,318 @@ inspect PFCP resource
 ~~~
 
 reference recovery 可以使用 release/cleanup + controlled recreate，但 Benchmark 不把该具体策略固定成唯一正确恢复方式。
+
+### 6.2 C6 设计对象
+
+C6 首版只冻结 simulator-owned Provider backend seam，不建立第二套 Runtime Capability/ProviderContract。
+
+设计类型：
+
+```text
+OperationRequest
+  = one concrete backend invocation against one bound simulator world
+
+OperationResult
+  = ca-5gc-sim 对该 invocation 的 backend knowledge
+
+BackendOperationRef
+  = ca-5gc-sim-local invocation correlation identity
+  != Runtime requestId
+  != Runtime runId
+  != Runtime invocationRef
+```
+
+Runtime 的 `requestId` 继续是逻辑 mutation/idempotency authority。一次 Runtime logical request 在 reconcile/recovery 中可以产生多个新的 Provider invocation / `BackendOperationRef` / PFCP transaction。
+
+### 6.3 OperationRequest
+
+首片 mutation request 至少机械表达：
+
+```text
+worldRef
+worldGeneration
+operationSemantic
+subjectRef
+typed operation parameters
+deterministic protocol-response wait budget
+optional expectedWorldRevision fence
+explicit caller correlation refs when supplied
+```
+
+其中：
+
+```text
+worldGeneration
+  = mandatory stale-world fence
+
+expectedWorldRevision
+  = optional coarse compare-before-dispatch fence
+  = useful when caller explicitly requires state not to have advanced
+  = not mandatory for every operation because worldRevision is world-scoped
+
+caller correlation
+  = references such as Runtime invocationRef/runId when supplied
+  = correlation only
+  != simulator identity authority
+```
+
+请求不得携带并让 simulator 服从：
+
+```text
+Runtime Outcome
+retry decision
+Predicate verdict
+Benchmark GroundTruth
+FaultProfile
+Fabric delivery disposition
+model-visible Toolset
+```
+
+### 6.4 首片 operation semantic
+
+首个 N4/PFCP slice 至少需要：
+
+```text
+PDU_SESSION_CREATE
+PDU_SESSION_RELEASE
+PFCP_RESOURCE_CLEANUP
+```
+
+并配合 C2 read：
+
+```text
+read PDU/SM session
+read PFCP resource
+read registered UE seed
+```
+
+语义：
+
+**PDU_SESSION_CREATE**
+
+```text
+requires eligible UE/AMF seed/context
+requires target SM session absent
+requires no conflicting target PFCP resource
+creates SMF-side creating state
+emits PFCP establishment request through Fabric
+waits for delivered terminal PFCP response or deterministic deadline
+```
+
+因此 response-loss 后如果 PFCP resource 已存在，盲目再次 `PDU_SESSION_CREATE` 必须被 pre-state/fence 阻止，而不是静默制造第二份 resource。
+
+**PDU_SESSION_RELEASE**
+
+```text
+normal business release primitive
+uses explicit current session/resource state
+does not silently become ensure-absent
+```
+
+**PFCP_RESOURCE_CLEANUP**
+
+```text
+recovery-scoped targeted cleanup operation
+may be bound to Runtime recovery Procedure without being Agent-visible
+desired final state = named target PFCP resource absent
+explicitly idempotent for an already-absent named target
+must not delete unrelated resource/session state
+```
+
+把 recovery cleanup 明确成独立 semantic，避免把普通 release primitive 偷偷改成 `ensure_*`。
+
+### 6.5 接受校验 vs domain pre-state
+
+必须区分两层失败。
+
+**Invocation/binding acceptance error**：
+
+```text
+world not found
+worldGeneration stale/mismatch
+malformed request
+unsupported operation semantic
+invalid typed parameter
+```
+
+这些发生在 C6 operation 被正式接受前，不得伪装成 endpoint `REJECTED`。
+
+**INVALID_PRESTATE**：
+
+```text
+world binding valid
+request valid
+but current authoritative 5GC domain state does not satisfy this operation's pre-state
+and no side-effecting protocol dispatch has occurred
+```
+
+因此：
+
+```text
+INVALID_PRESTATE
+  -> sideEffectDispatch = NOT_DISPATCHED
+  -> no new PFCP transaction created
+```
+
+### 6.6 OperationResult
+
+首片 `OperationResult` 至少表达：
+
+```text
+backendOperationRef
+operationSemantic
+worldRef / worldGeneration
+startWorldRevision
+endWorldRevision
+resultCode
+sideEffectDispatch
+protocolTransactionRefs when created
+sourceFactRefs when directly produced/known
+reasonCode when applicable
+summary/reasonText when useful
+echoed explicit caller correlation refs
+```
+
+稳定 `resultCode`：
+
+```text
+COMPLETED
+REJECTED
+WAIT_EXPIRED
+INVALID_PRESTATE
+```
+
+稳定 `sideEffectDispatch`：
+
+```text
+NOT_DISPATCHED
+DISPATCHED
+```
+
+首片约束：
+
+| resultCode | sideEffectDispatch | backend knowledge |
+|---|---|---|
+| `COMPLETED` | `DISPATCHED` | source simulated NF 收到并接受终态成功 response |
+| `REJECTED` | `DISPATCHED` | source simulated NF 收到明确终态 reject |
+| `WAIT_EXPIRED` | `DISPATCHED` | side-effecting exchange 已开始，但 deterministic deadline 前没有终态 response knowledge |
+| `INVALID_PRESTATE` | `NOT_DISPATCHED` | authoritative pre-state 在 protocol dispatch 前拒绝 |
+
+`REJECTED` 只表达明确 reject knowledge；是否存在任何其他已提交 domain effect，仍应由对应 Source Fact/协议语义证明，不能由 Runtime 猜测。
+
+### 6.7 明确禁止的 C6 字段
+
+C6 不提供这种“方便但越权”的 generic conclusion：
+
+```text
+runtimeOutcome
+shouldRetry
+retryable
+safeToRetry
+committed
+notCommitted
+predicateVerdict
+benchmarkVerdict
+faultApplied
+```
+
+特别是：
+
+```text
+WAIT_EXPIRED
+  -> must NOT carry committed=true/false as a generic answer
+```
+
+因为 response-loss 的核心就是 caller knowledge 与 destination domain truth 可以分离。Runtime 应通过 C2 domain facts + C4 Network Observation + 自身 Assurance/Reconcile 得出后续动作。
+
+### 6.8 Idempotency / repeated invocation
+
+Simulator 不按 Runtime `requestId` 自动 deduplicate。
+
+```text
+same Runtime requestId
+  -> may contain original Provider invocation
+  -> reconcile
+  -> cleanup invocation
+  -> controlled recreate invocation
+```
+
+每个 invocation 都有新的：
+
+```text
+BackendOperationRef
+protocol transaction identity when dispatched
+```
+
+只有 operation semantic 自己明确声明 idempotent 时，重复调用才可以机械 no-op，例如上面的 targeted `PFCP_RESOURCE_CLEANUP` 对已 absent 的**同一个明确 target**。
+
+### 6.9 Timeout / cancellation
+
+三层继续分离：
+
+```text
+simulated protocol-response deadline
+  -> C6 backend semantic
+  -> deterministic scheduler
+
+Runtime provider/execution deadline
+  -> ca-runtime
+
+Host/MCP/client timeout
+  -> caller transport lifecycle
+```
+
+如果 Runtime/Host 停止等待：
+
+```text
+!= simulator rollback
+!= destination NOT_COMMITTED
+!= Fabric cancellation
+```
+
+C6 首片不建立“transport cancel 自动撤销 side effect”的语义。需要业务取消/补偿时必须走明确 Runtime control/recovery operation。
+
+### 6.10 Concurrency / deterministic ordering
+
+C6 mutation 必须通过绑定的 Environment deterministic scheduler/order domain推进。
+
+首片允许实现采用更严格的串行化，例如对同一：
+
+```text
+(worldRef, worldGeneration, subjectRef)
+```
+
+按 scheduler order 串行处理冲突 mutation。
+
+但不允许：
+
+```text
+goroutine arrival time
+local wall clock
+HTTP connection order
+```
+
+成为 authoritative mutation ordering。
+
+并发冲突必须得到 deterministic pre-state/result，而不是偶发 duplicate resource。
+
+### 6.11 C6 首片 acceptance
+
+canonical schema/implementation 后至少验证：
+
+```text
+[ ] stale worldGeneration rejected before operation acceptance
+[ ] INVALID_PRESTATE produces no side-effect dispatch
+[ ] create with existing conflicting PFCP resource cannot blind-retry
+[ ] PFCP request/response always traverse Fabric SIMULATED lane
+[ ] response drop after UPF commit yields WAIT_EXPIRED, not fake rollback
+[ ] WAIT_EXPIRED contains no generic commit truth or retry recommendation
+[ ] Runtime requestId is not used as simulator dedupe authority
+[ ] controlled recovery may create a new backendOperationRef / PFCP transaction
+[ ] targeted PFCP cleanup never deletes unrelated state
+[ ] Runtime/Host timeout does not rewrite C6 backend result
+[ ] deterministic same-seed ordering is reproducible
+```
 
 ## 7. QoS / user-plane
 
@@ -494,7 +807,31 @@ Skill selection state
 
 它们可以影响 Runtime 最终解析哪个 Environment/Capability/ProviderBinding，但解析完成后 simulator 只接受自己的 world binding、operation input、fact/read query、correlation 与 scheduler/protocol integration material。
 
-## 19. 不变量
+## 19. C6 machine status
+
+本文件已经冻结 C6 的 owner-local operation semantic design；剩余工作是生成并实现 canonical machine artifacts：
+
+```text
+[DESIGN_FROZEN] OperationRequest / OperationResult role
+[DESIGN_FROZEN] BackendOperationRef vs Runtime request/run/invocation identity
+[DESIGN_FROZEN] resultCode + sideEffectDispatch semantics
+[DESIGN_FROZEN] create/release/targeted cleanup first-slice semantics
+[DESIGN_FROZEN] deterministic deadline / idempotency / concurrency rules
+[OPEN] canonical schema/profile identifiers and files
+[OPEN] transport binding
+[OPEN] producer implementation
+[OPEN] Runtime Provider adapter consumer
+[OPEN] positive/negative/fault/replay contract tests
+```
+
+在 schema + producer/consumer + tests 完成前：
+
+```text
+C6 DESIGN FROZEN
+C6 MACHINE CONTRACT NOT IMPLEMENTED
+```
+
+## 20. 不变量
 
 ```text
 Simulation operations implement reference backend behavior; Runtime Capability remains CA authority.
