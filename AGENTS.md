@@ -10,7 +10,7 @@
 2. `docs/README.md`
 3. `docs/DOCUMENTATION.md`
 4. 与当前任务直接相关的 architecture/design/ADR/migration canonical 正文；
-5. 进入代码实施时再读 `docs/migration/implementation-plan.md`、`docs/migration/machine-contract-ledger.md`、`docs/migration/phase-acceptance.md`、`docs/migration/acceptance-evidence.md`
+5. 进入 S0 时读 `docs/design/contract-gate.md`；进入后续代码实施时再读 `docs/migration/implementation-plan.md`、`docs/migration/machine-contract-ledger.md`、`docs/migration/phase-acceptance.md`、`docs/migration/acceptance-evidence.md`
 
 如果 canonical 文档与当前代码冲突，不要自行选择一边作为新 authority；先确认这是 design drift、implementation drift 还是 migration 中间态，并更新正确的 owner 文档。
 
@@ -193,7 +193,7 @@ known Runtime/Sandbox/Fabric consumers
 
 跨仓 Go source-layout authority 是 `odango-chan/connectionagent/docs/engineering/go-repository-layout.md`。
 
-本仓当前尚未初始化 `go.mod`，因此仍属于 **design / implementation not started**，不得为了满足目录规范提前伪造已实现状态。首次初始化 Go module 时采用：
+本仓当前尚未初始化 `go.mod`，因此仍属于 **design / implementation not started**。按照 `docs/design/contract-gate.md`，S0 是首次初始化 Go module 的阶段；创建 `go.mod` 本身不表示 simulator business implementation 已开始。首次初始化采用：
 
 ```text
 repository class = application
@@ -203,7 +203,14 @@ public package   = none by default
 pkg/             = forbidden
 ```
 
-预期首版目录：
+预期 S0 先出现：
+
+```text
+internal/contractcodec/
+internal/contracttest/
+```
+
+S2 起再逐步出现：
 
 ```text
 cmd/ca-5gc-sim/
@@ -223,7 +230,7 @@ internal/fixture/
 
 ## 10. Zero-context Implementation Rule
 
-代码任务默认按 `docs/migration/implementation-plan.md` 的 S0～S7 顺序执行。
+代码任务默认按 `docs/migration/implementation-plan.md` 的 S0～S7 顺序执行。S0 的具体实现规则以 `docs/design/contract-gate.md` 为准。
 
 开始跨仓 adapter 前必须先检查 `docs/migration/machine-contract-ledger.md`。如果依赖标记为 `BLOCKED`：
 
