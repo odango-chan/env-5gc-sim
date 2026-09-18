@@ -147,7 +147,7 @@ evaluator-only Source Fact:
   exact commit disposition / hidden case truth when needed
 ```
 
-普通 Runtime 不读取 private oracle 来完成 reconcile。
+普通 Runtime 不读取 evaluator-only Source Facts 来完成 reconcile。
 
 ## 7. Registration fact view
 
@@ -372,7 +372,7 @@ SemanticEvidence
 
 如果 live simulator world 在 Environment reset 后会消失，evaluation/retention layer 可以冻结 immutable bytes/content-addressed snapshot；但必须保留原 sourceAuthority、type/schema/ref/world revision/digest。复制 material 不转移 5GC fact authority。
 
-Private oracle/GroundTruth material 若进入 evaluator typed evidence closure，仍保持 evaluator-only 权限，不能因此进入 Agent/Runtime ordinary read path。
+Evaluator-only Source Fact material 若进入 typed evidence closure，仍保持受限访问，不能因此进入 Agent/Runtime ordinary read path；GroundTruth 则来自 frozen Benchmark Case。
 
 ## 16. Real Open5GS mapping
 
