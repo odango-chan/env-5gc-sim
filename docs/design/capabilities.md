@@ -1,7 +1,7 @@
 # Simulation Capability Semantics
 
 Status: Accepted  
-Version: v0.5  
+Version: v0.6  
 Date: 2026-09-18  
 Machine status: C6 DESIGN FROZEN / CANONICAL SCHEMA NOT IMPLEMENTED
 
@@ -406,12 +406,24 @@ DISPATCHED
 
 | resultCode | sideEffectDispatch | backend knowledge |
 |---|---|---|
-| `COMPLETED` | `DISPATCHED` | source simulated NF 收到并接受终态成功 response |
+| `COMPLETED` | `DISPATCHED` | normal mutation path 收到/形成终态成功 knowledge |
+| `COMPLETED` | `NOT_DISPATCHED` | **仅** operation semantic 明确允许的 idempotent no-op；首片为 targeted cleanup 的 `ALREADY_ABSENT` |
 | `REJECTED` | `DISPATCHED` | source simulated NF 收到明确终态 reject |
 | `WAIT_EXPIRED` | `DISPATCHED` | side-effecting exchange 已开始，但 deterministic deadline 前没有终态 response knowledge |
 | `INVALID_PRESTATE` | `NOT_DISPATCHED` | authoritative pre-state 在 protocol dispatch 前拒绝 |
 
 `REJECTED` 只表达明确 reject knowledge；是否存在任何其他已提交 domain effect，仍应由对应 Source Fact/协议语义证明，不能由 Runtime 猜测。
+
+`COMPLETED + NOT_DISPATCHED` 不是通用“已经成功所以不用做”捷径。它只允许在 operation contract **事先明确声明幂等 no-op** 的场景出现，并必须给出稳定 `reasonCode`。首片只冻结：
+
+```text
+PFCP_RESOURCE_CLEANUP
+  target resource already absent
+  -> COMPLETED
+  -> NOT_DISPATCHED
+  -> reasonCode = ALREADY_ABSENT
+  -> startWorldRevision == endWorldRevision
+```
 
 ### 6.7 明确禁止的 C6 字段
 
@@ -526,6 +538,180 @@ canonical schema/implementation 后至少验证：
 [ ] Runtime/Host timeout does not rewrite C6 backend result
 [ ] deterministic same-seed ordering is reproducible
 ```
+
+### 6.12 C6 v1 contract family
+
+首片 schema generation 使用：
+
+```text
+FiveGCSimOperation.v1
+  -> OperationRequest
+  -> OperationResult
+  -> OperationAcceptanceError
+```
+
+`FiveGCSimOperation.v1` 是 ca-5gc-sim backend contract，不替代 `ProviderContract.v1`。Runtime adapter 将 ProviderContract 的 concrete invocation 映射到本 family。
+
+兼容规则：
+
+```text
+optional additive field with unchanged meaning
+  -> compatible when safely ignorable
+
+new required field
+resultCode semantic change
+operationSemantic meaning change
+idempotency change
+sideEffectDispatch reinterpretation
+  -> breaking; requires a new major family version
+```
+
+未知 `operationSemantic`、未知 `resultCode` 或无法验证的 contract/profile version 必须 fail closed；不得按字符串相似度猜行为。
+
+### 6.13 C6 primitive field typing
+
+| 字段 | 机器语义 | 约束 |
+|---|---|---|
+| `backendOperationRef` | simulator-local invocation identity | opaque non-empty string；每个 accepted invocation 唯一 |
+| `worldRef` | C2 world identity | opaque string；必须与 binding 一致 |
+| `worldGeneration` | C2 stale fence | opaque string；mandatory equality check |
+| `expectedWorldRevision` | optional compare-before-dispatch fence | 与 C2 相同的 unsigned revision semantic；JSON profile 用十进制字符串 |
+| `startWorldRevision` | accepted invocation 的起始 revision | mandatory on `OperationResult` |
+| `endWorldRevision` | result 建立时 simulator revision | mandatory on `OperationResult`；不等于 commit verdict |
+| `operationSemantic` | operation enum | v1 closed enum |
+| `subjectRef` | typed 5GC target | 不允许靠字符串路径解析 |
+| `responseWaitBudget` | C1 deterministic logical duration | external typed value；不接受 wall-clock timestamp 代替 |
+| `callerCorrelationRefs` | explicit upstream refs | pass-through only；不形成 idempotency/authority |
+| `protocolTransactionRefs` | generated protocol refs | 仅在实际 dispatch 后出现 |
+| `sourceFactRefs` | provider-visible Source Fact refs | 不得泄漏 source endpoint 本不具备的 destination/private knowledge |
+
+`callerCorrelationRefs` 与 C2 `correlationRefs` 统一使用显式 ref entry，而不是自由字符串拼接：
+
+```text
+ExplicitRef:
+  authority: non-empty stable owner id
+  type: non-empty ref type
+  ref: opaque non-empty value
+```
+
+canonicalization 时按 `(authority, type, ref)` 排序并去重。这个结构只携带已经存在的显式 ref，**不是** GlobalCorrelation object，也不授权 ca-5gc-sim 推断缺失 ref。
+
+### 6.14 First-slice SubjectRef / parameter profile
+
+首片 operation 只冻结以下 typed target：
+
+```text
+PduSessionSubjectRef:
+  supi
+  pduSessionId
+
+PfcpResourceSubjectRef:
+  supi
+  pduSessionId
+  pfcpResourceRef
+```
+
+`pfcpResourceRef` 必须来自 C2 `PFCP_RESOURCE` fact material 或等价 owner-native known ref；cleanup 不允许只给一个模糊 session selector 然后“删除所有相关资源”。
+
+首片参数：
+
+**PDU_SESSION_CREATE**
+
+```text
+subjectRef = PduSessionSubjectRef
+params:
+  dnn
+  sNssai
+responseWaitBudget = required
+```
+
+`dnn` / `sNssai` 使用 typed schema，不允许 `map[string]any` 作为长期 public contract。更多 PDU type/SSC/QoS 字段等扩展到对应 feature 冻结时再版本化增加。
+
+**PDU_SESSION_RELEASE**
+
+```text
+subjectRef = PduSessionSubjectRef
+responseWaitBudget = required when modeled release crosses N4
+```
+
+目标 session absent 不视为 ensure-success；普通 release 返回 `INVALID_PRESTATE + NOT_DISPATCHED`。
+
+**PFCP_RESOURCE_CLEANUP**
+
+```text
+subjectRef = PfcpResourceSubjectRef
+responseWaitBudget = required when deletion message is dispatched
+```
+
+若 exact `pfcpResourceRef` 已 absent，则允许前述 `COMPLETED + NOT_DISPATCHED + ALREADY_ABSENT`。若 ref 存在，cleanup 必须只针对该 resource 发起受建模的 PFCP deletion path。
+
+### 6.15 OperationAcceptanceError
+
+以下错误发生在 `backendOperationRef` 被正式 accepted/side-effect dispatch 前：
+
+```text
+WORLD_NOT_FOUND
+WORLD_GENERATION_MISMATCH
+EXPECTED_REVISION_MISMATCH
+MALFORMED_REQUEST
+UNSUPPORTED_CONTRACT_VERSION
+UNSUPPORTED_OPERATION
+INVALID_PARAMETER
+```
+
+规则：
+
+```text
+acceptance error
+  -> no side-effecting protocol dispatch
+  -> no protocolTransactionRef
+  -> not REJECTED
+  -> not INVALID_PRESTATE
+```
+
+`INVALID_PRESTATE` 只用于 request/binding 都合法，但当前 authoritative 5GC state 不满足 operation precondition 的情况。
+
+### 6.16 Provider-visible knowledge boundary
+
+C6 `OperationResult` 代表 backend/provider-visible knowledge，而不是 simulator 进程对整个 world 的全知视图。
+
+response-loss 时禁止：
+
+```text
+WAIT_EXPIRED result
+  + sourceFactRefs = hidden UPF committed-resource fact
+  + reasonText = "resource definitely committed"
+```
+
+正确做法：
+
+```text
+C6 -> WAIT_EXPIRED
+C2 -> explicit PFCP_RESOURCE read during reconcile
+C4 -> response DROPPED Network Observation when Runtime needs it
+Runtime -> derive OUTCOME_UNKNOWN/recovery decision
+```
+
+`startWorldRevision/endWorldRevision` 只用于 fence/provenance。revision 发生变化不能被解释成“目标 side effect 已成功”，因为同一 operation 可能包含 SMF procedure-state、UPF resource 等多个 commit point。
+
+### 6.17 C6 canonical fixture matrix
+
+| Fixture | 预期 |
+|---|---|
+| normal create | `COMPLETED + DISPATCHED`，有 PFCP transaction ref |
+| endpoint explicit reject | `REJECTED + DISPATCHED` |
+| response dropped after UPF commit | `WAIT_EXPIRED + DISPATCHED`，不携带 generic commit truth |
+| create while conflicting PFCP resource exists | `INVALID_PRESTATE + NOT_DISPATCHED` |
+| release absent session | `INVALID_PRESTATE + NOT_DISPATCHED` |
+| cleanup existing exact resource | `COMPLETED + DISPATCHED` |
+| cleanup exact resource already absent | `COMPLETED + NOT_DISPATCHED + ALREADY_ABSENT`，revision unchanged |
+| stale world generation | acceptance error `WORLD_GENERATION_MISMATCH` |
+| expected revision mismatch | acceptance error `EXPECTED_REVISION_MISMATCH` |
+| same Runtime requestId across recovery invocations | allowed；distinct `backendOperationRef`，不得 simulator dedupe |
+| Host wait timeout while backend continues | Host lifecycle 不重写 C6 result/state |
+| identical seed + scheduler + inputs | semantic ordering/result deterministic |
+
+contract fixture 还必须断言 `summary/reasonText` 不参与 operation identity 或 result semantic equality。
 
 ## 7. QoS / user-plane
 
@@ -809,19 +995,22 @@ Skill selection state
 
 ## 19. C6 machine status
 
-本文件已经冻结 C6 的 owner-local operation semantic design；剩余工作是生成并实现 canonical machine artifacts：
+本文件已经冻结 C6 的字段级 semantic profile，可以直接生成 canonical schema/fixtures：
 
 ```text
-[DESIGN_FROZEN] OperationRequest / OperationResult role
+[DESIGN_FROZEN] FiveGCSimOperation.v1 family
+[DESIGN_FROZEN] OperationRequest / OperationResult / OperationAcceptanceError
 [DESIGN_FROZEN] BackendOperationRef vs Runtime request/run/invocation identity
-[DESIGN_FROZEN] resultCode + sideEffectDispatch semantics
-[DESIGN_FROZEN] create/release/targeted cleanup first-slice semantics
+[DESIGN_FROZEN] resultCode + sideEffectDispatch matrix, including explicit idempotent no-op
+[DESIGN_FROZEN] first-slice typed SubjectRef / parameter profile
+[DESIGN_FROZEN] create/release/targeted cleanup semantics
+[DESIGN_FROZEN] provider-visible knowledge boundary
 [DESIGN_FROZEN] deterministic deadline / idempotency / concurrency rules
-[OPEN] canonical schema/profile identifiers and files
+[SCHEMA_READY] canonical schema/profile generation
+[FIXTURE_READY] owner contract fixture generation
 [OPEN] transport binding
 [OPEN] producer implementation
 [OPEN] Runtime Provider adapter consumer
-[OPEN] positive/negative/fault/replay contract tests
 ```
 
 在 schema + producer/consumer + tests 完成前：
