@@ -4,7 +4,7 @@
 
 它将原先内嵌在 `ca-sandbox` 中的 5GC source state / reference behavior 独立出来，并以 Open5GS 的真实 5GC 状态与生命周期语义为重要参考，为后续 modified Open5GS `real_nf` 集成建立可对照的 semantic baseline。
 
-当前仍处于**文档设计阶段**，尚未开始代码迁移。
+第一版 N4/PFCP slice 的设计文档已收口，尚未开始代码迁移；broader 5GC 与 real_nf/Open5GS parity 仍按后续 scope 推进。
 
 ## 文档入口
 
@@ -30,6 +30,8 @@ Documentation governance              ACCEPTED
 Simulator extraction decision         ACCEPTED
 Fact-owner direct Observation ADR     ACCEPTED
 Network Observation via Fabric ADR    ACCEPTED
+One-process-one-world ADR              ACCEPTED
+HTTP/JSON owner API ADR                ACCEPTED
 Repository boundary design            ACCEPTED
 5GC domain/state model                PROPOSED / broader scope open
 Open5GS semantic alignment            PROPOSED / source-reviewed
@@ -40,20 +42,22 @@ Sandbox simulator migration design    PROPOSED
 Implementation plan                   ACCEPTED / S0-S7
 S0 contract gate design               ACCEPTED / impl not started
 S2 owner-local core design            ACCEPTED / starts after S0 PASS
-Process/bindings design                ACCEPTED / owner-process impl open
+Versioning/compatibility design         ACCEPTED
+Process/bindings design                ACCEPTED / process schemas + OpenAPI present / impl open
 S3-S5 integration design               ACCEPTED / owner contracts gated
 S6 reliability E2E design              ACCEPTED / execution gated
 S7 legacy removal design               ACCEPTED / destructive phase gated
 Acceptance matrix                     ACCEPTED / 62 cases / NOT RUN
 Machine-contract dependency ledger    ACCEPTED / live blocker view
+First-slice design documentation       CLOSED / READY FOR IMPLEMENTATION
 Implementation                        NOT STARTED
 ```
 
 具体状态以 [`docs/WORK.md`](docs/WORK.md) 为准。
 
-C2/C6 canonical machine schema 入口：[`schemas/README.md`](schemas/README.md)。
+C2/C6/process canonical machine schema 与 owner HTTP OpenAPI 入口：[`schemas/README.md`](schemas/README.md)。
 
-零背景实施入口：[`docs/migration/implementation-plan.md`](docs/migration/implementation-plan.md)；S0 详细设计：[`docs/design/contract-gate.md`](docs/design/contract-gate.md)；S2 详细设计：[`docs/design/owner-local-core.md`](docs/design/owner-local-core.md)；进程与绑定：[`docs/design/process-and-bindings.md`](docs/design/process-and-bindings.md)；S3～S5：[`docs/design/cross-repo-integration.md`](docs/design/cross-repo-integration.md)；S6：[`docs/design/reliability-e2e.md`](docs/design/reliability-e2e.md)；S7：[`docs/design/legacy-removal.md`](docs/design/legacy-removal.md)；行为验收入口：[`docs/migration/phase-acceptance.md`](docs/migration/phase-acceptance.md)；跨仓阻塞以 [`docs/migration/machine-contract-ledger.md`](docs/migration/machine-contract-ledger.md) 为准。
+零背景实施入口：[`docs/migration/implementation-plan.md`](docs/migration/implementation-plan.md)；版本兼容规则：[`docs/design/versioning-and-compatibility.md`](docs/design/versioning-and-compatibility.md)；S0 详细设计：[`docs/design/contract-gate.md`](docs/design/contract-gate.md)；S2 详细设计：[`docs/design/owner-local-core.md`](docs/design/owner-local-core.md)；进程与绑定：[`docs/design/process-and-bindings.md`](docs/design/process-and-bindings.md)；S3～S5：[`docs/design/cross-repo-integration.md`](docs/design/cross-repo-integration.md)；S6：[`docs/design/reliability-e2e.md`](docs/design/reliability-e2e.md)；S7：[`docs/design/legacy-removal.md`](docs/design/legacy-removal.md)；行为验收入口：[`docs/migration/phase-acceptance.md`](docs/migration/phase-acceptance.md)；跨仓阻塞以 [`docs/migration/machine-contract-ledger.md`](docs/migration/machine-contract-ledger.md) 为准。
 
 ## 最短心智模型
 
