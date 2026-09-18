@@ -201,3 +201,14 @@ Accepted ADR/governance
 - Service Fabric machine schema 不能在本仓复制成第二 authority；
 - Open5GS internal struct 不是 public contract；
 - 临时讨论进入 issue/PR 或 `docs/notes/`，关闭后提炼并清理。
+
+
+## GroundTruth terminology
+
+```text
+GroundTruth = Benchmark gold answer
+simulator actual state = ca-5gc-sim Authoritative Source Fact
+restricted evaluator view = evaluator-only Source Fact
+```
+
+跨仓定义以 `odango-chan/connectionagent/docs/benchmark-groundtruth-and-oracle.md` 为准。
