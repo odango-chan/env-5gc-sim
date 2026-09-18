@@ -10,7 +10,7 @@
 2. `docs/README.md`
 3. `docs/DOCUMENTATION.md`
 4. 与当前任务直接相关的 architecture/design/ADR/migration canonical 正文；
-5. 进入 S0 时读 `docs/design/contract-gate.md`；进入 S2 时必须再读 `docs/design/owner-local-core.md`；进入后续代码实施时再读 `docs/migration/implementation-plan.md`、`docs/migration/machine-contract-ledger.md`、`docs/migration/phase-acceptance.md`、`docs/migration/acceptance-evidence.md`
+5. 进入 S0 时读 `docs/design/contract-gate.md`；进入 S2 时必须再读 `docs/design/owner-local-core.md`；进入 process/S3+ preparation 时必须再读 `docs/design/process-and-bindings.md`；进入后续代码实施时再读 `docs/migration/implementation-plan.md`、`docs/migration/machine-contract-ledger.md`、`docs/migration/phase-acceptance.md`、`docs/migration/acceptance-evidence.md`
 
 如果 canonical 文档与当前代码冲突，不要自行选择一边作为新 authority；先确认这是 design drift、implementation drift 还是 migration 中间态，并更新正确的 owner 文档。
 
@@ -230,7 +230,7 @@ internal/fixture/
 
 ## 10. Zero-context Implementation Rule
 
-代码任务默认按 `docs/migration/implementation-plan.md` 的 S0～S7 顺序执行。S0 的具体实现规则以 `docs/design/contract-gate.md` 为准；S2 的具体实现规则以 `docs/design/owner-local-core.md` 为准。
+代码任务默认按 `docs/migration/implementation-plan.md` 的 S0～S7 顺序执行。S0 的具体实现规则以 `docs/design/contract-gate.md` 为准；S2 的具体实现规则以 `docs/design/owner-local-core.md` 为准；正式进程、配置、C2/C6 HTTP 与 external binding seam 以 `docs/design/process-and-bindings.md` 为准。
 
 开始跨仓 adapter 前必须先检查 `docs/migration/machine-contract-ledger.md`。如果依赖标记为 `BLOCKED`：
 
@@ -269,3 +269,21 @@ historical OperationResult is immutable
 ```
 
 S2 不要求 `cmd/ca-5gc-sim`、HTTP/gRPC/MCP/readiness/Environment binding。正式进程与跨仓 binding 需要独立 process/binding design；缺 C1/C3/C4/C5/C7/C8 时仍按 ledger BLOCKED。
+
+
+## 12. Process / Binding Rule
+
+首片采用：
+
+```text
+one ca-5gc-sim process = one live world
+C2/C6 owner API = HTTP + canonical JSON
+Lab owns process lifecycle
+Sandbox owns Environment/scheduler semantics
+Service Fabric owns simulated delivery/Network Observation
+Runtime owns ProviderBinding/Outcome/Reconcile
+```
+
+生产进程禁止自动 fallback 到 S2 的 TestScheduler / ImmediateLocalFabric。C1/C3/C4/C7 未 READY 时只允许 adapter seam，不得自行发明 wire contract。
+
+HTTP transport cancellation不得改写已经越过 backend dispatch barrier 的 C6 operation lifecycle。
