@@ -1,7 +1,7 @@
 # ca-5gc-sim 架构与仓库边界
 
 Status: Accepted  
-Version: v0.5  
+Version: v0.6  
 Date: 2026-09-18
 
 ## 1. 目的
@@ -498,7 +498,7 @@ ca-5gc-sim
 
 ## 17. Machine-contract readiness
 
-仓库边界与 C2/C6 的 owner-local human design 已冻结；当前不再把 ownership 当成开放问题。
+仓库边界、C2/C6 owner-local human design、one-process-one-world process profile 与 HTTP/JSON owner API 已冻结；当前不再把这些 ownership/transport choices 当成开放问题。详见 ADR-0004、ADR-0005 与 `design/versioning-and-compatibility.md`。
 
 本仓拥有：
 
@@ -510,6 +510,12 @@ C2 ca-5gc-sim world identity / generation / revision + typed fact/read
 C6 ca-5gc-sim operation contract
    -> DESIGN FROZEN
    -> canonical schema / implementation OPEN
+
+Process owner surface
+   -> DESIGN FROZEN
+   -> ProcessConfig/Identity/Health/Reset/Error canonical schema PRESENT
+   -> owner HTTP OpenAPI 3.1 PRESENT
+   -> implementation OPEN
 ```
 
 C2 同时包含 evaluator-only Source Fact 的访问边界，但不拥有 Benchmark GroundTruth / Oracle。
@@ -538,6 +544,8 @@ Response delivery is separate from destination-side domain commit.
 Runtime owns Assurance/Outcome/Reconcile/Tool eligibility.
 ca-sandbox owns Environment generation and deterministic scheduler semantics.
 ca-lab owns process/resource materialization.
+First process profile is one process / one live world; same-world reset changes worldGeneration.
+ca-5gc-sim owner transport is HTTP/JSON; ca-mcp remains the only Agent-facing MCP.
 ca-benchmarks owns Benchmark Case/GroundTruth/FaultProfile authoring.
 ca-benchmark-engine owns intervention orchestration and Oracle/Validity/Verdict.
 GroundTruth is Benchmark-authored gold truth; evaluator-only Source Fact is a restricted access policy.
