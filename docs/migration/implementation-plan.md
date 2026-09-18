@@ -1,7 +1,7 @@
 # ca-5gc-sim 实施与验收计划
 
 Status: Accepted  
-Version: v0.1  
+Version: v0.2  
 Date: 2026-09-18
 
 ## 1. 文档职责
@@ -16,6 +16,9 @@ Date: 2026-09-18
 - [acceptance-evidence.md](acceptance-evidence.md)：验收证据落盘规则；
 - [machine-contract-ledger.md](machine-contract-ledger.md)：跨仓 machine contract 依赖与当前阻塞；
 - [sandbox-simulator-extraction.md](sandbox-simulator-extraction.md)：legacy `ca-sandbox/simulator` 抽取迁移；
+- [../design/contract-gate.md](../design/contract-gate.md)：S0 executable design；
+- [../design/owner-local-core.md](../design/owner-local-core.md)：S2 executable design；
+- [../design/process-and-bindings.md](../design/process-and-bindings.md)：process/config/readiness/C2-C6 HTTP/external binding seam；
 - [../WORK.md](../WORK.md)：唯一实时进度与 PASS/FAIL/BLOCKED 状态来源。
 
 Accepted implementation plan 不等于实现完成。实际状态只看 `WORK.md`。
@@ -106,7 +109,7 @@ internal/testkit/
   = production packages must not import it
 ```
 
-S2 **不要求创建 `cmd/ca-5gc-sim`**。正式 process lifecycle/config/readiness/C2-C6 transport/Sandbox binding 在 `process-and-bindings.md` 冻结后再实现；在此之前不得为了“先跑起来”发明 CLI/HTTP/gRPC/MCP surface。
+S2 **不要求创建 `cmd/ca-5gc-sim`**。正式 process lifecycle/config/readiness/C2-C6 transport 已由 [`../design/process-and-bindings.md`](../design/process-and-bindings.md) 冻结；它属于 S2 之后、S3 authoritative integration 之前可独立实现的 owner-process preparation。C1/C3/C4/C7 wire adapter 仍受 ledger Gate 约束。
 
 `internal/amf/` 也不属于 S2 first slice 的必需目录；首片 registration 使用 deterministic registered-UE seed，动态 registration FSM 后续再进入对应 feature。
 
@@ -502,3 +505,774 @@ WORK updated with exact commits/dependencies/evidence
 ```
 
 S7 是迁移删除 Gate；没有完成 S7 不影响“新 slice 已可运行”的结论，但不能宣称 legacy migration 完成。
+
+
+## 19. 阶段执行 Runbook
+
+本节是 S1～S7 的**唯一开发执行表**，固定使用：
+
+```text
+Inputs
+Files/packages to implement
+Owner contracts required
+Implementation steps
+Commands
+Acceptance cases
+Expected evidence
+Common failure / diagnosis
+Exit criteria
+```
+
+S0 与 S2 的详细施工规则仍分别以 `contract-gate.md`、`owner-local-core.md` 为准；本节不复制第二份算法正文。
+
+### 19.1 S1 — Legacy Characterization
+
+**Inputs**
+
+```text
+ca-sandbox/simulator/**
+docs/migration/sandbox-simulator-extraction.md
+docs/design/owner-local-core.md
+docs/design/process-and-bindings.md
+S1-01..05
+```
+
+**Files/packages to implement**
+
+优先不修改 legacy production code。若现有测试不足以证明行为，可只在 `ca-sandbox/simulator/*_characterization_test.go` 增加 characterization tests。
+
+长期结论写回：
+
+```text
+docs/migration/sandbox-simulator-extraction.md
+```
+
+至少维护一张 inventory：
+
+```text
+legacy symbol/file
+observed behavior
+classification = KEEP | CHANGE | MOVE_TO_FABRIC | MOVE_TO_SANDBOX | DROP
+target package/owner
+acceptance case
+remaining consumers
+removal gate
+```
+
+**Owner contracts required**
+
+无新增 owner machine contract要求。S1 是 legacy事实调查。
+
+**Implementation steps**
+
+1. 固定 legacy commit；
+2. 跑现有 simulator tests；
+3. 对 registration/session/PFCP/QoS/connectivity/reset逐项 characterization；
+4. 单独重现 `UnknownDisposition/StateMutation/responseSuppressed`；
+5. 记录 known-absent / unavailable / generic UNKNOWN 差异；
+6. inventory所有 import/caller/HTTP/MCP/Observation/GroundTruth consumer；
+7. 给每项分类和 target owner；
+8. 只记录事实，不让 legacy行为反向修改新设计。
+
+**Commands**
+
+典型：
+
+```bash
+(cd ../ca-sandbox && go test ./simulator)
+(cd ../ca-sandbox && go test -race ./simulator)
+
+rg -n "simulator|UnknownDisposition|StateMutation|ResponseSuppressed|GroundTruth|ObservePredicates"   ../ca-sandbox ../ca-runtime ../ca-benchmark-engine ../ca-lab ../connectionagent
+```
+
+如果 workspace路径不同，调整路径，不把路径本身变成 contract。
+
+**Acceptance cases**
+
+```text
+S1-01 .. S1-05
+```
+
+**Expected evidence**
+
+```text
+legacy commit
+test commands/stdout
+characterization test names
+KEEP/CHANGE/MOVE/DROP inventory
+hidden-consumer search result
+negative evidence proving legacy shortcut location
+```
+
+**Common failure / diagnosis**
+
+```text
+把 legacy test PASS 当新 contract PASS
+-> 错；S1 只证明旧行为
+
+发现旧 simulator 有功能就直接 KEEP
+-> 先检查 owner boundary
+
+search 只查 ca-sandbox
+-> 错；必须查 known cross-repo consumers
+```
+
+**Exit criteria**
+
+S1-01～05 全 PASS，且每个 legacy行为都有 target/removal结论。
+
+### 19.2 Process Preparation — S2 后、S3 前
+
+这不是新的 acceptance stage，而是跨进程集成前的本仓 preparation。
+
+**Inputs**
+
+```text
+S0 PASS
+S2 PASS
+docs/design/process-and-bindings.md
+```
+
+**Files/packages to implement**
+
+```text
+cmd/ca-5gc-sim/
+internal/app/
+internal/config/
+internal/httpapi/
+internal/binding/
+process config schema/tests
+```
+
+**Owner contracts required**
+
+实现 owner-process shell/C2-C6 HTTP **不要求** C1/C3/C4/C7 READY。
+
+真实 scheduler/Fabric wire adapters要求：
+
+```text
+C1 READY
+C3 READY
+```
+
+否则只做到 adapter seam。
+
+**Implementation steps**
+
+1. 实现 `check-config`；
+2. 实现一进程一 world composition；
+3. 实现 `/identity`、`/healthz`；
+4. 实现 `GET /v1/world`；
+5. 实现 C2/C6 HTTP；
+6. 实现 host-only reset；
+7. 实现 readiness/drain；
+8. 实现 client disconnect 与 dispatched backend lifecycle解耦；
+9. 建 scheduler/fabric adapter seam；
+10. 禁止 TestScheduler/LocalFabric production fallback。
+
+**Commands**
+
+```bash
+go test ./internal/config ./internal/httpapi ./internal/app ./internal/binding
+go test ./...
+go vet ./...
+go test -race ./internal/...
+```
+
+**Acceptance cases**
+
+没有新增 S 编号。它是 S3/S4/S5 的 implementation prerequisite，不可独立宣称跨仓 PASS。
+
+**Expected evidence**
+
+```text
+process config fixture/digest
+identity/health responses
+C2/C6 HTTP round-trip
+typed acceptance errors
+reset before/after generation
+client-disconnect test
+graceful-drain test
+```
+
+**Exit criteria**
+
+满足 `process-and-bindings.md` owner-process DoD；C1/C3 adapter未 READY时显式保留 BLOCKED。
+
+### 19.3 S2 — Owner-local Core
+
+**Inputs**
+
+```text
+S0 PASS
+docs/design/owner-local-core.md
+canonical C2/C6 schemas
+```
+
+**Files/packages to implement**
+
+```text
+internal/contract
+internal/world
+internal/fact
+internal/operation
+internal/pfcp
+internal/smf
+internal/upf
+internal/endpoint
+internal/scheduler
+internal/fixture
+internal/testkit
+```
+
+**Owner contracts required**
+
+仅 C2/C6，本仓 owning。C1/C3/C4/C5/C7/C8 不阻塞 S2。
+
+**Implementation steps / Commands / Evidence / Diagnosis**
+
+全部以 `owner-local-core.md` `34～40 为准，不在本页复制。
+
+**Acceptance cases**
+
+```text
+S2-01 .. S2-17
+```
+
+**Exit criteria**
+
+S2-01～17 全部达到 COMPONENT PASS，且 repository/race/layout Gate满足。
+
+### 19.4 S3 — Shared Scheduler / Service Fabric Lane
+
+**Inputs**
+
+```text
+S2 PASS
+owner-process preparation complete
+C1 machine contract
+C3 machine contract
+C4 machine contract
+C5 machine contract for S3-09..11
+```
+
+**Files/packages to implement**
+
+本仓主要：
+
+```text
+internal/binding/scheduler_*.go
+internal/binding/fabric_*.go
+Fabric delivery adapter
+endpoint registration lifecycle
+consumer contract fixtures/tests
+```
+
+owner repo的 schema/producer实现必须先存在；本仓只写 consumer adapter。
+
+**Owner contracts required**
+
+```text
+S3-01      C1
+S3-02..08  C1 + C3 + C4
+S3-09..11  C1 + C3 + C4 + C5
+```
+
+任一缺失，对应 case = BLOCKED。
+
+**Implementation steps**
+
+1. 锁定 owner contract version/digest；
+2. 导入 owner fixture，不复制 schema；
+3. 写 consumer decode/validation test；
+4. 实现 C1SchedulerAdapter；
+5. 实现 C3FabricAdapter；
+6. process READY前注册 SMF/UPF endpoint；
+7. 删除 production LocalFabric/TestScheduler路径；
+8. 验证 request/response都实际经 Fabric；
+9. 接 C4 owner-native event/disposition refs；
+10. C5 READY 后接 executable one-shot lease；
+11. 重跑 S2，确保 owner-local语义未被 adapter改写。
+
+**Commands**
+
+本仓至少：
+
+```bash
+go test ./internal/binding ./internal/httpapi
+go test ./...
+go test -race ./internal/...
+```
+
+跨仓 authoritative command在 owner contract发布后记录进 WORK/evidence；未发布前不编造命令。
+
+**Acceptance cases**
+
+```text
+S3-01 .. S3-11
+```
+
+**Expected evidence**
+
+```text
+C1 scheduler binding identity
+simulator/Fabric same generation + schedulerBindingRef
+endpoint registration refs
+C3 message/envelope refs
+C4 FabricEvent/disposition refs
+request delivered evidence
+response delivered/drop evidence
+C5 leaseRef + BoundaryFaultReceipt for S3-09..11
+negative proof that simulator did not self-drop
+```
+
+**Common failure / diagnosis**
+
+```text
+process READY但 Fabric registration失败
+-> readiness bug
+
+LocalFabric仍在 production composition
+-> integration bypass
+
+Fabric FORWARDED被当作 UPF commit
+-> authority mixing
+
+response drop fixture放在 simulator endpoint
+-> fault boundary regression
+```
+
+**Exit criteria**
+
+S3-01～11 全 CROSS_REPO PASS；无 local fake被计为 owner evidence。
+
+### 19.5 S4 — Sandbox Composition / Reset
+
+**Inputs**
+
+```text
+S3 PASS
+C1 Environment/scheduler binding READY
+process-and-bindings owner reset primitive
+CA Lab managed-process lifecycle
+```
+
+**Files/packages to implement**
+
+主要跨仓：
+
+```text
+ca-sandbox Environment composition/reset
+ca-lab ca-5gc-sim process adapter/materialization
+ca-5gc-sim reset/binding hooks as needed
+```
+
+本仓不得新增 Environment manager。
+
+**Owner contracts required**
+
+```text
+C1
+C3/C4 for endpoint/Fabric reset lineage
+Lab Instance lifecycle contract
+```
+
+**Implementation steps**
+
+1. Lab Ensure启动 simulator/Fabric等受管资源；
+2. Sandbox创建 Environment identity/generation/scheduler binding；
+3. materialize simulator process config；
+4. verify process identity/health；
+5. establish Fabric/scheduler bindings；
+6. Environment仅在全部 binding READY后进入 READY；
+7. reset先停 workload，再 invalid old generation；
+8. simulator reset world；
+9. Fabric reset/reregister；
+10. Runtime binding/cache由其 owner失效；
+11. cleanup只处理该 Environment拥有对象。
+
+**Commands**
+
+至少执行各 owner repository的标准 test/Gate；本仓：
+
+```bash
+go test ./...
+go test -race ./internal/...
+```
+
+具体 Sandbox/Lab authoritative命令从 owner WORK/acceptance读取并记录 evidence。
+
+**Acceptance cases**
+
+```text
+S4-01 .. S4-05
+```
+
+**Expected evidence**
+
+```text
+Lab instanceRef/process identity
+Environment ref/generation
+schedulerBindingRef
+simulator worldRef/generation
+Fabric registration refs
+ready transition
+reset before/after lineage
+old-generation negative evidence
+cleanup ownership
+```
+
+**Common failure / diagnosis**
+
+```text
+PID alive -> Environment READY
+-> 错；缺 binding readiness
+
+reset只清 simulator map
+-> 错；必须跨 scheduler/Fabric/Runtime generation fence
+
+Sandbox重新包装 C2/C4事实
+-> ownership regression
+```
+
+**Exit criteria**
+
+S4-01～05 CROSS_REPO PASS，Environment READY/reset/cleanup lineage可复查。
+
+### 19.6 S5 — Runtime Provider / Read / Observation
+
+**Inputs**
+
+```text
+S4 usable Environment
+C7 Runtime binding contract
+C2/C6 owner HTTP endpoint
+C4 Network Observation source
+```
+
+**Files/packages to implement**
+
+主要在 `ca-runtime`：
+
+```text
+ca-5gc-sim Provider adapter
+C2 read adapter
+ObservationSource binding
+C4 network evidence adapter
+ProviderKnowledge mapping
+binding/fence validation
+```
+
+ca-5gc-sim只修 owner API bug，不复制 Runtime语义。
+
+**Owner contracts required**
+
+```text
+C7
+C4
+C2/C6 already owned here
+```
+
+**Implementation steps**
+
+1. Runtime admission冻结 exact Environment/process binding；
+2. C2 read adapter保留 owner provenance；
+3. ObservationSource复用同一 C2 owner material；
+4. C6 mutation映射为 ProviderKnowledge；
+5. Runtime dispatch identity与 C6 backendOperationRef并存；
+6. stale generation/binding fail closed；
+7. C4 evidence作为独立 owner source接入；
+8. ordinary Runtime拒绝 evaluator-only Source Fact；
+9. 验证 transport disconnect不触发 blind retry。
+
+**Commands**
+
+以 ca-runtime owner Gate为主；同时重跑本仓：
+
+```bash
+go test ./...
+```
+
+**Acceptance cases**
+
+```text
+S5-01 .. S5-06
+```
+
+**Expected evidence**
+
+```text
+ProviderBinding ref/digest
+Runtime invocation/dispatch ref
+C6 backendOperationRef
+C2 SourceFact refs
+C4 Fabric refs
+Runtime normalized observation/evidence refs
+stale binding negative evidence
+evaluator access denial
+```
+
+**Common failure / diagnosis**
+
+```text
+C6 WAIT_EXPIRED直接映射成固定 Runtime Outcome
+-> Runtime policy/knowledge边界错误
+
+Runtime复制 C2 value成无 provenance map
+-> Source Fact lineage丢失
+
+HTTP endpoint reachable就 admission
+-> binding authority错误
+```
+
+**Exit criteria**
+
+S5-01～06 CROSS_REPO PASS；C2/C4/C6/C7 authority没有互相覆盖。
+
+### 19.7 S6 — Reliability System E2E
+
+**Inputs**
+
+```text
+S3 PASS
+S4 PASS
+S5 PASS
+C8 evidence closure machine representation READY enough for required retention
+Benchmark Case/FaultProfile
+Engine intervention orchestration
+```
+
+**Files/packages to implement**
+
+不应以新增 ca-5gc-sim shortcut为主。主要工作分布：
+
+```text
+ca-benchmarks       case/fault authoring
+ca-benchmark-engine intervention/evaluation
+ca-runtime          Outcome/Reconcile
+ca-service-fabric   drop/evidence
+ca-sandbox/lab      Environment/reset
+ca-5gc-sim          domain facts/backend operation
+```
+
+**Owner contracts required**
+
+首片相关 C1～C8 owner chain全部达到对应 case所需状态。
+
+**Implementation steps**
+
+按固定顺序：
+
+```text
+happy create
+-> happy release
+-> install response-drop lease
+-> create
+-> prove UPF commit
+-> prove Fabric response drop
+-> obtain C6 WAIT_EXPIRED
+-> Runtime OUTCOME_UNKNOWN
+-> prove no blind retry
+-> reconcile C2 + C4
+-> exact cleanup
+-> controlled retry
+-> prove next transaction clean
+-> reset
+-> replay
+-> freeze evidence closure
+```
+
+**Commands**
+
+由 Benchmark/Engine的真实 case runner驱动；不得手工拼几条 curl就宣称 SYSTEM_E2E PASS。
+
+本仓仍需：
+
+```bash
+go test ./...
+go test -race ./internal/...
+```
+
+防止 E2E修复破坏 component invariants。
+
+**Acceptance cases**
+
+```text
+S6-01 .. S6-08
+```
+
+**Expected evidence**
+
+严格按 `acceptance-evidence.md`，尤其 S6-03至少：
+
+```text
+C6 request/backendOperationRef
+PFCP request correlation
+Fabric request delivered
+UPF SourceFact + commit revision
+PFCP response candidate
+Fabric DROP + BoundaryFaultReceipt
+C6 WAIT_EXPIRED
+Runtime OUTCOME_UNKNOWN
+world/generation lineage
+```
+
+**Common failure / diagnosis**
+
+```text
+只有最终 PFCP resource存在
+-> 无法证明 response-loss路径
+
+只有 Fabric drop
+-> 无法证明 domain commit
+
+UNKNOWN后直接 create retry
+-> reliability failure
+
+reconcile读取 hidden GroundTruth
+-> cheating
+
+replay要求所有 opaque ref逐字相同
+-> 错；比较 semantic equivalence + lineage
+```
+
+**Exit criteria**
+
+S6-01～08 SYSTEM_E2E PASS，evidence closure完整，没有历史 UNKNOWN污染后续事务。
+
+### 19.8 S7 — Legacy Removal
+
+**Inputs**
+
+```text
+S4 PASS
+S5 PASS
+S6 PASS
+S1 hidden-consumer inventory
+migration removal gate
+```
+
+**Files/packages to implement**
+
+主要删除/收缩：
+
+```text
+ca-sandbox/simulator migrated 5GC paths
+legacy Sandbox 5GC Observation relay
+legacy response suppression/UnknownDisposition/StateMutation
+legacy Provider MCP path where no longer required
+compat imports/adapters
+```
+
+只删除已被新路径替代的 scope。
+
+**Owner contracts required**
+
+前序 owner contracts和实现必须保持 READY。
+
+**Implementation steps**
+
+1. 刷新 hidden-consumer search；
+2. 每个 legacy symbol确认 replacement；
+3. 先切 consumer；
+4. 跑 S4～S6；
+5. 再删除 legacy；
+6. 再跑 hidden-consumer search；
+7. 再跑 S4～S6；
+8. 清理 docs/config/flags/tests；
+9. 记录 retained compatibility及原因；
+10. cleanup本次迁移测试对象。
+
+**Commands**
+
+```bash
+rg -n "UnknownDisposition|StateMutation|ResponseSuppressed|sandbox-mcp|ObservePredicates|GroundTruth"   ../ca-sandbox ../ca-runtime ../ca-benchmark-engine ../ca-lab ../connectionagent
+
+go test ./...
+```
+
+实际各仓 test命令按 owner Gate执行。
+
+**Acceptance cases**
+
+```text
+S7-01 .. S7-05
+```
+
+**Expected evidence**
+
+```text
+before/after consumer inventory
+deleted/retained symbol list
+replacement refs
+cross-repo test results
+S4-S6 rerun
+negative search evidence
+cleanup result
+```
+
+**Common failure / diagnosis**
+
+```text
+代码删了但 config/flag/doc仍指 legacy
+-> hidden consumer未清
+
+测试通过因为自动 fallback旧实现
+-> 必须显式禁用/删除 fallback后重跑
+
+先删除后等 owner contract补齐
+-> removal顺序错误
+```
+
+**Exit criteria**
+
+S7-01～05 PASS；迁移范围内无 REQUIRED legacy consumer/fallback，S4～S6 在 legacy删除后仍通过。
+
+## 20. Developer stop rules
+
+新人不需要向架构作者确认“是否能继续”，只需要按 ledger 做机械判断：
+
+```text
+required owner contract READY?
+  yes -> consume exact owner machine contract and continue
+  no  -> implement only local seam/preparation
+         mark affected acceptance case BLOCKED
+         stop before authoritative wire integration
+```
+
+禁止用以下方式“解除阻塞”：
+
+```text
+临时 JSON
+手写 guessed DTO
+mock -> CROSS_REPO PASS
+README prose -> machine identity
+HTTP 200 -> owner readiness
+local fake -> Service Fabric/Sandbox evidence
+```
+
+## 21. 交接完成标准
+
+一个 zero-context developer接手时，只需按：
+
+```text
+WORK
+-> implementation-plan
+-> current stage detailed design
+-> machine-contract-ledger
+-> phase-acceptance
+-> acceptance-evidence
+```
+
+执行。
+
+其中 current stage detailed design：
+
+```text
+S0 -> contract-gate.md
+S2 -> owner-local-core.md
+process preparation -> process-and-bindings.md
+S3+ -> owner machine contracts + 本 runbook
+```
+
+如果 S3+ owner contract仍 BLOCKED，正确结果是停在明确 seam，不是继续猜。
