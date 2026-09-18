@@ -465,7 +465,7 @@ shared deterministic scheduler/time inputs
 ca-5gc-sim domain transition sequence
 Service Fabric Network-event ordering/dispositions
 public backend results
-private evaluator truth inputs
+evaluator-only Source Fact inputs
 ```
 
 `ca-5gc-sim` 与 Service Fabric simulated lane 必须共享 Environment-scoped deterministic ordering/scheduler domain。
@@ -498,3 +498,4 @@ Endpoint commit point is independent from response delivery.
 Reconcile policy remains in Runtime; simulator supplies facts/operations only.
 Derived business views are not secondary mutable state.
 Determinism spans simulator + Fabric through a shared ordering/scheduler domain.
+```
