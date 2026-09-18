@@ -1,0 +1,58 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://connectionagent.io/schemas/v1alpha1/fivegc-sim-operation-request.schema.yaml
+title: FiveGCSimOperationRequest.v1
+type: object
+additionalProperties: false
+required: [apiVersion, kind, contractVersion, spec]
+properties:
+  apiVersion: {const: connectionagent.io/v1alpha1}
+  kind: {const: FiveGCSimOperationRequest}
+  contractVersion: {const: v1}
+  spec:
+    type: object
+    additionalProperties: false
+    required:
+      - worldRef
+      - worldGeneration
+      - operationSemantic
+      - subjectRef
+      - responseWaitBudget
+    properties:
+      worldRef: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/opaqueRef'}
+      worldGeneration: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/opaqueRef'}
+      expectedWorldRevision: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/worldRevision'}
+      operationSemantic:
+        enum: [PDU_SESSION_CREATE, PDU_SESSION_RELEASE, PFCP_RESOURCE_CLEANUP]
+      subjectRef:
+        oneOf:
+          - {$ref: 'fivegc-sim-common.schema.yaml#/$defs/pduSessionSubjectRef'}
+          - {$ref: 'fivegc-sim-common.schema.yaml#/$defs/pfcpResourceSubjectRef'}
+      params: {type: object}
+      responseWaitBudget: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/schedulerWaitBudget'}
+      callerCorrelationRefs: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/explicitRefs'}
+    allOf:
+      - if:
+          properties: {operationSemantic: {const: PDU_SESSION_CREATE}}
+        then:
+          required: [params]
+          properties:
+            subjectRef: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/pduSessionSubjectRef'}
+            params:
+              type: object
+              additionalProperties: false
+              required: [dnn, sNssai]
+              properties:
+                dnn: {type: string, minLength: 1}
+                sNssai: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/snssai'}
+      - if:
+          properties: {operationSemantic: {const: PDU_SESSION_RELEASE}}
+        then:
+          properties:
+            subjectRef: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/pduSessionSubjectRef'}
+            params: false
+      - if:
+          properties: {operationSemantic: {const: PFCP_RESOURCE_CLEANUP}}
+        then:
+          properties:
+            subjectRef: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/pfcpResourceSubjectRef'}
+            params: false
