@@ -1,8 +1,9 @@
 # 5GC Simulator State-Machine Design
 
 Status: Proposed  
-Version: v0.4  
-Date: 2026-09-18
+Version: v0.5  
+Date: 2026-09-18  
+Scope status: N4/PFCP first-slice subset frozen; broader registration/N11/N2/N3/QoS state machines remain Proposed
 
 ## 1. 目的
 
