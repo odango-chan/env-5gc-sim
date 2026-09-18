@@ -161,6 +161,56 @@ UPF resource commit
 
 这一区分是 response-loss / OUTCOME_UNKNOWN 的基础。
 
+### 6.1 首个 slice 的 operation result
+
+首个 N4/PFCP slice 中，Provider-facing simulator operation 不返回 Runtime Outcome，而只返回 reference-backend knowledge：
+
+~~~text
+COMPLETED
+REJECTED
+WAIT_EXPIRED
+INVALID_PRESTATE
+~~~
+
+语义：
+
+~~~text
+COMPLETED
+  = simulated SMF 收到并接受终态 response，reference operation 正常闭合
+
+REJECTED
+  = endpoint/protocol 产生明确 reject，caller 获得确定失败知识
+
+WAIT_EXPIRED
+  = deterministic protocol response deadline expired
+  = caller 没有终态 response knowledge
+  = does NOT assert committed or not-committed
+
+INVALID_PRESTATE
+  = operation 在 dispatch 前因 simulator authoritative pre-state 不合法而拒绝
+~~~
+
+保持：
+
+~~~text
+WAIT_EXPIRED != Runtime OUTCOME_UNKNOWN
+REJECTED != automatically Runtime FAILED
+INVALID_PRESTATE != automatically Runtime DENIED
+~~~
+
+最终 Runtime Outcome 由 ca-runtime 根据 authoritative dispatch、Provider knowledge、Evidence 和 Procedure policy 决定。
+
+首个 slice 至少需要：
+
+~~~text
+create PDU session
+release/cleanup PDU/PFCP state
+inspect session
+inspect PFCP resource
+~~~
+
+reference recovery 可以使用 release/cleanup + controlled recreate，但 Benchmark 不把该具体策略固定成唯一正确恢复方式。
+
 ## 7. QoS / user-plane
 
 QoS 首版按 flow 建模：
