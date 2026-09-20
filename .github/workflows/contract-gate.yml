@@ -1,0 +1,29 @@
+name: contract-gate
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        if: ${{ hashFiles('go.mod') != '' }}
+        with:
+          go-version: '1.26.x'
+          cache: true
+      - name: Test
+        if: ${{ hashFiles('go.mod') != '' }}
+        run: go test ./...
+      - name: Vet
+        if: ${{ hashFiles('go.mod') != '' }}
+        run: go vet ./...
+      - name: Documentation-only repository
+        if: ${{ hashFiles('go.mod') == '' }}
+        run: echo "Go module not initialized yet; executable contract gate not active."
