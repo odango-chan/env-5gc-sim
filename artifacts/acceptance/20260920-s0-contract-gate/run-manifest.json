@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "ca-5gc-sim.acceptance-run/v1",
+  "runId": "20260920-s0-contract-gate",
+  "simulatorCommit": "91e720a0b44eaadc2cf1dc26ea6576bee3d86064",
+  "dependencyRefs": {
+    "connectionagent": "200d3d0ae2ba898695396fefed2c75e53fe45f17"
+  },
+  "contractRefs": {
+    "C1": null,
+    "C2": "FiveGCSimFactRead.v1",
+    "C3": null,
+    "C4": null,
+    "C5": null,
+    "C6": "FiveGCSimOperation.v1",
+    "C7": null,
+    "C8": null
+  },
+  "cases": [
+    {
+      "caseId": "S0-01",
+      "result": "PASS",
+      "manifest": "S0-01/manifest.json"
+    },
+    {
+      "caseId": "S0-02",
+      "result": "PASS",
+      "manifest": "S0-02/manifest.json"
+    },
+    {
+      "caseId": "S0-03",
+      "result": "PASS",
+      "manifest": "S0-03/manifest.json"
+    },
+    {
+      "caseId": "S0-04",
+      "result": "PASS",
+      "manifest": "S0-04/manifest.json"
+    },
+    {
+      "caseId": "S0-05",
+      "result": "PASS",
+      "manifest": "S0-05/manifest.json"
+    }
+  ],
+  "notes": [
+    "Local verification only; GitHub Actions are not used.",
+    "Central Go layout was checked in a partial local workspace; absent sibling repositories were SKIP, not PASS."
+  ]
+}
