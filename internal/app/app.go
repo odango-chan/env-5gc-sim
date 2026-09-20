@@ -55,6 +55,7 @@ type App struct {
 	refs               *RefFactory
 	active             atomic.Int64
 	contracts          []contract.SupportedContract
+	fabricCallbackEndpoint string
 }
 
 func New(cfg config.Config, configDigest string, sched binding.Scheduler, fabric binding.Fabric, digests fact.SchemaDigestSource) (*App, error) {
@@ -114,6 +115,14 @@ func advertisedContracts(d fact.SchemaDigestSource) []contract.SupportedContract
 }
 
 func (a *App) Establish(ctx context.Context) error {
+	callback := ""
+	if a.cfg.Spec.Process.Listen != "" {
+		callback = "http://" + a.cfg.Spec.Process.Listen + "/internal/fabric/delivery"
+	}
+	return a.EstablishWithCallback(ctx, callback)
+}
+
+func (a *App) EstablishWithCallback(ctx context.Context, callbackEndpoint string) error {
 	a.setPhase(PhaseBinding, "")
 	h := a.store.Handle()
 	bc := binding.BindingContext(h, a.cfg.Spec.Bindings.Scheduler.ConnectionRef)
@@ -121,12 +130,15 @@ func (a *App) Establish(ctx context.Context) error {
 		a.setPhase(PhaseBinding, "BINDING_UNAVAILABLE")
 		return err
 	}
-	fc := binding.FabricBindingContext(h, a.cfg.Spec.Bindings.Fabric.EnvironmentRef, a.cfg.Spec.Bindings.Fabric.ConnectionRef)
+	fc := binding.FabricBindingContext(h, a.cfg.Spec.Bindings.Fabric.EnvironmentRef, a.cfg.Spec.Bindings.Fabric.ConnectionRef, callbackEndpoint)
 	if err := a.fabric.Bind(ctx, fc, a.registry); err != nil {
 		_ = a.scheduler.Unbind(ctx)
 		a.setPhase(PhaseBinding, "BINDING_UNAVAILABLE")
 		return err
 	}
+	a.mu.Lock()
+	a.fabricCallbackEndpoint = callbackEndpoint
+	a.mu.Unlock()
 	a.setPhase(PhaseReady, "")
 	return nil
 }
@@ -212,7 +224,10 @@ func (a *App) Reset(ctx context.Context, req contract.WorldResetRequest) (contra
 		e := a.ProcessError("BINDING_UNAVAILABLE", err.Error())
 		return contract.WorldResetResult{}, &e
 	}
-	if err := a.fabric.Bind(ctx, binding.FabricBindingContext(newHandle, a.cfg.Spec.Bindings.Fabric.EnvironmentRef, a.cfg.Spec.Bindings.Fabric.ConnectionRef), a.registry); err != nil {
+	a.mu.RLock()
+	callbackEndpoint := a.fabricCallbackEndpoint
+	a.mu.RUnlock()
+	if err := a.fabric.Bind(ctx, binding.FabricBindingContext(newHandle, a.cfg.Spec.Bindings.Fabric.EnvironmentRef, a.cfg.Spec.Bindings.Fabric.ConnectionRef, callbackEndpoint), a.registry); err != nil {
 		_ = a.scheduler.Unbind(ctx)
 		a.setPhase(PhaseBinding, "BINDING_UNAVAILABLE")
 		e := a.ProcessError("BINDING_UNAVAILABLE", err.Error())
@@ -221,6 +236,16 @@ func (a *App) Reset(ctx context.Context, req contract.WorldResetRequest) (contra
 	a.setPhase(PhaseReady, "")
 	return contract.WorldResetResult{APIVersion: contract.APIVersion, Kind: "FiveGCSimWorldResetResult", ContractVersion: contract.ContractVersion, Spec: contract.WorldResetResultSpec{PreviousWorldGeneration: h.WorldGeneration, World: a.World(), Health: a.Health()}}, nil
 }
+func (a *App) HandleFabricDelivery(ctx context.Context, raw []byte) ([]byte, error) {
+	consumer, ok := a.fabric.(interface {
+		HandleDelivery(context.Context, []byte) ([]byte, error)
+	})
+	if !ok {
+		return nil, fmt.Errorf("configured Fabric adapter does not expose C3 delivery callback")
+	}
+	return consumer.HandleDelivery(ctx, raw)
+}
+
 func (a *App) Drain(ctx context.Context) {
 	a.setPhase(PhaseDraining, "")
 	_ = a.fabric.Unbind(ctx)
