@@ -41,6 +41,7 @@ type HTTPScheduler struct {
 	binding    Context
 	bindCtx    context.Context
 	bindCancel context.CancelFunc
+	ready      bool
 	workRefs   map[string]string
 }
 
@@ -147,10 +148,16 @@ func NewHTTPScheduler(bindingRef, baseURL string, client httpDoer) *HTTPSchedule
 
 func (s *HTTPScheduler) BindingRef() string { return s.expectedBindingRef }
 
+func (s *HTTPScheduler) Ready() bool {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	return s.bound && s.ready
+}
+
 func (s *HTTPScheduler) ValidateBinding(v string) bool {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
-	return s.bound && v == s.expectedBindingRef && s.binding.SchedulerBindingRef == s.expectedBindingRef
+	return s.bound && s.ready && v == s.expectedBindingRef && s.binding.SchedulerBindingRef == s.expectedBindingRef
 }
 
 func (s *HTTPScheduler) Bind(ctx context.Context, b Context) error {
@@ -184,10 +191,12 @@ func (s *HTTPScheduler) Bind(ctx context.Context, b Context) error {
 	bindCtx, cancel := context.WithCancel(context.Background())
 	s.binding = b
 	s.bound = true
+	s.ready = true
 	s.bindCtx = bindCtx
 	s.workRefs = map[string]string{}
 	s.bindCancel = cancel
 	s.mu.Unlock()
+	go s.watchBinding(bindCtx, b)
 	return nil
 }
 
@@ -197,12 +206,56 @@ func (s *HTTPScheduler) Unbind(context.Context) error {
 		s.bindCancel()
 	}
 	s.bound = false
+	s.ready = false
 	s.binding = Context{}
 	s.bindCtx = nil
 	s.workRefs = map[string]string{}
 	s.bindCancel = nil
 	s.mu.Unlock()
 	return nil
+}
+
+func (s *HTTPScheduler) watchBinding(ctx context.Context, expected Context) {
+	ticker := time.NewTicker(250 * time.Millisecond)
+	defer ticker.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-ticker.C:
+		}
+		probeCtx, cancel := context.WithTimeout(ctx, s.requestTimeout)
+		var owner c1Binding
+		err := s.doJSON(probeCtx, http.MethodGet, s.bindingPath(expected.EnvironmentRef), nil, &owner)
+		cancel()
+		if err != nil {
+			s.setReadyFor(expected, false)
+			continue
+		}
+		ok := owner.ContractVersion == c1ContractVersion &&
+			owner.EnvironmentRef == expected.EnvironmentRef &&
+			owner.EnvironmentGeneration == expected.EnvironmentGeneration &&
+			owner.SchedulerBindingRef == expected.SchedulerBindingRef &&
+			owner.SchedulerProfileRef == c1ProfileRef &&
+			isC1Digest(owner.SchedulerProfileDigest) &&
+			owner.LogicalNow != ""
+		s.setReadyFor(expected, ok)
+	}
+}
+
+func (s *HTTPScheduler) setReadyFor(expected Context, ready bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if !s.bound {
+		return
+	}
+	if s.binding.EnvironmentRef != expected.EnvironmentRef ||
+		s.binding.EnvironmentGeneration != expected.EnvironmentGeneration ||
+		s.binding.SchedulerBindingRef != expected.SchedulerBindingRef ||
+		s.binding.ConsumerRef != expected.ConsumerRef {
+		return
+	}
+	s.ready = ready
 }
 
 func (s *HTTPScheduler) Schedule(work scheduler.Work) error {
@@ -244,6 +297,7 @@ func (s *HTTPScheduler) Schedule(work scheduler.Work) error {
 	}
 	var ticket c1Ticket
 	if err := s.idempotentJSON(bindCtx, http.MethodPost, s.scheduleCollectionPath(b.EnvironmentRef), req, &ticket); err != nil {
+		if errors.Is(err, ErrC1OwnerUnavailable) || errors.Is(err, ErrC1BindingMismatch) { s.setReadyFor(b, false) }
 		return err
 	}
 	if err := validateC1Ticket(ticket, b, work.WorkRef, work.DelayToken, work.CausalRef); err != nil {
@@ -278,6 +332,7 @@ func (s *HTTPScheduler) Wait(logicalDuration string, terminal func() bool) (bool
 	}
 	var deadline c1Ticket
 	if err := s.idempotentJSON(bindCtx, http.MethodPost, s.scheduleCollectionPath(b.EnvironmentRef), req, &deadline); err != nil {
+		if errors.Is(err, ErrC1OwnerUnavailable) || errors.Is(err, ErrC1BindingMismatch) { s.setReadyFor(b, false) }
 		return false, durationError(logicalDuration, err)
 	}
 	if err := validateC1Ticket(deadline, b, workRef, logicalDuration, workRef); err != nil {
@@ -298,6 +353,7 @@ func (s *HTTPScheduler) Wait(logicalDuration string, terminal func() bool) (bool
 	}
 	var advanced c1AdvanceResult
 	if err := s.idempotentJSON(bindCtx, http.MethodPost, s.advancePath(b.EnvironmentRef), advance, &advanced); err != nil {
+		if errors.Is(err, ErrC1OwnerUnavailable) || errors.Is(err, ErrC1BindingMismatch) { s.setReadyFor(b, false) }
 		_ = s.cancelTicket(bindCtx, b, deadline.ScheduleRef)
 		return false, durationError(logicalDuration, err)
 	}
@@ -320,8 +376,9 @@ func (s *HTTPScheduler) Wait(logicalDuration string, terminal func() bool) (bool
 		}
 		var current c1Ticket
 		if err := s.doJSON(bindCtx, http.MethodGet, s.ticketPath(b, deadline.ScheduleRef), nil, &current); err != nil {
+			if errors.Is(err, ErrC1OwnerUnavailable) || errors.Is(err, ErrC1BindingMismatch) { s.setReadyFor(b, false) }
 			return false, err
-		}
+	}
 		if err := validateC1Ticket(current, b, workRef, logicalDuration, workRef); err != nil {
 			return false, err
 		}
