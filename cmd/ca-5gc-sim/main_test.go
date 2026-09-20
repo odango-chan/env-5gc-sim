@@ -17,7 +17,7 @@ func TestCheckConfigDoesNotDependOnWorkingDirectory(t *testing.T) {
 		"spec": map[string]any{
 			"process":   map[string]any{"listen": "127.0.0.1:0"},
 			"world":     map[string]any{"worldRef": "w", "worldGeneration": "g1", "schedulerBindingRef": "sched", "seedProfile": "first-slice-registered-ue-v1", "seedParameters": map[string]any{"supi": "imsi-001"}},
-			"bindings":  map[string]any{"scheduler": map[string]any{"adapter": "c1-owner", "bindingRef": "sched", "connectionRef": "c1"}, "fabric": map[string]any{"adapter": "c3-owner", "connectionRef": "c3"}},
+			"bindings":  map[string]any{"scheduler": map[string]any{"adapter": "c1-owner", "bindingRef": "sched", "connectionRef": "c1"}, "fabric": map[string]any{"adapter": "c3-owner", "connectionRef": "http://127.0.0.1:8788", "environmentRef": "env-1"}},
 			"contracts": map[string]any{"apiProfile": "connectionagent.io/v1alpha1", "schemaLockDigest": config.SchemaLockDigest(schema.SchemaLock)},
 		},
 	}
