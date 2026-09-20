@@ -17,7 +17,14 @@ jobs:
         if: ${{ hashFiles('go.mod') != '' }}
         with:
           go-version: '1.26.x'
-          cache: true
+          cache: false
+      - name: Resolve module metadata
+        if: ${{ hashFiles('go.mod') != '' }}
+        run: |
+          go mod tidy
+          echo '--- GO_SUM_BEGIN ---'
+          cat go.sum
+          echo '--- GO_SUM_END ---'
       - name: Test
         if: ${{ hashFiles('go.mod') != '' }}
         run: go test ./...
