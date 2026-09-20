@@ -11,14 +11,11 @@ type catalog struct{}
 
 func (catalog) HasScheduler(s string) bool { return s == "c1-owner" }
 func (catalog) HasFabric(s string) bool    { return s == "c3-owner" }
-func validConfig(t *testing.T) (string, string) {
+func validConfig(t *testing.T) (string, []byte) {
 	t.Helper()
 	d := t.TempDir()
-	lock := filepath.Join(d, "schema.lock.json")
-	if err := os.WriteFile(lock, []byte("{}\n"), 0600); err != nil {
-		t.Fatal(err)
-	}
-	dg, _ := SchemaLockDigest(lock)
+	lock := []byte(`{"roots":[{"path":"x","digest":"sha256:0000000000000000000000000000000000000000000000000000000000000000"}]}\n`)
+	dg := SchemaLockDigest(lock)
 	raw := `{"apiVersion":"connectionagent.io/v1alpha1","kind":"FiveGCSimProcessConfig","contractVersion":"v1","spec":{"process":{"listen":"127.0.0.1:0"},"world":{"worldRef":"w","worldGeneration":"g1","schedulerBindingRef":"sched","seedProfile":"first-slice-registered-ue-v1","seedParameters":{"supi":"imsi-001"}},"bindings":{"scheduler":{"adapter":"c1-owner","bindingRef":"sched","connectionRef":"c1"},"fabric":{"adapter":"c3-owner","connectionRef":"c3"}},"contracts":{"apiProfile":"connectionagent.io/v1alpha1","schemaLockDigest":"` + dg + `"}}}`
 	p := filepath.Join(d, "config.json")
 	if err := os.WriteFile(p, []byte(raw), 0600); err != nil {
