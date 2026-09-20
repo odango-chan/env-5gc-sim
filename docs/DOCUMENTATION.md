@@ -345,9 +345,9 @@ protocol-event mapping where relevant
 | One process / one world | `docs/decisions/ADR-0004-one-process-one-world.md` | Accepted |
 | HTTP/JSON owner API / no Agent-facing MCP | `docs/decisions/ADR-0005-http-json-owner-api.md` | Accepted |
 | 仓库边界 | `docs/architecture/ca-5gc-sim-architecture.md` | Accepted |
-| 5GC domain model | `docs/architecture/domain-model.md` | Proposed |
-| Open5GS alignment | `docs/design/open5gs-alignment.md` | Proposed / source-reviewed |
-| state machine | `docs/design/state-machine.md` | Proposed; first N4/PFCP slice frozen |
+| 5GC domain model | `docs/architecture/domain-model.md` | Accepted / first-slice baseline; broader scope Proposed |
+| Open5GS alignment | `docs/design/open5gs-alignment.md` | Accepted / source-reviewed first-slice baseline; broader parity deferred |
+| state machine | `docs/design/state-machine.md` | Accepted / first-slice baseline; broader scope Proposed |
 | C6 operation semantics | `docs/design/capabilities.md` | Accepted / canonical schema present; implementation open |
 | C2 domain fact/read semantics | `docs/design/observations.md` | Accepted / canonical schema present; implementation open |
 | simulated protocol / Service Fabric | `docs/design/network-observation-and-service-fabric.md` | Accepted / semantic baseline |
@@ -362,7 +362,7 @@ protocol-event mapping where relevant
 | Machine contract 依赖台账 | `docs/migration/machine-contract-ledger.md` | Accepted status ledger |
 | 行为验收编号 | `docs/migration/phase-acceptance.md` | Accepted |
 | 验收证据规范 | `docs/migration/acceptance-evidence.md` | Accepted |
-| Sandbox extraction migration | `docs/migration/sandbox-simulator-extraction.md` | Proposed |
+| Sandbox extraction migration | `docs/migration/sandbox-simulator-extraction.md` | Accepted migration baseline / not executed |
 
 ## 14. 实施与验收文档规则
 
