@@ -35,9 +35,9 @@ type WorldSpec struct {
 	SeedParameters      map[string]any `json:"seedParameters,omitempty"`
 }
 type AdapterSpec struct {
-	Adapter        string `json:"adapter"`
-	BindingRef     string `json:"bindingRef,omitempty"`
-	ConnectionRef  string `json:"connectionRef"`
+	Adapter       string `json:"adapter"`
+	BindingRef    string `json:"bindingRef,omitempty"`
+	ConnectionRef string `json:"connectionRef"`
 }
 type BindingsSpec struct {
 	Scheduler AdapterSpec `json:"scheduler"`

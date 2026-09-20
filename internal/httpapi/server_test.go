@@ -2,17 +2,16 @@ package httpapi
 
 import (
 	"context"
-	"net/http"
-	"net/http/httptest"
-	"strings"
-	"testing"
-
 	"github.com/odango-chan/ca-5gc-sim/internal/app"
 	"github.com/odango-chan/ca-5gc-sim/internal/binding"
 	"github.com/odango-chan/ca-5gc-sim/internal/config"
 	"github.com/odango-chan/ca-5gc-sim/internal/contract"
 	"github.com/odango-chan/ca-5gc-sim/internal/endpoint"
 	"github.com/odango-chan/ca-5gc-sim/internal/scheduler"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"testing"
 )
 
 type dg struct{}
