@@ -1,0 +1,174 @@
+package fact
+
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"os"
+	"sort"
+	"strconv"
+
+	"github.com/odango-chan/ca-5gc-sim/internal/contract"
+	"github.com/odango-chan/ca-5gc-sim/internal/contractcodec"
+	"github.com/odango-chan/ca-5gc-sim/internal/world"
+)
+
+type AccessClass string
+
+const (
+	Ordinary      AccessClass = "ORDINARY"
+	EvaluatorOnly AccessClass = "EVALUATOR_ONLY"
+)
+
+type AccessContext struct{ AccessClass AccessClass }
+
+type SchemaDigestSource interface{ DigestForPath(string) (string, bool) }
+type SchemaLock struct {
+	Roots []struct {
+		Path   string `json:"path"`
+		Digest string `json:"digest"`
+	} `json:"roots"`
+}
+
+func LoadSchemaLock(path string) (*SchemaLock, error) {
+	b, err := os.ReadFile(path)
+	if err != nil {
+		return nil, err
+	}
+	var l SchemaLock
+	if err := json.Unmarshal(b, &l); err != nil {
+		return nil, err
+	}
+	return &l, nil
+}
+func (l *SchemaLock) DigestForPath(path string) (string, bool) {
+	for _, r := range l.Roots {
+		if r.Path == path {
+			return r.Digest, true
+		}
+	}
+	return "", false
+}
+
+type Reader struct {
+	store   *world.Store
+	digests SchemaDigestSource
+}
+
+func NewReader(store *world.Store, digests SchemaDigestSource) *Reader {
+	return &Reader{store: store, digests: digests}
+}
+
+func (r *Reader) Read(ctx context.Context, access AccessContext, req contract.FactReadRequest) (contract.FactReadResult, *contract.FactReadAcceptanceError) {
+	if err := ctx.Err(); err != nil {
+		return contract.FactReadResult{}, r.err(req, "MALFORMED_REQUEST", err.Error())
+	}
+	h := r.store.Handle()
+	if req.Spec.WorldRef != h.WorldRef {
+		return contract.FactReadResult{}, r.err(req, "WORLD_NOT_FOUND", "worldRef mismatch")
+	}
+	if req.Spec.WorldGeneration != h.WorldGeneration {
+		return contract.FactReadResult{}, r.err(req, "WORLD_GENERATION_MISMATCH", "generation mismatch")
+	}
+	snap := r.store.Snapshot()
+	rev := strconv.FormatUint(snap.Handle.WorldRevision, 10)
+	base := contract.FactReadResult{APIVersion: contract.APIVersion, Kind: "FiveGCSimFactReadResult", ContractVersion: contract.ContractVersion, Spec: contract.FactReadResultSpec{WorldRef: req.Spec.WorldRef, WorldGeneration: req.Spec.WorldGeneration, FactSemantic: req.Spec.FactSemantic, SubjectRef: req.Spec.SubjectRef, EvaluatedWorldRevision: rev, CorrelationRefs: canonicalRefs(req.Spec.CorrelationRefs)}}
+	if req.Spec.ReadMode.Mode == "AT_REVISION" && req.Spec.ReadMode.Revision != rev {
+		base.Spec.Resolution = "UNAVAILABLE"
+		wanted, parseErr := strconv.ParseUint(req.Spec.ReadMode.Revision, 10, 64)
+		if parseErr != nil {
+			base.Spec.ReasonCode = "REVISION_NOT_AVAILABLE"
+		} else if wanted < snap.Handle.WorldRevision {
+			base.Spec.ReasonCode = "REVISION_NOT_RETAINED"
+		} else {
+			base.Spec.ReasonCode = "REVISION_NOT_AVAILABLE"
+		}
+		return base, nil
+	}
+	resolution := "KNOWN_ABSENT"
+	family := ""
+	recordType := ""
+	var value *contract.FactValue
+	switch req.Spec.FactSemantic {
+	case "UE_REGISTRATION":
+		family, recordType = "5gc.registration", "RegistrationFact.v1"
+		st, ok := snap.State.Registrations[req.Spec.SubjectRef.SUPI]
+		if ok {
+			if st.State == world.RegistrationRegistered {
+				resolution = "FOUND"
+			} else {
+				resolution = "KNOWN_NEGATIVE"
+			}
+			value = &contract.FactValue{RegistrationManagementState: string(st.State)}
+		}
+	case "PDU_SESSION":
+		family, recordType = "5gc.pdu_session", "PduSessionFact.v1"
+		key := world.SessionKey{SUPI: req.Spec.SubjectRef.SUPI, PDUSessionID: req.Spec.SubjectRef.PDUSessionID}
+		if st, ok := snap.State.Sessions[key]; ok {
+			resolution = "FOUND"
+			value = &contract.FactValue{SUPI: st.SUPI, PDUSessionID: st.PDUSessionID, SMLifecycle: string(st.Lifecycle), DNN: st.DNN, SNSSAI: &contract.SNSSAI{SST: st.SNSSAI.SST, SD: st.SNSSAI.SD}, UPConnectionState: st.UPConnectionState}
+		}
+	case "PFCP_RESOURCE":
+		family, recordType = "5gc.pfcp_resource", "PfcpResourceFact.v1"
+		key := world.SessionKey{SUPI: req.Spec.SubjectRef.SUPI, PDUSessionID: req.Spec.SubjectRef.PDUSessionID}
+		resources := world.ResourcesFor(snap.State, key)
+		if len(resources) > 0 {
+			resolution = "FOUND"
+			sums := make([]contract.PFCPResourceSummary, 0, len(resources))
+			for _, res := range resources {
+				sums = append(sums, contract.PFCPResourceSummary{PFCPResourceRef: res.PFCPResourceRef, Lifecycle: string(res.Lifecycle)})
+			}
+			value = &contract.FactValue{ResourceCount: len(sums), Resources: sums}
+		}
+	default:
+		return contract.FactReadResult{}, r.err(req, "UNSUPPORTED_FACT_SEMANTIC", "unsupported semantic")
+	}
+	factRef := stableFactRef(snap.Handle, recordType, req.Spec.SubjectRef, resolution, access, req.Spec.CorrelationRefs)
+	digest, ok := r.digests.DigestForPath("fivegc-sim-source-fact.schema.yaml")
+	if !ok {
+		return contract.FactReadResult{}, r.err(req, "MALFORMED_REQUEST", "source-fact schema digest unavailable")
+	}
+	sf := contract.SourceFact{APIVersion: contract.APIVersion, Kind: "FiveGCSimSourceFact", ContractVersion: contract.ContractVersion, Spec: contract.SourceFactSpec{SourceAuthority: "ca-5gc-sim", FactRef: factRef, SchemaRef: "fivegc-sim-source-fact.schema.yaml", SchemaDigest: digest, RecordFamily: family, RecordType: recordType, WorldRef: snap.Handle.WorldRef, WorldGeneration: snap.Handle.WorldGeneration, WorldRevision: rev, SubjectRef: req.Spec.SubjectRef, Resolution: resolution, AccessClass: string(access.AccessClass), Value: value, CorrelationRefs: canonicalRefs(req.Spec.CorrelationRefs)}}
+	b, _ := json.Marshal(sf)
+	parsed, _ := contractcodec.ParseJSON(b)
+	cd, _ := contractcodec.SourceFactContentDigest(parsed)
+	sf.Spec.ContentDigest = cd
+	base.Spec.Resolution = resolution
+	base.Spec.SourceFact = &sf
+	return base, nil
+}
+func (r *Reader) err(req contract.FactReadRequest, code, summary string) *contract.FactReadAcceptanceError {
+	return &contract.FactReadAcceptanceError{APIVersion: contract.APIVersion, Kind: "FiveGCSimFactReadAcceptanceError", ContractVersion: contract.ContractVersion, Spec: contract.FactReadAcceptanceErrorSpec{Code: code, WorldRef: req.Spec.WorldRef, WorldGeneration: req.Spec.WorldGeneration, FactSemantic: req.Spec.FactSemantic, Summary: summary, CorrelationRefs: canonicalRefs(req.Spec.CorrelationRefs)}}
+}
+func stableFactRef(h world.Handle, recordType string, subject contract.SubjectRef, resolution string, access AccessContext, refs []contract.ExplicitRef) string {
+	payload := struct {
+		W, G       string
+		R          uint64
+		T          string
+		S          contract.SubjectRef
+		Resolution string
+		Access     string
+		Refs       []contract.ExplicitRef
+	}{h.WorldRef, h.WorldGeneration, h.WorldRevision, recordType, subject, resolution, string(access.AccessClass), canonicalRefs(refs)}
+	b, _ := json.Marshal(payload)
+	sum := sha256.Sum256(b)
+	return "fact-" + hex.EncodeToString(sum[:16])
+}
+func canonicalRefs(in []contract.ExplicitRef) []contract.ExplicitRef {
+	out := append([]contract.ExplicitRef(nil), in...)
+	sort.Slice(out, func(i, j int) bool {
+		a, b := out[i], out[j]
+		if a.Authority != b.Authority {
+			return a.Authority < b.Authority
+		}
+		if a.Type != b.Type {
+			return a.Type < b.Type
+		}
+		return a.Ref < b.Ref
+	})
+	return out
+}
+
+var _ = fmt.Sprintf
