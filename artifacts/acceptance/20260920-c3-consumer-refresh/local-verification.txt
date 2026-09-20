@@ -1,0 +1,31 @@
+Local verification record
+Date: 2026-09-20
+Consumer main pin commit: d3a04cbaa1f407f0045aa328c084d97d3a874b88
+Pinned Service Fabric owner commit: b4e544a2741512da3b813d87546a65ab6cf9af88
+
+Owner/consumer fixture identity:
+c3-delivery.valid.json owner blob = consumer blob = c3c23b9e39eee7ff1db1448ed6e6ba63a9a80fef
+c3-ack.valid.json      owner blob = consumer blob = 699554bade7adc68befa67215941c9b21bb7ee44
+
+Local consumer mirror:
+- main fabric_contract.go
+- main fabric_contract_test.go with refreshed owner pin
+- main binding.go
+- interface-compatible endpoint/pfcp/world/scheduler dependencies
+- byte-identical owner fixture snapshots
+
+Executed locally:
+go test ./internal/binding -v   PASS
+go vet ./internal/binding       PASS
+
+Passing tests:
+TestC3ConsumerSnapshotMapsPFCPDelivery
+TestC3ConsumerRejectsEnvironmentFenceMismatch
+TestC3AckEncodingMatchesOwnerIdentity
+TestC3AckReplayCacheKeepsFirstAck
+TestFabricBindingContextKeepsWorldAndEnvironmentDistinct
+
+Scope:
+This is a C3 consumer contract/mapping Gate. It does not claim a full repository replay and does not prove live Service Fabric delivery. C1 scheduler machine binding and production C3 transport adapter remain separate gates.
+
+No GitHub Actions or remote CI result was used.
