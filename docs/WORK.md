@@ -15,7 +15,7 @@ M2 5GC Domain Model                     ACCEPTED FIRST-SLICE BASELINE / BROADER 
 M3 Open5GS Semantic Alignment           ACCEPTED FIRST-SLICE BASELINE / SOURCE-REVIEWED
 M4.1 C2 World / Typed Fact-Read        IMPLEMENTED FIRST-SLICE / S2 COMPONENT PASS
 M4.2 C6 Operation                     IMPLEMENTED FIRST-SLICE / S2 COMPONENT PASS
-M4.5 Simulated Network/Fabric Design    C3 CONSUMER FRESH LOCAL PASS / OWNER FULL F0 RERUN REQUIRED
+M4.5 Simulated Network/Fabric Design    C3 PRODUCTION HTTP ADAPTER IMPLEMENTED / LIVE C1-GATED
 M4.6 Offline Typed Fact Retention       DESIGN READY / C8 IMPLEMENTATION OPEN
 M5 Sandbox Simulator Migration          LEGACY SOURCE CHARACTERIZED / CUTOVER NOT EXECUTED
 Implementation Plan                     ACCEPTED / S0+S2 EXECUTED / S1 PARTIAL / S3-S7 OPEN
@@ -40,7 +40,7 @@ Implementation                          STARTED / S0+S2 COMPLETE / PROCESS PREPA
 ```text
 S1-05 PASS; S1-01..04 COMPONENT evidence still open; S3-S7 implementation / acceptance still open
 C1 Sandbox scheduler machine binding
-C3 Service Fabric endpoint registration/delivery — consumer mapping/fence/ACK replay fresh local PASS; owner full F0 rerun pending
+C3 Service Fabric endpoint registration/delivery — production HTTP adapter present; identity/profile admission, registration, submit, callback and same-attempt ACK replay implemented; live C1-gated
 C4 FabricEvent / Network Observation / BoundaryFaultReceipt
 C5 executable intervention lease binding — Engine machine contract/consumer local PASS; live Fabric integration pending
 C7 Runtime concrete provider/read/ObservationSource binding — adapter implemented/local PASS; live integration pending
@@ -752,7 +752,7 @@ live world/journal are in-memory in first slice
 
 ```text
 C1 scheduler wire adapter       BLOCKED
-C3 consumer wire mapping        LOCAL PASS / owner fixture pinned / production adapter open
+C3 production HTTP adapter      IMPLEMENTED ON MAIN / fresh full-repo rerun pending / live C1-gated
 C4 Network Observation          OWNER CONTRACT PRESENT / consumer integration open
 C7 Runtime concrete binding     ADAPTER_LOCAL_PASS / LIVE CROSS_REPO OPEN
 process implementation          IMPLEMENTED / PROCESS-LOCAL PASS / FULL-REPO REPLAY PENDING_ENVIRONMENT
@@ -1105,9 +1105,9 @@ go test -race ./internal/binding   PASS
 
 ```text
 C3 consumer contract closure   LOCAL PASS
-C3 production adapter          OPEN
+C3 production HTTP adapter     IMPLEMENTED ON MAIN
 C4 consumer integration        OPEN
-C5 Engine orchestration        OPEN
+C5 Engine orchestration        CONSUMER MACHINE FOCUSED PASS / live integration pending
 C1 scheduler machine API       BLOCKED
 S3-01..11                      NOT_RUN / BLOCKED
 ```
@@ -1138,7 +1138,7 @@ go vet ./internal/binding       PASS
 
 通过：C3 PFCP delivery mapping、Environment/generation/scheduler fence、ACK identity、deliveryAttemptRef replay cache、worldRef 与 environmentRef 分离。
 
-限制：这是 consumer contract/mapping Gate，不等于 live Service Fabric integration。当前真正剩余的 S3 blockers 为 C1 scheduler machine binding、Service Fabric full F0 fresh replay、C5 Engine orchestration closure，以及后续 C7/C8 reference-source closure。
+限制：这是 consumer contract/mapping Gate，不等于 live Service Fabric integration。当前真正剩余的 S3 blockers 已进一步收缩为 C1 scheduler machine binding、Service Fabric fresh full-repo gates/live composition，以及后续 C4/C7/C8 reference-source closure。C5 Engine consumer machine binding已不再是“缺 schema/client”的 blocker。
 
 
 ## 29. S1 legacy characterization execution record
@@ -1206,3 +1206,32 @@ active intervention crash/recovery                  OPEN
 ```
 
 因此 S3-09..11 不再因“Benchmark Engine 没有 InterventionInstance/consumer binding”本身阻塞；仍需 Service Fabric full F0 + owner implementation、C1 scheduler binding和真实跨进程环境后才能进行 CROSS_REPO acceptance。
+
+
+## C3 production adapter refresh — 2026-09-20
+
+Current main additionally contains:
+
+```text
+internal/binding/http_fabric.go
+  GET Service Fabric /identity
+  exact contract/profile admission
+  owner-advertised PFCP profileDigest
+  endpoint registration/unregistration
+  SimulatedProtocolEnvelope submit
+  strict ServiceFabricError handling
+
+POST /internal/fabric/delivery
+  Environment/generation/scheduler fence
+  PFCP wire -> internal message mapping
+  attemptRef + delivery fingerprint replay cache
+  concurrent same-attempt handler serialization
+  same-attempt same ACK replay
+  same attemptRef + different content -> fail closed
+
+cmd/ca-5gc-sim
+  starts callback listener before Fabric registration
+  reset rebinds Fabric against new generation
+```
+
+Component tests for the production adapter are present on main. The latest adapter/process changes have not been promoted to a fresh full-repository PASS in the current environment, so S3 remains NOT_RUN/C1-GATED rather than CROSS_REPO PASS.
