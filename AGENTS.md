@@ -205,7 +205,7 @@ public package   = none by default
 pkg/             = forbidden
 ```
 
-预期 S0 先出现：
+S0 已落地：
 
 ```text
 internal/contractcodec/
@@ -227,7 +227,7 @@ internal/endpoint/
 internal/fixture/
 ```
 
-只有出现真实跨仓 Go consumer、明确 compatibility commitment 和 owner contract 时，才允许新增 public package。创建 `go.mod` 的同一变更必须同步把本仓加入 `connectionagent/configs/go-repository-layout.json`，并运行中央 Go layout validation。
+只有出现真实跨仓 Go consumer、明确 compatibility commitment 和 owner contract 时，才允许新增 public package。`go.mod` 初始化必须与 `connectionagent/configs/go-repository-layout.json` 的 application profile 同步，并运行中央 Go layout validation。若中央 profile 尚未合入，则 S0 不得宣告最终 PASS。
 
 
 ## 10. Zero-context Implementation Rule
