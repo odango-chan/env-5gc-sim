@@ -11,9 +11,10 @@ import (
 )
 
 type Context struct {
-	WorldRef, WorldGeneration               string
-	EnvironmentRef, EnvironmentGeneration   string
-	SchedulerBindingRef, ConnectionRef       string
+	WorldRef, WorldGeneration             string
+	EnvironmentRef, EnvironmentGeneration string
+	SchedulerBindingRef, ConnectionRef     string
+	CallbackEndpoint                      string
 }
 type Scheduler interface {
 	scheduler.Port
@@ -78,13 +79,18 @@ func (c *Catalog) Fabric(id, connectionRef string) (Fabric, error) {
 	return f(connectionRef), nil
 }
 
-// RegisterOwnerSkeletons registers local adapter IDs only. They never emulate owner behavior.
-func RegisterOwnerSkeletons(c *Catalog) {
+// RegisterOwnerAdapters registers the real owner-facing adapters that are currently available.
+ // C1 remains blocked until ca-sandbox publishes its scheduler machine API; C3 uses the
+ // Service Fabric HTTP/JSON owner contract.
+func RegisterOwnerAdapters(c *Catalog) {
 	c.RegisterScheduler("c1-owner", func(bindingRef, connectionRef string) Scheduler {
 		return &BlockedScheduler{bindingRef: bindingRef, connectionRef: connectionRef}
 	})
-	c.RegisterFabric("c3-owner", func(connectionRef string) Fabric { return &BlockedFabric{connectionRef: connectionRef} })
+	c.RegisterFabric("c3-owner", func(connectionRef string) Fabric { return NewHTTPFabric(connectionRef, nil) })
 }
+
+// RegisterOwnerSkeletons is retained as a compatibility alias for existing process tests/config.
+func RegisterOwnerSkeletons(c *Catalog) { RegisterOwnerAdapters(c) }
 
 type BlockedScheduler struct{ bindingRef, connectionRef string }
 
@@ -101,15 +107,6 @@ func (b *BlockedScheduler) Bind(context.Context, Context) error {
 }
 func (b *BlockedScheduler) Unbind(context.Context) error { return nil }
 
-type BlockedFabric struct{ connectionRef string }
-
-func (b *BlockedFabric) Send(context.Context, endpoint.MessageCandidate) error {
-	return fmt.Errorf("C3 fabric owner adapter unavailable")
-}
-func (b *BlockedFabric) Bind(context.Context, Context, *endpoint.Registry) error {
-	return fmt.Errorf("C3 fabric machine binding unavailable")
-}
-func (b *BlockedFabric) Unbind(context.Context) error { return nil }
 
 func BindingContext(h world.Handle, connectionRef string) Context {
 	return Context{
@@ -123,7 +120,7 @@ func BindingContext(h world.Handle, connectionRef string) Context {
 // FabricBindingContext preserves the simulator world identity while explicitly binding it
 // to the Environment identity owned outside this repository. The first-slice profile maps
 // Environment generation 1:1 to the current world generation; the refs remain distinct.
-func FabricBindingContext(h world.Handle, environmentRef, connectionRef string) Context {
+func FabricBindingContext(h world.Handle, environmentRef, connectionRef, callbackEndpoint string) Context {
 	return Context{
 		WorldRef: h.WorldRef,
 		WorldGeneration: h.WorldGeneration,
@@ -131,5 +128,6 @@ func FabricBindingContext(h world.Handle, environmentRef, connectionRef string) 
 		EnvironmentGeneration: h.WorldGeneration,
 		SchedulerBindingRef: h.SchedulerBindingRef,
 		ConnectionRef: connectionRef,
+		CallbackEndpoint: callbackEndpoint,
 	}
 }
