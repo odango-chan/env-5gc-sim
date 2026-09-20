@@ -89,9 +89,9 @@ docs/
 | One process / one world | [`decisions/ADR-0004-one-process-one-world.md`](decisions/ADR-0004-one-process-one-world.md) | Accepted |
 | HTTP/JSON owner API / no Agent-facing MCP | [`decisions/ADR-0005-http-json-owner-api.md`](decisions/ADR-0005-http-json-owner-api.md) | Accepted |
 | 仓库定位/ownership | [`architecture/ca-5gc-sim-architecture.md`](architecture/ca-5gc-sim-architecture.md) | Accepted |
-| 5GC domain model | [`architecture/domain-model.md`](architecture/domain-model.md) | Proposed |
-| Open5GS 对齐 | [`design/open5gs-alignment.md`](design/open5gs-alignment.md) | Proposed / source-reviewed |
-| 状态机 | [`design/state-machine.md`](design/state-machine.md) | Proposed; first N4/PFCP slice frozen |
+| 5GC domain model | [`architecture/domain-model.md`](architecture/domain-model.md) | Accepted / first-slice baseline; broader scope Proposed |
+| Open5GS 对齐 | [`design/open5gs-alignment.md`](design/open5gs-alignment.md) | Accepted / source-reviewed first-slice baseline; broader parity deferred |
+| 状态机 | [`design/state-machine.md`](design/state-machine.md) | Accepted / first-slice baseline; broader scope Proposed |
 | C6 Operation semantics | [`design/capabilities.md`](design/capabilities.md) | Accepted / canonical schema present; implementation open |
 | C2 5GC fact/read semantics | [`design/observations.md`](design/observations.md) | Accepted / canonical schema present; implementation open |
 | Simulated protocol / Service Fabric | [`design/network-observation-and-service-fabric.md`](design/network-observation-and-service-fabric.md) | Accepted / semantic baseline |
@@ -106,7 +106,7 @@ docs/
 | Machine contract 依赖台账 | [`migration/machine-contract-ledger.md`](migration/machine-contract-ledger.md) | Accepted status ledger |
 | 行为验收编号 | [`migration/phase-acceptance.md`](migration/phase-acceptance.md) | Accepted |
 | 验收证据规范 | [`migration/acceptance-evidence.md`](migration/acceptance-evidence.md) | Accepted |
-| Sandbox 抽取迁移 | [`migration/sandbox-simulator-extraction.md`](migration/sandbox-simulator-extraction.md) | Proposed |
+| Sandbox 抽取迁移 | [`migration/sandbox-simulator-extraction.md`](migration/sandbox-simulator-extraction.md) | Accepted migration baseline / not executed |
 
 一个主题只维护一份正文。
 
@@ -291,6 +291,8 @@ acceptance-evidence.md
 ```
 
 因此当前建议不是“读完全部架构后自由实现”，而是严格按 S0→S7 推进。S0/S1 可以立即执行；S2 在 S0 PASS 后可实施；S3 及以后必须服从跨仓 machine-contract Gate。
+
+对首个 N4/PFCP slice，当前**本仓 human-design/documentation blocker 已清零**。后续若停住，应只因为：实现尚未完成、验收尚未执行，或 C1/C3/C4/C5/C7/C8 等 owner machine contract 尚未 READY；不得再把 broader 5GC scope 的 Proposed 状态误判为首片开工 blocker。
 
 ## First implementation slice
 
