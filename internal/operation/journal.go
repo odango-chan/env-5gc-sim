@@ -1,0 +1,91 @@
+package operation
+
+import (
+	"github.com/odango-chan/ca-5gc-sim/internal/contract"
+	"github.com/odango-chan/ca-5gc-sim/internal/smf"
+	"sync"
+)
+
+type Lifecycle string
+
+const (
+	JournalAccepted            Lifecycle = "ACCEPTED"
+	JournalPrestateRejected    Lifecycle = "PRESTATE_REJECTED"
+	JournalDispatched          Lifecycle = "DISPATCHED"
+	JournalWaitExpiredReturned Lifecycle = "WAIT_EXPIRED_RETURNED"
+	JournalTerminalObserved    Lifecycle = "TERMINAL_RESPONSE_OBSERVED"
+	JournalCompleted           Lifecycle = "COMPLETED"
+)
+
+type Entry struct {
+	BackendOperationRef     string
+	Lifecycle               Lifecycle
+	Terminal                *smf.TerminalEvent
+	Returned                *contract.OperationResult
+	ProtocolTransactionRefs []string
+}
+
+type Journal struct {
+	mu      sync.RWMutex
+	entries map[string]Entry
+}
+
+func NewJournal() *Journal { return &Journal{entries: map[string]Entry{}} }
+func (j *Journal) Start(ref string) {
+	j.mu.Lock()
+	defer j.mu.Unlock()
+	j.entries[ref] = Entry{BackendOperationRef: ref, Lifecycle: JournalAccepted}
+}
+func (j *Journal) SetLifecycle(ref string, l Lifecycle) {
+	j.mu.Lock()
+	defer j.mu.Unlock()
+	e := j.entries[ref]
+	e.Lifecycle = l
+	j.entries[ref] = e
+}
+func (j *Journal) AddTransaction(ref, tx string) {
+	j.mu.Lock()
+	defer j.mu.Unlock()
+	e := j.entries[ref]
+	e.ProtocolTransactionRefs = append(e.ProtocolTransactionRefs, tx)
+	j.entries[ref] = e
+}
+func (j *Journal) SetReturned(ref string, r contract.OperationResult) {
+	j.mu.Lock()
+	defer j.mu.Unlock()
+	e := j.entries[ref]
+	copy := r
+	e.Returned = &copy
+	j.entries[ref] = e
+}
+func (j *Journal) ObserveTerminal(ev smf.TerminalEvent) {
+	j.mu.Lock()
+	defer j.mu.Unlock()
+	e := j.entries[ev.BackendOperationRef]
+	copy := ev
+	e.Terminal = &copy
+	e.Lifecycle = JournalTerminalObserved
+	j.entries[ev.BackendOperationRef] = e
+}
+func (j *Journal) Terminal(ref string) bool {
+	j.mu.RLock()
+	defer j.mu.RUnlock()
+	return j.entries[ref].Terminal != nil
+}
+func (j *Journal) Entry(ref string) (Entry, bool) {
+	j.mu.RLock()
+	defer j.mu.RUnlock()
+	e, ok := j.entries[ref]
+	if e.ProtocolTransactionRefs != nil {
+		e.ProtocolTransactionRefs = append([]string(nil), e.ProtocolTransactionRefs...)
+	}
+	if e.Terminal != nil {
+		c := *e.Terminal
+		e.Terminal = &c
+	}
+	if e.Returned != nil {
+		c := *e.Returned
+		e.Returned = &c
+	}
+	return e, ok
+}

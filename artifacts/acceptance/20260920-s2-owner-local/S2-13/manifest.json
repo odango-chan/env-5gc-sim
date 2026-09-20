@@ -1,0 +1,65 @@
+{
+  "schemaVersion": "ca-5gc-sim.acceptance-case/v1",
+  "caseId": "S2-13",
+  "acceptanceTier": "COMPONENT",
+  "result": "PASS",
+  "simulatorCommit": "fcc0a23af736f7984e3dde10d821de757df97291",
+  "ownerRefs": [
+    {
+      "authority": "ca-5gc-sim",
+      "ref": "internal/operation/service_s2_test.go"
+    },
+    {
+      "authority": "ca-5gc-sim",
+      "ref": "schemas/v1alpha1/schema.lock.json"
+    }
+  ],
+  "world": {
+    "worldRef": "world-1",
+    "worldGeneration": "gen-1",
+    "startRevision": null,
+    "endRevision": null
+  },
+  "operations": [],
+  "evidence": [
+    {
+      "kind": "EXECUTABLE_ASSERTION",
+      "authority": "ca-5gc-sim",
+      "recordFamily": "acceptance.component",
+      "recordType": "TestS2_13_StaleGenerationAndRevisionFailBeforeDispatch",
+      "schemaRef": null,
+      "stableRef": "TestS2_13_StaleGenerationAndRevisionFailBeforeDispatch",
+      "locator": "../../../../internal/operation/service_s2_test.go",
+      "digest": null,
+      "notes": "stale generation/revision fail before dispatch and mutation"
+    },
+    {
+      "kind": "LOG",
+      "authority": "ca-5gc-sim",
+      "recordFamily": "acceptance.local-test-output",
+      "recordType": "GoTestOutput.v1",
+      "schemaRef": null,
+      "stableRef": "20260920-s2-S2-13",
+      "locator": "../local-verification.txt",
+      "digest": "sha256:aeabd90a7ec8aa05ab5b77846581f419e868aa3e38565adc85eb292f8d930524",
+      "notes": "Targeted test group executed locally."
+    }
+  ],
+  "negativeEvidence": [
+    {
+      "kind": "EXECUTABLE_ASSERTION",
+      "authority": "ca-5gc-sim",
+      "locator": "../../../../internal/operation/service_s2_test.go",
+      "notes": "Required no-side-effect / fail-closed assertions are encoded in the named test where applicable."
+    }
+  ],
+  "cleanup": [
+    {
+      "kind": "IN_MEMORY_COMPONENT_STATE",
+      "notes": "Test-owned Store/Scheduler/Fabric composition becomes unreachable at test end; no external process/environment/network resource created."
+    }
+  ],
+  "notes": [
+    "S2 uses ImmediateLocalFabric/TestScheduler only; this is not C3/C4/C5/SYSTEM_E2E evidence."
+  ]
+}

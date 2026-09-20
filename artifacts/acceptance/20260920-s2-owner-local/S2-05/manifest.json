@@ -1,0 +1,65 @@
+{
+  "schemaVersion": "ca-5gc-sim.acceptance-case/v1",
+  "caseId": "S2-05",
+  "acceptanceTier": "COMPONENT",
+  "result": "PASS",
+  "simulatorCommit": "fcc0a23af736f7984e3dde10d821de757df97291",
+  "ownerRefs": [
+    {
+      "authority": "ca-5gc-sim",
+      "ref": "internal/fact/reader_s2_test.go"
+    },
+    {
+      "authority": "ca-5gc-sim",
+      "ref": "schemas/v1alpha1/schema.lock.json"
+    }
+  ],
+  "world": {
+    "worldRef": "world-1",
+    "worldGeneration": "gen-1",
+    "startRevision": null,
+    "endRevision": null
+  },
+  "operations": [],
+  "evidence": [
+    {
+      "kind": "EXECUTABLE_ASSERTION",
+      "authority": "ca-5gc-sim",
+      "recordFamily": "acceptance.component",
+      "recordType": "TestS2_05_RegistrationFoundSourceFact",
+      "schemaRef": null,
+      "stableRef": "TestS2_05_RegistrationFoundSourceFact",
+      "locator": "../../../../internal/fact/reader_s2_test.go",
+      "digest": null,
+      "notes": "registration FOUND SourceFact; read leaves revision unchanged"
+    },
+    {
+      "kind": "LOG",
+      "authority": "ca-5gc-sim",
+      "recordFamily": "acceptance.local-test-output",
+      "recordType": "GoTestOutput.v1",
+      "schemaRef": null,
+      "stableRef": "20260920-s2-S2-05",
+      "locator": "../local-verification.txt",
+      "digest": "sha256:df4c0f1c67863e894c32643fbbe6b42f6038070b4231df0d13fd8e6e0bebe383",
+      "notes": "Targeted test group executed locally."
+    }
+  ],
+  "negativeEvidence": [
+    {
+      "kind": "EXECUTABLE_ASSERTION",
+      "authority": "ca-5gc-sim",
+      "locator": "../../../../internal/fact/reader_s2_test.go",
+      "notes": "Required no-side-effect / fail-closed assertions are encoded in the named test where applicable."
+    }
+  ],
+  "cleanup": [
+    {
+      "kind": "IN_MEMORY_COMPONENT_STATE",
+      "notes": "Test-owned Store/Scheduler/Fabric composition becomes unreachable at test end; no external process/environment/network resource created."
+    }
+  ],
+  "notes": [
+    "S2 uses ImmediateLocalFabric/TestScheduler only; this is not C3/C4/C5/SYSTEM_E2E evidence."
+  ]
+}

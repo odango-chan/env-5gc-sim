@@ -1,7 +1,7 @@
 # ca-5gc-sim 当前工作状态
 
 Status: Accepted  
-Version: v1.9  
+Version: v1.10  
 Date: 2026-09-20
 
 `WORK.md` 是本仓当前真实进度、readiness、blocker 和下一步的唯一人类可读来源。
@@ -13,32 +13,32 @@ M0 Documentation Governance             COMPLETE
 M1 Repository Boundary                  ACCEPTED
 M2 5GC Domain Model                     ACCEPTED FIRST-SLICE BASELINE / BROADER SCOPE PROPOSED
 M3 Open5GS Semantic Alignment           ACCEPTED FIRST-SLICE BASELINE / SOURCE-REVIEWED
-M4.1 C2 World / Typed Fact-Read        CANONICAL SCHEMA + S0 GATE PASS / S2 IMPL OPEN
-M4.2 C6 Operation                     CANONICAL SCHEMA + S0 GATE PASS / S2 IMPL OPEN
+M4.1 C2 World / Typed Fact-Read        IMPLEMENTED FIRST-SLICE / S2 COMPONENT PASS
+M4.2 C6 Operation                     IMPLEMENTED FIRST-SLICE / S2 COMPONENT PASS
 M4.5 Simulated Network/Fabric Design    SEMANTIC BASELINE FROZEN / CONTRACT OPEN
 M4.6 Offline Typed Fact Retention       DESIGN READY / C8 IMPLEMENTATION OPEN
-M5 Sandbox Simulator Migration          ACCEPTED MIGRATION BASELINE / NOT EXECUTED
-Implementation Plan                     ACCEPTED / S0 EXECUTED / S1-S7 OPEN
+M5 Sandbox Simulator Migration          LEGACY SOURCE CHARACTERIZED / CUTOVER NOT EXECUTED
+Implementation Plan                     ACCEPTED / S0+S2 EXECUTED / S1+S3-S7 OPEN
 S0 Contract Gate                         PASS / S0-01..05 / LOCAL VERIFIED
-S2 Owner-local Core Design              ACCEPTED / READY TO START
+S2 Owner-local Core                     PASS / S2-01..17 / COMPONENT / LOCAL VERIFIED
 Versioning / Compatibility Design      ACCEPTED
-Process / Bindings Design               ACCEPTED / MACHINE ARTIFACTS PRESENT / IMPL OPEN
+Process / Bindings Design               ACCEPTED / MACHINE ARTIFACTS PRESENT / PREPARATION NEXT
 S3-S5 Cross-repo Integration Design     ACCEPTED / EXECUTION OWNER-CONTRACT GATED
 S6 Reliability E2E Design               ACCEPTED / EXECUTION OWNER-CHAIN GATED
 S7 Legacy Removal Design                ACCEPTED / DESTRUCTIVE EXECUTION GATED
-S1-S7 Implementation Runbook            ACCEPTED / NOT EXECUTED
-Acceptance Matrix                       ACCEPTED / 62 CASES / S0=5 PASS / 57 NOT RUN
-Acceptance Evidence                     ACTIVE / S0 LOCAL EVIDENCE RECORDED
+S1-S7 Implementation Runbook            ACCEPTED / S2 EXECUTED / S1+S3-S7 OPEN
+Acceptance Matrix                       ACCEPTED / 62 CASES / 22 PASS / 40 NOT RUN
+Acceptance Evidence                     ACTIVE / S0+S2 LOCAL EVIDENCE RECORDED
 Machine Contract Ledger                 ACCEPTED / LIVE DEPENDENCY VIEW
-Implementation                          STARTED / S0 COMPLETE / S1+S2 NEXT
+Implementation                          STARTED / S0+S2 COMPLETE / PROCESS PREPARATION NEXT
 ```
 
-首个 N4/PFCP vertical slice 已从纯设计阶段进入实现阶段。S0 Contract Gate 已实现并在本地验证；当前下一执行面是 S1 legacy characterization 与 S2 owner-local core。response-loss 仍必须真实经过 Service Fabric SIMULATED boundary；SimulatedProtocolEnvelope 为 Service Fabric acquisition input，不是 simulator projection。
+首个 N4/PFCP vertical slice 已进入实装阶段。S0 Contract Gate 与 S2 Owner-local Core 均已本地验证通过；当前下一执行面是 Process Preparation，同时继续补齐 S1 legacy characterization 的可执行证据。response-loss 仍必须真实经过 Service Fabric SIMULATED boundary；SimulatedProtocolEnvelope 为 Service Fabric acquisition input，不是 simulator projection。
 
 截至 2026-09-20，首片的本仓 human-design/documentation blocker 已清零。仍然存在且必须保留为真实 Gate 的只有：
 
 ```text
-S1-S7 implementation / acceptance still open
+S1 and S3-S7 implementation / acceptance still open
 C1 Sandbox scheduler machine binding
 C3 Service Fabric endpoint registration/delivery
 C4 FabricEvent / Network Observation / BoundaryFaultReceipt
@@ -389,7 +389,7 @@ C8 typed evidence closure / immutable retention
 
 ```text
 go.mod                 INITIALIZED / Go 1.23
-Go implementation      S0 CONTRACT TOOLING IMPLEMENTED / BUSINESS CORE NOT STARTED
+Go implementation      S0 CONTRACT TOOLING + S2 OWNER-LOCAL CORE IMPLEMENTED
 planned repository     application
 public Go packages     none by default
 ```
@@ -494,7 +494,7 @@ C6 operation                         ACCEPTED / SCHEMA PRESENT / IMPL OPEN
 Simulated network semantic baseline   FROZEN / MACHINE CONTRACT OPEN
 Offline typed-fact retention design   DESIGN FROZEN / C8 IMPLEMENTATION OPEN
 Migration design                      ACCEPTED FIRST-SLICE BASELINE / NOT EXECUTED
-Code / tests                          S0 CONTRACT TOOLING IMPLEMENTED / S0 PASS / S2 NOT STARTED
+Code / tests                          S0 + S2 IMPLEMENTED / LOCAL PASS
 ```
 
 ## 16. 下一步
@@ -526,7 +526,7 @@ S3+
   -> only after required C1/C3/C4/C5 owner machine contracts are READY
 ```
 
-S0 已 PASS。S1 可继续执行，S2 现已满足 S0 前置条件并可直接开工。S3/S4/S5/S6 的 authoritative integration 仍受跨仓 machine-contract Gate 约束。broader registration/N11/N2/N3/QoS review 可并行，但不得偷带进首片。
+S0 与 S2 已 PASS。S1 characterization 可继续补可执行证据；Process Preparation 现在满足 S2 前置条件并可直接开工。S3/S4/S5/S6 的 authoritative integration 仍受跨仓 machine-contract Gate 约束。broader registration/N11/N2/N3/QoS review 可并行，但不得偷带进首片。
 
 
 ## 17. Zero-context developer readiness
@@ -548,9 +548,9 @@ repository ownership / boundaries       READY
 C2/C6 semantic + machine schema         READY FOR IMPLEMENTATION
 package responsibilities / order        READY
 local S0 work                           PASS
-local S1 work                           READY
-S2 executable design                    ACCEPTED
-local S2 work                           READY NOW / S0 PASS
+local S1 work                           SOURCE-CHARACTERIZED / EXECUTABLE EVIDENCE OPEN
+S2 executable design                    ACCEPTED / IMPLEMENTED
+local S2 work                           PASS / S2-01..17 COMPONENT
 S3 Fabric integration design            READY / execution BLOCKED by C1/C3/C4/C5 machine readiness
 S4 Sandbox composition design           READY / execution PARTIAL-BLOCKED
 S5 Runtime integration design           READY / execution PARTIAL-BLOCKED
@@ -702,11 +702,11 @@ Current execution status remains:
 
 ```text
 S0-01..05   PASS
-S2-01..17   NOT RUN
-S2 code     NOT STARTED / READY TO START
+S2-01..17   PASS / COMPONENT / LOCAL VERIFIED
+S2 code     IMPLEMENTED
 ```
 
-因此本轮提升的是 S2 design/readiness，不是 implementation/acceptance state。
+S2 design baseline 已转化为 owner-local production core，并通过 S2-01..17 COMPONENT acceptance。该结论不包含真实 C1/C3/C4/C5/C7/C8 integration，也不把 ImmediateLocalFabric/TestScheduler 视作跨仓 evidence。
 
 
 ## 21. Process / Bindings design baseline
@@ -755,7 +755,7 @@ C1 scheduler wire adapter       BLOCKED
 C3 Fabric wire adapter          BLOCKED
 C4 Network Observation          BLOCKED
 C7 Runtime concrete binding     PARTIAL / OPEN
-process implementation          NOT STARTED
+process implementation          NOT STARTED / READY AFTER S2 PASS
 ```
 
 因此 process shell/config/HTTP/readiness/adapter seam 已经有施工基线，但不能据此宣称 S3/S4/S5 READY。
@@ -789,10 +789,10 @@ S2 PASS
 
 ```text
 S0-01..05   PASS
-S1-01..05   NOT RUN
-S2-01..17   NOT RUN
+S1-01..05   NOT RUN / SOURCE CHARACTERIZED
+S2-01..17   PASS / COMPONENT / LOCAL VERIFIED
 S3+          NOT RUN / owner-contract gated
-implementation STARTED / S0 COMPLETE
+implementation STARTED / S0+S2 COMPLETE / PROCESS PREPARATION NEXT
 ```
 
 本轮只提升 zero-context implementation readiness，没有提升任何行为验收状态。
@@ -902,8 +902,8 @@ host reset is not a Runtime business capability
 
 ```text
 first-slice human design documentation      CLOSED / READY FOR IMPLEMENTATION
-first-slice owner machine artifacts         PRESENT / S0 CONTRACT GATE PASS / PROCESS BEHAVIOR GATE NOT RUN
-implementation                              STARTED / S0 COMPLETE / S1+S2 NEXT
+first-slice owner machine artifacts         PRESENT / S0 CONTRACT GATE PASS / S2 COMPONENT PASS / PROCESS BEHAVIOR GATE NOT RUN
+implementation                              STARTED / S0+S2 COMPLETE / PROCESS PREPARATION NEXT
 S3+ authoritative integration               still owner-contract gated
 broader 5GC / Open5GS parity expansion      intentionally deferred to later scope
 ```
@@ -949,3 +949,71 @@ S0-05 CONTRACT PASS
 ```
 
 限制说明：中央 Go layout 本轮使用包含 `connectionagent` 与 `ca-5gc-sim` 的本地 partial workspace；未 checkout 的其他 Go 仓由 validator 明确报告 `SKIP`，因此本记录不声称 `--require-all` 已执行。S0 不创建 simulator process/world/protocol resource，无 runtime cleanup 对象。
+
+
+## 26. S2 execution record
+
+Date: 2026-09-20  
+Tested implementation commit: `fcc0a23af736f7984e3dde10d821de757df97291`  
+Evidence commit: `6ec2d39744d5a72f72c59881e6a947ec950534b3`  
+Evidence: `artifacts/acceptance/20260920-s2-owner-local/`
+
+本轮对远端工作分支的 21 个 S2 production/test Go 文件逐个计算 Git blob identity，并与本地实际执行测试的工作树比较，结果：
+
+```text
+21 / 21 exact byte match
+```
+
+实际本地执行：
+
+```text
+go test ./internal/world -run '^TestS2_0[1-4]_' -v     PASS
+go test ./internal/fact -run '^TestS2_0[5-9]_' -v      PASS
+go test ./internal/operation -run '^TestS2_1[0-4]_' -v PASS
+go test ./internal/... -run '^TestS2_1[5-7]_' -v       PASS
+
+go test ./...                                           PASS
+go vet ./...                                            PASS
+go test -race ./internal/...                            PASS
+```
+
+额外守门用例：
+
+```text
+TestReleaseCompletesThroughExactPfcpPath                PASS
+TestUnsupportedOperationFailsBeforeBackendAllocation   PASS
+TestConcurrentCreateReservesSubjectOnce                PASS
+TestProductionCoreHasNoWallClockAuthority              PASS
+```
+
+Acceptance：
+
+```text
+S2-01 .. S2-17   COMPONENT PASS
+```
+
+本轮证明的范围：
+
+- generation fence / reset / atomic revision authority；
+- deterministic isolated seed；
+- C2 SourceFact / KNOWN_ABSENT / non-current revision UNAVAILABLE；
+- PFCP resource multiplicity保真；
+- ordinary / evaluator-only trusted access boundary；
+- C6 create / release / exact cleanup；
+- semantic pre-state fail-before-dispatch；
+- caller correlation 不承担 backend dedupe；
+- local PFCP establishment/reject；
+- WAIT_EXPIRED returned result 与后续 backend/domain progress 分离；
+- 并发 create 只有一个 operation获得 subject reservation；
+- owner-local authoritative path 不使用 wall-clock API 决定业务结果。
+
+边界说明：
+
+```text
+ImmediateLocalFabric != C3 / C4 Service Fabric evidence
+TestScheduler         != C1 owner machine contract
+S2 WAIT_EXPIRED       != S6 response-loss
+COMPONENT PASS        != CROSS_REPO / SYSTEM_E2E PASS
+```
+
+本轮没有使用 GitHub Actions 或远端 CI 作为验收证据。S2 临时本地镜像包含与远端逐字节一致的 S2 文件以及 S2 所需的既有 S0 `contractcodec`；完整 S0 schema/fixture Gate 不在本轮重复执行，沿用 `artifacts/acceptance/20260920-s0-contract-gate/` 已记录的独立本地 PASS。

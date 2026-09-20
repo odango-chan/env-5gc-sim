@@ -1,0 +1,100 @@
+package smf
+
+import (
+	"context"
+	"fmt"
+
+	"github.com/odango-chan/ca-5gc-sim/internal/endpoint"
+	"github.com/odango-chan/ca-5gc-sim/internal/pfcp"
+	"github.com/odango-chan/ca-5gc-sim/internal/world"
+)
+
+type TerminalKind string
+
+const (
+	TerminalCompleted TerminalKind = "COMPLETED"
+	TerminalRejected  TerminalKind = "REJECTED"
+)
+
+type TerminalEvent struct {
+	BackendOperationRef string
+	Kind                TerminalKind
+	ReasonCode          string
+	TransactionRef      string
+}
+
+type TerminalSink interface{ ObserveTerminal(TerminalEvent) }
+
+type Controller struct {
+	store       *world.Store
+	fabric      endpoint.FabricPort
+	sink        TerminalSink
+	endpointRef string
+	upfRef      string
+}
+
+func NewController(store *world.Store, fabric endpoint.FabricPort, sink TerminalSink, endpointRef, upfRef string) *Controller {
+	return &Controller{store: store, fabric: fabric, sink: sink, endpointRef: endpointRef, upfRef: upfRef}
+}
+
+func (c *Controller) StartCreate(ctx context.Context, req pfcp.SessionEstablishmentRequest) error {
+	return c.fabric.Send(ctx, endpoint.MessageCandidate{SourceRef: c.endpointRef, DestinationRef: c.upfRef, Message: req})
+}
+func (c *Controller) StartDelete(ctx context.Context, req pfcp.SessionDeletionRequest) error {
+	return c.fabric.Send(ctx, endpoint.MessageCandidate{SourceRef: c.endpointRef, DestinationRef: c.upfRef, Message: req})
+}
+
+func (c *Controller) Handle(ctx context.Context, msg pfcp.Message) error {
+	switch m := msg.(type) {
+	case pfcp.SessionEstablishmentResponse:
+		return c.handleEstablishmentResponse(ctx, m)
+	case pfcp.SessionDeletionResponse:
+		if m.Accepted && m.RemoveSessionOnSuccess {
+			key := world.SessionKey{SUPI: m.SUPI, PDUSessionID: m.PDUSessionID}
+			if _, err := c.store.Commit(ctx, m.Fence, nil, func(st *world.State) error {
+				delete(st.Sessions, key)
+				return nil
+			}); err != nil {
+				return err
+			}
+		}
+		if c.sink != nil {
+			kind := TerminalCompleted
+			if !m.Accepted {
+				kind = TerminalRejected
+			}
+			c.sink.ObserveTerminal(TerminalEvent{BackendOperationRef: m.BackendOperationRef, Kind: kind, ReasonCode: m.ReasonCode, TransactionRef: m.TransactionRef})
+		}
+		return nil
+	default:
+		return fmt.Errorf("smf unsupported PFCP message %T", msg)
+	}
+}
+
+func (c *Controller) handleEstablishmentResponse(ctx context.Context, m pfcp.SessionEstablishmentResponse) error {
+	key := world.SessionKey{SUPI: m.SUPI, PDUSessionID: m.PDUSessionID}
+	_, err := c.store.Commit(ctx, m.Fence, nil, func(st *world.State) error {
+		s, ok := st.Sessions[key]
+		if !ok {
+			return fmt.Errorf("session missing for response")
+		}
+		if m.Accepted {
+			s.Lifecycle = world.SessionEstablished
+		} else {
+			s.Lifecycle = world.SessionFailedOrRecovery
+		}
+		st.Sessions[key] = s
+		return nil
+	})
+	if err != nil {
+		return err
+	}
+	if c.sink != nil {
+		kind := TerminalCompleted
+		if !m.Accepted {
+			kind = TerminalRejected
+		}
+		c.sink.ObserveTerminal(TerminalEvent{BackendOperationRef: m.BackendOperationRef, Kind: kind, ReasonCode: m.ReasonCode, TransactionRef: m.TransactionRef})
+	}
+	return nil
+}
