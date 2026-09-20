@@ -41,6 +41,12 @@ func (s *readyScheduler) Bind(_ context.Context, c binding.Context) error {
 }
 func (s *readyScheduler) Unbind(context.Context) error { return nil }
 
+type dynamicReadyScheduler struct {
+	*readyScheduler
+	available bool
+}
+func (s *dynamicReadyScheduler) Ready() bool { return s.available }
+
 type readyFabric struct {
 	mu    sync.Mutex
 	r     *endpoint.Registry
@@ -150,4 +156,23 @@ func TestProcessDrainRemovesReadiness(t *testing.T) {
 	if h.Spec.Ready || h.Spec.Phase != "STOPPED" {
 		t.Fatalf("bad drained health %+v", h.Spec)
 	}
+}
+
+
+func TestProcessReadinessTracksRuntimeSchedulerAvailability(t *testing.T) {
+	s:=&dynamicReadyScheduler{readyScheduler:&readyScheduler{binding:"sched1"},available:true}
+	f:=&readyFabric{}
+	a,err:=New(cfg(),"sha256:0000000000000000000000000000000000000000000000000000000000000000",s,f,digests{})
+	if err!=nil{t.Fatal(err)}
+	if err:=a.Establish(context.Background());err!=nil{t.Fatal(err)}
+	if !a.Ready()||!a.Health().Spec.Ready{t.Fatal("established dynamic scheduler not ready")}
+	s.available=false
+	if a.Ready(){t.Fatal("scheduler loss did not remove process readiness")}
+	h:=a.Health()
+	if h.Spec.Ready||h.Spec.Phase!="BINDING"||h.Spec.ReasonCode!="BINDING_UNAVAILABLE"{
+		t.Fatalf("bad degraded health %+v",h.Spec)
+	}
+	s.available=true
+	h=a.Health()
+	if !h.Spec.Ready||h.Spec.Phase!="READY"{t.Fatalf("readiness did not recover %+v",h.Spec)}
 }
