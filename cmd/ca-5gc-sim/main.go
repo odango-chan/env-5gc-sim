@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"flag"
 	"fmt"
 	"net"
@@ -26,13 +27,15 @@ func main() {
 }
 func run(args []string) error {
 	if len(args) == 0 {
-		return fmt.Errorf("usage: ca-5gc-sim <serve|check-config> --config FILE")
+		return fmt.Errorf("usage: ca-5gc-sim <serve|check-config|contract-info>")
 	}
 	switch args[0] {
 	case "check-config":
 		return checkConfig(args[1:])
 	case "serve":
 		return serve(args[1:])
+	case "contract-info":
+		return contractInfo(args[1:])
 	default:
 		return fmt.Errorf("unknown command %q", args[0])
 	}
@@ -42,6 +45,18 @@ func catalog() *binding.Catalog {
 	binding.RegisterOwnerAdapters(c)
 	return c
 }
+func contractInfo(args []string) error {
+	if len(args) != 0 {
+		return fmt.Errorf("contract-info takes no arguments")
+	}
+	return json.NewEncoder(os.Stdout).Encode(map[string]any{
+		"apiProfile":       "connectionagent.io/v1alpha1",
+		"processConfigKind": "FiveGCSimProcessConfig",
+		"contractVersion":  "v1",
+		"schemaLockDigest": config.SchemaLockDigest(schema.SchemaLock),
+	})
+}
+
 func parseConfigFlag(name string, args []string) (string, error) {
 	fs := flag.NewFlagSet(name, flag.ContinueOnError)
 	path := fs.String("config", "", "process config file")
