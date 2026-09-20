@@ -43,7 +43,7 @@ C1 Sandbox scheduler machine binding
 C3 Service Fabric endpoint registration/delivery — consumer mapping/fence/ACK replay fresh local PASS; owner full F0 rerun pending
 C4 FabricEvent / Network Observation / BoundaryFaultReceipt
 C5 executable intervention lease binding
-C7 Runtime concrete provider/read/ObservationSource binding
+C7 Runtime concrete provider/read/ObservationSource binding — adapter implemented/local PASS; live integration pending
 C8 typed evidence closure/materialization
 ```
 
@@ -754,7 +754,7 @@ live world/journal are in-memory in first slice
 C1 scheduler wire adapter       BLOCKED
 C3 consumer wire mapping        LOCAL PASS / owner fixture pinned / production adapter open
 C4 Network Observation          OWNER CONTRACT PRESENT / consumer integration open
-C7 Runtime concrete binding     PARTIAL / OPEN
+C7 Runtime concrete binding     ADAPTER_LOCAL_PASS / LIVE CROSS_REPO OPEN
 process implementation          IMPLEMENTED / PROCESS-LOCAL PASS / FULL-REPO REPLAY PENDING_ENVIRONMENT
 ```
 
@@ -1158,3 +1158,32 @@ S1 overall PARTIAL / NOT VERIFIED
 ```
 
 Confirmed removal blocker: `ca-benchmark-engine` still directly imports `ca-sandbox/simulator`; formal/integration flows consume legacy UnknownDisposition/FaultReceipt/GroundTruthSnapshot, and a remote test still imports legacy `ca-sandbox/mcp`. Therefore S7 must not delete the migrated Sandbox path before those consumers switch or retire.
+
+
+## 30. C7 Runtime ca-5gc-sim adapter status
+
+Date: 2026-09-20  
+Runtime adapter head under local Gate: `9636822d7a5b27d792bfc8a4b702d235f6bde5a1`  
+Runtime evidence: `odango-chan/ca-runtime/artifacts/acceptance/20260920-fivegcsim-c7-adapter/`
+
+`ca-runtime/adapter/fivegcsim` 已实现 reference-simulation concrete consumer：
+
+```text
+READ_ONLY Capability -> C2 /v1/facts/read
+ObservationSource    -> C2 /v1/facts/read
+MUTATION Provider    -> C6 /v1/operations
+DispatchPreparer     -> /healthz + /v1/world fence verification
+```
+
+adapter focused local test/vet/race均 PASS。它保留 C2 SourceFact lineage，拒绝 evaluator-only SourceFact；C6 WAIT_EXPIRED 被映射为 ProviderKnowledge 的 DISPATCHED + UNKNOWN，adapter 不做 blind retry，Runtime仍拥有 Outcome/Reconcile。
+
+因此 C7 的剩余缺口不再是“没有 reference-simulation adapter”，而是：
+
+```text
+live ca-runtime <-> ca-5gc-sim process integration NOT_RUN
+S5-01..06 CROSS_REPO acceptance NOT_RUN
+C4 Network Observation composition仍需同一 Runtime run闭合
+C1/C3/C5 owner chain 尚未完全 READY，完整 reference Environment还不能真实 materialize
+```
+
+不得把 adapter-local PASS 提升成 S5 VERIFIED。
