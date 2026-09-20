@@ -94,7 +94,20 @@ func (u *Endpoint) respond(ctx context.Context, generation string, msg pfcp.Mess
 	if u.behavior.ResponseDelayToken == "" {
 		return u.fabric.Send(ctx, endpoint.MessageCandidate{SourceRef: u.endpointRef, DestinationRef: u.smfRef, Message: msg})
 	}
-	return u.scheduler.Schedule(scheduler.Work{WorldGeneration: generation, DelayToken: u.behavior.ResponseDelayToken, Run: func() {
+	workRef, causalRef := responseWorkIdentity(msg)
+	return u.scheduler.Schedule(scheduler.Work{WorkRef: workRef, CausalRef: causalRef, WorldGeneration: generation, DelayToken: u.behavior.ResponseDelayToken, Run: func() {
 		_ = u.fabric.Send(context.Background(), endpoint.MessageCandidate{SourceRef: u.endpointRef, DestinationRef: u.smfRef, Message: msg})
 	}})
+}
+
+
+func responseWorkIdentity(msg pfcp.Message) (string, string) {
+	switch m := msg.(type) {
+	case pfcp.SessionEstablishmentResponse:
+		return "pfcp-response:establishment:" + m.TransactionRef, m.TransactionRef
+	case pfcp.SessionDeletionResponse:
+		return "pfcp-response:deletion:" + m.TransactionRef, m.TransactionRef
+	default:
+		return "pfcp-response:unknown", ""
+	}
 }
