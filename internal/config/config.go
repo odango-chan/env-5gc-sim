@@ -46,13 +46,6 @@ type SchedulerAdapterSpec struct {
 	EnvironmentRef string `json:"environmentRef"`
 	ConsumerRef    string `json:"consumerRef"`
 }
-type SchedulerAdapterSpec struct {
-	Adapter        string `json:"adapter"`
-	BindingRef     string `json:"bindingRef"`
-	ConnectionRef  string `json:"connectionRef"`
-	EnvironmentRef string `json:"environmentRef"`
-	ConsumerRef    string `json:"consumerRef"`
-}
 type FabricAdapterSpec struct {
 	Adapter        string `json:"adapter"`
 	ConnectionRef  string `json:"connectionRef"`
