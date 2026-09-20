@@ -1,24 +1,2 @@
 {
-  "apiVersion": "connectionagent.io/v1alpha1",
-  "kind": "FiveGCSimOperationResult",
-  "contractVersion": "v1",
-  "spec": {
-    "backendOperationRef": "sim-op-clean-001",
-    "operationSemantic": "PFCP_RESOURCE_CLEANUP",
-    "subjectRef": {
-      "kind": "PFCP_RESOURCE",
-      "supi": "imsi-001010000000001",
-      "pduSessionId": 10,
-      "pfcpResourceRef": "pfcp-resource-001"
-    },
-    "worldRef": "world-demo-001",
-    "worldGeneration": "gen-001",
-    "startWorldRevision": "40",
-    "endWorldRevision": "41",
-    "resultCode": "COMPLETED",
-    "backendEffectDispatch": "DISPATCHED",
-    "protocolTransactionRefs": [
-      "pfcp-tx-delete-001"
-    ]
-  }
-}
+  "apiVersion":"connectionagent.io/v1alpha1","kind":"FiveGCSimOperationResult","contractVersion":"v1","spec":{"backendOperationRef":"sim-op-clean","operationSemantic":"PFCP_RESOURCE_CLEANUP","subjectRef":{"kind":"PFCP_RESOURCE","supi":"imsi-001010000000001","pduSessionId":10,"pfcpResourceRef":"pfcp-resource-demo-001"},"worldRef":"world-demo-001","worldGeneration":"gen-001","startWorldRevision":"40","endWorldRevision":"41","resultCode":"COMPLETED","backendEffectDispatch":"DISPATCHED","protocolTransactionRefs":["pfcp-tx-clean"]}}
