@@ -636,14 +636,7 @@ Process integration实现：
 C1SchedulerAdapter
 ```
 
-C1 machine contract未 READY前：
-
-```text
-consumer-side adapter seam may exist
-wire implementation remains BLOCKED
-```
-
-READY前至少验证：
+C1 owner machine contract 已由 `ca-sandbox` 发布，production consumer 已实现为真实 HTTP adapter。consumer 不复制 owner schema；运行时必须先完成以下验证：
 
 ```text
 configured schedulerBindingRef
@@ -1146,16 +1139,17 @@ TestProcess_GracefulDrainRejectsNewOperations
 
 ### S3
 
-现在可实现：
+当前已实现：
 
 ```text
-C3FabricAdapter shell
-endpoint callback translation seam
+C3 production HTTP adapter
+endpoint registration + callback translation
 binding readiness state
-generation/scheduler fence check
+Environment/generation/scheduler fence check
+same-attempt ACK replay
 ```
 
-真实 C3/C4 wire仍 BLOCKED。
+C4 Network Observation consumer/runtime integration仍 OPEN；C3 live cross-process evidence仍需 S3 真实 composition。
 
 ### S4
 
@@ -1168,7 +1162,7 @@ ready=false during reset
 old-generation fail-closed
 ```
 
-真实 C1/Sandbox composition仍 BLOCKED。
+真实 C1 production consumer 已接入；Sandbox owner + simulator + Service Fabric 的 live composition 仍需 S4/S3 acceptance evidence。
 
 ### S5
 
@@ -1322,14 +1316,14 @@ S2 owner-local executable design      READY
 process/binding human design          READY
 C2/C6/process HTTP machine contract   CANONICAL SCHEMA + OPENAPI PRESENT
 
-C1 scheduler machine binding          BLOCKED
-C3 endpoint registration/delivery     BLOCKED
-C4 Network Observation                BLOCKED
+C1 scheduler machine binding          OWNER CONTRACT PRESENT / PRODUCTION CONSUMER IMPLEMENTED / fresh full-repo rerun pending
+C3 endpoint registration/delivery     OWNER CONTRACT PRESENT / PRODUCTION CONSUMER IMPLEMENTED / fresh full-repo rerun pending
+C4 Network Observation                OWNER CONTRACT PRESENT / consumer integration OPEN
 C7 Runtime concrete binding           PARTIAL / OPEN
 
-process machine artifacts             PRESENT / IMPLEMENTATION OPEN
-process implementation                NOT STARTED
-cross-repo integration                NOT READY
+process machine artifacts             PRESENT
+process implementation                IMPLEMENTED LOCAL / fresh full-repo rerun pending
+cross-repo integration                NOT READY / live composition pending
 ```
 
 所以新人现在可以实现：
