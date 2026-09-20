@@ -34,6 +34,7 @@ Date: 2026-09-20
 24. [`migration/phase-acceptance.md`](migration/phase-acceptance.md) — S0～S7 唯一行为验收编号；
 25. [`migration/acceptance-evidence.md`](migration/acceptance-evidence.md) — PASS/FAIL/BLOCKED 证据落盘规范；
 26. [`migration/sandbox-simulator-extraction.md`](migration/sandbox-simulator-extraction.md) — legacy 抽取迁移；
+27. [`migration/legacy-characterization.md`](migration/legacy-characterization.md) — S1 legacy 行为分类、unknown/observation/reset 差异与 hidden-consumer removal gate；
 27. 根目录 [`AGENTS.md`](../AGENTS.md) — 修改规则。
 
 跨仓完整端到端 simulation 流程以 `odango-chan/connectionagent/docs/simulation-end-to-end.md` 为 authority。
@@ -107,6 +108,7 @@ docs/
 | 行为验收编号 | [`migration/phase-acceptance.md`](migration/phase-acceptance.md) | Accepted |
 | 验收证据规范 | [`migration/acceptance-evidence.md`](migration/acceptance-evidence.md) | Accepted |
 | Sandbox 抽取迁移 | [`migration/sandbox-simulator-extraction.md`](migration/sandbox-simulator-extraction.md) | Accepted migration baseline / not executed |
+| Legacy characterization | [`migration/legacy-characterization.md`](migration/legacy-characterization.md) | Accepted migration inventory / S1 partial |
 
 一个主题只维护一份正文。
 
