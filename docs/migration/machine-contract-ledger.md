@@ -67,7 +67,7 @@ C3FabricAdapter seam
 |---|---|---|---|---|
 |C1|ca-sandbox|Environment identity/generation、schedulerBindingRef、logical ordering/tie-break/reset fence|BLOCKED machine API / human semantics frozen|定义 `SchedulerPort` 消费 seam、local fake 仅做 component test；不得发布第二 scheduler schema|
 |C2|ca-5gc-sim|WorldHandle、FactRead、SourceFact、generation/revision/fact refs|CONTRACT_READY / IMPL_OPEN|直接实现 schema-driven producer、contract/component tests|
-|C3|ca-service-fabric|SimulatedProtocolEnvelope、endpoint registration/delivery|BLOCKED; Fabric machine contract NOT READY|定义内部 `FabricPort` seam；不得把内部 DTO 当跨仓 contract|
+|C3|ca-service-fabric|SimulatedProtocolEnvelope、endpoint registration/delivery/ACK|PARTIAL; owner profile hardened, owner Gate rerun required; consumer codec/tests present on main|继续 consumer fixture/mapping；fresh owner lock/gate + main tests PASS 后再升 CONTRACT_READY|
 |C4|ca-service-fabric|FabricEvent、delivery disposition、BoundaryFaultReceipt、Network Observation refs|BLOCKED; machine contract NOT READY|预留 owner refs/correlation consumer；不得自己生产 FabricEvent|
 |C5|ca-benchmark-engine + ca-service-fabric|InterventionInstance binding、executable one-shot boundary lease install/cancel/recovery|BLOCKED; machine contract OPEN|endpoint fixture 可做；protocol fault integration 不得伪造|
 |C6|ca-5gc-sim|OperationRequest/Result/Error、backend knowledge/dispatch semantics|CONTRACT_READY / IMPL_OPEN|直接实现 producer、contract/component tests|
@@ -170,9 +170,9 @@ delivery input/result
 
 ### 当前判断
 
-Service Fabric human semantics 已冻结，但 machine contract 标记 NOT READY。
+Service Fabric machine schema/profile 已发布到 owner main，ca-5gc-sim consumer codec/fixture tests 也已落到 main；但 PFCP profile hardening 后 owner schema.lock/F0 Gate 与 simulator process schema Gate 都需要 fresh rerun。
 
-因此 S3-02～08 BLOCKED。
+因此 C3 不再是“schema 缺失”型 blocker，但在 fresh owner/consumer Gate 通过前，S3-02～08 仍不得标 authoritative PASS。
 
 ### 本仓允许提前做
 
