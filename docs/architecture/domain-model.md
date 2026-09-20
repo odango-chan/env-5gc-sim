@@ -1,9 +1,9 @@
 # 5GC Reference Domain Model
 
-Status: Proposed  
-Version: v0.3  
-Date: 2026-09-18  
-Scope status: N4/PFCP first-slice subset frozen; broader 5GC expansion remains Proposed
+Status: Accepted  
+Version: v0.4  
+Date: 2026-09-20  
+Scope status: N4/PFCP first-slice baseline Accepted; broader 5GC expansion remains Proposed
 
 ## 1. 目的
 
@@ -20,7 +20,33 @@ Scope status: N4/PFCP first-slice subset frozen; broader 5GC expansion remains P
 
 的模拟世界模型。
 
-具体字段/schema 仍需后续 design 冻结；本文先冻结对象边界和状态建模原则。
+首个 N4/PFCP slice 的具体 C2/C6 字段与 wire shape 已由对应 design 和 canonical schema 冻结；本文负责冻结其对象边界、source-of-truth 分离和状态建模原则。broader registration/N11/N2/N3/QoS/connectivity 扩展仍需在进入对应 scope 时继续评审。
+
+## 1.1 Accepted scope
+
+本文件的 `Accepted` 不表示“完整 5GC 模型已经设计完毕”。当前 normative baseline 只覆盖首个 N4/PFCP vertical slice 需要的稳定语义：
+
+```text
+one world -> explicit generation/revision fence
+one mutable domain fact -> one authoritative source
+registered UE deterministic seed
+SMF session state != PFCP resource state != connectivity
+derived business view != second mutable truth
+KNOWN_ABSENT != KNOWN_NEGATIVE != UNAVAILABLE
+simulator deterministic domain truth != caller knowledge / Runtime Outcome
+```
+
+以下仍是后续 scope，不阻塞首片实现：
+
+```text
+dynamic registration procedure completeness
+full AMF security / mobility behavior
+full N11/N2/N3 protocol behavior
+broader QoS/connectivity semantics
+full real_nf/Open5GS parity qualification
+```
+
+进入这些 scope 时必须先更新对应 canonical design/schema；不得把本文的方向性描述直接当成未评审的新 wire contract。
 
 ## 2. 核心结论：不要用一个“全局业务状态”替代分布式 5GC context
 
