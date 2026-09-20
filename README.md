@@ -33,12 +33,12 @@ Network Observation via Fabric ADR    ACCEPTED
 One-process-one-world ADR              ACCEPTED
 HTTP/JSON owner API ADR                ACCEPTED
 Repository boundary design            ACCEPTED
-5GC domain/state model                PROPOSED / broader scope open
-Open5GS semantic alignment            PROPOSED / source-reviewed
+5GC domain/state model                ACCEPTED / first-slice baseline; broader scope open
+Open5GS semantic alignment            ACCEPTED / source-reviewed first-slice baseline
 C2 world / typed fact-read           ACCEPTED / canonical schema present / impl open
 C6 operation                         ACCEPTED / canonical schema present / impl open
 Simulated Network/Fabric design       ACCEPTED / semantic baseline
-Sandbox simulator migration design    PROPOSED
+Sandbox simulator migration design    ACCEPTED / not executed
 Implementation plan                   ACCEPTED / S0-S7
 S0 contract gate design               ACCEPTED / impl not started
 S2 owner-local core design            ACCEPTED / starts after S0 PASS
