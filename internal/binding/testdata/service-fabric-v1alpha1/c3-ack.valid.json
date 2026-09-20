@@ -1,0 +1,14 @@
+{
+  "apiVersion": "connectionagent.io/v1alpha1",
+  "kind": "SimulatedDeliveryAck",
+  "contractVersion": "service-fabric.v1alpha1",
+  "spec": {
+    "deliveryAttemptRef": "attempt-1",
+    "messageRef": "msg-1",
+    "endpointRef": "upf-sim",
+    "environmentRef": "env-1",
+    "environmentGeneration": "gen-1",
+    "ackStatus": "ACKNOWLEDGED",
+    "endpointReceiptRef": "upf-receipt-1"
+  }
+}
