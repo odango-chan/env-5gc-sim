@@ -1,8 +1,8 @@
 # ca-5gc-sim 文档规范与唯一正文
 
 Status: Accepted  
-Version: v1.2  
-Date: 2026-09-18
+Version: v1.3  
+Date: 2026-09-20
 
 ## 1. 目的
 
