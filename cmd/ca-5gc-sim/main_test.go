@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"encoding/json"
 	"os"
 	"path/filepath"
@@ -36,5 +37,26 @@ func TestCheckConfigDoesNotDependOnWorkingDirectory(t *testing.T) {
 	}
 	if err := checkConfig([]string{"--config", path}); err != nil {
 		t.Fatal(err)
+	}
+}
+
+
+func TestContractInfoMatchesEmbeddedSchemaLock(t *testing.T) {
+	old := os.Stdout
+	read, write, err := os.Pipe()
+	if err != nil { t.Fatal(err) }
+	os.Stdout = write
+	defer func(){ os.Stdout = old }()
+	if err := contractInfo(nil); err != nil { t.Fatal(err) }
+	_ = write.Close()
+	var buf bytes.Buffer
+	if _, err := buf.ReadFrom(read); err != nil { t.Fatal(err) }
+	var got map[string]any
+	if err := json.Unmarshal(buf.Bytes(), &got); err != nil { t.Fatal(err) }
+	if got["apiProfile"] != "connectionagent.io/v1alpha1" ||
+		got["processConfigKind"] != "FiveGCSimProcessConfig" ||
+		got["contractVersion"] != "v1" ||
+		got["schemaLockDigest"] != config.SchemaLockDigest(schema.SchemaLock) {
+		t.Fatalf("contract-info=%+v", got)
 	}
 }
