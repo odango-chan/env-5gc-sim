@@ -1,8 +1,10 @@
 # ca-sandbox 5GC Simulator 抽取迁移
 
-Status: Proposed  
-Version: v0.6  
-Date: 2026-09-18
+Status: Accepted  
+Version: v0.7  
+Date: 2026-09-20  
+Scope status: first-slice legacy-to-owner migration baseline Accepted; broader migration follows future scope  
+Execution status: NOT EXECUTED
 
 ## 1. 目的
 
