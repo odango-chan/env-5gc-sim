@@ -1,0 +1,7 @@
+{
+  "apiVersion":"connectionagent.io/v1alpha1","kind":"FiveGCSimOperationResult","contractVersion":"v1",
+  "spec":{"backendOperationRef":"sim-op-demo-001","operationSemantic":"PDU_SESSION_CREATE",
+  "subjectRef":{"kind":"PDU_SESSION","supi":"imsi-001010000000001","pduSessionId":10},
+  "worldRef":"world-demo-001","worldGeneration":"gen-001","startWorldRevision":"010","endWorldRevision":"12",
+  "resultCode":"WAIT_EXPIRED","backendEffectDispatch":"DISPATCHED","protocolTransactionRefs":["pfcp-tx-demo-001"]}
+}

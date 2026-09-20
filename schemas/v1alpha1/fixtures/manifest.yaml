@@ -1,0 +1,272 @@
+version: 1
+fixtures:
+  - id: c2-historical-unavailable.result
+    file: c2-historical-unavailable.result.json
+    schema: ../fivegc-sim-fact-read-result.schema.yaml
+    expect: VALID
+    cases: [S0-02]
+  - id: c2-pdu-absent.result
+    file: c2-pdu-absent.result.json
+    schema: ../fivegc-sim-fact-read-result.schema.yaml
+    expect: VALID
+    cases: [S0-02, S0-03]
+  - id: c2-pfcp-current.request
+    file: c2-pfcp-current.request.json
+    schema: ../fivegc-sim-fact-read-request.schema.yaml
+    expect: VALID
+    cases: [S0-02]
+  - id: c2-pfcp-one.result
+    file: c2-pfcp-one.result.json
+    schema: ../fivegc-sim-fact-read-result.schema.yaml
+    expect: VALID
+    cases: [S0-02, S0-03]
+  - id: c2-pfcp-two.result
+    file: c2-pfcp-two.result.json
+    schema: ../fivegc-sim-fact-read-result.schema.yaml
+    expect: VALID
+    cases: [S0-02, S0-03]
+  - id: c2-registration-evaluator.result
+    file: c2-registration-evaluator.result.json
+    schema: ../fivegc-sim-fact-read-result.schema.yaml
+    expect: VALID
+    cases: [S0-02, S0-03]
+  - id: c2-registration-found.result
+    file: c2-registration-found.result.json
+    schema: ../fivegc-sim-fact-read-result.schema.yaml
+    expect: VALID
+    cases: [S0-02, S0-03]
+  - id: c2-stale-generation.error
+    file: c2-stale-generation.error.json
+    schema: ../fivegc-sim-fact-read-error.schema.yaml
+    expect: VALID
+    cases: [S0-02]
+  - id: c6-cleanup-already-absent.result
+    file: c6-cleanup-already-absent.result.json
+    schema: ../fivegc-sim-operation-result.schema.yaml
+    expect: VALID
+    cases: [S0-02]
+  - id: c6-cleanup-existing.result
+    file: c6-cleanup-existing.result.json
+    schema: ../fivegc-sim-operation-result.schema.yaml
+    expect: VALID
+    cases: [S0-02, S0-04]
+  - id: c6-create-completed.result
+    file: c6-create-completed.result.json
+    schema: ../fivegc-sim-operation-result.schema.yaml
+    expect: VALID
+    cases: [S0-02, S0-04]
+  - id: c6-create.request
+    file: c6-create.request.json
+    schema: ../fivegc-sim-operation-request.schema.yaml
+    expect: VALID
+    cases: [S0-02]
+  - id: c6-endpoint-rejected.result
+    file: c6-endpoint-rejected.result.json
+    schema: ../fivegc-sim-operation-result.schema.yaml
+    expect: VALID
+    cases: [S0-02, S0-04]
+  - id: c6-expected-revision-error
+    file: c6-expected-revision.error.json
+    schema: ../fivegc-sim-operation-error.schema.yaml
+    expect: VALID
+    cases: [S0-02]
+  - id: c6-invalid-prestate.result
+    file: c6-invalid-prestate.result.json
+    schema: ../fivegc-sim-operation-result.schema.yaml
+    expect: VALID
+    cases: [S0-02, S0-04]
+  - id: c6-response-loss.result
+    file: c6-response-loss.result.json
+    schema: ../fivegc-sim-operation-result.schema.yaml
+    expect: VALID
+    cases: [S0-02]
+  - id: c6-stale-generation.error
+    file: c6-stale-generation.error.json
+    schema: ../fivegc-sim-operation-error.schema.yaml
+    expect: VALID
+    cases: [S0-02]
+  - id: invalid-at-revision-without-revision.request
+    file: invalid/at-revision-without-revision.request.json
+    schema: ../fivegc-sim-fact-read-request.schema.yaml
+    expect: INVALID_SCHEMA
+    cases: [S0-02]
+  - id: invariant-c2-correlation-order.result
+    file: invalid/c2-correlation-order.result.json
+    schema: ../fivegc-sim-fact-read-result.schema.yaml
+    expect: INVALID_INVARIANT
+    cases: [S0-03]
+  - id: invariant-c2-content-digest-mismatch.result
+    file: invalid/c2-content-digest-mismatch.result.json
+    schema: ../fivegc-sim-fact-read-result.schema.yaml
+    expect: INVALID_INVARIANT
+    cases: [S0-03]
+  - id: invariant-c2-generation-mismatch.result
+    file: invalid/c2-generation-mismatch.result.json
+    schema: ../fivegc-sim-fact-read-result.schema.yaml
+    expect: INVALID_INVARIANT
+    cases: [S0-03]
+  - id: invariant-c2-pfcp-count-mismatch.result
+    file: invalid/c2-pfcp-count-mismatch.result.json
+    schema: ../fivegc-sim-fact-read-result.schema.yaml
+    expect: INVALID_INVARIANT
+    cases: [S0-03]
+  - id: invariant-c2-pfcp-duplicate.result
+    file: invalid/c2-pfcp-duplicate.result.json
+    schema: ../fivegc-sim-fact-read-result.schema.yaml
+    expect: INVALID_INVARIANT
+    cases: [S0-03]
+  - id: invariant-c2-pfcp-order.result
+    file: invalid/c2-pfcp-order.result.json
+    schema: ../fivegc-sim-fact-read-result.schema.yaml
+    expect: INVALID_INVARIANT
+    cases: [S0-03]
+  - id: invariant-c2-resolution-mismatch.result
+    file: invalid/c2-resolution-mismatch.result.json
+    schema: ../fivegc-sim-fact-read-result.schema.yaml
+    expect: INVALID_INVARIANT
+    cases: [S0-03]
+  - id: invariant-c2-revision-mismatch.result
+    file: invalid/c2-revision-mismatch.result.json
+    schema: ../fivegc-sim-fact-read-result.schema.yaml
+    expect: INVALID_INVARIANT
+    cases: [S0-03]
+  - id: invariant-c2-schema-digest-mismatch.result
+    file: invalid/c2-schema-digest-mismatch.result.json
+    schema: ../fivegc-sim-fact-read-result.schema.yaml
+    expect: INVALID_INVARIANT
+    cases: [S0-03]
+  - id: invariant-c2-subject-mismatch.result
+    file: invalid/c2-subject-mismatch.result.json
+    schema: ../fivegc-sim-fact-read-result.schema.yaml
+    expect: INVALID_INVARIANT
+    cases: [S0-03]
+  - id: invariant-c2-world-mismatch.result
+    file: invalid/c2-world-mismatch.result.json
+    schema: ../fivegc-sim-fact-read-result.schema.yaml
+    expect: INVALID_INVARIANT
+    cases: [S0-03]
+  - id: invariant-c6-already-absent-revision-change.result
+    file: invalid/c6-already-absent-revision-change.result.json
+    schema: ../fivegc-sim-operation-result.schema.yaml
+    expect: INVALID_INVARIANT
+    cases: [S0-04]
+  - id: invariant-c6-correlation-order.result
+    file: invalid/c6-correlation-order.result.json
+    schema: ../fivegc-sim-operation-result.schema.yaml
+    expect: INVALID_INVARIANT
+    cases: [S0-04]
+  - id: invariant-c6-revision-regression.result
+    file: invalid/c6-revision-regression.result.json
+    schema: ../fivegc-sim-operation-result.schema.yaml
+    expect: INVALID_INVARIANT
+    cases: [S0-04]
+  - id: invariant-c6-sourcefactrefs-order.result
+    file: invalid/c6-sourcefactrefs-order.result.json
+    schema: ../fivegc-sim-operation-result.schema.yaml
+    expect: INVALID_INVARIANT
+    cases: [S0-04]
+  - id: invalid-completed-notdispatched-invalid.result
+    file: invalid/completed-notdispatched-invalid.result.json
+    schema: ../fivegc-sim-operation-result.schema.yaml
+    expect: INVALID_SCHEMA
+    cases: [S0-02]
+  - id: invalid-current-with-revision.request
+    file: invalid/current-with-revision.request.json
+    schema: ../fivegc-sim-fact-read-request.schema.yaml
+    expect: INVALID_SCHEMA
+    cases: [S0-02]
+  - id: invalid-dispatched-without-transactions.result
+    file: invalid/dispatched-without-transactions.result.json
+    schema: ../fivegc-sim-operation-result.schema.yaml
+    expect: INVALID_SCHEMA
+    cases: [S0-02]
+  - id: invalid-duplicate-object-key
+    file: invalid/duplicate-object-key.request.json
+    schema: ../fivegc-sim-operation-request.schema.yaml
+    expect: INVALID_SCHEMA
+    cases: [S0-02]
+  - id: invalid-duplicate-unique-ref.result
+    file: invalid/duplicate-unique-ref.result.json
+    schema: ../fivegc-sim-operation-result.schema.yaml
+    expect: INVALID_SCHEMA
+    cases: [S0-02]
+  - id: invalid-found-without-sourcefact.result
+    file: invalid/found-without-sourcefact.result.json
+    schema: ../fivegc-sim-fact-read-result.schema.yaml
+    expect: INVALID_SCHEMA
+    cases: [S0-02]
+  - id: invalid-invalid-prestate-dispatched.result
+    file: invalid/invalid-prestate-dispatched.result.json
+    schema: ../fivegc-sim-operation-result.schema.yaml
+    expect: INVALID_SCHEMA
+    cases: [S0-02]
+  - id: invalid-invalid-snssai-sd.request
+    file: invalid/invalid-snssai-sd.request.json
+    schema: ../fivegc-sim-operation-request.schema.yaml
+    expect: INVALID_SCHEMA
+    cases: [S0-02]
+  - id: invalid-malformed-subject.request
+    file: invalid/malformed-subject.request.json
+    schema: ../fivegc-sim-operation-request.schema.yaml
+    expect: INVALID_SCHEMA
+    cases: [S0-02]
+  - id: invalid-missing-required.request
+    file: invalid/missing-required.request.json
+    schema: ../fivegc-sim-operation-request.schema.yaml
+    expect: INVALID_SCHEMA
+    cases: [S0-02]
+  - id: invalid-not-dispatched-with-transactions.result
+    file: invalid/not-dispatched-with-transactions.result.json
+    schema: ../fivegc-sim-operation-result.schema.yaml
+    expect: INVALID_SCHEMA
+    cases: [S0-02]
+  - id: invalid-rejected-not-dispatched.result
+    file: invalid/rejected-not-dispatched.result.json
+    schema: ../fivegc-sim-operation-result.schema.yaml
+    expect: INVALID_SCHEMA
+    cases: [S0-02]
+  - id: invalid-unavailable-with-sourcefact.result
+    file: invalid/unavailable-with-sourcefact.result.json
+    schema: ../fivegc-sim-fact-read-result.schema.yaml
+    expect: INVALID_SCHEMA
+    cases: [S0-02]
+  - id: invalid-unknown-api-version.request
+    file: invalid/unknown-api-version.request.json
+    schema: ../fivegc-sim-operation-request.schema.yaml
+    expect: INVALID_SCHEMA
+    cases: [S0-02]
+  - id: invalid-unknown-contract-version.request
+    file: invalid/unknown-contract-version.request.json
+    schema: ../fivegc-sim-operation-request.schema.yaml
+    expect: INVALID_SCHEMA
+    cases: [S0-02]
+  - id: invalid-unknown-extra-field.request
+    file: invalid/unknown-extra-field.request.json
+    schema: ../fivegc-sim-operation-request.schema.yaml
+    expect: INVALID_SCHEMA
+    cases: [S0-02]
+  - id: invalid-unknown-kind.request
+    file: invalid/unknown-kind.request.json
+    schema: ../fivegc-sim-operation-request.schema.yaml
+    expect: INVALID_SCHEMA
+    cases: [S0-02]
+  - id: invalid-unknown-operation-semantic.request
+    file: invalid/unknown-operation-semantic.request.json
+    schema: ../fivegc-sim-operation-request.schema.yaml
+    expect: INVALID_SCHEMA
+    cases: [S0-02]
+  - id: invalid-unknown-resolution.result
+    file: invalid/unknown-resolution.result.json
+    schema: ../fivegc-sim-fact-read-result.schema.yaml
+    expect: INVALID_SCHEMA
+    cases: [S0-02]
+  - id: invalid-unknown-result-code.result
+    file: invalid/unknown-result-code.result.json
+    schema: ../fivegc-sim-operation-result.schema.yaml
+    expect: INVALID_SCHEMA
+    cases: [S0-02]
+  - id: invalid-world-revision-leading-zero.result
+    file: invalid/world-revision-leading-zero.result.json
+    schema: ../fivegc-sim-operation-result.schema.yaml
+    expect: INVALID_SCHEMA
+    cases: [S0-02]

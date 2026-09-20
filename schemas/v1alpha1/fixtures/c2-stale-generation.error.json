@@ -1,12 +1,2 @@
 {
-  "apiVersion": "connectionagent.io/v1alpha1",
-  "kind": "FiveGCSimFactReadAcceptanceError",
-  "contractVersion": "v1",
-  "spec": {
-    "code": "WORLD_GENERATION_MISMATCH",
-    "worldRef": "world-demo-001",
-    "worldGeneration": "gen-old",
-    "factSemantic": "PDU_SESSION",
-    "summary": "The request targets a stale world generation."
-  }
-}
+  "apiVersion":"connectionagent.io/v1alpha1","kind":"FiveGCSimFactReadAcceptanceError","contractVersion":"v1","spec":{"code":"WORLD_GENERATION_MISMATCH","worldRef":"world-demo-001","worldGeneration":"gen-old","factSemantic":"PDU_SESSION","summary":"The request targets a stale world generation."}}

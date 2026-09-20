@@ -1,0 +1,7 @@
+{
+  "apiVersion":"connectionagent.io/v1alpha1","kind":"OtherOperation","contractVersion":"v1",
+  "spec":{"worldRef":"world-demo-001","worldGeneration":"gen-001","operationSemantic":"PDU_SESSION_CREATE",
+  "subjectRef":{"kind":"PDU_SESSION","supi":"imsi-001010000000001","pduSessionId":10},
+  "params":{"dnn":"internet","sNssai":{"sst":1,"sd":"000001"}},
+  "responseWaitBudget":{"schedulerBindingRef":"sched-demo-001","logicalDuration":"5s"}}
+}
