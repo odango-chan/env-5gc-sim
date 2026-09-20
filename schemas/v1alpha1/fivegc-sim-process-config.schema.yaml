@@ -39,11 +39,13 @@ properties:
           scheduler:
             type: object
             additionalProperties: false
-            required: [adapter, bindingRef, connectionRef]
+            required: [adapter, bindingRef, connectionRef, environmentRef, consumerRef]
             properties:
               adapter: {type: string, minLength: 1}
               bindingRef: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/opaqueRef'}
               connectionRef: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/opaqueRef'}
+              environmentRef: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/opaqueRef'}
+              consumerRef: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/opaqueRef'}
           fabric:
             type: object
             additionalProperties: false
