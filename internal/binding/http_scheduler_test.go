@@ -323,3 +323,28 @@ func TestHTTPSchedulerRejectsWorkRefMaterialDrift(t *testing.T){
 	work.DelayToken="10ms"
 	if err:=s.Schedule(work);!errors.Is(err,ErrC1TicketConflict){t.Fatalf("err=%v",err)}
 }
+
+
+func waitForC1State(t *testing.T, want bool, f func() bool) {
+	t.Helper()
+	deadline:=time.Now().Add(2*time.Second)
+	for time.Now().Before(deadline) {
+		if f()==want { return }
+		time.Sleep(10*time.Millisecond)
+	}
+	t.Fatalf("readiness did not become %v",want)
+}
+
+func TestHTTPSchedulerWatchDropsAndRecoversReadinessOnOwnerBindingDrift(t *testing.T){
+	owner,server:=newFakeC1Owner(t);defer server.Close()
+	s:=bindHTTPScheduler(t,server)
+	if !s.Ready(){t.Fatal("bound scheduler not ready")}
+	owner.mu.Lock()
+	owner.binding.EnvironmentGeneration="gen-2"
+	owner.mu.Unlock()
+	waitForC1State(t,false,s.Ready)
+	owner.mu.Lock()
+	owner.binding.EnvironmentGeneration="gen-1"
+	owner.mu.Unlock()
+	waitForC1State(t,true,s.Ready)
+}
