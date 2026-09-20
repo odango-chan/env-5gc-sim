@@ -75,7 +75,7 @@ func (f *readyFabric) Send(ctx context.Context, c endpoint.MessageCandidate) err
 	return h.Handle(ctx, c.Message)
 }
 func cfg() config.Config {
-	return config.Config{APIVersion: contract.APIVersion, Kind: "FiveGCSimProcessConfig", ContractVersion: contract.ContractVersion, Spec: config.Spec{Process: config.ProcessSpec{Listen: "127.0.0.1:0"}, World: config.WorldSpec{WorldRef: "w", WorldGeneration: "g1", SchedulerBindingRef: "sched1", SeedProfile: "first-slice-registered-ue-v1", SeedParameters: map[string]any{"supi": "imsi-001"}}, Bindings: config.BindingsSpec{Scheduler: config.AdapterSpec{Adapter: "test", BindingRef: "sched1", ConnectionRef: "c1"}, Fabric: config.AdapterSpec{Adapter: "test", ConnectionRef: "c3"}}, Contracts: config.ContractsSpec{APIProfile: contract.APIVersion, SchemaLockDigest: "sha256:0000000000000000000000000000000000000000000000000000000000000000"}}}
+	return config.Config{APIVersion: contract.APIVersion, Kind: "FiveGCSimProcessConfig", ContractVersion: contract.ContractVersion, Spec: config.Spec{Process: config.ProcessSpec{Listen: "127.0.0.1:0"}, World: config.WorldSpec{WorldRef: "w", WorldGeneration: "g1", SchedulerBindingRef: "sched1", SeedProfile: "first-slice-registered-ue-v1", SeedParameters: map[string]any{"supi": "imsi-001"}}, Bindings: config.BindingsSpec{Scheduler: config.AdapterSpec{Adapter: "test", BindingRef: "sched1", ConnectionRef: "c1"}, Fabric: config.FabricAdapterSpec{Adapter: "test", ConnectionRef: "c3", EnvironmentRef: "env-1"}}, Contracts: config.ContractsSpec{APIProfile: contract.APIVersion, SchemaLockDigest: "sha256:0000000000000000000000000000000000000000000000000000000000000000"}}}
 }
 func newReady(t *testing.T) *App {
 	t.Helper()
