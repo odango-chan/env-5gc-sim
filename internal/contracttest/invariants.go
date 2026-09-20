@@ -104,6 +104,12 @@ func ValidateC2(value any, lock LockLookup) error {
 			prev = ref
 		}
 	}
+	if err := validateExplicitRefs(spec["correlationRefs"]); err != nil {
+		return fmt.Errorf("result correlationRefs: %w", err)
+	}
+	if err := validateExplicitRefs(sfspec["correlationRefs"]); err != nil {
+		return fmt.Errorf("sourceFact correlationRefs: %w", err)
+	}
 	if lock != nil {
 		schemaRef, _ := sfspec["schemaRef"].(string)
 		digest, ok := lock.DigestForPath(schemaRef)
@@ -173,6 +179,9 @@ func ValidateC6(value any) error {
 			}
 		}
 	}
+	if err := validateExplicitRefs(spec["callerCorrelationRefs"]); err != nil {
+		return fmt.Errorf("callerCorrelationRefs: %w", err)
+	}
 	if refs, ok := spec["sourceFactRefs"].([]any); ok {
 		stringsOnly := make([]string, len(refs))
 		seen := map[string]struct{}{}
@@ -189,6 +198,19 @@ func ValidateC6(value any) error {
 		}
 		if !sort.StringsAreSorted(stringsOnly) {
 			return fmt.Errorf("sourceFactRefs are not canonical ordered")
+		}
+	}
+	if refs, ok := spec["protocolTransactionRefs"].([]any); ok {
+		seen := map[string]struct{}{}
+		for _, raw := range refs {
+			s, ok := raw.(string)
+			if !ok {
+				return fmt.Errorf("protocolTransactionRefs must contain strings")
+			}
+			if _, exists := seen[s]; exists {
+				return fmt.Errorf("duplicate protocolTransactionRef")
+			}
+			seen[s] = struct{}{}
 		}
 	}
 	return nil
@@ -236,4 +258,32 @@ func decimalRevision(v any) (*big.Int, error) {
 		return nil, fmt.Errorf("invalid unsigned decimal %q", s)
 	}
 	return z, nil
+}
+
+func validateExplicitRefs(raw any) error {
+	if raw == nil {
+		return nil
+	}
+	refs, ok := raw.([]any)
+	if !ok {
+		return fmt.Errorf("explicit refs must be an array")
+	}
+	previous := ""
+	seen := map[string]struct{}{}
+	for _, item := range refs {
+		m, ok := item.(map[string]any)
+		if !ok {
+			return fmt.Errorf("explicit ref must be an object")
+		}
+		key := fmt.Sprint(m["authority"]) + "\x00" + fmt.Sprint(m["type"]) + "\x00" + fmt.Sprint(m["ref"])
+		if _, exists := seen[key]; exists {
+			return fmt.Errorf("duplicate explicit ref")
+		}
+		seen[key] = struct{}{}
+		if previous != "" && key < previous {
+			return fmt.Errorf("explicit refs are not canonically ordered")
+		}
+		previous = key
+	}
+	return nil
 }
