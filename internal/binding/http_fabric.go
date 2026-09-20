@@ -87,6 +87,17 @@ type registrationSpec struct {
 	EnvironmentGeneration string `json:"environmentGeneration"`
 	SchedulerBindingRef   string `json:"schedulerBindingRef"`
 	EndpointRef           string `json:"endpointRef"`
+	Capabilities []struct {
+		Interface     string `json:"interface"`
+		Protocol      string `json:"protocol"`
+		ProfileRef    string `json:"profileRef"`
+		ProfileDigest string `json:"profileDigest"`
+	} `json:"capabilities"`
+	DeliveryCallback struct {
+		Transport string `json:"transport"`
+		Endpoint  string `json:"endpoint"`
+	} `json:"deliveryCallback"`
+	DeliveryReplayPolicy string `json:"deliveryReplayPolicy"`
 	Status                string `json:"status"`
 }
 
