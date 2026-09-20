@@ -1,23 +1,2 @@
 {
-  "apiVersion": "connectionagent.io/v1alpha1",
-  "kind": "FiveGCSimOperationResult",
-  "contractVersion": "v1",
-  "spec": {
-    "backendOperationRef": "sim-op-demo-002",
-    "operationSemantic": "PFCP_RESOURCE_CLEANUP",
-    "subjectRef": {
-      "kind": "PFCP_RESOURCE",
-      "supi": "imsi-001010000000001",
-      "pduSessionId": 10,
-      "pfcpResourceRef": "pfcp-resource-demo-001"
-    },
-    "worldRef": "world-demo-001",
-    "worldGeneration": "gen-001",
-    "startWorldRevision": "14",
-    "endWorldRevision": "14",
-    "resultCode": "COMPLETED",
-    "backendEffectDispatch": "NOT_DISPATCHED",
-    "reasonCode": "ALREADY_ABSENT",
-    "summary": "The exact PFCP resource is already absent."
-  }
-}
+  "apiVersion":"connectionagent.io/v1alpha1","kind":"FiveGCSimOperationResult","contractVersion":"v1","spec":{"backendOperationRef":"sim-op-demo-002","operationSemantic":"PFCP_RESOURCE_CLEANUP","subjectRef":{"kind":"PFCP_RESOURCE","supi":"imsi-001010000000001","pduSessionId":10,"pfcpResourceRef":"pfcp-resource-demo-001"},"worldRef":"world-demo-001","worldGeneration":"gen-001","startWorldRevision":"14","endWorldRevision":"14","resultCode":"COMPLETED","backendEffectDispatch":"NOT_DISPATCHED","reasonCode":"ALREADY_ABSENT","summary":"The exact PFCP resource is already absent."}}
