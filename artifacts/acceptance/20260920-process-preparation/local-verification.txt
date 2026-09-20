@@ -1,0 +1,45 @@
+Local verification record
+Date: 2026-09-20
+Branch head verified: d3087803d827029c15c5e762ed3e9bf0c0cdd49f
+Base main: 107633873bf1cffcbb65dbb395642d63372d0a3c
+Verification mode: local process mirror with interface-compatible S2 dependency stubs
+
+Process-focused commands:
+go test ./cmd/ca-5gc-sim ./internal/config ./internal/app ./internal/httpapi -v   PASS
+go test ./...                                                                      PASS in local process mirror
+go vet ./...                                                                       PASS in local process mirror
+go test -race ./internal/...                                                       PASS in local process mirror
+production fallback scan                                                           PASS (no matches)
+
+Focused test coverage:
+TestCheckConfigDoesNotDependOnWorkingDirectory                    PASS
+TestProcessConfigStrictAndCurrentLock                             PASS
+TestProcessConfigRejectsUnknownField                              PASS
+TestProcessConfigRejectsAdapterAndLockDrift                       PASS
+TestProcessReadinessRequiresBothBindings                          PASS
+TestProcessOneWorldIdentityAndReadyHealth                         PASS
+TestProcessResetChangesGenerationAndRevisionFence                 PASS
+TestProcessResetBusyFailsBeforeMutation                           PASS
+TestProcessDrainRemovesReadiness                                  PASS
+TestHTTPHealthUses503UntilReady                                   PASS
+TestHTTPIdentityWorldAndFactRead                                  PASS
+TestHTTPOperationBlockedWhenNotReady                              PASS
+TestHTTPStrictDecodeRejectsUnknownField                           PASS
+TestHTTPOperationContextDetachedFromClientCancellation            PASS
+
+Log digests:
+process-focused.txt sha256:c23e32ae069d92bd5edc289f7264c48b4a3a7663ae541e804e26b8183655360d
+go-test.txt         sha256:8b7921f1c37285746bcda82e2e751424df95b53279c9abf1c580e6e9611c4718
+go-vet.txt          sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+go-race.txt         sha256:3c49de70252c6fd9f34f92507d1aff587d96230ca1324c08b6e5579965b59337
+architecture scan   sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+
+Remote/local identity:
+11/11 process implementation/test files match local git blob SHA exactly.
+
+Important limitation:
+The container has no GitHub network/DNS access and cannot clone the private repository.
+Therefore the commands above were executed against the locally reconstructed process workspace,
+not a byte-identical checkout of every unchanged S0/S2 file. Existing S0/S2 code was not modified.
+This record does NOT claim a new full-repository byte-identical replay.
+No GitHub Actions or remote CI result was used.

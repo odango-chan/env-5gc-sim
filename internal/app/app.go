@@ -1,0 +1,229 @@
+package app
+
+import (
+	"context"
+	"crypto/rand"
+	"encoding/hex"
+	"fmt"
+	"os"
+	"strconv"
+	"sync"
+	"sync/atomic"
+	"time"
+
+	"github.com/odango-chan/ca-5gc-sim/internal/binding"
+	"github.com/odango-chan/ca-5gc-sim/internal/config"
+	"github.com/odango-chan/ca-5gc-sim/internal/contract"
+	"github.com/odango-chan/ca-5gc-sim/internal/endpoint"
+	"github.com/odango-chan/ca-5gc-sim/internal/fact"
+	"github.com/odango-chan/ca-5gc-sim/internal/fixture"
+	"github.com/odango-chan/ca-5gc-sim/internal/operation"
+	"github.com/odango-chan/ca-5gc-sim/internal/smf"
+	"github.com/odango-chan/ca-5gc-sim/internal/upf"
+	"github.com/odango-chan/ca-5gc-sim/internal/world"
+)
+
+type Phase string
+
+const (
+	PhaseBooting  Phase = "BOOTING"
+	PhaseBinding  Phase = "BINDING"
+	PhaseReady    Phase = "READY"
+	PhaseDraining Phase = "DRAINING"
+	PhaseStopped  Phase = "STOPPED"
+	PhaseFailed   Phase = "FAILED"
+)
+
+type RefFactory struct{ n atomic.Uint64 }
+
+func (r *RefFactory) Next(kind string) string { return fmt.Sprintf("%s-%06d", kind, r.n.Add(1)) }
+
+type App struct {
+	mu                 sync.RWMutex
+	cfg                config.Config
+	configDigest       string
+	processInstanceRef string
+	startedAt          time.Time
+	phase              Phase
+	reason             string
+	store              *world.Store
+	facts              *fact.Reader
+	ops                *operation.Service
+	registry           *endpoint.Registry
+	scheduler          binding.Scheduler
+	fabric             binding.Fabric
+	refs               *RefFactory
+	active             atomic.Int64
+	contracts          []contract.SupportedContract
+}
+
+func New(cfg config.Config, configDigest string, sched binding.Scheduler, fabric binding.Fabric, digests fact.SchemaDigestSource) (*App, error) {
+	seed, err := seedFrom(cfg.Spec.World.SeedProfile, cfg.Spec.World.SeedParameters)
+	if err != nil {
+		return nil, err
+	}
+	st, err := fixture.Build(seed)
+	if err != nil {
+		return nil, err
+	}
+	store, err := world.NewStore(world.Handle{WorldRef: cfg.Spec.World.WorldRef, WorldGeneration: cfg.Spec.World.WorldGeneration, SchedulerBindingRef: cfg.Spec.World.SchedulerBindingRef}, st)
+	if err != nil {
+		return nil, err
+	}
+	registry := endpoint.NewRegistry()
+	refs := &RefFactory{}
+	journal := operation.NewJournal()
+	controller := smf.NewController(store, fabric, journal, "smf", "upf")
+	upfEndpoint := upf.NewEndpoint(store, fabric, sched, upf.Behavior{}, "upf", "smf")
+	if err := registry.Register("smf", controller); err != nil {
+		return nil, err
+	}
+	if err := registry.Register("upf", upfEndpoint); err != nil {
+		return nil, err
+	}
+	ops := operation.NewService(store, sched, controller, refs, journal)
+	a := &App{cfg: cfg, configDigest: configDigest, processInstanceRef: newProcessRef(), startedAt: time.Now().UTC(), phase: PhaseBooting, store: store, facts: fact.NewReader(store, digests), ops: ops, registry: registry, scheduler: sched, fabric: fabric, refs: refs}
+	a.contracts = advertisedContracts(digests)
+	return a, nil
+}
+func seedFrom(profile string, p map[string]any) (fixture.SeedSpec, error) {
+	if profile != "first-slice-registered-ue-v1" {
+		return fixture.SeedSpec{}, fmt.Errorf("unsupported seed profile")
+	}
+	supi, _ := p["supi"].(string)
+	if supi == "" {
+		return fixture.SeedSpec{}, fmt.Errorf("seed supi required")
+	}
+	return fixture.DefaultFirstSlice(supi), nil
+}
+func newProcessRef() string {
+	var b [12]byte
+	if _, err := rand.Read(b[:]); err != nil {
+		panic(err)
+	}
+	return "process-" + hex.EncodeToString(b[:])
+}
+func advertisedContracts(d fact.SchemaDigestSource) []contract.SupportedContract {
+	specs := []struct{ k, s string }{{"FiveGCSimWorld", "fivegc-sim-world.schema.yaml"}, {"FiveGCSimFactReadRequest", "fivegc-sim-fact-read-request.schema.yaml"}, {"FiveGCSimFactReadResult", "fivegc-sim-fact-read-result.schema.yaml"}, {"FiveGCSimOperationRequest", "fivegc-sim-operation-request.schema.yaml"}, {"FiveGCSimOperationResult", "fivegc-sim-operation-result.schema.yaml"}}
+	out := make([]contract.SupportedContract, 0, len(specs))
+	for _, x := range specs {
+		dg, _ := d.DigestForPath(x.s)
+		out = append(out, contract.SupportedContract{Kind: x.k, APIVersion: contract.APIVersion, ContractVersion: contract.ContractVersion, SchemaRef: x.s, SchemaDigest: dg})
+	}
+	return out
+}
+
+func (a *App) Establish(ctx context.Context) error {
+	a.setPhase(PhaseBinding, "")
+	h := a.store.Handle()
+	bc := binding.BindingContext(h, a.cfg.Spec.Bindings.Scheduler.ConnectionRef)
+	if err := a.scheduler.Bind(ctx, bc); err != nil {
+		a.setPhase(PhaseBinding, "BINDING_UNAVAILABLE")
+		return err
+	}
+	fc := binding.BindingContext(h, a.cfg.Spec.Bindings.Fabric.ConnectionRef)
+	if err := a.fabric.Bind(ctx, fc, a.registry); err != nil {
+		_ = a.scheduler.Unbind(ctx)
+		a.setPhase(PhaseBinding, "BINDING_UNAVAILABLE")
+		return err
+	}
+	a.setPhase(PhaseReady, "")
+	return nil
+}
+func (a *App) setPhase(p Phase, reason string) {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	a.phase = p
+	a.reason = reason
+}
+func (a *App) Phase() (Phase, string) { a.mu.RLock(); defer a.mu.RUnlock(); return a.phase, a.reason }
+func (a *App) Ready() bool            { p, _ := a.Phase(); return p == PhaseReady }
+func (a *App) Store() *world.Store    { return a.store }
+func (a *App) World() contract.World {
+	h := a.store.Handle()
+	return contract.World{APIVersion: contract.APIVersion, Kind: "FiveGCSimWorld", ContractVersion: contract.ContractVersion, Spec: contract.WorldSpec{SourceAuthority: "ca-5gc-sim", WorldRef: h.WorldRef, WorldGeneration: h.WorldGeneration, WorldRevision: strconv.FormatUint(h.WorldRevision, 10), SchedulerBindingRef: h.SchedulerBindingRef}}
+}
+func (a *App) Identity() contract.ProcessIdentity {
+	h := a.store.Handle()
+	return contract.ProcessIdentity{APIVersion: contract.APIVersion, Kind: "FiveGCSimProcessIdentity", ContractVersion: contract.ContractVersion, Spec: contract.ProcessIdentitySpec{Service: "ca-5gc-sim", ProcessInstanceRef: a.processInstanceRef, PID: os.Getpid(), ProcessStartedAt: a.startedAt.Format(time.RFC3339Nano), ConfigDigest: a.configDigest, WorldRef: h.WorldRef, WorldGeneration: h.WorldGeneration, SupportedContracts: append([]contract.SupportedContract(nil), a.contracts...)}}
+}
+func (a *App) Health() contract.ProcessHealth {
+	h := a.store.Handle()
+	p, reason := a.Phase()
+	status := "BLOCKED"
+	if p == PhaseReady {
+		status = "READY"
+	}
+	return contract.ProcessHealth{APIVersion: contract.APIVersion, Kind: "FiveGCSimProcessHealth", ContractVersion: contract.ContractVersion, Spec: contract.ProcessHealthSpec{Service: "ca-5gc-sim", ProcessInstanceRef: a.processInstanceRef, Phase: string(p), Ready: p == PhaseReady, ReasonCode: reason, ConfigDigest: a.configDigest, WorldRef: h.WorldRef, WorldGeneration: h.WorldGeneration, Bindings: map[string]contract.BindingStatus{"scheduler": {Status: status, ReasonCode: reason, BindingRef: h.SchedulerBindingRef}, "fabric": {Status: status, ReasonCode: reason}}}}
+}
+func (a *App) ProcessError(code, summary string) contract.ProcessError {
+	h := a.store.Handle()
+	p, _ := a.Phase()
+	return contract.ProcessError{APIVersion: contract.APIVersion, Kind: "FiveGCSimProcessError", ContractVersion: contract.ContractVersion, Spec: contract.ProcessErrorSpec{Code: code, Summary: summary, ProcessInstanceRef: a.processInstanceRef, WorldRef: h.WorldRef, WorldGeneration: h.WorldGeneration, Phase: string(p)}}
+}
+func (a *App) Read(ctx context.Context, req contract.FactReadRequest) (contract.FactReadResult, *contract.FactReadAcceptanceError) {
+	return a.facts.Read(ctx, fact.AccessContext{AccessClass: fact.Ordinary}, req)
+}
+func (a *App) Execute(ctx context.Context, req contract.OperationRequest) (contract.OperationResult, *contract.OperationAcceptanceError, *contract.ProcessError) {
+	if !a.Ready() {
+		e := a.ProcessError("SERVICE_NOT_READY", "required owner bindings are not ready")
+		return contract.OperationResult{}, nil, &e
+	}
+	a.active.Add(1)
+	defer a.active.Add(-1)
+	r, ae := a.ops.Execute(ctx, req)
+	return r, ae, nil
+}
+func (a *App) Reset(ctx context.Context, req contract.WorldResetRequest) (contract.WorldResetResult, *contract.ProcessError) {
+	if a.active.Load() != 0 {
+		e := a.ProcessError("RESET_BUSY", "accepted operation is active")
+		return contract.WorldResetResult{}, &e
+	}
+	h := a.store.Handle()
+	if req.Spec.ExpectedWorldRef != h.WorldRef {
+		e := a.ProcessError("WORLD_REF_MISMATCH", "worldRef mismatch")
+		return contract.WorldResetResult{}, &e
+	}
+	if req.Spec.ExpectedWorldGeneration != h.WorldGeneration {
+		e := a.ProcessError("WORLD_GENERATION_MISMATCH", "world generation mismatch")
+		return contract.WorldResetResult{}, &e
+	}
+	seed, err := seedFrom(req.Spec.SeedProfile, req.Spec.SeedParameters)
+	if err != nil {
+		e := a.ProcessError("CONFIGURATION_INVALID", err.Error())
+		return contract.WorldResetResult{}, &e
+	}
+	st, err := fixture.Build(seed)
+	if err != nil {
+		e := a.ProcessError("CONFIGURATION_INVALID", err.Error())
+		return contract.WorldResetResult{}, &e
+	}
+	a.setPhase(PhaseBinding, "")
+	_ = a.fabric.Unbind(ctx)
+	_ = a.scheduler.Unbind(ctx)
+	if _, err := a.store.Reset(ctx, world.Fence{WorldRef: h.WorldRef, WorldGeneration: h.WorldGeneration}, req.Spec.NewWorldGeneration, req.Spec.NewSchedulerBindingRef, st); err != nil {
+		a.setPhase(PhaseFailed, "INTERNAL_ERROR")
+		e := a.ProcessError("INTERNAL_ERROR", err.Error())
+		return contract.WorldResetResult{}, &e
+	}
+	newHandle := a.store.Handle()
+	if err := a.scheduler.Bind(ctx, binding.BindingContext(newHandle, a.cfg.Spec.Bindings.Scheduler.ConnectionRef)); err != nil {
+		a.setPhase(PhaseBinding, "BINDING_UNAVAILABLE")
+		e := a.ProcessError("BINDING_UNAVAILABLE", err.Error())
+		return contract.WorldResetResult{}, &e
+	}
+	if err := a.fabric.Bind(ctx, binding.BindingContext(newHandle, a.cfg.Spec.Bindings.Fabric.ConnectionRef), a.registry); err != nil {
+		_ = a.scheduler.Unbind(ctx)
+		a.setPhase(PhaseBinding, "BINDING_UNAVAILABLE")
+		e := a.ProcessError("BINDING_UNAVAILABLE", err.Error())
+		return contract.WorldResetResult{}, &e
+	}
+	a.setPhase(PhaseReady, "")
+	return contract.WorldResetResult{APIVersion: contract.APIVersion, Kind: "FiveGCSimWorldResetResult", ContractVersion: contract.ContractVersion, Spec: contract.WorldResetResultSpec{PreviousWorldGeneration: h.WorldGeneration, World: a.World(), Health: a.Health()}}, nil
+}
+func (a *App) Drain(ctx context.Context) {
+	a.setPhase(PhaseDraining, "")
+	_ = a.fabric.Unbind(ctx)
+	_ = a.scheduler.Unbind(ctx)
+	a.setPhase(PhaseStopped, "")
+}

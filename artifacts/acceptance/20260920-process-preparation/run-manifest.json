@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "ca-5gc-sim.process-preparation-run/v1",
+  "runId": "20260920-process-preparation",
+  "baseCommit": "107633873bf1cffcbb65dbb395642d63372d0a3c",
+  "branchHead": "d3087803d827029c15c5e762ed3e9bf0c0cdd49f",
+  "result": "PROCESS_LOCAL_PASS",
+  "fullRepositoryReplay": "PENDING_ENVIRONMENT",
+  "implemented": [
+    "cmd/ca-5gc-sim serve/check-config",
+    "strict process config",
+    "embedded canonical schema.lock",
+    "one-process-one-world app composition",
+    "identity/health/world/C2/C6/reset HTTP surface",
+    "readiness/drain/reset state machine",
+    "scheduler/fabric owner adapter seams",
+    "client cancellation separation for mutation",
+    "no TestScheduler/ImmediateLocalFabric production fallback"
+  ],
+  "blockers": [
+    "Current execution container cannot clone GitHub repository because outbound GitHub DNS/network is unavailable; exact whole-repository local replay is therefore not recorded in this run."
+  ],
+  "notes": [
+    "11/11 changed process files were compared with GitHub blobs and matched exactly.",
+    "No GitHub Actions or remote CI acceptance evidence used."
+  ]
+}

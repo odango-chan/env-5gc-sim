@@ -30,10 +30,10 @@ S1-S7 Implementation Runbook            ACCEPTED / S2 EXECUTED / S1+S3-S7 OPEN
 Acceptance Matrix                       ACCEPTED / 62 CASES / 22 PASS / 40 NOT RUN
 Acceptance Evidence                     ACTIVE / S0+S2 LOCAL EVIDENCE RECORDED
 Machine Contract Ledger                 ACCEPTED / LIVE DEPENDENCY VIEW
-Implementation                          STARTED / S0+S2 COMPLETE / PROCESS PREPARATION NEXT
+Implementation                          STARTED / S0+S2 COMPLETE / PROCESS PREPARATION IMPLEMENTED
 ```
 
-首个 N4/PFCP vertical slice 已进入实装阶段。S0 Contract Gate 与 S2 Owner-local Core 均已本地验证通过；当前下一执行面是 Process Preparation，同时继续补齐 S1 legacy characterization 的可执行证据。response-loss 仍必须真实经过 Service Fabric SIMULATED boundary；SimulatedProtocolEnvelope 为 Service Fabric acquisition input，不是 simulator projection。
+首个 N4/PFCP vertical slice 已进入实装阶段。S0 Contract Gate 与 S2 Owner-local Core 均已本地验证通过；Process Preparation 已实现并通过 process-local Gate，完整私有仓 byte-identical replay 因当前执行容器无法访问 GitHub 网络保持 PENDING；当前下一执行面是重新核对 C1/C3/C4/C5/C7/C8 owner machine contract readiness，同时继续补齐 S1 legacy characterization 的可执行证据。response-loss 仍必须真实经过 Service Fabric SIMULATED boundary；SimulatedProtocolEnvelope 为 Service Fabric acquisition input，不是 simulator projection。
 
 截至 2026-09-20，首片的本仓 human-design/documentation blocker 已清零。仍然存在且必须保留为真实 Gate 的只有：
 
@@ -526,7 +526,7 @@ S3+
   -> only after required C1/C3/C4/C5 owner machine contracts are READY
 ```
 
-S0 与 S2 已 PASS。S1 characterization 可继续补可执行证据；Process Preparation 现在满足 S2 前置条件并可直接开工。S3/S4/S5/S6 的 authoritative integration 仍受跨仓 machine-contract Gate 约束。broader registration/N11/N2/N3/QoS review 可并行，但不得偷带进首片。
+S0 与 S2 已 PASS。S1 characterization 可继续补可执行证据；Process Preparation 已实现，process-local Gate PASS，full-repository replay PENDING_ENVIRONMENT。S3/S4/S5/S6 的 authoritative integration 仍受跨仓 machine-contract Gate 约束。broader registration/N11/N2/N3/QoS review 可并行，但不得偷带进首片。
 
 
 ## 17. Zero-context developer readiness
@@ -755,7 +755,7 @@ C1 scheduler wire adapter       BLOCKED
 C3 Fabric wire adapter          BLOCKED
 C4 Network Observation          BLOCKED
 C7 Runtime concrete binding     PARTIAL / OPEN
-process implementation          NOT STARTED / READY AFTER S2 PASS
+process implementation          IMPLEMENTED / PROCESS-LOCAL PASS / FULL-REPO REPLAY PENDING_ENVIRONMENT
 ```
 
 因此 process shell/config/HTTP/readiness/adapter seam 已经有施工基线，但不能据此宣称 S3/S4/S5 READY。
@@ -792,7 +792,7 @@ S0-01..05   PASS
 S1-01..05   NOT RUN / SOURCE CHARACTERIZED
 S2-01..17   PASS / COMPONENT / LOCAL VERIFIED
 S3+          NOT RUN / owner-contract gated
-implementation STARTED / S0+S2 COMPLETE / PROCESS PREPARATION NEXT
+implementation STARTED / S0+S2 COMPLETE / PROCESS PREPARATION IMPLEMENTED
 ```
 
 本轮只提升 zero-context implementation readiness，没有提升任何行为验收状态。
@@ -902,8 +902,8 @@ host reset is not a Runtime business capability
 
 ```text
 first-slice human design documentation      CLOSED / READY FOR IMPLEMENTATION
-first-slice owner machine artifacts         PRESENT / S0 CONTRACT GATE PASS / S2 COMPONENT PASS / PROCESS BEHAVIOR GATE NOT RUN
-implementation                              STARTED / S0+S2 COMPLETE / PROCESS PREPARATION NEXT
+first-slice owner machine artifacts         PRESENT / S0 PASS / S2 PASS / PROCESS-LOCAL GATE PASS
+implementation                              STARTED / S0+S2 COMPLETE / PROCESS PREPARATION IMPLEMENTED
 S3+ authoritative integration               still owner-contract gated
 broader 5GC / Open5GS parity expansion      intentionally deferred to later scope
 ```
@@ -1017,3 +1017,53 @@ COMPONENT PASS        != CROSS_REPO / SYSTEM_E2E PASS
 ```
 
 本轮没有使用 GitHub Actions 或远端 CI 作为验收证据。S2 临时本地镜像包含与远端逐字节一致的 S2 文件以及 S2 所需的既有 S0 `contractcodec`；完整 S0 schema/fixture Gate 不在本轮重复执行，沿用 `artifacts/acceptance/20260920-s0-contract-gate/` 已记录的独立本地 PASS。
+
+
+## 27. Process Preparation execution record
+
+Date: 2026-09-20  
+Branch: `work/process-preparation`  
+Evidence: `artifacts/acceptance/20260920-process-preparation/`
+
+Implemented:
+
+```text
+cmd/ca-5gc-sim serve/check-config
+strict FiveGCSimProcessConfig handling
+canonical schema.lock compiled into the owner process
+one process = one live world
+GET  /identity
+GET  /healthz
+GET  /v1/world
+POST /v1/facts/read
+POST /v1/operations
+POST /internal/v1/world/reset
+BOOTING/BINDING/READY/DRAINING/STOPPED/FAILED readiness state
+scheduler/Fabric owner adapter seams
+RESET_BUSY + generation fence
+mutation request context detached from client cancellation
+no TestScheduler / ImmediateLocalFabric production fallback
+```
+
+Local process Gate:
+
+```text
+go test ./cmd/ca-5gc-sim ./internal/config ./internal/app ./internal/httpapi -v   PASS
+go test ./...                                                                      PASS in local process mirror
+go vet ./...                                                                       PASS in local process mirror
+go test -race ./internal/...                                                       PASS in local process mirror
+production fallback architecture scan                                              PASS
+remote/local changed-file Git blob identity                                        11/11 exact
+```
+
+Important limitation:
+
+```text
+current execution container cannot resolve/access github.com
+private repository cannot be cloned into the local runtime
+therefore a new byte-identical full-repository replay was not executed
+S0/S2 existing code was unchanged and retains its separately recorded local PASS
+Process Preparation status = IMPLEMENTED / PROCESS-LOCAL PASS / FULL-REPO REPLAY PENDING_ENVIRONMENT
+```
+
+No GitHub Actions or remote CI result is used as acceptance evidence.
