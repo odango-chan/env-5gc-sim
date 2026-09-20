@@ -1,8 +1,9 @@
 # Open5GS Semantic Alignment
 
-Status: Proposed  
-Version: v0.1  
-Date: 2026-09-17
+Status: Accepted  
+Version: v0.2  
+Date: 2026-09-20  
+Scope status: first-slice semantic/observable-view baseline Accepted; broader real_nf parity remains deferred
 
 ## 1. 目的
 
@@ -44,6 +45,8 @@ src/smf/pdu-info.c
 ```
 
 后续若升级 Open5GS baseline，必须重新检查本文列出的 semantic mapping；不能只更新 commit SHA。
+
+2026-09-20 已再次按上述固定 commit 核对 `src/amf/context.h`、`src/amf/gmm-sm.c`、`src/amf/ue-info.c`、`src/smf/context.h`、`src/smf/pdu-info.c`。首片依赖的 GMM steady/procedure state、CM state、security-context validity、SMF session/QoS 分层以及 `pdu_state` 派生语义与本文映射一致。该复核只提升首片 human semantic baseline，不代表 real_nf adapter 或 parity test 已实现。
 
 ## 3. Alignment 级别
 
