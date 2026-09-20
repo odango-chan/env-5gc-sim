@@ -1,0 +1,13 @@
+{
+  "schemaVersion": "ca-5gc-sim.consumer-contract-run/v1",
+  "runId": "20260920-c3-consumer-refresh",
+  "consumerCommit": "d3a04cbaa1f407f0045aa328c084d97d3a874b88",
+  "ownerCommit": "b4e544a2741512da3b813d87546a65ab6cf9af88",
+  "contract": "C3 Simulated Acquisition",
+  "result": "PASS",
+  "liveIntegration": "NOT_RUN",
+  "notes": [
+    "Owner fixtures and consumer snapshots are blob-identical.",
+    "No GitHub Actions or remote CI used."
+  ]
+}
