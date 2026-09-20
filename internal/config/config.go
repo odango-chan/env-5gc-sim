@@ -53,7 +53,7 @@ type AdapterCatalog interface {
 	HasFabric(string) bool
 }
 
-func Load(path string, catalog AdapterCatalog, schemaLockPath string) (Config, string, error) {
+func Load(path string, catalog AdapterCatalog, schemaLock []byte) (Config, string, error) {
 	raw, err := os.ReadFile(path)
 	if err != nil {
 		return Config{}, "", err
@@ -62,7 +62,7 @@ func Load(path string, catalog AdapterCatalog, schemaLockPath string) (Config, s
 	if err != nil {
 		return Config{}, "", err
 	}
-	if err := Validate(cfg, catalog, schemaLockPath); err != nil {
+	if err := Validate(cfg, catalog, schemaLock); err != nil {
 		return Config{}, "", err
 	}
 	canonical, _ := json.Marshal(cfg)
@@ -93,7 +93,7 @@ func ensureEOF(dec *json.Decoder) error {
 	return nil
 }
 
-func Validate(c Config, catalog AdapterCatalog, schemaLockPath string) error {
+func Validate(c Config, catalog AdapterCatalog, schemaLock []byte) error {
 	if c.APIVersion != "connectionagent.io/v1alpha1" || c.Kind != "FiveGCSimProcessConfig" || c.ContractVersion != "v1" {
 		return fmt.Errorf("unsupported process config identity")
 	}
@@ -131,11 +131,10 @@ func Validate(c Config, catalog AdapterCatalog, schemaLockPath string) error {
 	if c.Spec.Contracts.APIProfile != "connectionagent.io/v1alpha1" {
 		return fmt.Errorf("unsupported apiProfile")
 	}
-	lock, err := os.ReadFile(schemaLockPath)
-	if err != nil {
-		return fmt.Errorf("load schema lock: %w", err)
+	if len(schemaLock) == 0 {
+		return fmt.Errorf("schema lock is empty")
 	}
-	sum := sha256.Sum256(lock)
+	sum := sha256.Sum256(schemaLock)
 	want := "sha256:" + hex.EncodeToString(sum[:])
 	if c.Spec.Contracts.SchemaLockDigest != want {
 		return fmt.Errorf("schemaLockDigest mismatch: want %s", want)
@@ -152,11 +151,33 @@ func validateSeedParameters(m map[string]any) error {
 	}
 	return nil
 }
-func SchemaLockDigest(path string) (string, error) {
-	b, err := os.ReadFile(path)
-	if err != nil {
-		return "", err
+func SchemaLockDigest(data []byte) string {
+	s := sha256.Sum256(data)
+	return "sha256:" + hex.EncodeToString(s[:])
+}
+
+type SchemaLock struct {
+	Roots []struct {
+		Path   string `json:"path"`
+		Digest string `json:"digest"`
+	} `json:"roots"`
+}
+
+func ParseSchemaLock(data []byte) (*SchemaLock, error) {
+	var lock SchemaLock
+	if err := json.Unmarshal(data, &lock); err != nil {
+		return nil, fmt.Errorf("parse schema lock: %w", err)
 	}
-	s := sha256.Sum256(b)
-	return "sha256:" + hex.EncodeToString(s[:]), nil
+	if len(lock.Roots) == 0 {
+		return nil, fmt.Errorf("schema lock has no roots")
+	}
+	return &lock, nil
+}
+func (l *SchemaLock) DigestForPath(path string) (string, bool) {
+	for _, root := range l.Roots {
+		if root.Path == path {
+			return root.Digest, true
+		}
+	}
+	return "", false
 }
