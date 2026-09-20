@@ -125,7 +125,7 @@ func (a *App) Establish(ctx context.Context) error {
 func (a *App) EstablishWithCallback(ctx context.Context, callbackEndpoint string) error {
 	a.setPhase(PhaseBinding, "")
 	h := a.store.Handle()
-	bc := binding.BindingContext(h, a.cfg.Spec.Bindings.Scheduler.ConnectionRef)
+	bc := binding.BindingContext(h, a.cfg.Spec.Bindings.Scheduler.EnvironmentRef, a.cfg.Spec.Bindings.Scheduler.ConsumerRef, a.cfg.Spec.Bindings.Scheduler.ConnectionRef)
 	if err := a.scheduler.Bind(ctx, bc); err != nil {
 		a.setPhase(PhaseBinding, "BINDING_UNAVAILABLE")
 		return err
@@ -219,7 +219,7 @@ func (a *App) Reset(ctx context.Context, req contract.WorldResetRequest) (contra
 		return contract.WorldResetResult{}, &e
 	}
 	newHandle := a.store.Handle()
-	if err := a.scheduler.Bind(ctx, binding.BindingContext(newHandle, a.cfg.Spec.Bindings.Scheduler.ConnectionRef)); err != nil {
+	if err := a.scheduler.Bind(ctx, binding.BindingContext(newHandle, a.cfg.Spec.Bindings.Scheduler.EnvironmentRef, a.cfg.Spec.Bindings.Scheduler.ConsumerRef, a.cfg.Spec.Bindings.Scheduler.ConnectionRef)); err != nil {
 		a.setPhase(PhaseBinding, "BINDING_UNAVAILABLE")
 		e := a.ProcessError("BINDING_UNAVAILABLE", err.Error())
 		return contract.WorldResetResult{}, &e
