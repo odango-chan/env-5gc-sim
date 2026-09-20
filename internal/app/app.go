@@ -130,7 +130,7 @@ func (a *App) EstablishWithCallback(ctx context.Context, callbackEndpoint string
 		a.setPhase(PhaseBinding, "BINDING_UNAVAILABLE")
 		return err
 	}
-	fc := binding.FabricBindingContext(h, a.cfg.Spec.Bindings.Fabric.EnvironmentRef, a.cfg.Spec.Bindings.Fabric.ConnectionRef, callbackEndpoint)
+	fc := binding.FabricBindingContext(h, a.cfg.Spec.Bindings.Fabric.EnvironmentRef, h.WorldGeneration, a.cfg.Spec.Bindings.Fabric.ConnectionRef, callbackEndpoint)
 	if err := a.fabric.Bind(ctx, fc, a.registry); err != nil {
 		_ = a.scheduler.Unbind(ctx)
 		a.setPhase(PhaseBinding, "BINDING_UNAVAILABLE")
@@ -227,7 +227,7 @@ func (a *App) Reset(ctx context.Context, req contract.WorldResetRequest) (contra
 	a.mu.RLock()
 	callbackEndpoint := a.fabricCallbackEndpoint
 	a.mu.RUnlock()
-	if err := a.fabric.Bind(ctx, binding.FabricBindingContext(newHandle, a.cfg.Spec.Bindings.Fabric.EnvironmentRef, a.cfg.Spec.Bindings.Fabric.ConnectionRef, callbackEndpoint), a.registry); err != nil {
+	if err := a.fabric.Bind(ctx, binding.FabricBindingContext(newHandle, a.cfg.Spec.Bindings.Fabric.EnvironmentRef, newHandle.WorldGeneration, a.cfg.Spec.Bindings.Fabric.ConnectionRef, callbackEndpoint), a.registry); err != nil {
 		_ = a.scheduler.Unbind(ctx)
 		a.setPhase(PhaseBinding, "BINDING_UNAVAILABLE")
 		e := a.ProcessError("BINDING_UNAVAILABLE", err.Error())
