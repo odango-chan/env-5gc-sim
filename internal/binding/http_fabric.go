@@ -14,6 +14,7 @@ import (
 
 	"github.com/odango-chan/ca-5gc-sim/internal/endpoint"
 	"github.com/odango-chan/ca-5gc-sim/internal/pfcp"
+	"github.com/odango-chan/ca-5gc-sim/internal/world"
 )
 
 type httpDoer interface {
@@ -135,6 +136,9 @@ func (f *HTTPFabric) Bind(ctx context.Context, b Context, registry *endpoint.Reg
 	}
 	if identity.APIVersion != C3APIVersion || identity.Kind != "ServiceFabricProcessIdentity" || identity.ContractVersion != C3ContractVersion || identity.Spec.Service != "ca-service-fabric" {
 		return fmt.Errorf("unexpected Service Fabric identity")
+	}
+	if !contains(identity.Spec.SupportedContractVersions, C3ContractVersion) {
+		return fmt.Errorf("Service Fabric does not advertise contract %s", C3ContractVersion)
 	}
 	if !contains(identity.Spec.SupportedAcquisitionModes, "SIMULATED") {
 		return fmt.Errorf("Service Fabric does not support SIMULATED acquisition")
@@ -294,21 +298,25 @@ func encodeC3Envelope(candidate endpoint.MessageCandidate, b Context, profileDig
 	payload := map[string]any{}
 	switch m := candidate.Message.(type) {
 	case pfcp.SessionEstablishmentRequest:
+		if err := validateCandidateFence(m.Fence, b); err != nil { return c3Document[map[string]any]{}, err }
 		transactionRef, backendOperationRef = m.TransactionRef, m.BackendOperationRef
 		messageKind, direction = "PFCP_SESSION_ESTABLISHMENT_REQUEST", "REQUEST"
 		supi, pduSessionID, resourceRef = m.SUPI, m.PDUSessionID, m.PFCPResourceRef
 	case pfcp.SessionEstablishmentResponse:
+		if err := validateCandidateFence(m.Fence, b); err != nil { return c3Document[map[string]any]{}, err }
 		transactionRef, backendOperationRef = m.TransactionRef, m.BackendOperationRef
 		messageKind, direction = "PFCP_SESSION_ESTABLISHMENT_RESPONSE", "RESPONSE"
 		supi, pduSessionID, resourceRef = m.SUPI, m.PDUSessionID, m.PFCPResourceRef
 		payload["accepted"] = m.Accepted
 		if m.ReasonCode != "" { payload["reasonCode"] = m.ReasonCode }
 	case pfcp.SessionDeletionRequest:
+		if err := validateCandidateFence(m.Fence, b); err != nil { return c3Document[map[string]any]{}, err }
 		transactionRef, backendOperationRef = m.TransactionRef, m.BackendOperationRef
 		messageKind, direction = "PFCP_SESSION_DELETION_REQUEST", "REQUEST"
 		supi, pduSessionID, resourceRef = m.SUPI, m.PDUSessionID, m.PFCPResourceRef
 		payload["removeSessionOnSuccess"] = m.RemoveSessionOnSuccess
 	case pfcp.SessionDeletionResponse:
+		if err := validateCandidateFence(m.Fence, b); err != nil { return c3Document[map[string]any]{}, err }
 		transactionRef, backendOperationRef = m.TransactionRef, m.BackendOperationRef
 		messageKind, direction = "PFCP_SESSION_DELETION_RESPONSE", "RESPONSE"
 		supi, pduSessionID, resourceRef = m.SUPI, m.PDUSessionID, m.PFCPResourceRef
@@ -332,6 +340,13 @@ func encodeC3Envelope(candidate endpoint.MessageCandidate, b Context, profileDig
 	spec["subjectRefs"] = []c3ExplicitRef{{Authority: "ca-5gc-sim", Type: "pdu-session", Ref: fmt.Sprintf("%s/%d", supi, pduSessionID)}}
 	spec["semanticPayload"] = payload
 	return c3Document[map[string]any]{APIVersion: C3APIVersion, Kind: "SimulatedProtocolEnvelope", ContractVersion: C3ContractVersion, Spec: spec}, nil
+}
+
+func validateCandidateFence(fence world.Fence, b Context) error {
+	if fence.WorldRef != b.WorldRef || fence.WorldGeneration != b.WorldGeneration {
+		return fmt.Errorf("PFCP candidate world fence does not match current Fabric binding")
+	}
+	return nil
 }
 
 func (f *HTTPFabric) doJSON(ctx context.Context, method, path string, requestBody, responseBody any) error {
