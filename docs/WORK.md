@@ -1,7 +1,7 @@
 # ca-5gc-sim 当前工作状态
 
 Status: Accepted  
-Version: v1.8  
+Version: v1.9  
 Date: 2026-09-20
 
 `WORK.md` 是本仓当前真实进度、readiness、blocker 和下一步的唯一人类可读来源。
@@ -13,32 +13,32 @@ M0 Documentation Governance             COMPLETE
 M1 Repository Boundary                  ACCEPTED
 M2 5GC Domain Model                     ACCEPTED FIRST-SLICE BASELINE / BROADER SCOPE PROPOSED
 M3 Open5GS Semantic Alignment           ACCEPTED FIRST-SLICE BASELINE / SOURCE-REVIEWED
-M4.1 C2 World / Typed Fact-Read        CANONICAL SCHEMA PRESENT / IMPL OPEN
-M4.2 C6 Operation                     CANONICAL SCHEMA PRESENT / IMPL OPEN
+M4.1 C2 World / Typed Fact-Read        CANONICAL SCHEMA + S0 GATE PASS / S2 IMPL OPEN
+M4.2 C6 Operation                     CANONICAL SCHEMA + S0 GATE PASS / S2 IMPL OPEN
 M4.5 Simulated Network/Fabric Design    SEMANTIC BASELINE FROZEN / CONTRACT OPEN
 M4.6 Offline Typed Fact Retention       DESIGN READY / C8 IMPLEMENTATION OPEN
 M5 Sandbox Simulator Migration          ACCEPTED MIGRATION BASELINE / NOT EXECUTED
-Implementation Plan                     ACCEPTED / NOT EXECUTED
-S0 Contract Gate Design                 ACCEPTED / IMPLEMENTATION NOT STARTED
-S2 Owner-local Core Design              ACCEPTED / STARTS AFTER S0 PASS
+Implementation Plan                     ACCEPTED / S0 EXECUTED / S1-S7 OPEN
+S0 Contract Gate                         PASS / S0-01..05 / LOCAL VERIFIED
+S2 Owner-local Core Design              ACCEPTED / READY TO START
 Versioning / Compatibility Design      ACCEPTED
 Process / Bindings Design               ACCEPTED / MACHINE ARTIFACTS PRESENT / IMPL OPEN
 S3-S5 Cross-repo Integration Design     ACCEPTED / EXECUTION OWNER-CONTRACT GATED
 S6 Reliability E2E Design               ACCEPTED / EXECUTION OWNER-CHAIN GATED
 S7 Legacy Removal Design                ACCEPTED / DESTRUCTIVE EXECUTION GATED
 S1-S7 Implementation Runbook            ACCEPTED / NOT EXECUTED
-Acceptance Matrix                       ACCEPTED / 62 CASES / NOT RUN
-Acceptance Evidence Rules               ACCEPTED / NOT EXECUTED
+Acceptance Matrix                       ACCEPTED / 62 CASES / S0=5 PASS / 57 NOT RUN
+Acceptance Evidence                     ACTIVE / S0 LOCAL EVIDENCE RECORDED
 Machine Contract Ledger                 ACCEPTED / LIVE DEPENDENCY VIEW
-Implementation                          NOT STARTED
+Implementation                          STARTED / S0 COMPLETE / S1+S2 NEXT
 ```
 
-本轮进一步冻结首个 N4/PFCP vertical slice：response-loss 必须真实经过 Service Fabric SIMULATED boundary；SimulatedProtocolEnvelope 为 Service Fabric acquisition input，不是 simulator projection。当前仍未开始实现。
+首个 N4/PFCP vertical slice 已从纯设计阶段进入实现阶段。S0 Contract Gate 已实现并在本地验证；当前下一执行面是 S1 legacy characterization 与 S2 owner-local core。response-loss 仍必须真实经过 Service Fabric SIMULATED boundary；SimulatedProtocolEnvelope 为 Service Fabric acquisition input，不是 simulator projection。
 
 截至 2026-09-20，首片的本仓 human-design/documentation blocker 已清零。仍然存在且必须保留为真实 Gate 的只有：
 
 ```text
-implementation / acceptance not executed
+S1-S7 implementation / acceptance still open
 C1 Sandbox scheduler machine binding
 C3 Service Fabric endpoint registration/delivery
 C4 FabricEvent / Network Observation / BoundaryFaultReceipt
@@ -388,8 +388,8 @@ C8 typed evidence closure / immutable retention
 当前：
 
 ```text
-go.mod                 NOT INITIALIZED
-Go implementation      NOT STARTED
+go.mod                 INITIALIZED / Go 1.23
+Go implementation      S0 CONTRACT TOOLING IMPLEMENTED / BUSINESS CORE NOT STARTED
 planned repository     application
 public Go packages     none by default
 ```
@@ -402,7 +402,7 @@ internal/**            simulator implementation
 pkg/                    forbidden
 ```
 
-创建 `go.mod` 的同一变更必须把 `ca-5gc-sim` 加入中央 `configs/go-repository-layout.json`；在此之前不得为了“看起来已纳管”提前登记，否则中央 validator 会正确报告 `go.mod missing`。
+`go.mod` 已初始化；`connectionagent/configs/go-repository-layout.json` 已将本仓登记为 `application`、无 root/public package。中央 validator 已在包含 `connectionagent + ca-5gc-sim` 的本地 partial workspace 执行通过；其余未 checkout 仓明确为 `SKIP`，未宣称 `--require-all PASS`。
 
 ## 12.2 Canonical schema status
 
@@ -430,7 +430,7 @@ schemas/v1alpha1/fivegc-sim.openapi.yaml
 
 首批 fixtures 已覆盖 stale-generation、UNAVAILABLE、create request、response-loss `WAIT_EXPIRED` 与 cleanup idempotent no-op。正向 `SourceFactMaterial` fixtures 暂不伪造 schema digest，等 digest/materialization helper 落地后补齐。
 
-已完成文档级 structural self-check：15 个 `*.schema.yaml` 的 `$id` 唯一；仓内相对 `$ref` 目标路径存在；OpenAPI 外部 schema refs 可解析到仓内文件；7 个首批 fixture JSON 仍为既有基线。该检查不是 Draft 2020-12/OpenAPI parser validation。完整 schema validation / cross-record invariant / OpenAPI contract Gate 仍为 OPEN，不能写成 PASS。
+S0 已把文档级 self-check 提升为可执行 Gate：15 个 `*.schema.yaml` 由 Draft 2020-12 validator 本地验证；OpenAPI 3.1 route/operationId/local-ref Gate 已执行；`schema.lock.json` 可重生成并校验；fixture manifest 当前覆盖 54 个正/反 fixture；C2/C6 cross-record invariants 与 canonicalization/digest tests 已本地执行通过。
 
 当前状态只表示 canonical machine shape 已存在：
 
@@ -494,7 +494,7 @@ C6 operation                         ACCEPTED / SCHEMA PRESENT / IMPL OPEN
 Simulated network semantic baseline   FROZEN / MACHINE CONTRACT OPEN
 Offline typed-fact retention design   DESIGN FROZEN / C8 IMPLEMENTATION OPEN
 Migration design                      ACCEPTED FIRST-SLICE BASELINE / NOT EXECUTED
-Code / tests                          NOT STARTED
+Code / tests                          S0 CONTRACT TOOLING IMPLEMENTED / S0 PASS / S2 NOT STARTED
 ```
 
 ## 16. 下一步
@@ -526,7 +526,7 @@ S3+
   -> only after required C1/C3/C4/C5 owner machine contracts are READY
 ```
 
-S0/S1 可以立即执行；S2 在 S0 PASS 后可开工。S3/S4/S5/S6 的 authoritative integration 仍受跨仓 machine-contract Gate 约束。broader registration/N11/N2/N3/QoS review 可并行，但不得偷带进首片。
+S0 已 PASS。S1 可继续执行，S2 现已满足 S0 前置条件并可直接开工。S3/S4/S5/S6 的 authoritative integration 仍受跨仓 machine-contract Gate 约束。broader registration/N11/N2/N3/QoS review 可并行，但不得偷带进首片。
 
 
 ## 17. Zero-context developer readiness
@@ -547,9 +547,10 @@ docs/migration/acceptance-evidence.md
 repository ownership / boundaries       READY
 C2/C6 semantic + machine schema         READY FOR IMPLEMENTATION
 package responsibilities / order        READY
-local S0/S1 work                        READY
+local S0 work                           PASS
+local S1 work                           READY
 S2 executable design                    ACCEPTED
-local S2 work                           READY AFTER S0 PASS
+local S2 work                           READY NOW / S0 PASS
 S3 Fabric integration design            READY / execution BLOCKED by C1/C3/C4/C5 machine readiness
 S4 Sandbox composition design           READY / execution PARTIAL-BLOCKED
 S5 Runtime integration design           READY / execution PARTIAL-BLOCKED
@@ -622,14 +623,14 @@ S0 owns executable C2/C6 cross-record invariant tests
 当前仍然：
 
 ```text
-go.mod              NOT INITIALIZED
-schema.lock         NOT GENERATED
-fixture manifest    NOT CREATED
-S0-01..05           NOT RUN
-S0 implementation   NOT STARTED
+go.mod              INITIALIZED
+schema.lock         GENERATED / VERIFIED
+fixture manifest    54 FIXTURES / VERIFIED
+S0-01..05           PASS / CONTRACT / LOCAL VERIFIED
+S0 implementation   COMPLETE
 ```
 
-因此本文只提升了 S0 的 design readiness，没有提升 implementation/acceptance 状态。
+S0 design baseline 已转化为可执行实现，并已通过 S0-01..05。本结论只覆盖 CONTRACT tier，不表示 S2 业务 core、process preparation 或跨仓 integration 已完成。
 
 
 ## 20. S2 Owner-local Core design baseline
@@ -700,9 +701,9 @@ endpoint   -> S2-15..17
 Current execution status remains:
 
 ```text
-S0-01..05   NOT RUN
+S0-01..05   PASS
 S2-01..17   NOT RUN
-S2 code     NOT STARTED
+S2 code     NOT STARTED / READY TO START
 ```
 
 因此本轮提升的是 S2 design/readiness，不是 implementation/acceptance state。
@@ -787,11 +788,11 @@ S2 PASS
 当前执行状态仍然：
 
 ```text
-S0-01..05   NOT RUN
+S0-01..05   PASS
 S1-01..05   NOT RUN
 S2-01..17   NOT RUN
 S3+          NOT RUN / owner-contract gated
-implementation NOT STARTED
+implementation STARTED / S0 COMPLETE
 ```
 
 本轮只提升 zero-context implementation readiness，没有提升任何行为验收状态。
@@ -901,8 +902,8 @@ host reset is not a Runtime business capability
 
 ```text
 first-slice human design documentation      CLOSED / READY FOR IMPLEMENTATION
-first-slice owner machine artifacts         PRESENT / S0 + process contract gates NOT RUN
-implementation                              NOT STARTED
+first-slice owner machine artifacts         PRESENT / S0 CONTRACT GATE PASS / PROCESS BEHAVIOR GATE NOT RUN
+implementation                              STARTED / S0 COMPLETE / S1+S2 NEXT
 S3+ authoritative integration               still owner-contract gated
 broader 5GC / Open5GS parity expansion      intentionally deferred to later scope
 ```
@@ -917,3 +918,34 @@ implement
 ```
 
 除非 scope 进入 broader registration/N11/N2/N3/QoS 或 real_nf/Open5GS parity，否则不再为首片新增平行设计正文。
+
+
+## 25. S0 execution record
+
+Date: 2026-09-20  
+Implementation commit: `91e720a0b44eaadc2cf1dc26ea6576bee3d86064`  
+Go layout authority: `odango-chan/connectionagent@200d3d0ae2ba898695396fefed2c75e53fe45f17`  
+Evidence: `artifacts/acceptance/20260920-s0-contract-gate/`
+
+实际本地执行：
+
+```text
+python3 scripts/contract_gate.py                 PASS — 15 schemas + OpenAPI + fixture manifest
+go test ./...                                    PASS
+go vet ./...                                     PASS
+go test -race ./internal/...                     PASS
+python3 -m py_compile scripts/contract_gate.py   PASS
+validate_go_layout.py --workspace-root <partial> PASS for available repos; missing sibling repos SKIP
+```
+
+Acceptance：
+
+```text
+S0-01 CONTRACT PASS
+S0-02 CONTRACT PASS
+S0-03 CONTRACT PASS
+S0-04 CONTRACT PASS
+S0-05 CONTRACT PASS
+```
+
+限制说明：中央 Go layout 本轮使用包含 `connectionagent` 与 `ca-5gc-sim` 的本地 partial workspace；未 checkout 的其他 Go 仓由 validator 明确报告 `SKIP`，因此本记录不声称 `--require-all` 已执行。S0 不创建 simulator process/world/protocol resource，无 runtime cleanup 对象。
