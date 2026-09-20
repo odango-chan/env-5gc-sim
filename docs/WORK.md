@@ -18,7 +18,7 @@ M4.2 C6 Operation                     IMPLEMENTED FIRST-SLICE / S2 COMPONENT PAS
 M4.5 Simulated Network/Fabric Design    C3 CONSUMER FRESH LOCAL PASS / OWNER FULL F0 RERUN REQUIRED
 M4.6 Offline Typed Fact Retention       DESIGN READY / C8 IMPLEMENTATION OPEN
 M5 Sandbox Simulator Migration          LEGACY SOURCE CHARACTERIZED / CUTOVER NOT EXECUTED
-Implementation Plan                     ACCEPTED / S0+S2 EXECUTED / S1+S3-S7 OPEN
+Implementation Plan                     ACCEPTED / S0+S2 EXECUTED / S1 PARTIAL / S3-S7 OPEN
 S0 Contract Gate                         REOPENED / PROCESS+C3 CONSUMER CHANGES REQUIRE RERUN
 S2 Owner-local Core                     PASS / S2-01..17 / COMPONENT / LOCAL VERIFIED
 Versioning / Compatibility Design      ACCEPTED
@@ -26,7 +26,7 @@ Process / Bindings                      IMPLEMENTED LOCAL / C3 ENVIRONMENT IDENT
 S3-S5 Cross-repo Integration Design     ACCEPTED / C3 CONSUMER CLOSED / S3 EXECUTION C1-GATED
 S6 Reliability E2E Design               ACCEPTED / EXECUTION OWNER-CHAIN GATED
 S7 Legacy Removal Design                ACCEPTED / DESTRUCTIVE EXECUTION GATED
-S1-S7 Implementation Runbook            ACCEPTED / S2 EXECUTED / S1+S3-S7 OPEN
+S1-S7 Implementation Runbook            ACCEPTED / S2 EXECUTED / S1 PARTIAL / S3-S7 OPEN
 Acceptance Matrix                       ACCEPTED / 62 CASES / 22 PASS / 40 NOT RUN
 Acceptance Evidence                     ACTIVE / S0+S2 LOCAL EVIDENCE RECORDED
 Machine Contract Ledger                 ACCEPTED / 2026-09-20 OWNER RECHECKED
@@ -38,7 +38,7 @@ Implementation                          STARTED / S0+S2 COMPLETE / PROCESS PREPA
 截至 2026-09-20，首片的本仓 human-design/documentation blocker 已清零。仍然存在且必须保留为真实 Gate 的只有：
 
 ```text
-S1 and S3-S7 implementation / acceptance still open
+S1-05 PASS; S1-01..04 COMPONENT evidence still open; S3-S7 implementation / acceptance still open
 C1 Sandbox scheduler machine binding
 C3 Service Fabric endpoint registration/delivery — consumer mapping/fence/ACK replay fresh local PASS; owner full F0 rerun pending
 C4 FabricEvent / Network Observation / BoundaryFaultReceipt
@@ -548,7 +548,7 @@ repository ownership / boundaries       READY
 C2/C6 semantic + machine schema         READY FOR IMPLEMENTATION
 package responsibilities / order        READY
 local S0 work                           PASS
-local S1 work                           SOURCE-CHARACTERIZED / EXECUTABLE EVIDENCE OPEN
+local S1 work                           S1-05 PASS / S1-01..04 SOURCE-CHARACTERIZED / COMPONENT EVIDENCE OPEN
 S2 executable design                    ACCEPTED / IMPLEMENTED
 local S2 work                           PASS / S2-01..17 COMPONENT
 S3 Fabric integration design            READY / C3 consumer contract LOCAL PASS / execution BLOCKED by C1 + remaining owner runtime integration
@@ -789,7 +789,8 @@ S2 PASS
 
 ```text
 S0-01..05   PASS
-S1-01..05   NOT RUN / SOURCE CHARACTERIZED
+S1-01..04   NOT RUN / SOURCE CHARACTERIZED
+S1-05       PASS / hidden-consumer inventory recorded
 S2-01..17   PASS / COMPONENT / LOCAL VERIFIED
 S3+          NOT RUN / owner-contract gated
 implementation STARTED / S0+S2 COMPLETE / PROCESS PREPARATION IMPLEMENTED
@@ -1138,3 +1139,22 @@ go vet ./internal/binding       PASS
 通过：C3 PFCP delivery mapping、Environment/generation/scheduler fence、ACK identity、deliveryAttemptRef replay cache、worldRef 与 environmentRef 分离。
 
 限制：这是 consumer contract/mapping Gate，不等于 live Service Fabric integration。当前真正剩余的 S3 blockers 为 C1 scheduler machine binding、Service Fabric full F0 fresh replay、C5 Engine orchestration closure，以及后续 C7/C8 reference-source closure。
+
+
+## 29. S1 legacy characterization execution record
+
+Evidence root: `artifacts/acceptance/20260920-s1-legacy-characterization/`  
+Canonical inventory: `docs/migration/legacy-characterization.md`
+
+Current stage status:
+
+```text
+S1-01 SOURCE CHARACTERIZED / COMPONENT NOT_RUN
+S1-02 SOURCE CHARACTERIZED / COMPONENT NOT_RUN
+S1-03 SOURCE CHARACTERIZED / COMPONENT NOT_RUN
+S1-04 SOURCE CHARACTERIZED / COMPONENT NOT_RUN
+S1-05 PASS / CONTRACT
+S1 overall PARTIAL / NOT VERIFIED
+```
+
+Confirmed removal blocker: `ca-benchmark-engine` still directly imports `ca-sandbox/simulator`; formal/integration flows consume legacy UnknownDisposition/FaultReceipt/GroundTruthSnapshot, and a remote test still imports legacy `ca-sandbox/mcp`. Therefore S7 must not delete the migrated Sandbox path before those consumers switch or retire.
