@@ -39,7 +39,7 @@ func run(args []string) error {
 }
 func catalog() *binding.Catalog {
 	c := binding.NewCatalog()
-	binding.RegisterOwnerSkeletons(c)
+	binding.RegisterOwnerAdapters(c)
 	return c
 }
 func parseConfigFlag(name string, args []string) (string, error) {
@@ -87,24 +87,55 @@ func serve(args []string) error {
 	if err != nil {
 		return err
 	}
-	_ = a.Establish(context.Background())
 	ln, err := net.Listen("tcp", cfg.Spec.Process.Listen)
 	if err != nil {
 		return fmt.Errorf("LISTEN_IN_USE: %w", err)
 	}
 	server := &http.Server{Handler: httpapi.New(a).Handler()}
+	serveErr := make(chan error, 1)
+	go func() {
+		err := server.Serve(ln)
+		if err == http.ErrServerClosed {
+			err = nil
+		}
+		serveErr <- err
+	}()
+
+	callbackEndpoint, err := callbackEndpointForListener(cfg.Spec.Process.Listen, ln.Addr().String())
+	if err != nil {
+		_ = server.Close()
+		<-serveErr
+		return err
+	}
+	_ = a.EstablishWithCallback(context.Background(), callbackEndpoint)
+
 	sigCtx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
-	go func() {
-		<-sigCtx.Done()
+	select {
+	case err := <-serveErr:
+		return err
+	case <-sigCtx.Done():
 		a.Drain(context.Background())
 		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 		defer cancel()
 		_ = server.Shutdown(ctx)
-	}()
-	err = server.Serve(ln)
-	if err != nil && err != http.ErrServerClosed {
-		return err
+		return <-serveErr
 	}
-	return nil
+}
+
+
+func callbackEndpointForListener(configured, actual string) (string, error) {
+	host, _, err := net.SplitHostPort(configured)
+	if err != nil {
+		return "", fmt.Errorf("invalid configured listen address: %w", err)
+	}
+	_, port, err := net.SplitHostPort(actual)
+	if err != nil {
+		return "", fmt.Errorf("invalid actual listen address: %w", err)
+	}
+	switch host {
+	case "", "0.0.0.0", "::":
+		host = "127.0.0.1"
+	}
+	return "http://" + net.JoinHostPort(host, port) + "/internal/fabric/delivery", nil
 }
