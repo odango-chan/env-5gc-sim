@@ -3,8 +3,10 @@ package endpoint
 import (
 	"context"
 	"fmt"
-	"github.com/odango-chan/ca-5gc-sim/internal/pfcp"
+	"sort"
 	"sync"
+
+	"github.com/odango-chan/ca-5gc-sim/internal/pfcp"
 )
 
 type Handler interface {
@@ -34,6 +36,16 @@ func (r *Registry) Resolve(ref string) (Handler, bool) {
 	defer r.mu.RUnlock()
 	h, ok := r.handlers[ref]
 	return h, ok
+}
+func (r *Registry) Refs() []string {
+	r.mu.RLock()
+	defer r.mu.RUnlock()
+	refs := make([]string, 0, len(r.handlers))
+	for ref := range r.handlers {
+		refs = append(refs, ref)
+	}
+	sort.Strings(refs)
+	return refs
 }
 
 type MessageCandidate struct {
