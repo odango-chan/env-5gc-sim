@@ -42,7 +42,7 @@ S1-05 PASS; S1-01..04 COMPONENT evidence still open; S3-S7 implementation / acce
 C1 Sandbox scheduler machine binding
 C3 Service Fabric endpoint registration/delivery — consumer mapping/fence/ACK replay fresh local PASS; owner full F0 rerun pending
 C4 FabricEvent / Network Observation / BoundaryFaultReceipt
-C5 executable intervention lease binding
+C5 executable intervention lease binding — Engine machine contract/consumer local PASS; live Fabric integration pending
 C7 Runtime concrete provider/read/ObservationSource binding — adapter implemented/local PASS; live integration pending
 C8 typed evidence closure/materialization
 ```
@@ -376,7 +376,7 @@ C6 ca-5gc-sim operation contract
 C1 ca-sandbox Environment identity / deterministic scheduler binding
 C3 Service Fabric SimulatedProtocolEnvelope / endpoint registration-delivery
 C4 FabricEvent / Network Observation / boundary receipt
-C5 Benchmark Engine intervention binding + Fabric executable boundary lease
+C5 Benchmark Engine intervention binding + Fabric executable boundary lease — Engine machine contract/consumer local PASS; live integration pending
 C7 Runtime Provider/read/ObservationSource binding + Outcome/Reconcile
 C8 typed evidence closure / immutable retention
 ```
@@ -1187,3 +1187,22 @@ C1/C3/C5 owner chain 尚未完全 READY，完整 reference Environment还不能�
 ```
 
 不得把 adapter-local PASS 提升成 S5 VERIFIED。
+
+
+## 31. C5 Engine intervention machine status
+
+Date: 2026-09-20  
+Benchmark Engine focused C5 evidence: `odango-chan/ca-benchmark-engine/artifacts/acceptance/20260920-c5-intervention-machine/`
+
+C5 的 Engine-side machine gap 已明显收缩：
+
+```text
+InterventionInstance.v2alpha1                      IMPLEMENTED
+Fabric ExecutableBoundaryLease consumer mapping    IMPLEMENTED / local PASS
+Fabric lease cancel consumer mapping                IMPLEMENTED / local PASS
+BoundaryFaultReceipt lineage admission              IMPLEMENTED / local PASS
+live Fabric executor integration                    NOT_RUN
+active intervention crash/recovery                  OPEN
+```
+
+因此 S3-09..11 不再因“Benchmark Engine 没有 InterventionInstance/consumer binding”本身阻塞；仍需 Service Fabric full F0 + owner implementation、C1 scheduler binding和真实跨进程环境后才能进行 CROSS_REPO acceptance。
