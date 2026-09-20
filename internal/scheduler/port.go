@@ -3,6 +3,8 @@ package scheduler
 import "fmt"
 
 type Work struct {
+	WorkRef         string
+	CausalRef       string
 	WorldGeneration string
 	DelayToken      string
 	Run             func()
