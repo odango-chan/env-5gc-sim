@@ -113,19 +113,29 @@ func TestC3AckEncodingMatchesOwnerIdentity(t *testing.T) {
 
 func TestC3AckReplayCacheKeepsFirstAck(t *testing.T) {
 	cache := NewAckReplayCache()
-	first := []byte(`{"ack":"first"}`)
-	second := []byte(`{"ack":"second"}`)
-	got, inserted := cache.PutIfAbsent("attempt-1", first)
-	if !inserted || string(got) != string(first) {
-		t.Fatalf("first insert failed: inserted=%v got=%s", inserted, got)
+	calls := 0
+	first := func() ([]byte, error) {
+		calls++
+		return []byte(`{"ack":"first"}`), nil
 	}
-	got, inserted = cache.PutIfAbsent("attempt-1", second)
-	if inserted || string(got) != string(first) {
-		t.Fatalf("replay changed ACK: inserted=%v got=%s", inserted, got)
+	got, replay, err := cache.Do("attempt-1", "fp-1", first)
+	if err != nil || replay || string(got) != `{"ack":"first"}` {
+		t.Fatalf("first execution failed replay=%v err=%v got=%s", replay, err, got)
+	}
+	got, replay, err = cache.Do("attempt-1", "fp-1", func() ([]byte, error) {
+		calls++
+		return []byte(`{"ack":"second"}`), nil
+	})
+	if err != nil || !replay || string(got) != `{"ack":"first"}` || calls != 1 {
+		t.Fatalf("replay executed handler again replay=%v calls=%d err=%v got=%s", replay, calls, err, got)
+	}
+	if _, _, err := cache.Do("attempt-1", "fp-other", first); err == nil {
+		t.Fatal("same attemptRef with different delivery fingerprint was accepted")
 	}
 	cache.Reset()
-	if _, ok := cache.Get("attempt-1"); ok {
-		t.Fatal("reset retained old-generation ACK")
+	_, replay, err = cache.Do("attempt-1", "fp-1", first)
+	if err != nil || replay || calls != 2 {
+		t.Fatalf("reset did not clear old generation replay state replay=%v calls=%d err=%v", replay, calls, err)
 	}
 }
 
@@ -135,7 +145,7 @@ func TestFabricBindingContextKeepsWorldAndEnvironmentDistinct(t *testing.T) {
 		WorldGeneration: "gen-7",
 		SchedulerBindingRef: "sched-7",
 	}
-	got := FabricBindingContext(h, "env-1", "fabric-conn")
+	got := FabricBindingContext(h, "env-1", "fabric-conn", "http://127.0.0.1:9901/internal/fabric/delivery")
 	if got.WorldRef != "world-1" ||
 		got.EnvironmentRef != "env-1" ||
 		got.WorldGeneration != "gen-7" ||
