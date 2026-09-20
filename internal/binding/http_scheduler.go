@@ -9,7 +9,6 @@ import (
 	"io"
 	"net/http"
 	"net/url"
-	"strconv"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -171,7 +170,7 @@ func (s *HTTPScheduler) Bind(ctx context.Context, b Context) error {
 		owner.EnvironmentGeneration != b.EnvironmentGeneration ||
 		owner.SchedulerBindingRef != b.SchedulerBindingRef ||
 		owner.SchedulerProfileRef != c1ProfileRef ||
-		!isDigest(owner.SchedulerProfileDigest) ||
+		!isC1Digest(owner.SchedulerProfileDigest) ||
 		owner.LogicalNow == "" {
 		return fmt.Errorf("%w: authoritative owner binding/profile mismatch", ErrC1BindingMismatch)
 	}
@@ -559,6 +558,18 @@ func (s *HTTPScheduler) doJSON(ctx context.Context, method, path string, request
 	return nil
 }
 
+func isC1Digest(v string) bool {
+	if len(v) != 71 || !strings.HasPrefix(v, "sha256:") {
+		return false
+	}
+	for _, r := range v[7:] {
+		if !((r >= '0' && r <= '9') || (r >= 'a' && r <= 'f')) {
+			return false
+		}
+	}
+	return true
+}
+
 func durationError(token string, err error) error {
 	var ownerErr *c1HTTPError
 	if errors.As(err, &ownerErr) && ownerErr.Code == "SCHEDULER_INVALID_REQUEST" {
@@ -567,4 +578,3 @@ func durationError(token string, err error) error {
 	return err
 }
 
-func itoa64(v uint64) string { return strconv.FormatUint(v, 10) }
