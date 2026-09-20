@@ -14,6 +14,7 @@ type Context struct {
 	WorldRef, WorldGeneration             string
 	EnvironmentRef, EnvironmentGeneration string
 	SchedulerBindingRef, ConnectionRef     string
+	ConsumerRef                           string
 	CallbackEndpoint                      string
 }
 type Scheduler interface {
@@ -79,12 +80,10 @@ func (c *Catalog) Fabric(id, connectionRef string) (Fabric, error) {
 	return f(connectionRef), nil
 }
 
-// RegisterOwnerAdapters registers the real owner-facing adapters that are currently available.
- // C1 remains blocked until ca-sandbox publishes its scheduler machine API; C3 uses the
- // Service Fabric HTTP/JSON owner contract.
+// RegisterOwnerAdapters registers the real owner-facing adapters.
 func RegisterOwnerAdapters(c *Catalog) {
 	c.RegisterScheduler("c1-owner", func(bindingRef, connectionRef string) Scheduler {
-		return &BlockedScheduler{bindingRef: bindingRef, connectionRef: connectionRef}
+		return NewHTTPScheduler(bindingRef, connectionRef, nil)
 	})
 	c.RegisterFabric("c3-owner", func(connectionRef string) Fabric { return NewHTTPFabric(connectionRef, nil) })
 }
@@ -92,28 +91,15 @@ func RegisterOwnerAdapters(c *Catalog) {
 // RegisterOwnerSkeletons is retained as a compatibility alias for existing process tests/config.
 func RegisterOwnerSkeletons(c *Catalog) { RegisterOwnerAdapters(c) }
 
-type BlockedScheduler struct{ bindingRef, connectionRef string }
-
-func (b *BlockedScheduler) BindingRef() string            { return b.bindingRef }
-func (b *BlockedScheduler) ValidateBinding(v string) bool { return v == b.bindingRef }
-func (b *BlockedScheduler) Schedule(scheduler.Work) error {
-	return fmt.Errorf("C1 scheduler owner adapter unavailable")
-}
-func (b *BlockedScheduler) Wait(string, func() bool) (bool, error) {
-	return false, fmt.Errorf("C1 scheduler owner adapter unavailable")
-}
-func (b *BlockedScheduler) Bind(context.Context, Context) error {
-	return fmt.Errorf("C1 scheduler machine binding unavailable")
-}
-func (b *BlockedScheduler) Unbind(context.Context) error { return nil }
-
-
-func BindingContext(h world.Handle, connectionRef string) Context {
+func BindingContext(h world.Handle, environmentRef, consumerRef, connectionRef string) Context {
 	return Context{
 		WorldRef: h.WorldRef,
 		WorldGeneration: h.WorldGeneration,
+		EnvironmentRef: environmentRef,
+		EnvironmentGeneration: h.WorldGeneration,
 		SchedulerBindingRef: h.SchedulerBindingRef,
 		ConnectionRef: connectionRef,
+		ConsumerRef: consumerRef,
 	}
 }
 
