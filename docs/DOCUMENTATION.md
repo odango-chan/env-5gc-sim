@@ -363,6 +363,7 @@ protocol-event mapping where relevant
 | 行为验收编号 | `docs/migration/phase-acceptance.md` | Accepted |
 | 验收证据规范 | `docs/migration/acceptance-evidence.md` | Accepted |
 | Sandbox extraction migration | `docs/migration/sandbox-simulator-extraction.md` | Accepted migration baseline / not executed |
+| Legacy characterization | `docs/migration/legacy-characterization.md` | Accepted migration inventory / S1 partial |
 
 ## 14. 实施与验收文档规则
 
