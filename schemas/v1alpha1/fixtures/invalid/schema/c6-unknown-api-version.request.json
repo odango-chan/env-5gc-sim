@@ -1,0 +1,39 @@
+{
+  "apiVersion": "connectionagent.io/v999",
+  "kind": "FiveGCSimOperationRequest",
+  "contractVersion": "v1",
+  "spec": {
+    "worldRef": "world-demo-001",
+    "worldGeneration": "gen-001",
+    "expectedWorldRevision": "10",
+    "operationSemantic": "PDU_SESSION_CREATE",
+    "subjectRef": {
+      "kind": "PDU_SESSION",
+      "supi": "imsi-001010000000001",
+      "pduSessionId": 10
+    },
+    "params": {
+      "dnn": "internet",
+      "sNssai": {
+        "sst": 1,
+        "sd": "000001"
+      }
+    },
+    "responseWaitBudget": {
+      "schedulerBindingRef": "sched-demo-001",
+      "logicalDuration": "5s"
+    },
+    "callerCorrelationRefs": [
+      {
+        "authority": "ca-runtime",
+        "type": "runId",
+        "ref": "run-demo-001"
+      },
+      {
+        "authority": "ca-runtime",
+        "type": "invocationRef",
+        "ref": "inv-demo-001"
+      }
+    ]
+  }
+}
