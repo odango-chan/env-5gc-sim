@@ -1,0 +1,33 @@
+Local verification record
+Date: 2026-09-20
+Implementation commit: 91e720a0b44eaadc2cf1dc26ea6576bee3d86064
+ConnectionAgent Go layout profile: 200d3d0ae2ba898695396fefed2c75e53fe45f17
+
+$ python3 scripts/contract_gate.py
+S0 schema/openapi/fixture gate PASS: 15 schemas
+
+$ go test ./...
+?    github.com/odango-chan/ca-5gc-sim/internal/contractcodec [no test files]
+ok   github.com/odango-chan/ca-5gc-sim/internal/contracttest
+
+$ go vet ./...
+PASS
+
+$ go test -race ./internal/...
+?    github.com/odango-chan/ca-5gc-sim/internal/contractcodec [no test files]
+ok   github.com/odango-chan/ca-5gc-sim/internal/contracttest
+
+$ python3 -m py_compile scripts/contract_gate.py
+PASS
+
+$ python3 connectionagent/scripts/validate_go_layout.py --workspace-root /tmp/ca-workspace
+GO_LAYOUT_OK checked available Go repositories against the ConnectionAgent layout profile
+NOTE: only connectionagent + ca-5gc-sim were present in this local partial workspace; absent sibling repos were reported SKIP. This is not --require-all evidence.
+
+Captured local output digests:
+contract-gate.txt sha256:c0d206690b4867b01151b8010fdb0ade320eb6ae600003a896d125de65cab22a
+go-test.txt       sha256:fa0432267673768443d66143df10e849e3b818fcec8c2744d50c64069428f0b8
+go-vet.txt        sha256:bb1ede403057e15598724f3f63119129966a9ddddebe26eff4f7647ae2e0afdc
+go-test-race.txt  sha256:5b50472ef08ff87153d6e7ccc79fe9db3ffe719047c929ee915c183b2628c141
+python-compile    sha256:cb345656b3e16302879475a6a2b1b1a568270d208be07884f0c137ef9cc5043d
+go-layout.txt     sha256:ae57a16716a0de40af206ea198b396c28f33e4c5f98f2a033abf0d9a3d313e17
