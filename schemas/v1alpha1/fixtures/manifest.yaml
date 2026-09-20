@@ -264,3 +264,27 @@ fixtures:
     expect: INVALID_INVARIANT
     invariant: C6
     cases: [S0-04]
+  - id: invalid-c2-correlation-order
+    file: invalid/invariant/c2-correlation-order.result.json
+    schema: ../fivegc-sim-fact-read-result.schema.yaml
+    expect: INVALID_INVARIANT
+    invariant: C2
+    cases: [S0-03]
+  - id: invalid-c2-duplicate-resource-ref
+    file: invalid/invariant/c2-duplicate-resource-ref.result.json
+    schema: ../fivegc-sim-fact-read-result.schema.yaml
+    expect: INVALID_INVARIANT
+    invariant: C2
+    cases: [S0-03]
+  - id: invalid-c6-already-absent-revision-change
+    file: invalid/invariant/c6-already-absent-revision-change.result.json
+    schema: ../fivegc-sim-operation-result.schema.yaml
+    expect: INVALID_INVARIANT
+    invariant: C6
+    cases: [S0-04]
+  - id: invalid-c6-caller-correlation-order
+    file: invalid/invariant/c6-caller-correlation-order.result.json
+    schema: ../fivegc-sim-operation-result.schema.yaml
+    expect: INVALID_INVARIANT
+    invariant: C6
+    cases: [S0-04]
