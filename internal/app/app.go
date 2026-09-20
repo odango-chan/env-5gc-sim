@@ -121,7 +121,7 @@ func (a *App) Establish(ctx context.Context) error {
 		a.setPhase(PhaseBinding, "BINDING_UNAVAILABLE")
 		return err
 	}
-	fc := binding.BindingContext(h, a.cfg.Spec.Bindings.Fabric.ConnectionRef)
+	fc := binding.FabricBindingContext(h, a.cfg.Spec.Bindings.Fabric.EnvironmentRef, a.cfg.Spec.Bindings.Fabric.ConnectionRef)
 	if err := a.fabric.Bind(ctx, fc, a.registry); err != nil {
 		_ = a.scheduler.Unbind(ctx)
 		a.setPhase(PhaseBinding, "BINDING_UNAVAILABLE")
@@ -212,7 +212,7 @@ func (a *App) Reset(ctx context.Context, req contract.WorldResetRequest) (contra
 		e := a.ProcessError("BINDING_UNAVAILABLE", err.Error())
 		return contract.WorldResetResult{}, &e
 	}
-	if err := a.fabric.Bind(ctx, binding.BindingContext(newHandle, a.cfg.Spec.Bindings.Fabric.ConnectionRef), a.registry); err != nil {
+	if err := a.fabric.Bind(ctx, binding.FabricBindingContext(newHandle, a.cfg.Spec.Bindings.Fabric.EnvironmentRef, a.cfg.Spec.Bindings.Fabric.ConnectionRef), a.registry); err != nil {
 		_ = a.scheduler.Unbind(ctx)
 		a.setPhase(PhaseBinding, "BINDING_UNAVAILABLE")
 		e := a.ProcessError("BINDING_UNAVAILABLE", err.Error())
