@@ -154,7 +154,7 @@ func (s *HTTPScheduler) ValidateBinding(v string) bool {
 }
 
 func (s *HTTPScheduler) Bind(ctx context.Context, b Context) error {
-	if err := validateHTTPURL(s.baseURL); err != nil {
+	if err := validateC1OwnerOrigin(s.baseURL); err != nil {
 		return fmt.Errorf("%w: owner connectionRef: %v", ErrC1BindingMismatch, err)
 	}
 	if b.EnvironmentRef == "" || b.EnvironmentGeneration == "" || b.SchedulerBindingRef == "" || b.ConsumerRef == "" {
@@ -580,6 +580,20 @@ func (s *HTTPScheduler) doJSON(ctx context.Context, method, path string, request
 	}
 	if err := strictDecodeJSON(raw, responseBody); err != nil {
 		return fmt.Errorf("%w: decode owner response: %v", ErrC1OwnerUnavailable, err)
+	}
+	return nil
+}
+
+func validateC1OwnerOrigin(raw string) error {
+	u, err := url.Parse(strings.TrimSpace(raw))
+	if err != nil {
+		return err
+	}
+	if (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
+		return fmt.Errorf("expected absolute http(s) origin")
+	}
+	if u.User != nil || u.RawQuery != "" || u.Fragment != "" || (u.Path != "" && u.Path != "/") {
+		return fmt.Errorf("credentials/path/query/fragment are not allowed")
 	}
 	return nil
 }
