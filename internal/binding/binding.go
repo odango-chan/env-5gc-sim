@@ -10,7 +10,11 @@ import (
 	"github.com/odango-chan/ca-5gc-sim/internal/world"
 )
 
-type Context struct{ WorldRef, WorldGeneration, SchedulerBindingRef, ConnectionRef string }
+type Context struct {
+	WorldRef, WorldGeneration               string
+	EnvironmentRef, EnvironmentGeneration   string
+	SchedulerBindingRef, ConnectionRef       string
+}
 type Scheduler interface {
 	scheduler.Port
 	Bind(context.Context, Context) error
@@ -108,5 +112,24 @@ func (b *BlockedFabric) Bind(context.Context, Context, *endpoint.Registry) error
 func (b *BlockedFabric) Unbind(context.Context) error { return nil }
 
 func BindingContext(h world.Handle, connectionRef string) Context {
-	return Context{WorldRef: h.WorldRef, WorldGeneration: h.WorldGeneration, SchedulerBindingRef: h.SchedulerBindingRef, ConnectionRef: connectionRef}
+	return Context{
+		WorldRef: h.WorldRef,
+		WorldGeneration: h.WorldGeneration,
+		SchedulerBindingRef: h.SchedulerBindingRef,
+		ConnectionRef: connectionRef,
+	}
+}
+
+// FabricBindingContext preserves the simulator world identity while explicitly binding it
+// to the Environment identity owned outside this repository. The first-slice profile maps
+// Environment generation 1:1 to the current world generation; the refs remain distinct.
+func FabricBindingContext(h world.Handle, environmentRef, connectionRef string) Context {
+	return Context{
+		WorldRef: h.WorldRef,
+		WorldGeneration: h.WorldGeneration,
+		EnvironmentRef: environmentRef,
+		EnvironmentGeneration: h.WorldGeneration,
+		SchedulerBindingRef: h.SchedulerBindingRef,
+		ConnectionRef: connectionRef,
+	}
 }
