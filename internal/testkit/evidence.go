@@ -21,8 +21,7 @@ func RecordEvidence(t *testing.T, caseID string, payload any) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	b = append(b, '
-')
+	b = append(b, '\n')
 	if err := os.WriteFile(filepath.Join(dir, "evidence.json"), b, 0o644); err != nil {
 		t.Fatal(err)
 	}
