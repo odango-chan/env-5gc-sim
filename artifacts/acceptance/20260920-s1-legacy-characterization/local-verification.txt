@@ -1,0 +1,48 @@
+Local/source verification record
+Date: 2026-09-20
+Scope: S1 legacy characterization and hidden-consumer inventory
+
+Reviewed current ca-sandbox/main canonical/source files:
+- docs/environment.md
+- simulator/types.go
+- simulator/registration.go
+- simulator/simulation.go
+- simulator/observation.go
+- simulator/groundtruth.go
+- simulator/environment.go
+- surface/contract.go
+
+Confirmed legacy behaviors:
+- duplicate registration truth: registered map + registrations map
+- PDU session state collapsed to generic ACTIVE in legacy flow
+- FaultSpec.UnknownDisposition / StateMutation
+- pendingMutation + simulator-owned ReconcilePending
+- FaultEffectSummary.ResponseSuppressed
+- time.Now/time.NewTimer in legacy fault/evidence paths
+- mixed Sandbox-owned 5GC Observation relay
+- legacy GroundTruthSnapshot includes hidden pending disposition
+- reset clears local state/counters/pending but has no cross-component generation fence
+
+Confirmed hidden consumer:
+ca-benchmark-engine/go.mod directly depends on ca-sandbox.
+Direct inspected consumers:
+- server/v2alpha1/runtime_sandbox_formal.go
+- server/v2alpha1/runtime_sandbox_integration_test.go
+- server/v2alpha1/runtime_sandbox_remote_test.go
+
+These paths import/use ca-sandbox/simulator, and the remote test also imports legacy ca-sandbox/mcp.
+
+Negative-evidence limitation:
+Private GitHub code-search returned incomplete_results=true for organization-wide searches, therefore zero search results were NOT treated as proof of absence.
+Module-level checks found no direct ca-sandbox dependency in current main go.mod for:
+connectionagent, ca-runtime, ca-lab, ca-mcp, ca-service-fabric.
+
+Acceptance status:
+S1-01 SOURCE CHARACTERIZED / COMPONENT NOT_RUN
+S1-02 SOURCE CHARACTERIZED / COMPONENT NOT_RUN
+S1-03 SOURCE CHARACTERIZED / COMPONENT NOT_RUN
+S1-04 SOURCE CHARACTERIZED / COMPONENT NOT_RUN
+S1-05 CONTRACT PASS
+
+S1 overall is PARTIAL / NOT VERIFIED.
+No GitHub Actions or remote CI result was used.
