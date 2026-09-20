@@ -1,8 +1,8 @@
 # ca-5gc-sim Machine Contract Dependency Ledger
 
 Status: Accepted  
-Version: v0.2  
-Date: 2026-09-18
+Version: v0.3  
+Date: 2026-09-20
 
 ## 1. 目的
 
@@ -65,12 +65,12 @@ C3FabricAdapter seam
 
 |Contract|Owner|首片所需能力|当前状态|ca-5gc-sim 当前允许做|
 |---|---|---|---|---|
-|C1|ca-sandbox|Environment identity/generation、schedulerBindingRef、logical ordering/tie-break/reset fence|BLOCKED machine API / human semantics frozen|定义 `SchedulerPort` 消费 seam、local fake 仅做 component test；不得发布第二 scheduler schema|
-|C2|ca-5gc-sim|WorldHandle、FactRead、SourceFact、generation/revision/fact refs|CONTRACT_READY / IMPL_OPEN|直接实现 schema-driven producer、contract/component tests|
+|C1|ca-sandbox|Environment identity/generation、schedulerBindingRef、logical ordering/tie-break/reset fence|BLOCKED field-level machine API / human semantics frozen|定义 `SchedulerPort` 消费 seam、local fake 仅做 component test；不得发布第二 scheduler schema|
+|C2|ca-5gc-sim|WorldHandle、FactRead、SourceFact、generation/revision/fact refs|IMPLEMENTED FIRST-SLICE / S2 COMPONENT PASS|producer 与本地 component tests 已闭合；跨 Runtime consumer 留待 C7|
 |C3|ca-service-fabric|SimulatedProtocolEnvelope、endpoint registration/delivery/ACK|PARTIAL; owner profile hardened, owner Gate rerun required; consumer codec/tests present on main|继续 consumer fixture/mapping；fresh owner lock/gate + main tests PASS 后再升 CONTRACT_READY|
-|C4|ca-service-fabric|FabricEvent、delivery disposition、BoundaryFaultReceipt、Network Observation refs|BLOCKED; machine contract NOT READY|预留 owner refs/correlation consumer；不得自己生产 FabricEvent|
-|C5|ca-benchmark-engine + ca-service-fabric|InterventionInstance binding、executable one-shot boundary lease install/cancel/recovery|BLOCKED; machine contract OPEN|endpoint fixture 可做；protocol fault integration 不得伪造|
-|C6|ca-5gc-sim|OperationRequest/Result/Error、backend knowledge/dispatch semantics|CONTRACT_READY / IMPL_OPEN|直接实现 producer、contract/component tests|
+|C4|ca-service-fabric|FabricEvent、delivery disposition、BoundaryFaultReceipt、Network Observation refs|OWNER CONTRACT GATE LOCAL PASS / CONSUMER INTEGRATION OPEN|可实现 consumer decode/ref gate；不得自己生产 FabricEvent/BoundaryFaultReceipt|
+|C5|ca-benchmark-engine + ca-service-fabric|InterventionInstance binding、executable one-shot boundary lease install/cancel/recovery|FABRIC OWNER CONTRACT GATE LOCAL PASS / ENGINE ORCHESTRATION OPEN|可消费 Fabric lease/receipt contract；不得用 simulator shortcut 代替 fault integration|
+|C6|ca-5gc-sim|OperationRequest/Result/Error、backend knowledge/dispatch semantics|IMPLEMENTED FIRST-SLICE / S2 COMPONENT PASS|producer 与本地 component tests 已闭合；Runtime binding 留待 C7|
 |C7|ca-runtime|Provider/read/ObservationSource binding、Outcome/Reconcile、Runtime dispatch identity|PARTIAL / reference-simulation path implementation open|实现 adapter target seam 与 fixtures；真实 Runtime switch 需 owner contract/implementation|
 |C8|ca-benchmark-engine / evidence owners|typed owner-native retention、closure manifest/digest/sufficiency|BLOCKED/PARTIAL; human design ready, machine representation open|保证 C2 material 可 canonicalize/freeze；不得发明 global trajectory/evidence authority|
 
@@ -207,7 +207,7 @@ capture/payload availability
 
 ### 当前判断
 
-BLOCKED / machine schema not ready。
+Owner machine schema/profile 已发布且 owner contract Gate 本地通过；ca-5gc-sim consumer integration尚未闭合。
 
 影响：
 
@@ -246,9 +246,9 @@ cancel/recovery semantics
 
 ### 当前判断
 
-Human contract accepted；machine contract open。
+Service Fabric executable boundary lease / BoundaryFaultReceipt machine contract 已发布并通过 owner contract Gate；Benchmark Engine intervention orchestration / executor binding仍 OPEN。
 
-因此 protocol response-loss 的 S3-09～11/S6-03 不得用 simulator shortcut 代替。
+因此 protocol response-loss 的 S3-09～11/S6-03 仍不得用 simulator shortcut 代替。
 
 ## 9. C6 — Operation
 
@@ -366,7 +366,7 @@ Human design ready，machine closure representation / bindings implementation op
 |S0 Contract Gate|C2/C6|详细设计已冻结（`docs/design/contract-gate.md`）；可立即初始化最小 Go module 并实现 Gate|
 |S1 Legacy Characterization|legacy sandbox code + current canonical design|可执行|
 |S2 Owner-local Core|C2/C6|`docs/design/owner-local-core.md` 已冻结施工图；S0 PASS 后可直接实现，且不依赖 C1/C3/C4/C5/C7/C8 authoritative wire API|
-|S3 Fabric Lane|C1/C3/C4/C5/C6|`docs/design/cross-repo-integration.md` design READY; authoritative execution BLOCKED by C1/C3/C4/C5 machine readiness|
+|S3 Fabric Lane|C1/C3/C4/C5/C6|C3 consumer contract LOCAL PASS；C3/C4/C5 owner artifacts present；authoritative execution仍 BLOCKED by C1 machine API + Fabric runtime/Engine integration|
 |S4 Sandbox Composition|C1/C2/C3/C4|`docs/design/cross-repo-integration.md` design READY; authoritative execution PARTIAL/BLOCKED|
 |S5 Runtime Integration|C2/C4/C6/C7|`docs/design/cross-repo-integration.md` design READY; authoritative execution PARTIAL/BLOCKED|
 |S6 Reliability E2E|C1～C8 relevant subset|`docs/design/reliability-e2e.md` design READY; execution BLOCKED until owner chain ready|
@@ -413,3 +413,54 @@ WORK.md
 ```
 
 开发 commit SHA 不长期固化在本文；实际使用版本写入 acceptance evidence。
+
+
+## 15. 2026-09-20 owner recheck
+
+本轮重新读取 owner 当前 `main`，旧 ledger 中 C3/C4/C5 “machine contract 不存在”的判断已经过时：
+
+```text
+ca-service-fabric
+  C3 endpoint registration/envelope/delivery/ACK      owner machine artifacts PRESENT
+  C4 FabricEvent/Network Observation                 owner machine artifacts PRESENT
+  C5 executable boundary lease/BoundaryFaultReceipt owner machine artifacts PRESENT
+  owner Contract Gate                               LOCAL PASS
+
+ca-sandbox
+  C1 human semantics                                ACCEPTED
+  C1 field-level scheduler machine API              BLOCKED
+
+ca-runtime
+  C7 reference-simulation concrete binding          PARTIAL / OPEN
+```
+
+当前 `ca-5gc-sim/main` 已有 C3 consumer implementation：
+
+```text
+explicit EnvironmentRef / EnvironmentGeneration
+world identity kept separately
+C3 delivery strict decode
+PFCP semantic mapping
+ACK encode + SAME_ATTEMPT replay cache
+owner fixture pin + consumer tests
+```
+
+本地复核（当前 main 行为的本地语义镜像）：
+
+```text
+go test ./internal/binding -v      PASS
+go vet ./...                       PASS
+go test -race ./internal/binding   PASS
+```
+
+限制：当前执行容器没有私有 GitHub checkout，故本轮不是完整 main byte-identical repository replay；此前独立 C3 mapping branch 曾完成 7/7 changed-file blob exact + local PASS。两者均不升级为 S3 CROSS_REPO PASS。
+
+当前结论：
+
+```text
+C3 consumer contract closure   LOCAL PASS
+C4 consumer integration        OPEN
+C5 Engine orchestration        OPEN
+C1 scheduler machine API       BLOCKED
+S3-01..11                      NOT_RUN / BLOCKED
+```
