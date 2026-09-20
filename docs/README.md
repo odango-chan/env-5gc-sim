@@ -1,8 +1,8 @@
 # ca-5gc-sim 文档入口
 
 Status: Accepted  
-Version: v1.3  
-Date: 2026-09-18
+Version: v1.4  
+Date: 2026-09-20
 
 本目录是 `ca-5gc-sim` 的唯一开发文档入口。第一版 N4/PFCP slice 的设计文档已收口，当前进入 implementation-ready / code not started 状态。
 
@@ -194,7 +194,7 @@ Runtime:
 
 ## 6. Open5GS baseline
 
-当前 Proposed alignment：
+当前 Accepted first-slice alignment baseline：
 
 ```text
 open5gs/open5gs
