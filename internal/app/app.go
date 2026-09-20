@@ -149,7 +149,19 @@ func (a *App) setPhase(p Phase, reason string) {
 	a.reason = reason
 }
 func (a *App) Phase() (Phase, string) { a.mu.RLock(); defer a.mu.RUnlock(); return a.phase, a.reason }
-func (a *App) Ready() bool            { p, _ := a.Phase(); return p == PhaseReady }
+func (a *App) Ready() bool {
+	p, _ := a.Phase()
+	if p != PhaseReady {
+		return false
+	}
+	if r, ok := a.scheduler.(binding.BindingReadiness); ok && !r.Ready() {
+		return false
+	}
+	if r, ok := a.fabric.(binding.BindingReadiness); ok && !r.Ready() {
+		return false
+	}
+	return true
+}
 func (a *App) Store() *world.Store    { return a.store }
 func (a *App) World() contract.World {
 	h := a.store.Handle()
@@ -162,11 +174,25 @@ func (a *App) Identity() contract.ProcessIdentity {
 func (a *App) Health() contract.ProcessHealth {
 	h := a.store.Handle()
 	p, reason := a.Phase()
-	status := "BLOCKED"
-	if p == PhaseReady {
-		status = "READY"
+	schedulerReady := p == PhaseReady
+	fabricReady := p == PhaseReady
+	if r, ok := a.scheduler.(binding.BindingReadiness); ok {
+		schedulerReady = schedulerReady && r.Ready()
 	}
-	return contract.ProcessHealth{APIVersion: contract.APIVersion, Kind: "FiveGCSimProcessHealth", ContractVersion: contract.ContractVersion, Spec: contract.ProcessHealthSpec{Service: "ca-5gc-sim", ProcessInstanceRef: a.processInstanceRef, Phase: string(p), Ready: p == PhaseReady, ReasonCode: reason, ConfigDigest: a.configDigest, WorldRef: h.WorldRef, WorldGeneration: h.WorldGeneration, Bindings: map[string]contract.BindingStatus{"scheduler": {Status: status, ReasonCode: reason, BindingRef: h.SchedulerBindingRef}, "fabric": {Status: status, ReasonCode: reason}}}}
+	if r, ok := a.fabric.(binding.BindingReadiness); ok {
+		fabricReady = fabricReady && r.Ready()
+	}
+	ready := p == PhaseReady && schedulerReady && fabricReady
+	projectedPhase := p
+	if p == PhaseReady && !ready {
+		projectedPhase = PhaseBinding
+		reason = "BINDING_UNAVAILABLE"
+	}
+	schedulerStatus := "BLOCKED"
+	if schedulerReady { schedulerStatus = "READY" }
+	fabricStatus := "BLOCKED"
+	if fabricReady { fabricStatus = "READY" }
+	return contract.ProcessHealth{APIVersion: contract.APIVersion, Kind: "FiveGCSimProcessHealth", ContractVersion: contract.ContractVersion, Spec: contract.ProcessHealthSpec{Service: "ca-5gc-sim", ProcessInstanceRef: a.processInstanceRef, Phase: string(projectedPhase), Ready: ready, ReasonCode: reason, ConfigDigest: a.configDigest, WorldRef: h.WorldRef, WorldGeneration: h.WorldGeneration, Bindings: map[string]contract.BindingStatus{"scheduler": {Status: schedulerStatus, ReasonCode: reason, BindingRef: h.SchedulerBindingRef}, "fabric": {Status: fabricStatus, ReasonCode: reason}}}}
 }
 func (a *App) ProcessError(code, summary string) contract.ProcessError {
 	h := a.store.Handle()
