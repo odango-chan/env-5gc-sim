@@ -1,0 +1,215 @@
+package contract
+
+const (
+	APIVersion      = "connectionagent.io/v1alpha1"
+	ContractVersion = "v1"
+)
+
+type ExplicitRef struct {
+	Authority string `json:"authority"`
+	Type      string `json:"type"`
+	Ref       string `json:"ref"`
+}
+
+type SNSSAI struct {
+	SST int    `json:"sst"`
+	SD  string `json:"sd,omitempty"`
+}
+
+type SubjectRef struct {
+	Kind            string `json:"kind"`
+	SUPI            string `json:"supi"`
+	PDUSessionID    int    `json:"pduSessionId,omitempty"`
+	PFCPResourceRef string `json:"pfcpResourceRef,omitempty"`
+}
+
+type SchedulerWaitBudget struct {
+	SchedulerBindingRef string `json:"schedulerBindingRef"`
+	LogicalDuration     string `json:"logicalDuration"`
+}
+
+type World struct {
+	APIVersion      string    `json:"apiVersion"`
+	Kind            string    `json:"kind"`
+	ContractVersion string    `json:"contractVersion"`
+	Spec            WorldSpec `json:"spec"`
+}
+
+type WorldSpec struct {
+	SourceAuthority     string `json:"sourceAuthority"`
+	WorldRef            string `json:"worldRef"`
+	WorldGeneration     string `json:"worldGeneration"`
+	WorldRevision       string `json:"worldRevision"`
+	SchedulerBindingRef string `json:"schedulerBindingRef"`
+}
+
+type ReadMode struct {
+	Mode     string `json:"mode"`
+	Revision string `json:"revision,omitempty"`
+}
+
+type FactReadRequest struct {
+	APIVersion      string              `json:"apiVersion"`
+	Kind            string              `json:"kind"`
+	ContractVersion string              `json:"contractVersion"`
+	Spec            FactReadRequestSpec `json:"spec"`
+}
+
+type FactReadRequestSpec struct {
+	WorldRef        string        `json:"worldRef"`
+	WorldGeneration string        `json:"worldGeneration"`
+	FactSemantic    string        `json:"factSemantic"`
+	SubjectRef      SubjectRef    `json:"subjectRef"`
+	ReadMode        ReadMode      `json:"readMode"`
+	CorrelationRefs []ExplicitRef `json:"correlationRefs,omitempty"`
+}
+
+type FactReadResult struct {
+	APIVersion      string             `json:"apiVersion"`
+	Kind            string             `json:"kind"`
+	ContractVersion string             `json:"contractVersion"`
+	Spec            FactReadResultSpec `json:"spec"`
+}
+
+type FactReadResultSpec struct {
+	WorldRef               string        `json:"worldRef"`
+	WorldGeneration        string        `json:"worldGeneration"`
+	FactSemantic           string        `json:"factSemantic"`
+	SubjectRef             SubjectRef    `json:"subjectRef"`
+	Resolution             string        `json:"resolution"`
+	EvaluatedWorldRevision string        `json:"evaluatedWorldRevision"`
+	ReasonCode             string        `json:"reasonCode,omitempty"`
+	Summary                string        `json:"summary,omitempty"`
+	SourceFact             *SourceFact   `json:"sourceFact,omitempty"`
+	CorrelationRefs        []ExplicitRef `json:"correlationRefs,omitempty"`
+}
+
+type FactReadAcceptanceError struct {
+	APIVersion      string                      `json:"apiVersion"`
+	Kind            string                      `json:"kind"`
+	ContractVersion string                      `json:"contractVersion"`
+	Spec            FactReadAcceptanceErrorSpec `json:"spec"`
+}
+
+type FactReadAcceptanceErrorSpec struct {
+	Code            string        `json:"code"`
+	WorldRef        string        `json:"worldRef,omitempty"`
+	WorldGeneration string        `json:"worldGeneration,omitempty"`
+	FactSemantic    string        `json:"factSemantic,omitempty"`
+	Summary         string        `json:"summary,omitempty"`
+	CorrelationRefs []ExplicitRef `json:"correlationRefs,omitempty"`
+}
+
+type SourceFact struct {
+	APIVersion      string         `json:"apiVersion"`
+	Kind            string         `json:"kind"`
+	ContractVersion string         `json:"contractVersion"`
+	Spec            SourceFactSpec `json:"spec"`
+}
+
+type SourceFactSpec struct {
+	SourceAuthority string        `json:"sourceAuthority"`
+	FactRef         string        `json:"factRef"`
+	MaterialRef     string        `json:"materialRef,omitempty"`
+	SchemaRef       string        `json:"schemaRef"`
+	SchemaDigest    string        `json:"schemaDigest"`
+	RecordFamily    string        `json:"recordFamily"`
+	RecordType      string        `json:"recordType"`
+	WorldRef        string        `json:"worldRef"`
+	WorldGeneration string        `json:"worldGeneration"`
+	WorldRevision   string        `json:"worldRevision"`
+	SubjectRef      SubjectRef    `json:"subjectRef"`
+	Resolution      string        `json:"resolution"`
+	AccessClass     string        `json:"accessClass"`
+	Value           *FactValue    `json:"value,omitempty"`
+	CorrelationRefs []ExplicitRef `json:"correlationRefs,omitempty"`
+	ContentDigest   string        `json:"contentDigest,omitempty"`
+}
+
+type FactValue struct {
+	RegistrationManagementState string                `json:"registrationManagementState,omitempty"`
+	SUPI                        string                `json:"supi,omitempty"`
+	PDUSessionID                int                   `json:"pduSessionId,omitempty"`
+	SMLifecycle                 string                `json:"smLifecycle,omitempty"`
+	DNN                         string                `json:"dnn,omitempty"`
+	SNSSAI                      *SNSSAI               `json:"sNssai,omitempty"`
+	UPConnectionState           string                `json:"upConnectionState,omitempty"`
+	ResourceCount               int                   `json:"resourceCount,omitempty"`
+	Resources                   []PFCPResourceSummary `json:"resources,omitempty"`
+}
+
+type PFCPResourceSummary struct {
+	PFCPResourceRef string `json:"pfcpResourceRef"`
+	Lifecycle       string `json:"lifecycle"`
+}
+
+type OperationRequest struct {
+	APIVersion      string               `json:"apiVersion"`
+	Kind            string               `json:"kind"`
+	ContractVersion string               `json:"contractVersion"`
+	Spec            OperationRequestSpec `json:"spec"`
+}
+
+type OperationRequestSpec struct {
+	WorldRef              string              `json:"worldRef"`
+	WorldGeneration       string              `json:"worldGeneration"`
+	ExpectedWorldRevision string              `json:"expectedWorldRevision,omitempty"`
+	OperationSemantic     string              `json:"operationSemantic"`
+	SubjectRef            SubjectRef          `json:"subjectRef"`
+	Params                *OperationParams    `json:"params,omitempty"`
+	ResponseWaitBudget    SchedulerWaitBudget `json:"responseWaitBudget"`
+	CallerCorrelationRefs []ExplicitRef       `json:"callerCorrelationRefs,omitempty"`
+}
+
+type OperationParams struct {
+	DNN    string `json:"dnn"`
+	SNSSAI SNSSAI `json:"sNssai"`
+}
+
+type OperationResult struct {
+	APIVersion      string              `json:"apiVersion"`
+	Kind            string              `json:"kind"`
+	ContractVersion string              `json:"contractVersion"`
+	Spec            OperationResultSpec `json:"spec"`
+}
+
+type OperationResultSpec struct {
+	BackendOperationRef     string        `json:"backendOperationRef"`
+	OperationSemantic       string        `json:"operationSemantic"`
+	SubjectRef              SubjectRef    `json:"subjectRef"`
+	WorldRef                string        `json:"worldRef"`
+	WorldGeneration         string        `json:"worldGeneration"`
+	StartWorldRevision      string        `json:"startWorldRevision"`
+	EndWorldRevision        string        `json:"endWorldRevision"`
+	ResultCode              string        `json:"resultCode"`
+	BackendEffectDispatch   string        `json:"backendEffectDispatch"`
+	ReasonCode              string        `json:"reasonCode,omitempty"`
+	Summary                 string        `json:"summary,omitempty"`
+	CallerCorrelationRefs   []ExplicitRef `json:"callerCorrelationRefs,omitempty"`
+	ProtocolTransactionRefs []string      `json:"protocolTransactionRefs,omitempty"`
+	SourceFactRefs          []string      `json:"sourceFactRefs,omitempty"`
+}
+
+type OperationAcceptanceError struct {
+	APIVersion      string                       `json:"apiVersion"`
+	Kind            string                       `json:"kind"`
+	ContractVersion string                       `json:"contractVersion"`
+	Spec            OperationAcceptanceErrorSpec `json:"spec"`
+}
+
+type OperationAcceptanceErrorSpec struct {
+	Code                  string        `json:"code"`
+	WorldRef              string        `json:"worldRef,omitempty"`
+	WorldGeneration       string        `json:"worldGeneration,omitempty"`
+	OperationSemantic     string        `json:"operationSemantic,omitempty"`
+	Summary               string        `json:"summary,omitempty"`
+	CallerCorrelationRefs []ExplicitRef `json:"callerCorrelationRefs,omitempty"`
+}
+
+func NewFactReadRequest(worldRef, generation, semantic string, subject SubjectRef) FactReadRequest {
+	return FactReadRequest{APIVersion: APIVersion, Kind: "FiveGCSimFactReadRequest", ContractVersion: ContractVersion, Spec: FactReadRequestSpec{WorldRef: worldRef, WorldGeneration: generation, FactSemantic: semantic, SubjectRef: subject, ReadMode: ReadMode{Mode: "CURRENT"}}}
+}
+
+func NewOperationRequest(worldRef, generation, semantic string, subject SubjectRef, budget SchedulerWaitBudget) OperationRequest {
+	return OperationRequest{APIVersion: APIVersion, Kind: "FiveGCSimOperationRequest", ContractVersion: ContractVersion, Spec: OperationRequestSpec{WorldRef: worldRef, WorldGeneration: generation, OperationSemantic: semantic, SubjectRef: subject, ResponseWaitBudget: budget}}
+}
