@@ -22,6 +22,10 @@ type Scheduler interface {
 	Bind(context.Context, Context) error
 	Unbind(context.Context) error
 }
+
+type BindingReadiness interface {
+	Ready() bool
+}
 type Fabric interface {
 	endpoint.FabricPort
 	Bind(context.Context, Context, *endpoint.Registry) error
