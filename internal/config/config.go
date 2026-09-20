@@ -39,14 +39,21 @@ type AdapterSpec struct {
 	BindingRef    string `json:"bindingRef,omitempty"`
 	ConnectionRef string `json:"connectionRef"`
 }
+type SchedulerAdapterSpec struct {
+	Adapter        string `json:"adapter"`
+	BindingRef     string `json:"bindingRef"`
+	ConnectionRef  string `json:"connectionRef"`
+	EnvironmentRef string `json:"environmentRef"`
+	ConsumerRef    string `json:"consumerRef"`
+}
 type FabricAdapterSpec struct {
 	Adapter        string `json:"adapter"`
 	ConnectionRef  string `json:"connectionRef"`
 	EnvironmentRef string `json:"environmentRef"`
 }
 type BindingsSpec struct {
-	Scheduler AdapterSpec       `json:"scheduler"`
-	Fabric    FabricAdapterSpec `json:"fabric"`
+	Scheduler SchedulerAdapterSpec `json:"scheduler"`
+	Fabric    FabricAdapterSpec    `json:"fabric"`
 }
 type ContractsSpec struct {
 	APIProfile       string `json:"apiProfile"`
@@ -118,7 +125,9 @@ func Validate(c Config, catalog AdapterCatalog, schemaLock []byte) error {
 	if err := validateSeedParameters(w.SeedParameters); err != nil {
 		return err
 	}
-	if c.Spec.Bindings.Scheduler.Adapter == "" || c.Spec.Bindings.Scheduler.BindingRef == "" || c.Spec.Bindings.Scheduler.ConnectionRef == "" {
+	if c.Spec.Bindings.Scheduler.Adapter == "" || c.Spec.Bindings.Scheduler.BindingRef == "" ||
+		c.Spec.Bindings.Scheduler.ConnectionRef == "" || c.Spec.Bindings.Scheduler.EnvironmentRef == "" ||
+		c.Spec.Bindings.Scheduler.ConsumerRef == "" {
 		return fmt.Errorf("scheduler binding incomplete")
 	}
 	if c.Spec.Bindings.Scheduler.BindingRef != w.SchedulerBindingRef {
@@ -126,6 +135,9 @@ func Validate(c Config, catalog AdapterCatalog, schemaLock []byte) error {
 	}
 	if c.Spec.Bindings.Fabric.Adapter == "" || c.Spec.Bindings.Fabric.ConnectionRef == "" || c.Spec.Bindings.Fabric.EnvironmentRef == "" {
 		return fmt.Errorf("fabric binding incomplete")
+	}
+	if c.Spec.Bindings.Scheduler.EnvironmentRef != c.Spec.Bindings.Fabric.EnvironmentRef {
+		return fmt.Errorf("scheduler/fabric environmentRef mismatch")
 	}
 	if catalog == nil || !catalog.HasScheduler(c.Spec.Bindings.Scheduler.Adapter) {
 		return fmt.Errorf("scheduler adapter %q is not registered", c.Spec.Bindings.Scheduler.Adapter)
