@@ -291,3 +291,31 @@ Runtime owns ProviderBinding/Outcome/Reconcile
 生产进程禁止自动 fallback 到 S2 的 TestScheduler / ImmediateLocalFabric。C1/C3/C4/C7 未 READY 时只允许 adapter seam，不得自行发明 wire contract。
 
 HTTP transport cancellation不得改写已经越过 backend dispatch barrier 的 C6 operation lifecycle。
+
+
+## 13. Local Verification Rule
+
+本仓**不以 GitHub Actions / 远端 CI 作为默认开发与验收执行环境**。
+
+所有实现阶段在提交、合并或把 acceptance case 标记为 `PASS` 前，必须由执行者在本地工作区真实运行对应命令并检查结果。默认至少包括：
+
+```text
+go test ./...
+go vet ./...
+```
+
+进入含并发/状态机的实现阶段后，按设计要求额外运行：
+
+```text
+go test -race ./internal/...
+阶段 canonical design / implementation-plan / phase-acceptance 要求的 targeted tests
+中央 Go repository layout validator（首次初始化 go.mod 或 layout 变化时）
+```
+
+规则：
+
+- 不创建、依赖或等待 GitHub Actions 来替代本地验证；
+- 本地测试失败时先修复并重跑，不把未经执行的结果写成 PASS；
+- 本地环境缺依赖、工具链或跨仓运行条件时，明确记录实际 blocker，并把对应 case 保持为 `BLOCKED / NOT_RUN / ENVIRONMENT_BLOCKED`；
+- 不以静态阅读、远端 status、mock、编译猜测替代要求的真实本地执行；
+- 提交前至少记录本轮实际执行的命令与结果；验收证据仍遵循 `docs/migration/acceptance-evidence.md`。
