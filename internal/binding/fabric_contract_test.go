@@ -145,7 +145,7 @@ func TestFabricBindingContextKeepsWorldAndEnvironmentDistinct(t *testing.T) {
 		WorldGeneration: "gen-7",
 		SchedulerBindingRef: "sched-7",
 	}
-	got := FabricBindingContext(h, "env-1", "fabric-conn", "http://127.0.0.1:9901/internal/fabric/delivery")
+	got := FabricBindingContext(h, "env-1", "gen-7", "fabric-conn", "http://127.0.0.1:9901/internal/fabric/delivery")
 	if got.WorldRef != "world-1" ||
 		got.EnvironmentRef != "env-1" ||
 		got.WorldGeneration != "gen-7" ||
