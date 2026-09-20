@@ -50,7 +50,7 @@ func (f *fabric) Send(ctx context.Context, c endpoint.MessageCandidate) error {
 }
 func testApp(t *testing.T, ready bool) *app.App {
 	t.Helper()
-	c := config.Config{APIVersion: contract.APIVersion, Kind: "FiveGCSimProcessConfig", ContractVersion: contract.ContractVersion, Spec: config.Spec{World: config.WorldSpec{WorldRef: "w", WorldGeneration: "g1", SchedulerBindingRef: "sched", SeedProfile: "first-slice-registered-ue-v1", SeedParameters: map[string]any{"supi": "imsi-001"}}, Bindings: config.BindingsSpec{Scheduler: config.AdapterSpec{ConnectionRef: "c1"}, Fabric: config.FabricAdapterSpec{ConnectionRef: "c3", EnvironmentRef: "env-1"}}}}
+	c := config.Config{APIVersion: contract.APIVersion, Kind: "FiveGCSimProcessConfig", ContractVersion: contract.ContractVersion, Spec: config.Spec{World: config.WorldSpec{WorldRef: "w", WorldGeneration: "g1", SchedulerBindingRef: "sched", SeedProfile: "first-slice-registered-ue-v1", SeedParameters: map[string]any{"supi": "imsi-001"}}, Bindings: config.BindingsSpec{Scheduler: config.SchedulerAdapterSpec{BindingRef: "sched", ConnectionRef: "http://127.0.0.1:8788", EnvironmentRef: "env-1", ConsumerRef: "ca-5gc-sim/test"}, Fabric: config.FabricAdapterSpec{ConnectionRef: "c3", EnvironmentRef: "env-1"}}}}
 	a, err := app.New(c, "sha256:0000000000000000000000000000000000000000000000000000000000000000", &sched{b: "sched"}, &fabric{}, dg{})
 	if err != nil {
 		t.Fatal(err)
