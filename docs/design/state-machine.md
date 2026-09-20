@@ -1,9 +1,9 @@
 # 5GC Simulator State-Machine Design
 
-Status: Proposed  
-Version: v0.6  
-Date: 2026-09-18  
-Scope status: N4/PFCP first-slice subset frozen; broader registration/N11/N2/N3/QoS state machines remain Proposed
+Status: Accepted  
+Version: v0.7  
+Date: 2026-09-20  
+Scope status: N4/PFCP first-slice state-machine baseline Accepted; broader registration/N11/N2/N3/QoS state machines remain Proposed
 
 ## 1. 目的
 
@@ -12,6 +12,25 @@ Scope status: N4/PFCP first-slice subset frozen; broader registration/N11/N2/N3/
 它不是 Open5GS FSM 的逐状态复制，也不是 3GPP 全流程模拟器；目标是保留 ConnectionAgent Skill、Harness、故障恢复与 Benchmark 所需要的关键 domain/intermediate state，使同一可靠性问题可在 reference simulation 与 modified Open5GS 上语义对照。
 
 跨组件 protocol exchange / Network Observation 见 `network-observation-and-service-fabric.md`；S2 first-slice Store/commit/endpoint 的具体施工拓扑见 `owner-local-core.md`；跨仓 E2E 见 `odango-chan/connectionagent/docs/simulation-end-to-end.md`。
+
+## 1.1 Accepted scope
+
+当前 `Accepted` baseline 覆盖首片真正会实现和验收的状态机语义：
+
+```text
+world generation/revision fence
+atomic commit and explicit partial-commit boundaries
+minimal SM session lifecycle for create/release/recovery
+minimal PFCP resource lifecycle
+delivered request -> endpoint transition -> explicit commit
+response candidate generation after domain commit
+response loss does not roll back committed domain state
+WAIT_EXPIRED / caller UNKNOWN does not create simulator UNKNOWN truth
+exact PFCP cleanup + idempotent already-absent behavior
+old-generation asynchronous work fails closed
+```
+
+registration dynamic flow、完整 N11/N2/N3、broader QoS/connectivity 等章节继续作为后续建模方向；只有进入对应 implementation scope 后才升级为该 scope 的 normative machine behavior。
 
 ## 2. 总体原则
 
