@@ -22,8 +22,8 @@ Implementation Plan                     ACCEPTED / S0+S2 EXECUTED / S1 PARTIAL /
 S0 Contract Gate                         REOPENED / PROCESS+C3 CONSUMER CHANGES REQUIRE RERUN
 S2 Owner-local Core                     PASS / S2-01..17 / COMPONENT / LOCAL VERIFIED
 Versioning / Compatibility Design      ACCEPTED
-Process / Bindings                      IMPLEMENTED LOCAL / C3 ENVIRONMENT IDENTITY WIRED / C1 ADAPTER BLOCKED
-S3-S5 Cross-repo Integration Design     ACCEPTED / C3 CONSUMER CLOSED / S3 EXECUTION C1-GATED
+Process / Bindings                      IMPLEMENTED LOCAL / C1+C3 OWNER ADAPTERS WIRED / FRESH FULL-REPO RERUN PENDING
+S3-S5 Cross-repo Integration Design     ACCEPTED / C1+C3 CONSUMERS IMPLEMENTED / S3 LIVE EXECUTION PENDING
 S6 Reliability E2E Design               ACCEPTED / EXECUTION OWNER-CHAIN GATED
 S7 Legacy Removal Design                ACCEPTED / DESTRUCTIVE EXECUTION GATED
 S1-S7 Implementation Runbook            ACCEPTED / S2 EXECUTED / S1 PARTIAL / S3-S7 OPEN
@@ -751,8 +751,8 @@ live world/journal are in-memory in first slice
 仍未冻结/实现：
 
 ```text
-C1 scheduler wire adapter       BLOCKED
-C3 production HTTP adapter      IMPLEMENTED ON MAIN / fresh full-repo rerun pending / live C1-gated
+C1 scheduler wire adapter       IMPLEMENTED ON MAIN / focused tests present / fresh full-repo rerun pending
+C3 production HTTP adapter      IMPLEMENTED ON MAIN / focused tests present / fresh full-repo rerun pending
 C4 Network Observation          OWNER CONTRACT PRESENT / consumer integration open
 C7 Runtime concrete binding     ADAPTER_LOCAL_PASS / LIVE CROSS_REPO OPEN
 process implementation          IMPLEMENTED / PROCESS-LOCAL PASS / FULL-REPO REPLAY PENDING_ENVIRONMENT
@@ -1108,8 +1108,8 @@ C3 consumer contract closure   LOCAL PASS
 C3 production HTTP adapter     IMPLEMENTED ON MAIN
 C4 consumer integration        OPEN
 C5 Engine orchestration        CONSUMER MACHINE FOCUSED PASS / live integration pending
-C1 scheduler machine API       BLOCKED
-S3-01..11                      NOT_RUN / BLOCKED
+C1 scheduler machine API       OWNER CONTRACT PRESENT / PRODUCTION CONSUMER IMPLEMENTED / fresh full-repo rerun pending
+S3-01..11                      NOT_RUN / LIVE CROSS_REPO PENDING
 ```
 
 因此 Acceptance Matrix PASS 数不变，不宣称 CROSS_REPO / SYSTEM_E2E PASS。
@@ -1235,3 +1235,36 @@ cmd/ca-5gc-sim
 ```
 
 Component tests for the production adapter are present on main. The latest adapter/process changes have not been promoted to a fresh full-repository PASS in the current environment, so S3 remains NOT_RUN/C1-GATED rather than CROSS_REPO PASS.
+
+
+## 29. C1 production consumer implementation record
+
+Date: 2026-09-20
+
+Current main now contains the production `c1-owner` scheduler consumer instead of the historical blocked skeleton.
+
+Implemented consumer behavior:
+
+```text
+GET current Sandbox scheduler binding
+verify EnvironmentRef / EnvironmentGeneration / SchedulerBindingRef / scheduler profile
+create deterministic schedule tickets for delayed PFCP responses
+derive stable WorkRef/CausalRef from PFCP transaction identity
+claim due work in owner order
+execute local consumer work only after successful claim
+complete claimed tickets before later owner work may advance
+use deadline tickets + owner logical advance for C6 wait budgets
+never use wall-clock sleep as scheduler authority
+deduplicate repeated local Schedule calls by stable WorkRef
+fail closed on WorkRef material drift
+fence old-generation work on unbind/reset
+watch owner binding at runtime
+project owner loss/drift to process ready=false
+recover readiness only after the canonical owner binding matches again
+```
+
+The process config now carries explicit scheduler `environmentRef` and `consumerRef`; scheduler and Fabric Environment refs must agree. `WorldRef` remains simulator-owned and distinct from `EnvironmentRef`; the first-slice generation mapping is explicit rather than inferred.
+
+Component/focused tests are present on main for binding drift, deterministic due/claim/complete, wait budget behavior, response-loss windows, WorkRef dedup/material drift, unbind generation fencing, and readiness loss/recovery.
+
+This record does **not** promote S3 or Acceptance Matrix cases to PASS. A fresh local repository test run and real Sandbox + Service Fabric live composition are still required before CROSS_REPO / SYSTEM_E2E claims.
