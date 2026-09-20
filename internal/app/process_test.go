@@ -1,0 +1,153 @@
+package app
+
+import (
+	"context"
+	"fmt"
+	"sync"
+	"testing"
+
+	"github.com/odango-chan/ca-5gc-sim/internal/binding"
+	"github.com/odango-chan/ca-5gc-sim/internal/config"
+	"github.com/odango-chan/ca-5gc-sim/internal/contract"
+	"github.com/odango-chan/ca-5gc-sim/internal/endpoint"
+	"github.com/odango-chan/ca-5gc-sim/internal/scheduler"
+)
+
+type digests struct{}
+
+func (digests) DigestForPath(string) (string, bool) {
+	return "sha256:0000000000000000000000000000000000000000000000000000000000000000", true
+}
+
+type readyScheduler struct {
+	mu      sync.Mutex
+	binding string
+}
+
+func (s *readyScheduler) BindingRef() string            { s.mu.Lock(); defer s.mu.Unlock(); return s.binding }
+func (s *readyScheduler) ValidateBinding(v string) bool { return v == s.BindingRef() }
+func (s *readyScheduler) Schedule(w scheduler.Work) error {
+	if w.Run != nil {
+		w.Run()
+	}
+	return nil
+}
+func (s *readyScheduler) Wait(_ string, terminal func() bool) (bool, error) { return terminal(), nil }
+func (s *readyScheduler) Bind(_ context.Context, c binding.Context) error {
+	s.mu.Lock()
+	s.binding = c.SchedulerBindingRef
+	s.mu.Unlock()
+	return nil
+}
+func (s *readyScheduler) Unbind(context.Context) error { return nil }
+
+type readyFabric struct {
+	mu    sync.Mutex
+	r     *endpoint.Registry
+	bound bool
+}
+
+func (f *readyFabric) Bind(_ context.Context, _ binding.Context, r *endpoint.Registry) error {
+	f.mu.Lock()
+	f.r = r
+	f.bound = true
+	f.mu.Unlock()
+	return nil
+}
+func (f *readyFabric) Unbind(context.Context) error {
+	f.mu.Lock()
+	f.bound = false
+	f.mu.Unlock()
+	return nil
+}
+func (f *readyFabric) Send(ctx context.Context, c endpoint.MessageCandidate) error {
+	f.mu.Lock()
+	r := f.r
+	b := f.bound
+	f.mu.Unlock()
+	if !b {
+		return fmt.Errorf("not bound")
+	}
+	h, ok := r.Resolve(c.DestinationRef)
+	if !ok {
+		return fmt.Errorf("missing endpoint")
+	}
+	return h.Handle(ctx, c.Message)
+}
+func cfg() config.Config {
+	return config.Config{APIVersion: contract.APIVersion, Kind: "FiveGCSimProcessConfig", ContractVersion: contract.ContractVersion, Spec: config.Spec{Process: config.ProcessSpec{Listen: "127.0.0.1:0"}, World: config.WorldSpec{WorldRef: "w", WorldGeneration: "g1", SchedulerBindingRef: "sched1", SeedProfile: "first-slice-registered-ue-v1", SeedParameters: map[string]any{"supi": "imsi-001"}}, Bindings: config.BindingsSpec{Scheduler: config.AdapterSpec{Adapter: "test", BindingRef: "sched1", ConnectionRef: "c1"}, Fabric: config.AdapterSpec{Adapter: "test", ConnectionRef: "c3"}}, Contracts: config.ContractsSpec{APIProfile: contract.APIVersion, SchemaLockDigest: "sha256:0000000000000000000000000000000000000000000000000000000000000000"}}}
+}
+func newReady(t *testing.T) *App {
+	t.Helper()
+	s := &readyScheduler{binding: "sched1"}
+	f := &readyFabric{}
+	a, err := New(cfg(), "sha256:0000000000000000000000000000000000000000000000000000000000000000", s, f, digests{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := a.Establish(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	return a
+}
+func TestProcessReadinessRequiresBothBindings(t *testing.T) {
+	cat := binding.NewCatalog()
+	binding.RegisterOwnerSkeletons(cat)
+	s, _ := cat.Scheduler("c1-owner", "sched1", "c1")
+	f, _ := cat.Fabric("c3-owner", "c3")
+	a, err := New(cfg(), "sha256:0000000000000000000000000000000000000000000000000000000000000000", s, f, digests{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := a.Establish(context.Background()); err == nil {
+		t.Fatal("blocked owner adapters reported ready")
+	}
+	if a.Health().Spec.Ready {
+		t.Fatal("health ready with blocked bindings")
+	}
+}
+func TestProcessOneWorldIdentityAndReadyHealth(t *testing.T) {
+	a := newReady(t)
+	id := a.Identity()
+	h := a.Health()
+	w := a.World()
+	if !h.Spec.Ready || h.Spec.Phase != "READY" {
+		t.Fatalf("bad health %+v", h.Spec)
+	}
+	if id.Spec.WorldRef != w.Spec.WorldRef || id.Spec.WorldGeneration != w.Spec.WorldGeneration {
+		t.Fatal("identity/world lineage mismatch")
+	}
+	if len(id.Spec.SupportedContracts) < 5 {
+		t.Fatal("supported contract advertisement incomplete")
+	}
+}
+func TestProcessResetChangesGenerationAndRevisionFence(t *testing.T) {
+	a := newReady(t)
+	res, pe := a.Reset(context.Background(), contract.WorldResetRequest{APIVersion: contract.APIVersion, Kind: "FiveGCSimWorldResetRequest", ContractVersion: contract.ContractVersion, Spec: contract.WorldResetRequestSpec{ExpectedWorldRef: "w", ExpectedWorldGeneration: "g1", NewWorldGeneration: "g2", NewSchedulerBindingRef: "sched2", SeedProfile: "first-slice-registered-ue-v1", SeedParameters: map[string]any{"supi": "imsi-001"}}})
+	if pe != nil {
+		t.Fatal(pe.Spec)
+	}
+	if res.Spec.PreviousWorldGeneration != "g1" || res.Spec.World.Spec.WorldGeneration != "g2" || res.Spec.World.Spec.WorldRevision != "0" || !res.Spec.Health.Spec.Ready {
+		t.Fatalf("bad reset %+v", res.Spec)
+	}
+}
+func TestProcessResetBusyFailsBeforeMutation(t *testing.T) {
+	a := newReady(t)
+	a.active.Add(1)
+	defer a.active.Add(-1)
+	_, pe := a.Reset(context.Background(), contract.WorldResetRequest{Spec: contract.WorldResetRequestSpec{ExpectedWorldRef: "w", ExpectedWorldGeneration: "g1", NewWorldGeneration: "g2", NewSchedulerBindingRef: "sched2", SeedProfile: "first-slice-registered-ue-v1", SeedParameters: map[string]any{"supi": "imsi-001"}}})
+	if pe == nil || pe.Spec.Code != "RESET_BUSY" {
+		t.Fatalf("expected RESET_BUSY %#v", pe)
+	}
+	if a.World().Spec.WorldGeneration != "g1" {
+		t.Fatal("busy reset mutated world")
+	}
+}
+func TestProcessDrainRemovesReadiness(t *testing.T) {
+	a := newReady(t)
+	a.Drain(context.Background())
+	h := a.Health()
+	if h.Spec.Ready || h.Spec.Phase != "STOPPED" {
+		t.Fatalf("bad drained health %+v", h.Spec)
+	}
+}
