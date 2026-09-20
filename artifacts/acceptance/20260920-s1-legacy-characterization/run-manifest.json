@@ -1,0 +1,38 @@
+{
+  "schemaVersion": "ca-5gc-sim.acceptance-run/v1",
+  "runId": "20260920-s1-legacy-characterization",
+  "result": "PARTIAL",
+  "cases": [
+    {
+      "caseId": "S1-01",
+      "result": "NOT_RUN",
+      "notes": "Source-characterized; real legacy component execution not available in current local environment."
+    },
+    {
+      "caseId": "S1-02",
+      "result": "NOT_RUN",
+      "notes": "Source-characterized; real legacy response-loss component execution not run."
+    },
+    {
+      "caseId": "S1-03",
+      "result": "NOT_RUN",
+      "notes": "Source-characterized; real legacy read component execution not run."
+    },
+    {
+      "caseId": "S1-04",
+      "result": "NOT_RUN",
+      "notes": "Source-characterized; real reset/naming component execution not run."
+    },
+    {
+      "caseId": "S1-05",
+      "result": "PASS",
+      "acceptanceTier": "CONTRACT",
+      "notes": "Explicit dependency/path inventory recorded; incomplete private code-search not used as negative proof."
+    }
+  ],
+  "source": "docs/migration/legacy-characterization.md",
+  "notes": [
+    "S1 as a whole is not VERIFIED.",
+    "No GitHub Actions or remote CI used."
+  ]
+}
