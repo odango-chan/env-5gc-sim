@@ -2,9 +2,12 @@ package binding
 
 import (
 	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"io"
+	"sort"
 	"sync"
 
 	"github.com/odango-chan/ca-5gc-sim/internal/endpoint"
@@ -76,6 +79,7 @@ type DeliveryMetadata struct {
 	DeliveryAttemptRef string
 	MessageRef         string
 	EndpointRef        string
+	Fingerprint        string
 }
 
 func DecodeC3Delivery(raw []byte, expected Context) (DeliveryMetadata, endpoint.MessageCandidate, error) {
@@ -148,14 +152,30 @@ func DecodeC3Delivery(raw []byte, expected Context) (DeliveryMetadata, endpoint.
 	default:
 		return DeliveryMetadata{}, endpoint.MessageCandidate{}, fmt.Errorf("unsupported PFCP messageKind %q", s.MessageKind)
 	}
+	fingerprint, err := deliveryFingerprint(s, payload)
+	if err != nil {
+		return DeliveryMetadata{}, endpoint.MessageCandidate{}, err
+	}
 	return DeliveryMetadata{
 		DeliveryAttemptRef: s.DeliveryAttemptRef,
 		MessageRef: s.MessageRef,
 		EndpointRef: s.DestinationEndpointRef,
+		Fingerprint: fingerprint,
 	}, endpoint.MessageCandidate{SourceRef: s.SourceEndpointRef, DestinationRef: s.DestinationEndpointRef, Message: msg}, nil
 }
 
 func EncodeC3Ack(meta DeliveryMetadata, expected Context, endpointReceiptRef string) ([]byte, error) {
+	return encodeC3Ack(meta, expected, "ACKNOWLEDGED", endpointReceiptRef, "")
+}
+
+func EncodeC3RejectedAck(meta DeliveryMetadata, expected Context, reasonCode string) ([]byte, error) {
+	if reasonCode == "" {
+		reasonCode = "ENDPOINT_REJECTED"
+	}
+	return encodeC3Ack(meta, expected, "REJECTED", "", reasonCode)
+}
+
+func encodeC3Ack(meta DeliveryMetadata, expected Context, status, endpointReceiptRef, reasonCode string) ([]byte, error) {
 	if meta.DeliveryAttemptRef == "" || meta.MessageRef == "" || meta.EndpointRef == "" {
 		return nil, fmt.Errorf("incomplete delivery metadata")
 	}
@@ -167,46 +187,106 @@ func EncodeC3Ack(meta DeliveryMetadata, expected Context, endpointReceiptRef str
 			EndpointRef: meta.EndpointRef,
 			EnvironmentRef: expected.EnvironmentRef,
 			EnvironmentGeneration: expected.EnvironmentGeneration,
-			AckStatus: "ACKNOWLEDGED",
+			AckStatus: status,
 			EndpointReceiptRef: endpointReceiptRef,
+			ReasonCode: reasonCode,
 		},
 	}
 	return json.Marshal(doc)
 }
 
-// AckReplayCache is a consumer-side transport replay cache. The first-slice C3 contract
-// requires the same deliveryAttemptRef to return the same ACK without invoking the
-// endpoint handler twice.
+func deliveryFingerprint(s c3DeliverySpec, payload c3PFCPPayload) (string, error) {
+	refs := append([]c3ExplicitRef(nil), s.SubjectRefs...)
+	sort.Slice(refs, func(i, j int) bool {
+		if refs[i].Authority != refs[j].Authority { return refs[i].Authority < refs[j].Authority }
+		if refs[i].Type != refs[j].Type { return refs[i].Type < refs[j].Type }
+		return refs[i].Ref < refs[j].Ref
+	})
+	material := struct {
+		DeliveryAttemptRef string
+		MessageRef string
+		TransactionRef string
+		SourceEndpointRef string
+		DestinationEndpointRef string
+		EnvironmentRef string
+		EnvironmentGeneration string
+		SchedulerBindingRef string
+		Interface string
+		Protocol string
+		ProtocolProfileRef string
+		ProtocolProfileDigest string
+		MessageKind string
+		Direction string
+		SubjectRefs []c3ExplicitRef
+		Payload c3PFCPPayload
+	}{
+		s.DeliveryAttemptRef, s.MessageRef, s.TransactionRef,
+		s.SourceEndpointRef, s.DestinationEndpointRef,
+		s.EnvironmentRef, s.EnvironmentGeneration, s.SchedulerBindingRef,
+		s.Interface, s.Protocol, s.ProtocolProfileRef, s.ProtocolProfileDigest,
+		s.MessageKind, s.Direction, refs, payload,
+	}
+	raw, err := json.Marshal(material)
+	if err != nil { return "", err }
+	sum := sha256.Sum256(raw)
+	return "sha256:" + hex.EncodeToString(sum[:]), nil
+}
+
+// AckReplayCache serializes the first execution of each deliveryAttemptRef and replays
+// the canonical ACK to concurrent/transport retries. Reusing an attemptRef with different
+// delivery content fails closed.
+type ackReplayEntry struct {
+	fingerprint string
+	ack         []byte
+	err         error
+	done        chan struct{}
+}
+
 type AckReplayCache struct {
-	mu   sync.Mutex
-	acks map[string][]byte
+	mu      sync.Mutex
+	entries map[string]*ackReplayEntry
 }
 
 func NewAckReplayCache() *AckReplayCache {
-	return &AckReplayCache{acks: map[string][]byte{}}
+	return &AckReplayCache{entries: map[string]*ackReplayEntry{}}
 }
 
-func (c *AckReplayCache) Get(attemptRef string) ([]byte, bool) {
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	raw, ok := c.acks[attemptRef]
-	return append([]byte(nil), raw...), ok
-}
-
-func (c *AckReplayCache) PutIfAbsent(attemptRef string, ack []byte) ([]byte, bool) {
-	c.mu.Lock()
-	defer c.mu.Unlock()
-	if old, ok := c.acks[attemptRef]; ok {
-		return append([]byte(nil), old...), false
+func (c *AckReplayCache) Do(attemptRef, fingerprint string, produce func() ([]byte, error)) ([]byte, bool, error) {
+	if attemptRef == "" || fingerprint == "" {
+		return nil, false, fmt.Errorf("delivery replay identity is incomplete")
 	}
-	c.acks[attemptRef] = append([]byte(nil), ack...)
-	return append([]byte(nil), ack...), true
+	c.mu.Lock()
+	if existing, ok := c.entries[attemptRef]; ok {
+		if existing.fingerprint != fingerprint {
+			c.mu.Unlock()
+			return nil, false, fmt.Errorf("deliveryAttemptRef reused with different content")
+		}
+		done := existing.done
+		c.mu.Unlock()
+		<-done
+		c.mu.Lock()
+		ack := append([]byte(nil), existing.ack...)
+		err := existing.err
+		c.mu.Unlock()
+		return ack, true, err
+	}
+	entry := &ackReplayEntry{fingerprint: fingerprint, done: make(chan struct{})}
+	c.entries[attemptRef] = entry
+	c.mu.Unlock()
+
+	ack, err := produce()
+	c.mu.Lock()
+	entry.ack = append([]byte(nil), ack...)
+	entry.err = err
+	close(entry.done)
+	c.mu.Unlock()
+	return append([]byte(nil), ack...), false, err
 }
 
 func (c *AckReplayCache) Reset() {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	c.acks = map[string][]byte{}
+	c.entries = map[string]*ackReplayEntry{}
 }
 
 func strictDecodeJSON(raw []byte, dst any) error {
