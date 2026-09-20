@@ -6,8 +6,6 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
-	"sort"
-	"strings"
 	"testing"
 
 	"github.com/odango-chan/ca-5gc-sim/internal/contractcodec"
@@ -207,15 +205,74 @@ func TestS0_05CanonicalizationAndSemanticEquality(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !bytes.Equal(ac, bc) {
-		t.Fatalf("semantic canonicalization differs:\n%s\n%s", ac, bc)
+	const wantSemantic = `{"spec":{"correlationRefs":[{"authority":"a","ref":"1","type":"run"},{"authority":"z","ref":"2","type":"run"}],"sourceFactRefs":["fact-a","fact-b"]}}`
+	if string(ac) != wantSemantic || !bytes.Equal(ac, bc) {
+		t.Fatalf("semantic golden mismatch:\ngot:  %s\nwant: %s\npeer: %s", ac, wantSemantic, bc)
 	}
-	if contractcodec.SHA256(ac) != contractcodec.SHA256(bc) {
-		t.Fatal("semantic digest differs")
+	const wantSemanticDigest = "sha256:25a0cbd80d624e7c35b39807ae0dc48c45064524281ce0f6242b76fc44ce905b"
+	if got := contractcodec.SHA256(ac); got != wantSemanticDigest {
+		t.Fatalf("semantic digest golden mismatch: got %s want %s", got, wantSemanticDigest)
 	}
 
-	ordered := []string{"a", "b", "c"}
-	if !sort.StringsAreSorted(ordered) || strings.Contains(string(ac), "summary") {
-		t.Fatal("canonical semantics invariant failed")
+	pfcp := map[string]any{
+		"resources": []any{
+			map[string]any{"pfcpResourceRef": "z", "lifecycle": "MODIFYING"},
+			map[string]any{"pfcpResourceRef": "a", "lifecycle": "ESTABLISHED"},
+		},
+	}
+	pfcpCanonical, err := contractcodec.CanonicalJSON(pfcp)
+	if err != nil {
+		t.Fatal(err)
+	}
+	const wantPFCP = `{"resources":[{"lifecycle":"ESTABLISHED","pfcpResourceRef":"a"},{"lifecycle":"MODIFYING","pfcpResourceRef":"z"}]}`
+	if string(pfcpCanonical) != wantPFCP {
+		t.Fatalf("PFCP canonical golden mismatch: got %s want %s", pfcpCanonical, wantPFCP)
+	}
+	const wantPFCPDigest = "sha256:4b2948dafd805a52267b3e6bcb6df90f0c852b11dc293d486800276e84522fe4"
+	if got := contractcodec.SHA256(pfcpCanonical); got != wantPFCPDigest {
+		t.Fatalf("PFCP digest golden mismatch: got %s want %s", got, wantPFCPDigest)
+	}
+
+	tx := map[string]any{"protocolTransactionRefs": []any{"tx-b", "tx-a"}}
+	txCanonical, err := contractcodec.CanonicalJSON(tx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	const wantTx = `{"protocolTransactionRefs":["tx-b","tx-a"]}`
+	if string(txCanonical) != wantTx {
+		t.Fatalf("protocolTransactionRefs order changed: got %s want %s", txCanonical, wantTx)
+	}
+
+	raw, err := os.ReadFile(filepath.Join(repoRoot(t), "schemas", "v1alpha1", "fixtures", "c2-registration-found.result.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	result, err := contractcodec.ParseJSON(raw)
+	if err != nil {
+		t.Fatal(err)
+	}
+	sf := result.(map[string]any)["spec"].(map[string]any)["sourceFact"]
+	gotContentDigest, err := contractcodec.SourceFactContentDigest(sf)
+	if err != nil {
+		t.Fatal(err)
+	}
+	const wantContentDigest = "sha256:44293c6890db1033ccfa760a7a00cf96beb486ba653386748bf6c249a505d4b0"
+	if gotContentDigest != wantContentDigest {
+		t.Fatalf("SourceFact content digest golden mismatch: got %s want %s", gotContentDigest, wantContentDigest)
+	}
+
+	set := loadSchemas(t)
+	lock, err := set.GenerateLock(profile)
+	if err != nil {
+		t.Fatal(err)
+	}
+	gotSchemaDigest, ok := lock.DigestForPath("fivegc-sim-source-fact.schema.yaml")
+	if !ok {
+		t.Fatal("source-fact schema digest missing from generated lock")
+	}
+	const wantSchemaDigest = "sha256:df00fd1d6aab5004553e5a4cf09a86a3c9f06e6367675eb2a93731f3757b1435"
+	if gotSchemaDigest != wantSchemaDigest {
+		t.Fatalf("schema digest golden mismatch: got %s want %s", gotSchemaDigest, wantSchemaDigest)
 	}
 }
+
