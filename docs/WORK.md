@@ -1,8 +1,8 @@
 # ca-5gc-sim 当前工作状态
 
 Status: Accepted  
-Version: v1.7  
-Date: 2026-09-18
+Version: v1.8  
+Date: 2026-09-20
 
 `WORK.md` 是本仓当前真实进度、readiness、blocker 和下一步的唯一人类可读来源。
 
@@ -11,13 +11,13 @@ Date: 2026-09-18
 ```text
 M0 Documentation Governance             COMPLETE
 M1 Repository Boundary                  ACCEPTED
-M2 5GC Domain Model                     PROPOSED / REVIEW REQUIRED
-M3 Open5GS Semantic Alignment           PROPOSED / SOURCE-REVIEWED
+M2 5GC Domain Model                     ACCEPTED FIRST-SLICE BASELINE / BROADER SCOPE PROPOSED
+M3 Open5GS Semantic Alignment           ACCEPTED FIRST-SLICE BASELINE / SOURCE-REVIEWED
 M4.1 C2 World / Typed Fact-Read        CANONICAL SCHEMA PRESENT / IMPL OPEN
 M4.2 C6 Operation                     CANONICAL SCHEMA PRESENT / IMPL OPEN
 M4.5 Simulated Network/Fabric Design    SEMANTIC BASELINE FROZEN / CONTRACT OPEN
 M4.6 Offline Typed Fact Retention       DESIGN READY / C8 IMPLEMENTATION OPEN
-M5 Sandbox Simulator Migration          PROPOSED / REVIEW REQUIRED
+M5 Sandbox Simulator Migration          ACCEPTED MIGRATION BASELINE / NOT EXECUTED
 Implementation Plan                     ACCEPTED / NOT EXECUTED
 S0 Contract Gate Design                 ACCEPTED / IMPLEMENTATION NOT STARTED
 S2 Owner-local Core Design              ACCEPTED / STARTS AFTER S0 PASS
@@ -34,6 +34,20 @@ Implementation                          NOT STARTED
 ```
 
 本轮进一步冻结首个 N4/PFCP vertical slice：response-loss 必须真实经过 Service Fabric SIMULATED boundary；SimulatedProtocolEnvelope 为 Service Fabric acquisition input，不是 simulator projection。当前仍未开始实现。
+
+截至 2026-09-20，首片的本仓 human-design/documentation blocker 已清零。仍然存在且必须保留为真实 Gate 的只有：
+
+```text
+implementation / acceptance not executed
+C1 Sandbox scheduler machine binding
+C3 Service Fabric endpoint registration/delivery
+C4 FabricEvent / Network Observation / BoundaryFaultReceipt
+C5 executable intervention lease binding
+C7 Runtime concrete provider/read/ObservationSource binding
+C8 typed evidence closure/materialization
+```
+
+其中 C1/C3/C4/C5/C7/C8 属于其他 owner 的 machine-contract readiness，不得通过在本仓复制 schema 或 fake CROSS_REPO evidence 来“补齐”。
 
 ## 2. Accepted governance / decisions
 
@@ -473,13 +487,13 @@ Extraction decision                   ACCEPTED
 Fact-owner Observation decision       ACCEPTED
 Network Observation/Fabric decision   ACCEPTED
 Repository boundary design            ACCEPTED
-5GC domain/state design               PROPOSED / BROADER SCOPE OPEN
-Open5GS alignment                     PROPOSED / SOURCE-REVIEWED
+5GC domain/state design               ACCEPTED / FIRST-SLICE BASELINE; BROADER SCOPE OPEN
+Open5GS alignment                     ACCEPTED / SOURCE-REVIEWED FIRST-SLICE BASELINE
 C2 world/fact-read                   ACCEPTED / SCHEMA PRESENT / IMPL OPEN
 C6 operation                         ACCEPTED / SCHEMA PRESENT / IMPL OPEN
 Simulated network semantic baseline   FROZEN / MACHINE CONTRACT OPEN
 Offline typed-fact retention design   DESIGN FROZEN / C8 IMPLEMENTATION OPEN
-Migration design                      PROPOSED / NOT EXECUTED
+Migration design                      ACCEPTED FIRST-SLICE BASELINE / NOT EXECUTED
 Code / tests                          NOT STARTED
 ```
 
@@ -541,7 +555,7 @@ S4 Sandbox composition design           READY / execution PARTIAL-BLOCKED
 S5 Runtime integration design           READY / execution PARTIAL-BLOCKED
 S6 reliability system design            READY / execution BLOCKED by owner chain
 S7 removal design                       READY / destructive execution BLOCKED by S4-S6
-full broader 5GC scope                  NOT READY; remains Proposed
+full broader 5GC scope                  NOT READY; remains Proposed by design
 ```
 
 因此“新人可以直接从第一行代码做到哪里”已经有机械边界：允许推进的阶段有明确输入/输出/测试；跨仓 contract 缺失时必须标 BLOCKED，不再由实现者自行补协议。
