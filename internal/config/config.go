@@ -46,6 +46,13 @@ type SchedulerAdapterSpec struct {
 	EnvironmentRef string `json:"environmentRef"`
 	ConsumerRef    string `json:"consumerRef"`
 }
+type SchedulerAdapterSpec struct {
+	Adapter        string `json:"adapter"`
+	BindingRef     string `json:"bindingRef"`
+	ConnectionRef  string `json:"connectionRef"`
+	EnvironmentRef string `json:"environmentRef"`
+	ConsumerRef    string `json:"consumerRef"`
+}
 type FabricAdapterSpec struct {
 	Adapter        string `json:"adapter"`
 	ConnectionRef  string `json:"connectionRef"`
@@ -135,6 +142,9 @@ func Validate(c Config, catalog AdapterCatalog, schemaLock []byte) error {
 	}
 	if c.Spec.Bindings.Fabric.Adapter == "" || c.Spec.Bindings.Fabric.ConnectionRef == "" || c.Spec.Bindings.Fabric.EnvironmentRef == "" {
 		return fmt.Errorf("fabric binding incomplete")
+	}
+	if c.Spec.Bindings.Fabric.EnvironmentRef != c.Spec.Bindings.Scheduler.EnvironmentRef {
+		return fmt.Errorf("scheduler/fabric environmentRef mismatch")
 	}
 	if c.Spec.Bindings.Scheduler.EnvironmentRef != c.Spec.Bindings.Fabric.EnvironmentRef {
 		return fmt.Errorf("scheduler/fabric environmentRef mismatch")
