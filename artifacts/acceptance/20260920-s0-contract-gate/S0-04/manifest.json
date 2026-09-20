@@ -1,0 +1,49 @@
+{
+  "schemaVersion": "ca-5gc-sim.acceptance-case/v1",
+  "caseId": "S0-04",
+  "acceptanceTier": "CONTRACT",
+  "result": "PASS",
+  "simulatorCommit": "91e720a0b44eaadc2cf1dc26ea6576bee3d86064",
+  "ownerRefs": [
+    {
+      "authority": "ca-5gc-sim",
+      "ref": "schemas/v1alpha1/schema.lock.json"
+    },
+    {
+      "authority": "ca-5gc-sim",
+      "ref": "schemas/v1alpha1/fixtures/manifest.yaml"
+    }
+  ],
+  "world": null,
+  "operations": [],
+  "evidence": [
+    {
+      "kind": "FILE_ARTIFACT",
+      "authority": "ca-5gc-sim",
+      "recordFamily": "acceptance.local-verification",
+      "recordType": "LocalCommandRecord.v1",
+      "schemaRef": null,
+      "stableRef": "20260920-s0-contract-gate",
+      "locator": "../local-verification.txt",
+      "digest": null,
+      "notes": "C6 revision/dispatch/idempotent no-op/WAIT_EXPIRED knowledge-boundary invariants"
+    }
+  ],
+  "negativeEvidence": [
+    {
+      "kind": "EXECUTABLE_ASSERTION",
+      "authority": "ca-5gc-sim",
+      "locator": "../../../internal/contracttest/gate_test.go",
+      "notes": "Negative/fail-closed assertions execute locally as part of go test ./..."
+    }
+  ],
+  "cleanup": [
+    {
+      "kind": "NO_RUNTIME_RESOURCES",
+      "notes": "S0 is contract-only; no simulator process/world/protocol resource was created."
+    }
+  ],
+  "notes": [
+    "Verified locally; no GitHub Actions/remote CI acceptance evidence used."
+  ]
+}
