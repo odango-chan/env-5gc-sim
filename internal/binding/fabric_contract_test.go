@@ -11,7 +11,7 @@ import (
 	"github.com/odango-chan/ca-5gc-sim/internal/world"
 )
 
-const serviceFabricC3FixtureCommit = "6e0b05ce040d523a05efadd3b5e2e44d736282ff"
+const serviceFabricC3FixtureCommit = "b4e544a2741512da3b813d87546a65ab6cf9af88"
 
 func fixturePath(t *testing.T, name string) string {
 	t.Helper()
