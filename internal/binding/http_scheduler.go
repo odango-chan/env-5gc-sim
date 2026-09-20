@@ -41,6 +41,7 @@ type HTTPScheduler struct {
 	binding    Context
 	bindCtx    context.Context
 	bindCancel context.CancelFunc
+	workRefs   map[string]string
 }
 
 type c1Binding struct {
@@ -140,6 +141,7 @@ func NewHTTPScheduler(bindingRef, baseURL string, client httpDoer) *HTTPSchedule
 		client: client,
 		pollInterval: 10 * time.Millisecond,
 		requestTimeout: 2 * time.Second,
+		workRefs: map[string]string{},
 	}
 }
 
@@ -183,6 +185,7 @@ func (s *HTTPScheduler) Bind(ctx context.Context, b Context) error {
 	s.binding = b
 	s.bound = true
 	s.bindCtx = bindCtx
+	s.workRefs = map[string]string{}
 	s.bindCancel = cancel
 	s.mu.Unlock()
 	return nil
@@ -196,6 +199,7 @@ func (s *HTTPScheduler) Unbind(context.Context) error {
 	s.bound = false
 	s.binding = Context{}
 	s.bindCtx = nil
+	s.workRefs = map[string]string{}
 	s.bindCancel = nil
 	s.mu.Unlock()
 	return nil
@@ -206,9 +210,30 @@ func (s *HTTPScheduler) Schedule(work scheduler.Work) error {
 	if err != nil {
 		return err
 	}
-	if strings.TrimSpace(work.WorkRef) == "" || strings.TrimSpace(work.DelayToken) == "" || work.Run == nil {
+	work.WorkRef = strings.TrimSpace(work.WorkRef)
+	work.CausalRef = strings.TrimSpace(work.CausalRef)
+	work.DelayToken = strings.TrimSpace(work.DelayToken)
+	if work.WorkRef == "" || work.DelayToken == "" || work.Run == nil {
 		return fmt.Errorf("%w: incomplete scheduled work", ErrC1TicketConflict)
 	}
+	fingerprint := work.WorldGeneration + "|" + work.DelayToken + "|" + work.CausalRef
+	s.mu.Lock()
+	if prior, ok := s.workRefs[work.WorkRef]; ok {
+		s.mu.Unlock()
+		if prior != fingerprint {
+			return fmt.Errorf("%w: workRef %s reused with different material", ErrC1TicketConflict, work.WorkRef)
+		}
+		return nil
+	}
+	s.workRefs[work.WorkRef] = fingerprint
+	s.mu.Unlock()
+	keep := false
+	defer func() {
+		if keep { return }
+		s.mu.Lock()
+		delete(s.workRefs, work.WorkRef)
+		s.mu.Unlock()
+	}()
 	req := c1ScheduleRequest{
 		EnvironmentRef: b.EnvironmentRef,
 		EnvironmentGeneration: b.EnvironmentGeneration,
@@ -224,6 +249,7 @@ func (s *HTTPScheduler) Schedule(work scheduler.Work) error {
 	if err := validateC1Ticket(ticket, b, work.WorkRef, work.DelayToken, work.CausalRef); err != nil {
 		return err
 	}
+	keep = true
 	go s.awaitAndExecute(bindCtx, b, ticket.ScheduleRef, work)
 	return nil
 }
