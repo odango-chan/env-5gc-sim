@@ -1,0 +1,35 @@
+{
+  "apiVersion": "connectionagent.io/v1alpha1",
+  "kind": "SimulatedDeliveryContext",
+  "contractVersion": "service-fabric.v1alpha1",
+  "spec": {
+    "deliveryAttemptRef": "attempt-1",
+    "messageRef": "msg-1",
+    "transactionRef": "pfcp-tx-1",
+    "sourceEndpointRef": "smf-sim",
+    "destinationEndpointRef": "upf-sim",
+    "environmentRef": "env-1",
+    "environmentGeneration": "gen-1",
+    "schedulerBindingRef": "sched-1",
+    "interface": "N4",
+    "protocol": "PFCP",
+    "protocolProfileRef": "pfcp-semantic-v1",
+    "protocolProfileDigest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+    "messageKind": "PFCP_SESSION_ESTABLISHMENT_REQUEST",
+    "direction": "REQUEST",
+    "subjectRefs": [
+      {
+        "authority": "ca-5gc-sim",
+        "type": "pdu-session",
+        "ref": "imsi-001/10"
+      }
+    ],
+    "semanticPayload": {
+      "backendOperationRef": "op-1",
+      "supi": "imsi-001",
+      "pduSessionId": 10,
+      "pfcpResourceRef": "pfcp-1",
+      "sequenceNumber": 1001
+    }
+  }
+}
