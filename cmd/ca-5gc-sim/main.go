@@ -14,8 +14,8 @@ import (
 	"github.com/odango-chan/ca-5gc-sim/internal/app"
 	"github.com/odango-chan/ca-5gc-sim/internal/binding"
 	"github.com/odango-chan/ca-5gc-sim/internal/config"
-	"github.com/odango-chan/ca-5gc-sim/internal/fact"
 	"github.com/odango-chan/ca-5gc-sim/internal/httpapi"
+	schema "github.com/odango-chan/ca-5gc-sim/schemas/v1alpha1"
 )
 
 func main() {
@@ -58,7 +58,7 @@ func checkConfig(args []string) error {
 	if err != nil {
 		return err
 	}
-	_, _, err = config.Load(path, catalog(), "schemas/v1alpha1/schema.lock.json")
+	_, _, err = config.Load(path, catalog(), schema.SchemaLock)
 	return err
 }
 func serve(args []string) error {
@@ -67,11 +67,11 @@ func serve(args []string) error {
 		return err
 	}
 	cat := catalog()
-	cfg, digest, err := config.Load(path, cat, "schemas/v1alpha1/schema.lock.json")
+	cfg, digest, err := config.Load(path, cat, schema.SchemaLock)
 	if err != nil {
 		return err
 	}
-	lock, err := fact.LoadSchemaLock("schemas/v1alpha1/schema.lock.json")
+	lock, err := config.ParseSchemaLock(schema.SchemaLock)
 	if err != nil {
 		return err
 	}
