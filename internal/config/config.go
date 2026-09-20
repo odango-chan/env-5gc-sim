@@ -39,9 +39,14 @@ type AdapterSpec struct {
 	BindingRef    string `json:"bindingRef,omitempty"`
 	ConnectionRef string `json:"connectionRef"`
 }
+type FabricAdapterSpec struct {
+	Adapter        string `json:"adapter"`
+	ConnectionRef  string `json:"connectionRef"`
+	EnvironmentRef string `json:"environmentRef"`
+}
 type BindingsSpec struct {
-	Scheduler AdapterSpec `json:"scheduler"`
-	Fabric    AdapterSpec `json:"fabric"`
+	Scheduler AdapterSpec       `json:"scheduler"`
+	Fabric    FabricAdapterSpec `json:"fabric"`
 }
 type ContractsSpec struct {
 	APIProfile       string `json:"apiProfile"`
@@ -119,7 +124,7 @@ func Validate(c Config, catalog AdapterCatalog, schemaLock []byte) error {
 	if c.Spec.Bindings.Scheduler.BindingRef != w.SchedulerBindingRef {
 		return fmt.Errorf("scheduler bindingRef mismatch")
 	}
-	if c.Spec.Bindings.Fabric.Adapter == "" || c.Spec.Bindings.Fabric.ConnectionRef == "" {
+	if c.Spec.Bindings.Fabric.Adapter == "" || c.Spec.Bindings.Fabric.ConnectionRef == "" || c.Spec.Bindings.Fabric.EnvironmentRef == "" {
 		return fmt.Errorf("fabric binding incomplete")
 	}
 	if catalog == nil || !catalog.HasScheduler(c.Spec.Bindings.Scheduler.Adapter) {
