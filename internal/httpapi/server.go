@@ -25,6 +25,7 @@ func (s *Server) routes() {
 	s.mux.HandleFunc("POST /v1/facts/read", s.factRead)
 	s.mux.HandleFunc("POST /v1/operations", s.operation)
 	s.mux.HandleFunc("POST /internal/v1/world/reset", s.reset)
+	s.mux.HandleFunc("POST /internal/fabric/delivery", s.fabricDelivery)
 }
 func writeJSON(w http.ResponseWriter, status int, v any) {
 	w.Header().Set("Content-Type", "application/json")
@@ -91,6 +92,22 @@ func (s *Server) operation(w http.ResponseWriter, r *http.Request) {
 	}
 	writeJSON(w, http.StatusOK, res)
 }
+func (s *Server) fabricDelivery(w http.ResponseWriter, r *http.Request) {
+	raw, err := io.ReadAll(io.LimitReader(r.Body, 1<<20))
+	if err != nil {
+		writeJSON(w, http.StatusBadRequest, s.app.ProcessError("MALFORMED_REQUEST", err.Error()))
+		return
+	}
+	ack, err := s.app.HandleFabricDelivery(context.WithoutCancel(r.Context()), raw)
+	if err != nil {
+		writeJSON(w, http.StatusConflict, s.app.ProcessError("BINDING_UNAVAILABLE", err.Error()))
+		return
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusOK)
+	_, _ = w.Write(ack)
+}
+
 func (s *Server) reset(w http.ResponseWriter, r *http.Request) {
 	var req contract.WorldResetRequest
 	if err := strictDecode(r, &req); err != nil {
