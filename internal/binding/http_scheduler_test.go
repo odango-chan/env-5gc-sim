@@ -296,3 +296,30 @@ func TestHTTPSchedulerUnbindFencesOldGenerationWork(t *testing.T){
 	time.Sleep(25*time.Millisecond)
 	if calls.Load()!=0{t.Fatalf("old generation work executed after unbind: %d",calls.Load())}
 }
+
+
+func TestHTTPSchedulerDuplicateWorkRefStartsOneExecutor(t *testing.T){
+	owner,server:=newFakeC1Owner(t);defer server.Close()
+	s:=bindHTTPScheduler(t,server)
+	var calls atomic.Int32
+	done:=make(chan struct{})
+	work:=scheduler.Work{
+		WorkRef:"pfcp-response:establishment:tx-dedup",CausalRef:"tx-dedup",WorldGeneration:"gen-1",DelayToken:"5ms",
+		Run:func(){if calls.Add(1)==1{close(done)}},
+	}
+	if err:=s.Schedule(work);err!=nil{t.Fatal(err)}
+	if err:=s.Schedule(work);err!=nil{t.Fatal(err)}
+	owner.advanceBy(5)
+	select{case <-done:case <-time.After(time.Second):t.Fatal("deduplicated work not executed")}
+	time.Sleep(20*time.Millisecond)
+	if calls.Load()!=1{t.Fatalf("duplicate WorkRef executed %d times",calls.Load())}
+}
+
+func TestHTTPSchedulerRejectsWorkRefMaterialDrift(t *testing.T){
+	_,server:=newFakeC1Owner(t);defer server.Close()
+	s:=bindHTTPScheduler(t,server)
+	work:=scheduler.Work{WorkRef:"pfcp-response:establishment:tx-drift",CausalRef:"tx-drift",WorldGeneration:"gen-1",DelayToken:"5ms",Run:func(){}}
+	if err:=s.Schedule(work);err!=nil{t.Fatal(err)}
+	work.DelayToken="10ms"
+	if err:=s.Schedule(work);!errors.Is(err,ErrC1TicketConflict){t.Fatalf("err=%v",err)}
+}
