@@ -106,12 +106,12 @@ func BindingContext(h world.Handle, environmentRef, consumerRef, connectionRef s
 // FabricBindingContext preserves the simulator world identity while explicitly binding it
 // to the Environment identity owned outside this repository. The first-slice profile maps
 // Environment generation 1:1 to the current world generation; the refs remain distinct.
-func FabricBindingContext(h world.Handle, environmentRef, connectionRef, callbackEndpoint string) Context {
+func FabricBindingContext(h world.Handle, environmentRef, environmentGeneration, connectionRef, callbackEndpoint string) Context {
 	return Context{
 		WorldRef: h.WorldRef,
 		WorldGeneration: h.WorldGeneration,
 		EnvironmentRef: environmentRef,
-		EnvironmentGeneration: h.WorldGeneration,
+		EnvironmentGeneration: environmentGeneration,
 		SchedulerBindingRef: h.SchedulerBindingRef,
 		ConnectionRef: connectionRef,
 		CallbackEndpoint: callbackEndpoint,
