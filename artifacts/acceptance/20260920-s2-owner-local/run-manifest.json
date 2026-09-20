@@ -1,0 +1,108 @@
+{
+  "schemaVersion": "ca-5gc-sim.acceptance-run/v1",
+  "runId": "20260920-s2-owner-local",
+  "simulatorCommit": "fcc0a23af736f7984e3dde10d821de757df97291",
+  "dependencyRefs": {},
+  "contractRefs": {
+    "C1": null,
+    "C2": "FiveGCSimFactRead.v1",
+    "C3": null,
+    "C4": null,
+    "C5": null,
+    "C6": "FiveGCSimOperation.v1",
+    "C7": null,
+    "C8": null
+  },
+  "cases": [
+    {
+      "caseId": "S2-01",
+      "result": "PASS",
+      "manifest": "S2-01/manifest.json"
+    },
+    {
+      "caseId": "S2-02",
+      "result": "PASS",
+      "manifest": "S2-02/manifest.json"
+    },
+    {
+      "caseId": "S2-03",
+      "result": "PASS",
+      "manifest": "S2-03/manifest.json"
+    },
+    {
+      "caseId": "S2-04",
+      "result": "PASS",
+      "manifest": "S2-04/manifest.json"
+    },
+    {
+      "caseId": "S2-05",
+      "result": "PASS",
+      "manifest": "S2-05/manifest.json"
+    },
+    {
+      "caseId": "S2-06",
+      "result": "PASS",
+      "manifest": "S2-06/manifest.json"
+    },
+    {
+      "caseId": "S2-07",
+      "result": "PASS",
+      "manifest": "S2-07/manifest.json"
+    },
+    {
+      "caseId": "S2-08",
+      "result": "PASS",
+      "manifest": "S2-08/manifest.json"
+    },
+    {
+      "caseId": "S2-09",
+      "result": "PASS",
+      "manifest": "S2-09/manifest.json"
+    },
+    {
+      "caseId": "S2-10",
+      "result": "PASS",
+      "manifest": "S2-10/manifest.json"
+    },
+    {
+      "caseId": "S2-11",
+      "result": "PASS",
+      "manifest": "S2-11/manifest.json"
+    },
+    {
+      "caseId": "S2-12",
+      "result": "PASS",
+      "manifest": "S2-12/manifest.json"
+    },
+    {
+      "caseId": "S2-13",
+      "result": "PASS",
+      "manifest": "S2-13/manifest.json"
+    },
+    {
+      "caseId": "S2-14",
+      "result": "PASS",
+      "manifest": "S2-14/manifest.json"
+    },
+    {
+      "caseId": "S2-15",
+      "result": "PASS",
+      "manifest": "S2-15/manifest.json"
+    },
+    {
+      "caseId": "S2-16",
+      "result": "PASS",
+      "manifest": "S2-16/manifest.json"
+    },
+    {
+      "caseId": "S2-17",
+      "result": "PASS",
+      "manifest": "S2-17/manifest.json"
+    }
+  ],
+  "notes": [
+    "COMPONENT acceptance only; no FabricEvent, BoundaryFaultReceipt, Runtime Outcome or Benchmark Verdict is claimed.",
+    "GitHub Actions/remote CI not used.",
+    "All 21 S2 source/test files matched the tested local working tree by Git blob SHA."
+  ]
+}
