@@ -1,0 +1,45 @@
+package endpoint
+
+import (
+	"context"
+	"fmt"
+	"github.com/odango-chan/ca-5gc-sim/internal/pfcp"
+	"sync"
+)
+
+type Handler interface {
+	Handle(context.Context, pfcp.Message) error
+}
+
+type Registry struct {
+	mu       sync.RWMutex
+	handlers map[string]Handler
+}
+
+func NewRegistry() *Registry { return &Registry{handlers: map[string]Handler{}} }
+func (r *Registry) Register(ref string, h Handler) error {
+	if ref == "" || h == nil {
+		return fmt.Errorf("invalid endpoint registration")
+	}
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if _, ok := r.handlers[ref]; ok {
+		return fmt.Errorf("endpoint already registered: %s", ref)
+	}
+	r.handlers[ref] = h
+	return nil
+}
+func (r *Registry) Resolve(ref string) (Handler, bool) {
+	r.mu.RLock()
+	defer r.mu.RUnlock()
+	h, ok := r.handlers[ref]
+	return h, ok
+}
+
+type MessageCandidate struct {
+	SourceRef, DestinationRef string
+	Message                   pfcp.Message
+}
+type FabricPort interface {
+	Send(context.Context, MessageCandidate) error
+}

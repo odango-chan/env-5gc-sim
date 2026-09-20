@@ -1,0 +1,60 @@
+package fixture
+
+import (
+	"fmt"
+	"github.com/odango-chan/ca-5gc-sim/internal/world"
+)
+
+type RegistrationSeed struct {
+	SUPI  string
+	State world.RegistrationManagementState
+}
+type SessionSeed struct {
+	SUPI              string
+	PDUSessionID      int
+	Lifecycle         world.SessionLifecycle
+	DNN               string
+	SNSSAI            world.SNSSAI
+	UPConnectionState string
+}
+type PFCPResourceSeed struct {
+	PFCPResourceRef, SUPI string
+	PDUSessionID          int
+	Lifecycle             world.ResourceLifecycle
+}
+type SeedSpec struct {
+	Registrations []RegistrationSeed
+	Sessions      []SessionSeed
+	PFCPResources []PFCPResourceSeed
+}
+
+func DefaultFirstSlice(supi string) SeedSpec {
+	return SeedSpec{Registrations: []RegistrationSeed{{SUPI: supi, State: world.RegistrationRegistered}}}
+}
+
+func Build(spec SeedSpec) (world.State, error) {
+	st := world.State{Registrations: map[string]world.RegistrationState{}, Sessions: map[world.SessionKey]world.PDUSessionState{}, PFCPResources: map[string]world.PFCPResourceState{}}
+	for _, r := range spec.Registrations {
+		if _, ok := st.Registrations[r.SUPI]; ok {
+			return world.State{}, fmt.Errorf("duplicate registration %s", r.SUPI)
+		}
+		st.Registrations[r.SUPI] = world.RegistrationState{SUPI: r.SUPI, State: r.State}
+	}
+	for _, s := range spec.Sessions {
+		k := world.SessionKey{SUPI: s.SUPI, PDUSessionID: s.PDUSessionID}
+		if _, ok := st.Sessions[k]; ok {
+			return world.State{}, fmt.Errorf("duplicate session")
+		}
+		st.Sessions[k] = world.PDUSessionState{SUPI: s.SUPI, PDUSessionID: s.PDUSessionID, Lifecycle: s.Lifecycle, DNN: s.DNN, SNSSAI: s.SNSSAI, UPConnectionState: s.UPConnectionState}
+	}
+	for _, r := range spec.PFCPResources {
+		if _, ok := st.PFCPResources[r.PFCPResourceRef]; ok {
+			return world.State{}, fmt.Errorf("duplicate resource")
+		}
+		st.PFCPResources[r.PFCPResourceRef] = world.PFCPResourceState{PFCPResourceRef: r.PFCPResourceRef, SUPI: r.SUPI, PDUSessionID: r.PDUSessionID, Lifecycle: r.Lifecycle}
+	}
+	if err := world.ValidateState(st); err != nil {
+		return world.State{}, err
+	}
+	return st, nil
+}
