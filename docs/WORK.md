@@ -15,7 +15,7 @@ M2 5GC Domain Model                     ACCEPTED FIRST-SLICE BASELINE / BROADER 
 M3 Open5GS Semantic Alignment           ACCEPTED FIRST-SLICE BASELINE / SOURCE-REVIEWED
 M4.1 C2 World / Typed Fact-Read        IMPLEMENTED FIRST-SLICE / S2 COMPONENT PASS
 M4.2 C6 Operation                     IMPLEMENTED FIRST-SLICE / S2 COMPONENT PASS
-M4.5 Simulated Network/Fabric Design    C3 CONSUMER MAIN PREPARED / OWNER GATE RERUN REQUIRED
+M4.5 Simulated Network/Fabric Design    C3 CONSUMER FRESH LOCAL PASS / OWNER FULL F0 RERUN REQUIRED
 M4.6 Offline Typed Fact Retention       DESIGN READY / C8 IMPLEMENTATION OPEN
 M5 Sandbox Simulator Migration          LEGACY SOURCE CHARACTERIZED / CUTOVER NOT EXECUTED
 Implementation Plan                     ACCEPTED / S0+S2 EXECUTED / S1+S3-S7 OPEN
@@ -40,7 +40,7 @@ Implementation                          STARTED / S0+S2 COMPLETE / PROCESS PREPA
 ```text
 S1 and S3-S7 implementation / acceptance still open
 C1 Sandbox scheduler machine binding
-C3 Service Fabric endpoint registration/delivery — consumer codec/tests present; fresh owner+consumer gate pending
+C3 Service Fabric endpoint registration/delivery — consumer mapping/fence/ACK replay fresh local PASS; owner full F0 rerun pending
 C4 FabricEvent / Network Observation / BoundaryFaultReceipt
 C5 executable intervention lease binding
 C7 Runtime concrete provider/read/ObservationSource binding
@@ -1112,3 +1112,29 @@ S3-01..11                      NOT_RUN / BLOCKED
 ```
 
 因此 Acceptance Matrix PASS 数不变，不宣称 CROSS_REPO / SYSTEM_E2E PASS。
+
+
+## 28. C3 consumer refresh execution record
+
+Date: 2026-09-20  
+Pinned Service Fabric owner commit: `b4e544a2741512da3b813d87546a65ab6cf9af88`  
+Consumer pin commit: `d3a04cbaa1f407f0045aa328c084d97d3a874b88`  
+Evidence: `artifacts/acceptance/20260920-c3-consumer-refresh/`
+
+Owner fixture identity：
+
+```text
+c3-delivery.valid.json owner blob == consumer blob == c3c23b9e39eee7ff1db1448ed6e6ba63a9a80fef
+c3-ack.valid.json      owner blob == consumer blob == 699554bade7adc68befa67215941c9b21bb7ee44
+```
+
+本地执行：
+
+```text
+go test ./internal/binding -v   PASS
+go vet ./internal/binding       PASS
+```
+
+通过：C3 PFCP delivery mapping、Environment/generation/scheduler fence、ACK identity、deliveryAttemptRef replay cache、worldRef 与 environmentRef 分离。
+
+限制：这是 consumer contract/mapping Gate，不等于 live Service Fabric integration。当前真正剩余的 S3 blockers 为 C1 scheduler machine binding、Service Fabric full F0 fresh replay、C5 Engine orchestration closure，以及后续 C7/C8 reference-source closure。
