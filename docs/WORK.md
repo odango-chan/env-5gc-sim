@@ -15,11 +15,11 @@ M2 5GC Domain Model                     ACCEPTED FIRST-SLICE BASELINE / BROADER 
 M3 Open5GS Semantic Alignment           ACCEPTED FIRST-SLICE BASELINE / SOURCE-REVIEWED
 M4.1 C2 World / Typed Fact-Read        IMPLEMENTED FIRST-SLICE / S2 COMPONENT PASS
 M4.2 C6 Operation                     IMPLEMENTED FIRST-SLICE / S2 COMPONENT PASS
-M4.5 Simulated Network/Fabric Design    SEMANTIC BASELINE FROZEN / CONTRACT OPEN
+M4.5 Simulated Network/Fabric Design    C3 CONSUMER MAIN PREPARED / OWNER GATE RERUN REQUIRED
 M4.6 Offline Typed Fact Retention       DESIGN READY / C8 IMPLEMENTATION OPEN
 M5 Sandbox Simulator Migration          LEGACY SOURCE CHARACTERIZED / CUTOVER NOT EXECUTED
 Implementation Plan                     ACCEPTED / S0+S2 EXECUTED / S1+S3-S7 OPEN
-S0 Contract Gate                         PASS / S0-01..05 / LOCAL VERIFIED
+S0 Contract Gate                         REOPENED / PROCESS+C3 CONSUMER CHANGES REQUIRE RERUN
 S2 Owner-local Core                     PASS / S2-01..17 / COMPONENT / LOCAL VERIFIED
 Versioning / Compatibility Design      ACCEPTED
 Process / Bindings Design               ACCEPTED / MACHINE ARTIFACTS PRESENT / PREPARATION NEXT
@@ -40,7 +40,7 @@ Implementation                          STARTED / S0+S2 COMPLETE / PROCESS PREPA
 ```text
 S1 and S3-S7 implementation / acceptance still open
 C1 Sandbox scheduler machine binding
-C3 Service Fabric endpoint registration/delivery
+C3 Service Fabric endpoint registration/delivery — consumer codec/tests present; fresh owner+consumer gate pending
 C4 FabricEvent / Network Observation / BoundaryFaultReceipt
 C5 executable intervention lease binding
 C7 Runtime concrete provider/read/ObservationSource binding
