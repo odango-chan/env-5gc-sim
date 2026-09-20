@@ -1,7 +1,7 @@
 # ca-5gc-sim 当前工作状态
 
 Status: Accepted  
-Version: v1.10  
+Version: v1.11  
 Date: 2026-09-20
 
 `WORK.md` 是本仓当前真实进度、readiness、blocker 和下一步的唯一人类可读来源。
@@ -22,14 +22,14 @@ Implementation Plan                     ACCEPTED / S0+S2 EXECUTED / S1+S3-S7 OPE
 S0 Contract Gate                         REOPENED / PROCESS+C3 CONSUMER CHANGES REQUIRE RERUN
 S2 Owner-local Core                     PASS / S2-01..17 / COMPONENT / LOCAL VERIFIED
 Versioning / Compatibility Design      ACCEPTED
-Process / Bindings Design               ACCEPTED / MACHINE ARTIFACTS PRESENT / PREPARATION NEXT
-S3-S5 Cross-repo Integration Design     ACCEPTED / EXECUTION OWNER-CONTRACT GATED
+Process / Bindings                      IMPLEMENTED LOCAL / C3 ENVIRONMENT IDENTITY WIRED / C1 ADAPTER BLOCKED
+S3-S5 Cross-repo Integration Design     ACCEPTED / C3 CONSUMER CLOSED / S3 EXECUTION C1-GATED
 S6 Reliability E2E Design               ACCEPTED / EXECUTION OWNER-CHAIN GATED
 S7 Legacy Removal Design                ACCEPTED / DESTRUCTIVE EXECUTION GATED
 S1-S7 Implementation Runbook            ACCEPTED / S2 EXECUTED / S1+S3-S7 OPEN
 Acceptance Matrix                       ACCEPTED / 62 CASES / 22 PASS / 40 NOT RUN
 Acceptance Evidence                     ACTIVE / S0+S2 LOCAL EVIDENCE RECORDED
-Machine Contract Ledger                 ACCEPTED / LIVE DEPENDENCY VIEW
+Machine Contract Ledger                 ACCEPTED / 2026-09-20 OWNER RECHECKED
 Implementation                          STARTED / S0+S2 COMPLETE / PROCESS PREPARATION IMPLEMENTED
 ```
 
@@ -551,7 +551,7 @@ local S0 work                           PASS
 local S1 work                           SOURCE-CHARACTERIZED / EXECUTABLE EVIDENCE OPEN
 S2 executable design                    ACCEPTED / IMPLEMENTED
 local S2 work                           PASS / S2-01..17 COMPONENT
-S3 Fabric integration design            READY / execution BLOCKED by C1/C3/C4/C5 machine readiness
+S3 Fabric integration design            READY / C3 consumer contract LOCAL PASS / execution BLOCKED by C1 + remaining owner runtime integration
 S4 Sandbox composition design           READY / execution PARTIAL-BLOCKED
 S5 Runtime integration design           READY / execution PARTIAL-BLOCKED
 S6 reliability system design            READY / execution BLOCKED by owner chain
@@ -752,8 +752,8 @@ live world/journal are in-memory in first slice
 
 ```text
 C1 scheduler wire adapter       BLOCKED
-C3 Fabric wire adapter          BLOCKED
-C4 Network Observation          BLOCKED
+C3 consumer wire mapping        LOCAL PASS / owner fixture pinned / production adapter open
+C4 Network Observation          OWNER CONTRACT PRESENT / consumer integration open
 C7 Runtime concrete binding     PARTIAL / OPEN
 process implementation          IMPLEMENTED / PROCESS-LOCAL PASS / FULL-REPO REPLAY PENDING_ENVIRONMENT
 ```
@@ -856,7 +856,7 @@ S7:
 当前阶段判断：
 
 ```text
-S3 design  READY; execution BLOCKED by owner machine contracts
+S3 design  READY; C3 consumer contract LOCAL PASS; authoritative execution BLOCKED by C1 + remaining owner runtime integration
 S4 design  READY; execution PARTIAL/BLOCKED
 S5 design  READY; execution PARTIAL/BLOCKED
 S6 design  READY; execution BLOCKED by owner chain/C8
@@ -1067,3 +1067,48 @@ Process Preparation status = IMPLEMENTED / PROCESS-LOCAL PASS / FULL-REPO REPLAY
 ```
 
 No GitHub Actions or remote CI result is used as acceptance evidence.
+
+
+## 28. C3 consumer integration recheck
+
+Date: 2026-09-20  
+Current main implementation: `d49796575d464c1eb961a179b9305250bda38f6b`  
+Pinned PFCP consumer fixture baseline: `odango-chan/ca-service-fabric@6e0b05ce040d523a05efadd3b5e2e44d736282ff`
+
+当前 main 已实现：
+
+```text
+ProcessConfig.bindings.fabric.environmentRef
+binding.Context EnvironmentRef / EnvironmentGeneration
+FabricBindingContext keeps worldRef and environmentRef distinct
+strict SimulatedDeliveryContext decode
+PFCP semantic payload -> internal pfcp.Message
+SimulatedDeliveryAck encode
+same deliveryAttemptRef ACK replay cache
+stale Environment fence fail closed
+```
+
+本轮重新本地执行当前实现的等价语义镜像：
+
+```text
+go test ./internal/binding -v      PASS
+go vet ./...                       PASS
+go test -race ./internal/binding   PASS
+```
+
+另有独立 mapping 验证分支完成 7/7 changed-file Git blob exact + local PASS；该分支不合并，因为 main 已有更完整实现。
+
+兼容性说明：Service Fabric 最新通用 C3 fixture 的 `semanticPayload` 已收缩为通用示例；本仓 PFCP consumer test明确 pin 在包含首片 PFCP semantic payload 的 owner fixture commit。Service Fabric envelope/schema仍是 C3 machine authority；PFCP业务 payload解释属于 simulator endpoint语义，不能把最新通用 fixture误当成 PFCP profile的全部字段定义。
+
+当前状态：
+
+```text
+C3 consumer contract closure   LOCAL PASS
+C3 production adapter          OPEN
+C4 consumer integration        OPEN
+C5 Engine orchestration        OPEN
+C1 scheduler machine API       BLOCKED
+S3-01..11                      NOT_RUN / BLOCKED
+```
+
+因此 Acceptance Matrix PASS 数不变，不宣称 CROSS_REPO / SYSTEM_E2E PASS。
