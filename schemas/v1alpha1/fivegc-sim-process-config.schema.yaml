@@ -47,10 +47,11 @@ properties:
           fabric:
             type: object
             additionalProperties: false
-            required: [adapter, connectionRef]
+            required: [adapter, connectionRef, environmentRef]
             properties:
               adapter: {type: string, minLength: 1}
               connectionRef: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/opaqueRef'}
+              environmentRef: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/opaqueRef'}
       contracts:
         type: object
         additionalProperties: false
