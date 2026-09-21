@@ -32,21 +32,24 @@ Process / Bindings                      IMPLEMENTED / FULL-REPO GATE PASS
 Acceptance Matrix                       62 CASES / 58 PASS / 4 NOT RUN
 Acceptance Evidence                     S0～S6 + FORMAL OWNER-STACK LIVE EVIDENCE RECORDED
 Machine Contract Ledger                 ACCEPTED / S0～S6 LIVE CLOSURE RECORDED
-Implementation                          ACTIVE / PRIMARY REMAINING WORK = S7 CUTOVER
+Implementation                          ACTIVE / PRIMARY REMAINING WORK = S7 CUTOVER GATE
 ```
 
 首个 N4/PFCP reference-simulation reliability slice 已完成 S0～S6。真实 owner 链已经覆盖 Sandbox C1、Service Fabric C3/C4/C5、ca-5gc-sim C2/C6、Runtime C7、Lab composition/reset，以及 Benchmark Engine intervention/formal owner-stack验证。response-loss 主链已真实经过 Service Fabric SIMULATED boundary，并完成 `WAIT_EXPIRED -> OUTCOME_UNKNOWN -> C2+C4 Reconcile -> exact recovery -> replay`。
 
-当前剩余工作已经收缩为：
+当前剩余工作已经收缩为一次 fresh S7 cutover gate：
 
 ```text
-S7-01  formal/reference-simulation consumer 默认切到新 owner stack
-S7-02  Runtime/Engine 正式 consumer 不再依赖 Sandbox 5GC relay/legacy simulator
-S7-04  删除/禁用 migrated legacy path 后重跑 S4～S6
+S7-01  用 fresh precutover evidence 证明 formal/reference-simulation consumer 走新 owner stack
+S7-02  用 fresh precutover evidence 证明 Runtime/Engine 正式 consumer 不依赖 Sandbox 5GC relay/legacy simulator
+S7-03  legacy removal 后 hidden-consumer required count = 0
+S7-04  legacy removal 后重跑 S4～S6
 S7-05  post-cutover cleanup / close / reset ownership evidence
 
 C8      live typed-evidence closure / immutable retention（独立于 S7）
 ```
+
+S7 状态只允许由 `scripts/s7-cutover.py` 生成的 fresh manifest 晋级。历史 search/characterization 结果不再单独计为 S7-03 PASS。Benchmark Engine 的 legacy-removal patch 已准备为独立 cutover 变更；在本地 sibling-repo postremoval gate 全绿前不得把 S7 标为 VERIFIED。
 
 其中 C1/C3/C4/C5/C7/C8 的 authority 属于其他 owner。本仓不得复制 owner schema 或 fake CROSS_REPO evidence。特别是 C4 不应在 ca-5gc-sim 增加第二 consumer/state projection；Network Observation 由 Runtime / Benchmark Engine / acceptance evidence collector 读取。
 
