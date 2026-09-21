@@ -1,7 +1,7 @@
 # ca-5gc-sim 当前工作状态
 
 Status: Accepted  
-Version: v1.13  
+Version: v1.14  
 Date: 2026-09-21
 
 `WORK.md` 是本仓当前真实进度、readiness、blocker 和下一步的唯一人类可读来源。
@@ -26,10 +26,10 @@ S3 Fabric Lane                          PASS / S3-01..11 / CROSS_REPO
 S4 Sandbox Composition                  PASS / S4-01..05 / CROSS_REPO
 S5 Runtime Integration                  PASS / S5-01..06 / CROSS_REPO
 S6 Reliability E2E                      PASS / S6-01..08 / SYSTEM_E2E
-S7 Legacy Removal                       OPEN / S7-03 PASS / S7-01,02,04,05 NOT_RUN
+S7 Legacy Removal                       CUTOVER READY / S7-01..05 NOT_RUN (fresh S7 evidence required)
 Versioning / Compatibility Design       ACCEPTED
 Process / Bindings                      IMPLEMENTED / FULL-REPO GATE PASS
-Acceptance Matrix                       62 CASES / 58 PASS / 4 NOT RUN
+Acceptance Matrix                       62 CASES / 57 PASS / 5 NOT RUN
 Acceptance Evidence                     S0～S6 + FORMAL OWNER-STACK LIVE EVIDENCE RECORDED
 Machine Contract Ledger                 ACCEPTED / S0～S6 LIVE CLOSURE RECORDED
 Implementation                          ACTIVE / PRIMARY REMAINING WORK = S7 CUTOVER GATE
@@ -1732,7 +1732,7 @@ ca-lab/scripts/s4-simulated-5gc-live.py
   -> E00 / G05 / G09 through the production bound entrypoint
 ```
 
-Current judgment remains deliberately unchanged:
+At this implementation checkpoint, the acceptance snapshot was:
 
 ```text
 S7-01   NOT_RUN — executable production cutover path implemented
@@ -1810,15 +1810,15 @@ legacy deletion unit:
   formal_judgment_test.go
 ```
 
-Current acceptance remains:
+At this tooling checkpoint, the historical inventory had recorded S7-03 as PASS. That result is now treated only as a baseline search, not final S7 acceptance. The current authoritative status is the file header: all S7-01..05 remain NOT_RUN until a fresh `scripts/s7-cutover.py` manifest promotes them.
 
 ```text
 S7-01 NOT_RUN
 S7-02 NOT_RUN
-S7-03 PASS (existing inventory baseline; post-removal scan still required for final closure)
+S7-03 NOT_RUN (historical inventory retained as baseline only)
 S7-04 NOT_RUN
 S7-05 NOT_RUN
-58 PASS / 4 NOT RUN
+57 PASS / 5 NOT RUN
 ```
 
 Do not promote from tooling existence. The next authoritative action is a local sibling-checkout run of:
