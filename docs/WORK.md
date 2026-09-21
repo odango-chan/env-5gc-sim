@@ -26,9 +26,9 @@ Implementation Plan                     ACCEPTED / S0+S2 EXECUTED / S1 PARTIAL /
  S3-S5 Cross-repo Integration Design     ACCEPTED / C1+C3 CONSUMERS IMPLEMENTED / S3 VERIFIED CROSS_REPO 2026-09-21
  S6 Reliability E2E Design               ACCEPTED / EXECUTION OWNER-CHAIN GATED
  S7 Legacy Removal Design                ACCEPTED / DESTRUCTIVE EXECUTION GATED
- S1-S7 Implementation Runbook            ACCEPTED / S2 EXECUTED / S1 PARTIAL / S3 VERIFIED / S4 VERIFIED / S5 VERIFIED / S6 VERIFIED / S7 OPEN
- Acceptance Matrix                       ACCEPTED / 62 CASES / 53 PASS / 9 NOT RUN
- Acceptance Evidence                     ACTIVE / S0+S2 LOCAL + S3/S4/S5/S6 LIVE EVIDENCE RECORDED
+ S1-S7 Implementation Runbook            ACCEPTED / S2 EXECUTED / S1 VERIFIED / S3 VERIFIED / S4 VERIFIED / S5 VERIFIED / S6 VERIFIED / S7 OPEN (S7-03 PASS, destructive gates unmet)
+ Acceptance Matrix                       ACCEPTED / 62 CASES / 58 PASS / 4 NOT RUN
+ Acceptance Evidence                     ACTIVE / S0+S2 LOCAL + S1/S3/S4/S5/S6 LIVE EVIDENCE RECORDED
 Machine Contract Ledger                 ACCEPTED / 2026-09-20 OWNER RECHECKED
 Implementation                          STARTED / S0+S2 COMPLETE / PROCESS PREPARATION IMPLEMENTED
 ```
@@ -1498,3 +1498,60 @@ S6 stage    VERIFIED
 
 Remaining: S1-01..04 component evidence (characterization only, no behavior
 gate) and S7-01..05 legacy removal (destructive, correctly gated on S6).
+
+## 36. S1 VERIFIED + S7-03 search — 2026-09-21
+
+### S1 executable characterization (ca-sandbox@a8ef646)
+
+Per the implementation plan, characterization tests live in
+`ca-sandbox/simulator/s1_characterization_test.go` (no legacy production
+changes; behavior recording only, never a new contract):
+
+```text
+TestS1_01_RegistrationSessionQoSConnectivity  PASS
+TestS1_02_ResponseLossShortcuts               PASS
+TestS1_03_ReadSemanticsDifferences            PASS
+TestS1_04_ResetReferencesNaming               PASS
+GOWORK=off go test ./simulator/               PASS (whole package)
+GOWORK=off go vet ./simulator/                PASS
+```
+
+The same commit aligns `TestSchedulerClaimEnforcesDueSequenceOrder` with the
+frozen C1 completion barrier (schemas/README: later DUE work cannot be claimed
+while an earlier DUE/CLAIMED ticket is unfinished); the old expectation
+(claim-after-claim succeeds) contradicted the barrier and the sibling
+`TestSchedulerClaimBlocksUntilEarlierWorkCompleted` test.
+
+CaseId -> evidence map: `artifacts/acceptance/20260921-s1-legacy-characterization/run-manifest.json`.
+
+```text
+S1-01..05   COMPONENT/CONTRACT PASS (5/5)
+S1 stage    VERIFIED
+```
+
+### S7-03 hidden-consumer search (CONTRACT PASS, 2026-09-21)
+
+`rg` import + symbol search (`ca-sandbox/simulator`, `ca-sandbox/mcp`,
+`UnknownDisposition|StateMutation|ResponseSuppressed|GroundTruthSnapshot|ObservePredicates`)
+across ca-sandbox, ca-benchmark-engine, ca-runtime, ca-lab,
+connectionagent-service-fabric, ca-5gc-sim:
+
+```text
+ca-benchmark-engine  STILL IMPORTS legacy:
+  go.mod depends on ca-sandbox;
+  server/v2alpha1/formal_judgment.go (production) + runtime_sandbox_formal.go
+    + runtime_sandbox_integration/remote tests + formal/production tests
+  import ca-sandbox/simulator; remote test also imports ca-sandbox/mcp
+ca-sandbox self-consumers (compatibility residue, in-repo):
+  surface/contract.go + surface.go, internal/legacymcp, managed, cmd
+ca-runtime / ca-lab / ca-service-fabric / ca-5gc-sim:
+  no ca-sandbox module dep; runtime mcpprovider shares only the
+  responseSuppressed field name in its own MCP vocabulary (no legacy import)
+```
+
+```text
+S7-03   CONTRACT PASS (search executed, set recorded)
+S7-01/02/04/05  NOT_RUN — destructive: engine still requires
+  ca-sandbox/simulator for migrated 5GC cases, so deletion must wait for the
+  consumer switch owned by ca-benchmark-engine. S7 stage stays OPEN.
+```

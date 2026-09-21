@@ -1,0 +1,68 @@
+{
+  "schemaVersion": "ca-5gc-sim.acceptance-run/v1",
+  "runId": "20260921-s1-legacy-characterization",
+  "simulatorCommit": "3f9424d9fd59fabe543cd68e9ce27bb781f6070f",
+  "dependencyRefs": {
+    "ca-sandbox": "a8ef646cc47b1a09ee9ac101086a313428f77c21",
+    "ca-benchmark-engine": "af0ddc4e1c9b73bae518b0e8ac555d6bc020683a",
+    "ca-runtime": "6f5d94f7d1c604dd95b81db7d3e0f1f037cad482",
+    "ca-lab": "b5fb284be176c7d7876679a813246cb9dd03f6d7",
+    "ca-service-fabric": "323062b84a372910b19f0abd4eea59234d8719c5"
+  },
+  "cases": [
+    {
+      "caseId": "S1-01",
+      "result": "PASS",
+      "acceptanceTier": "COMPONENT",
+      "evidence": [
+        "ca-sandbox/simulator/s1_characterization_test.go:TestS1_01_RegistrationSessionQoSConnectivity"
+      ],
+      "assertion": "registered SUCCEEDED vs absent UNKNOWN vs explicit unregistered negative; create COMMITTED, duplicate NOT_COMMITTED, missing query UNKNOWN; QoS field shortcut; ACTIVE+PASS predicates"
+    },
+    {
+      "caseId": "S1-02",
+      "result": "PASS",
+      "acceptanceTier": "COMPONENT",
+      "evidence": [
+        "ca-sandbox/simulator/s1_characterization_test.go:TestS1_02_ResponseLossShortcuts"
+      ],
+      "assertion": "OUTCOME_UNKNOWN hides UNRESOLVED from caller; pending retained privately; simulator-owned ReconcilePending; SKIP_QOS drops QoS on commit; ResponseSuppressed receipt recorded"
+    },
+    {
+      "caseId": "S1-03",
+      "result": "PASS",
+      "acceptanceTier": "COMPONENT",
+      "evidence": [
+        "ca-sandbox/simulator/s1_characterization_test.go:TestS1_03_ReadSemanticsDifferences"
+      ],
+      "assertion": "absent UNKNOWN vs registered SUCCEEDED vs explicit negative vs missing-session UNKNOWN vs environment-bound observation failure are distinct"
+    },
+    {
+      "caseId": "S1-04",
+      "result": "PASS",
+      "acceptanceTier": "COMPONENT",
+      "evidence": [
+        "ca-sandbox/simulator/s1_characterization_test.go:TestS1_04_ResetReferencesNaming"
+      ],
+      "assertion": "reset clears sessions/counters; local generation rotates with no cross-component fence (gap documented); GroundTruthSnapshot naming residue recorded"
+    },
+    {
+      "caseId": "S1-05",
+      "result": "PASS",
+      "acceptanceTier": "CONTRACT",
+      "evidence": [
+        "docs/migration/legacy-characterization.md \u00a76 + S7-03 search 2026-09-21"
+      ],
+      "assertion": "engine still imports ca-sandbox/simulator+mcp (formal_judgment.go, runtime_sandbox_formal.go, tests); runtime/lab/fabric/sim have no legacy module dep; runtime mcpprovider shares field name only"
+    },
+    {
+      "caseId": "S7-03",
+      "result": "PASS",
+      "acceptanceTier": "CONTRACT",
+      "evidence": [
+        "rg import+symbol search across 6 checkouts 2026-09-21 (recorded in WORK \u00a736)"
+      ],
+      "assertion": "hidden-consumer set: engine formal/integration tests + sandbox surface/legacymcp/managed/cmd self-consumers; removal still blocked by engine imports"
+    }
+  ]
+}
