@@ -263,11 +263,15 @@ hidden-consumer search is rerun against a complete local multi-repo checkout
 ## 8. Acceptance status
 
 ```text
-S1-01 COMPONENT  SOURCE CHARACTERIZED / executable legacy run NOT RUN
-S1-02 COMPONENT  SOURCE CHARACTERIZED / executable legacy run NOT RUN
-S1-03 COMPONENT  SOURCE CHARACTERIZED / executable legacy run NOT RUN
-S1-04 COMPONENT  SOURCE CHARACTERIZED / executable legacy run NOT RUN
+S1-01 COMPONENT  PASS — simulator/s1_characterization_test.go
+                   TestS1_01_RegistrationSessionQoSConnectivity (ca-sandbox@a8ef646)
+S1-02 COMPONENT  PASS — TestS1_02_ResponseLossShortcuts
+S1-03 COMPONENT  PASS — TestS1_03_ReadSemanticsDifferences
+S1-04 COMPONENT  PASS — TestS1_04_ResetReferencesNaming
 S1-05 CONTRACT   PASS — explicit dependency/path inventory recorded
 ```
 
-S1 as a whole is **not VERIFIED** until S1-01..04 reach COMPONENT PASS using the real legacy package in a locally executable checkout.
+S1 is VERIFIED as of 2026-09-21 (execution record: WORK §36, manifest
+`artifacts/acceptance/20260921-s1-legacy-characterization/run-manifest.json`).
+The tests record legacy behavior for migration decisions; they do not promote
+legacy behavior to a new contract.
