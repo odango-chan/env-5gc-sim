@@ -1,0 +1,80 @@
+{
+  "schemaVersion": "ca-5gc-sim.acceptance-run/v1",
+  "runId": "20260921-s4-live-lab",
+  "simulatorCommit": "2be3fa31f460ec33b9ec9fe0112e84c20876aa69",
+  "dependencyRefs": {
+    "ca-sandbox": "d18b9cc8f72f8a2d4a31841ba2e74e9e6d814ff1",
+    "ca-service-fabric": "b578d75873035e2dad4f8b2761696f13408a08aa",
+    "ca-benchmark-engine": "af0ddc4e1c9b73bae518b0e8ac555d6bc020683a",
+    "ca-runtime": "ee6a14d24c0830ce49a5ab1a9316006e9216fcbf",
+    "ca-lab": "b5fb284be176c7d7876679a813246cb9dd03f6d7"
+  },
+  "evidenceBase": "/home/z00587616/ca-lab/artifacts/acceptance",
+  "runs": [
+    "20260921-111355-s4-simulated-5gc-live"
+  ],
+  "cases": [
+    {
+      "caseId": "S4-01",
+      "result": "PASS",
+      "acceptanceTier": "CROSS_REPO",
+      "evidence": [
+        "20260921-111355-s4-simulated-5gc-live/instance-ready.json",
+        "20260921-111355-s4-simulated-5gc-live/simulated-5gc-resource.json",
+        "20260921-111355-s4-simulated-5gc-live/fivegc-sim-health.json"
+      ],
+      "assertion": "Lab materialized READY instance; READY means composition/binding only"
+    },
+    {
+      "caseId": "S4-02",
+      "result": "PASS",
+      "acceptanceTier": "CROSS_REPO",
+      "evidence": [
+        "20260921-111355-s4-simulated-5gc-live/s4-02-composition-lineage.json",
+        "20260921-111355-s4-simulated-5gc-live/lab-environment-projection.json",
+        "20260921-111355-s4-simulated-5gc-live/sandbox-scheduler-binding.json",
+        "20260921-111355-s4-simulated-5gc-live/fivegc-sim-world.json"
+      ],
+      "assertion": "explicit Environment->world->Fabric->scheduler refs; no fact/event authority copying"
+    },
+    {
+      "caseId": "S4-03",
+      "result": "PASS",
+      "acceptanceTier": "CROSS_REPO",
+      "evidence": [
+        "20260921-111355-s4-simulated-5gc-live/s4-03-lab-reset-completed.json",
+        "20260921-111355-s4-simulated-5gc-live/s4-03-fivegc-sim-world-after-reset.json",
+        "20260921-111355-s4-simulated-5gc-live/s4-03-fivegc-sim-health-after-reset.json",
+        "20260921-111355-s4-simulated-5gc-live/s4-03-old-generation-read-rejected.json",
+        "20260921-111355-s4-simulated-5gc-live/s4-03-old-generation-operation-rejected.json",
+        "20260921-111355-s4-simulated-5gc-live/s4-03-old-generation-message-rejected.json",
+        "20260921-111355-s4-simulated-5gc-live/s4-03-old-scheduler-binding-rejected.json",
+        "20260921-111355-s4-simulated-5gc-live/s4-03-runtime-stale-c7-binding-test.log",
+        "20260921-111355-s4-simulated-5gc-live/s4-03-pending-delay-observations.json"
+      ],
+      "assertion": "gen-1->gen-2 same worldRef, READY; old-gen read/operation/message/binding rejected; runtime stale C7 rejected; pending DELAY fenced"
+    },
+    {
+      "caseId": "S4-04",
+      "result": "PASS",
+      "acceptanceTier": "CROSS_REPO",
+      "evidence": [
+        "20260921-111355-s4-simulated-5gc-live/s4-04-sandbox-control-projection.json",
+        "20260921-111355-s4-simulated-5gc-live/s4-04-fivegc-source-fact.json",
+        "20260921-111355-s4-simulated-5gc-live/s4-04-runtime-c7-live-test.log"
+      ],
+      "assertion": "Sandbox control facts vs ca-5gc-sim SourceFacts separated; Runtime C7 read live PASS"
+    },
+    {
+      "caseId": "S4-05",
+      "result": "PASS",
+      "acceptanceTier": "CROSS_REPO",
+      "evidence": [
+        "20260921-111355-s4-simulated-5gc-live/s4-05-engine-delay-install.json",
+        "20260921-111355-s4-simulated-5gc-live/s4-05-engine-delay-receipt.json",
+        "20260921-111355-s4-simulated-5gc-live/summary.json"
+      ],
+      "assertion": "protocol fault receipt Fabric-owned; Sandbox owns only Environment/control actions"
+    }
+  ]
+}

@@ -26,9 +26,9 @@ Implementation Plan                     ACCEPTED / S0+S2 EXECUTED / S1 PARTIAL /
  S3-S5 Cross-repo Integration Design     ACCEPTED / C1+C3 CONSUMERS IMPLEMENTED / S3 VERIFIED CROSS_REPO 2026-09-21
  S6 Reliability E2E Design               ACCEPTED / EXECUTION OWNER-CHAIN GATED
  S7 Legacy Removal Design                ACCEPTED / DESTRUCTIVE EXECUTION GATED
- S1-S7 Implementation Runbook            ACCEPTED / S2 EXECUTED / S1 PARTIAL / S3 VERIFIED / S4-S7 OPEN
- Acceptance Matrix                       ACCEPTED / 62 CASES / 33 PASS / 29 NOT RUN
- Acceptance Evidence                     ACTIVE / S0+S2 LOCAL + S3 CROSS_REPO LIVE EVIDENCE RECORDED
+ S1-S7 Implementation Runbook            ACCEPTED / S2 EXECUTED / S1 PARTIAL / S3 VERIFIED / S4 VERIFIED / S5 PARTIAL / S6-S7 OPEN
+ Acceptance Matrix                       ACCEPTED / 62 CASES / 38 PASS / 24 NOT RUN
+ Acceptance Evidence                     ACTIVE / S0+S2 LOCAL + S3/S4 CROSS_REPO LIVE EVIDENCE RECORDED
 Machine Contract Ledger                 ACCEPTED / 2026-09-20 OWNER RECHECKED
 Implementation                          STARTED / S0+S2 COMPLETE / PROCESS PREPARATION IMPLEMENTED
 ```
@@ -1360,3 +1360,74 @@ S3 stage    VERIFIED
 ```
 
 S3 VERIFIED unblocks S4/S5/S6 execution; it does not pre-pass them. Next: S4 reset composition (ca-lab S4 live script), S5 live Runtime binding, S6 reliability E2E.
+
+## 34. S4 CROSS_REPO execution + S5/S6 status — 2026-09-21
+
+### S4 live execution (Lab-managed composition)
+
+Entrypoint: `ca-lab/scripts/s4-simulated-5gc-live.py` (lab port made configurable in this round; fabric repo passed explicitly).
+
+Two implementation fixes were required, both adapting consumers to frozen owner authority (no owner change):
+
+```text
+ca-lab script: logical duration "1s" -> "1000ms"
+  (Fabric executable-lease owner vocabulary is Nms/0/normal only)
+ca-5gc-sim C1 consumer: added owner-verified Rebind at the fenced reset point
+  (HTTPScheduler.Rebind; steady-state Bind still fails closed on drift;
+  hallucinated refs rejected by owner-identity verification;
+  component test TestHTTPSchedulerRebindAcrossGenerationRotation)
+```
+
+Result:
+
+```text
+run: ca-lab@b5fb284
+evidence: ca-lab/artifacts/acceptance/20260921-111355-s4-simulated-5gc-live  status PASS
+```
+
+Dependency SHAs: ca-5gc-sim `2be3fa3`, ca-sandbox `d18b9cc`, ca-service-fabric `b578d75`,
+ca-benchmark-engine `af0ddc4`, ca-runtime `ee6a14d`, ca-lab `b5fb284`.
+
+CaseId -> evidence map: `artifacts/acceptance/20260921-s4-live-lab/run-manifest.json`
+(S4-01..05 all CROSS_REPO PASS). Spot-verified: world kept worldRef across
+gen-1 -> gen-2 with new schedulerBindingRef and READY health; old-generation
+read/operation/message/binding all rejected; Runtime stale C7 binding rejected
+live (`TestLiveFiveGCSimC7StaleBindingRejected`); pending C1-backed DELAY work
+fenced across rotation; Sandbox control facts vs `ca-5gc-sim` SourceFacts separated.
+
+Acceptance judgement:
+
+```text
+S4-01..05   CROSS_REPO PASS (5/5, evidence-mapped above)
+S4 stage    VERIFIED
+```
+
+### S5 status: PARTIAL (live subset executed, not VERIFIED)
+
+Already executed live in this round's runs (not new claims):
+
+```text
+S5-01/S5-02 read+ObservationSource -> C2
+  Runtime TestLiveFiveGCSimC7Read live PASS (S4 bundle: s4-04-runtime-c7-live-test.log)
+S5-04 stale binding fail closed
+  Runtime TestLiveFiveGCSimC7StaleBindingRejected live PASS (S4 bundle: s4-03-runtime-stale-c7-binding-test.log)
+S5-05 C2 domain + C4 network combination
+  Runtime TestLiveServiceFabricC4 live PASS (S3/F5 bundle: runtime-c4-live-test.log)
+S5-03 live Runtime mutation -> C6 with dispatch separation   NOT_RUN
+S5-06 evaluator-only leakage live negative                   NOT_RUN
+```
+
+S5-03/S5-06 need a Runtime-engine-driven live mutation run against the Lab-managed
+composition; the local adapter tests (WAIT_EXPIRED mapping, C2 lineage, transport
+ambiguity) are not CROSS_REPO evidence for these cases. Next step: extend the S4
+lab script (or a Runtime-owned live entrypoint) to dispatch a live mutation and
+assert both Runtime dispatch and C6 backendEffectDispatch records plus the
+evaluator refusal.
+
+### S6 status: NOT_RUN (design READY, execution gated on S5-03)
+
+The F5 bundles already preserve the S6-03 fact triple in owner-native form
+(C2 ESTABLISHED resource + Fabric DROPPED receipt + C6 WAIT_EXPIRED+DISPATCHED),
+but Runtime OUTCOME_UNKNOWN, no-blind-retry, reconcile, exact cleanup, controlled
+retry and replay equivalence have no live execution yet. Next: S5-03 live mutation
+first, then the response-loss E2E through Runtime Outcome/Reconcile.
