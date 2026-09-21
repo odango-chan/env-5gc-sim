@@ -237,13 +237,13 @@ def main() -> int:
     evidence = (
         args.evidence_root.resolve()
         if args.evidence_root
-        else repos["ca-5gc-sim"] / "artifacts" / "acceptance" / f"{stamp}-s7-{args.phase}"
+        else repos["ca-5gc-sim"].parent / ".ca-acceptance" / f"{stamp}-s7-{args.phase}"
     )
-    evidence.mkdir(parents=True, exist_ok=False)
 
     status: dict[str, Any] = {"status": "NOT_RUN", "phase": args.phase}
     try:
         refs = require_clean_repos(repos)
+        evidence.mkdir(parents=True, exist_ok=False)
         status["repositoryRefs"] = refs
         (evidence / "repository-refs.json").write_text(
             json.dumps(refs, indent=2, sort_keys=True) + "\n", encoding="utf-8"
