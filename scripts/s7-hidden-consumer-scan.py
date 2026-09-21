@@ -53,16 +53,34 @@ def git(repo: Path, *args: str) -> str:
     return result.stdout
 
 
-def classification(repo_name: str, rel: str) -> str:
+LEGACY_ENGINE_FORMAL = {
+    "server/v2alpha1/runtime_sandbox_formal.go",
+    "server/v2alpha1/formal_judgment.go",
+    "server/v2alpha1/runtime_sandbox_integration_test.go",
+    "server/v2alpha1/formal_judgment_test.go",
+}
+
+
+def classification(repo_name: str, rel: str, pattern: str, line_text: str) -> str:
     path = rel.replace("\\", "/")
     suffix = Path(path).suffix.lower()
+    stripped = line_text.lstrip()
 
     if path.startswith(("docs/", "artifacts/")) or suffix == ".md":
         return "RETAIN_NONPRODUCTION"
+    if stripped.startswith(("//", "#", "/*", "*")):
+        return "RETAIN_COMMENT"
+    if repo_name == "ca-benchmark-engine" and path in LEGACY_ENGINE_FORMAL:
+        return "REQUIRED_CONSUMER"
     if path.endswith("_test.go") or "/testdata/" in f"/{path}/":
         return "RETAIN_TEST_OR_CHARACTERIZATION"
     if repo_name == "ca-sandbox" and path.startswith("simulator/"):
         return "LEGACY_OWNER_SOURCE"
+    if (
+        repo_name == "ca-benchmark-engine"
+        and pattern in {"ground_truth", "ground_truth_lower"}
+    ):
+        return "RETAIN_EVALUATOR_GROUNDTRUTH"
     return "REQUIRED_CONSUMER"
 
 
@@ -104,17 +122,23 @@ def main() -> int:
                     if index < 0:
                         break
                     line = text.count("\n", 0, index) + 1
+                    line_start = text.rfind("\n", 0, index) + 1
+                    line_end = text.find("\n", index)
+                    if line_end < 0:
+                        line_end = len(text)
+                    line_text = text[line_start:line_end]
                     findings.append({
                         "repository": name,
                         "path": rel,
                         "line": line,
                         "pattern": key,
                         "needle": needle,
-                        "classification": classification(name, rel),
+                        "classification": classification(name, rel, key, line_text),
                     })
                     start = index + len(needle)
 
     required = [x for x in findings if x["classification"] == "REQUIRED_CONSUMER"]
+    retained = [x for x in findings if str(x["classification"]).startswith("RETAIN_")]
     result = {
         "schemaVersion": "ca-5gc-sim.s7-hidden-consumer-scan/v1",
         "repositoryRefs": repo_refs,
@@ -122,6 +146,7 @@ def main() -> int:
         "patterns": PATTERNS,
         "findingCount": len(findings),
         "requiredConsumerCount": len(required),
+        "retainedFindingCount": len(retained),
         "findings": findings,
     }
 
