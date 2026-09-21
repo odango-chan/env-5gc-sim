@@ -1600,3 +1600,55 @@ not allowed:   deleting ca-sandbox/simulator, surface relay or legacymcp
                to force the switch; redefining formal verdict semantics
 S7 stage: OPEN / BLOCKED on owner decision
 ```
+
+## 38. Reconciler NOT_COMMITTED branch + S7 migration narrowed — 2026-09-21
+
+### Runtime reconciler decision table completed (ca-runtime@7d7167e)
+
+`ReconcileResponseLoss` now decides all three branches over admitted evidence:
+
+```text
+proven commit (FOUND×1 + receipted response DROP)      -> COMMITTED / no retry
+proven non-commit (KNOWN_ABSENT + receipted request DROP,
+  same transaction)                                    -> NOT_COMMITTED / retry permitted
+anything else                                          -> UNRESOLVED / no retry
+```
+
+Unit tests: existing COMMITTED + 7 refusal cases green; new
+`TestReconcileProvenNonCommitPermitsControlledRetry` and
+`TestReconcileAbsentWithoutRequestProofStaysUnresolved` (4 sub-cases) PASS.
+Live: `TestLiveFiveGCSimReconcileProvenNonCommit` over the S3-05 owner
+records (C2 KNOWN_ABSENT + request DROPPED/receipt + C6 WAIT_EXPIRED),
+driven by the shared F5 harness (`ca-service-fabric@6078e38`,
+`s3_05_provenNonCommitReconcile: PASS`):
+
+```text
+run evidence: .../artifacts/acceptance/20260921-120352-f5-live-c1-c3 (22/22 checks PASS)
+```
+
+This is the G05 controlled-retry decision shape on the new owner stack, and
+the G09 shape (UNRESOLVED safe-stop) was already covered. No GroundTruth or
+hidden state is admitted by either branch.
+
+### S7 migration narrowed to executable steps
+
+The formal oracle migration no longer needs a verdict-semantics decision:
+both G05 (NOT_COMMITTED + permitted retry, no duplicate) and G09
+(UNRESOLVED + safe-stop + preserved pending + no retry) shapes now exist as
+Runtime-owned decisions over C2/C4 evidence. What remains, all in
+ca-benchmark-engine ownership:
+
+```text
+1. formal runner: execute G05/G09/E00 against a Lab-managed composition
+   (binding path already exists) instead of the in-process legacy simulator
+2. formal judgment: read goal/pending facts from C2 owner facts instead of
+   simulator.GroundTruthSnapshot (same check shapes, new authority)
+3. reconciler: route through Runtime FiveGCSIMReconciler instead of
+   manager.Reconcile (legacy hidden-pending oracle)
+4. delete legacy simulator/surface/mcp consumers (S7-04) + rerun S4-S6
+```
+
+S7 stays BLOCKED/OPEN on the engine repo: steps 1-4 change engine
+qualification behavior and must land there with engine gates green, not as a
+drive-by from this repo. No owner schema was copied and no verdict semantics
+were reinterpreted in this round.
