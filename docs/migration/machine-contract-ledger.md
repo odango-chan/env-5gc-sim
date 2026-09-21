@@ -382,7 +382,7 @@ Human design ready，machine closure representation / bindings implementation op
 |S4 Sandbox Composition|C1/C2/C3/C4|PASS / S4-01..05 CROSS_REPO / Lab-managed reset|
 |S5 Runtime Integration|C2/C4/C6/C7|PASS / S5-01..06 CROSS_REPO|
 |S6 Reliability E2E|C1～C8 relevant subset|PASS / S6-01..08 SYSTEM_E2E; C8 full offline closure remains independent open scope|
-|S7 Legacy Removal|S4～S6 acceptance + hidden consumer clean|OPEN / S7-03 PASS; Engine formal consumer switch is next required action before destructive removal|
+|S7 Legacy Removal|S4～S6 acceptance + hidden consumer clean|OPEN / S7-03 PASS; Engine+Lab production owner-stack cutover seam IMPLEMENTED, fresh live NOT_RUN; destructive removal follows only after PASS|
 
 ## 13. Developer Rule
 
@@ -427,7 +427,7 @@ WORK.md
 开发 commit SHA 不长期固化在本文；实际使用版本写入 acceptance evidence。
 
 
-## 15. 2026-09-20 owner recheck
+## 15. 2026-09-20 owner recheck — historical snapshot
 
 本轮重新读取 owner 当前 `main`，旧 ledger 中 C3/C4/C5 “machine contract 不存在”的判断已经过时：
 
@@ -480,3 +480,19 @@ C7 Runtime adapter             LOCAL PASS / live integration pending
 fresh full-repository Gate     PENDING
 S3-01..11                      EXECUTABLE COVERAGE IMPLEMENTED / LIVE CROSS_REPO NOT_RUN
 ```
+
+
+## 16. 2026-09-21 S7 cutover readiness
+
+The S0～S6 owner contracts above are live-verified. The remaining migration dependency is no longer a missing machine contract.
+
+```text
+ca-lab internal owner-stack binding      IMPLEMENTED
+Engine bound formal production seam      IMPLEMENTED
+owner-fact G05/G09/E00 semantics         PREVIOUS LIVE PASS
+fresh production bound cutover run       NOT_RUN
+legacy no-binding simulator fallback     PRESENT
+post-delete S4-S6 regression             NOT_RUN
+```
+
+Therefore S7 is gated by **fresh cutover evidence + consumer deletion discipline**, not C1/C3/C4/C5/C7 contract readiness. The 2026-09-20 status block above is retained only as an audit snapshot.
