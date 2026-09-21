@@ -1555,3 +1555,48 @@ S7-01/02/04/05  NOT_RUN — destructive: engine still requires
   ca-sandbox/simulator for migrated 5GC cases, so deletion must wait for the
   consumer switch owned by ca-benchmark-engine. S7 stage stays OPEN.
 ```
+
+## 37. Fresh chain rerun + S7 BLOCKED record — 2026-09-21
+
+### Fresh reruns on current mains (no code changes since last round)
+
+```text
+F5 live_simulated_acceptance.py   PASS (21/21 checks; engine OUTCOME_UNKNOWN /
+  RECONCILED / COMMITTED / no-retry re-confirmed live)
+  evidence: connectionagent-service-fabric/artifacts/acceptance/20260921-114702-f5-live-c1-c3
+S4 s4-simulated-5gc-live.py       PASS (6/6 checks)
+  evidence: ca-lab/artifacts/acceptance/20260921-114733-s4-simulated-5gc-live
+```
+
+This is the third clean F5 data point on the frozen harness/adapter code,
+further strengthening the S3-06/S6-08 replay-equivalence claim. No status
+changes result; S0–S6 standings are re-confirmed, not re-declared.
+
+### S7 BLOCKED (owner decision required, not an implementation gap)
+
+S7-01/02/04/05 cannot proceed unilaterally. Scoped 2026-09-21
+(`ca-benchmark-engine@af0ddc4`, engine v2alpha1 tests green):
+
+```text
+server/v2alpha1/runtime_sandbox_formal.go (540 lines, production)
+  drives simulator.EnvironmentManager as Provider (create/faults/receipts)
+  and reads legacy FaultReceipts
+server/v2alpha1/formal_judgment.go (234 lines, production)
+  judges G05/G09/E00 cases against simulator.GroundTruthSnapshot oracle truth
+  (formalSessionExists, formalPendingCount over hidden pending disposition)
+```
+
+Migrating the formal oracle (GroundTruthSnapshot → C2/C4 typed evidence
+closure) changes verdict semantics for promoted canonical cases
+(`368ef15 formal case identity with promoted canonical assets`). That is a
+Benchmark Engine product/architecture decision — which formal cases move vs
+retire — and the destructive S7-04 rerun gate belongs to the engine repo.
+Per migration discipline:
+
+```text
+blocker owner: ca-benchmark-engine (formal consumer switch)
+allowed here:  S7-03 search (done, PASS), S1 characterization (done)
+not allowed:   deleting ca-sandbox/simulator, surface relay or legacymcp
+               to force the switch; redefining formal verdict semantics
+S7 stage: OPEN / BLOCKED on owner decision
+```
