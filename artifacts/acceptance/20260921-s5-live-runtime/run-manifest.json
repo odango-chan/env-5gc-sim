@@ -1,0 +1,101 @@
+{
+  "schemaVersion": "ca-5gc-sim.acceptance-run/v1",
+  "runId": "20260921-s5-live-runtime",
+  "simulatorCommit": "60c74feadde63b24b301936791fd3a2fbb739d2b",
+  "dependencyRefs": {
+    "ca-sandbox": "d18b9cc8f72f8a2d4a31841ba2e74e9e6d814ff1",
+    "ca-service-fabric": "3aae8e7181d99a3c558decdaf13cc073a744a85c",
+    "ca-benchmark-engine": "af0ddc4e1c9b73bae518b0e8ac555d6bc020683a",
+    "ca-runtime": "4cafbdeb8eb0ea749e56d6446032799882fb6c1a",
+    "ca-lab": "b5fb284be176c7d7876679a813246cb9dd03f6d7"
+  },
+  "evidenceBase": "/home/z00587616/connectionagent-service-fabric/artifacts/acceptance",
+  "runs": [
+    "20260921-112039-f5-live-c1-c3"
+  ],
+  "cases": [
+    {
+      "caseId": "S5-01",
+      "result": "PASS",
+      "acceptanceTier": "CROSS_REPO",
+      "evidence": [
+        "/home/z00587616/ca-lab/artifacts/acceptance/20260921-111355-s4-simulated-5gc-live/s4-04-runtime-c7-live-test.log",
+        "/home/z00587616/ca-lab/artifacts/acceptance/20260921-111355-s4-simulated-5gc-live/s4-04-fivegc-source-fact.json"
+      ],
+      "assertion": "Runtime read-only Capability consumed C2 owner material with world/generation/revision provenance (lab S4 run)"
+    },
+    {
+      "caseId": "S5-02",
+      "result": "PASS",
+      "acceptanceTier": "CROSS_REPO",
+      "evidence": [
+        "/home/z00587616/ca-lab/artifacts/acceptance/20260921-111355-s4-simulated-5gc-live/s4-04-runtime-c7-live-test.log"
+      ],
+      "assertion": "Runtime Assurance ObservationSource reused same C2 owner material; verdict not written back (live Observe OBSERVED/Valid)"
+    },
+    {
+      "caseId": "S5-03",
+      "result": "PASS",
+      "acceptanceTier": "CROSS_REPO",
+      "evidence": [
+        "20260921-112039-f5-live-c1-c3/s5-03-mutation-test.log",
+        "20260921-112039-f5-live-c1-c3/s5-03-mutation-validated.json"
+      ],
+      "assertion": "Runtime DispatchBinding (ToolRef fivegc-sim/c6/pdu-session-create) kept by caller; C6 COMPLETED backend-operation-000010 + exact transaction preserved in knowledge; DISPATCHED/COMMITTED"
+    },
+    {
+      "caseId": "S5-04",
+      "result": "PASS",
+      "acceptanceTier": "CROSS_REPO",
+      "evidence": [
+        "/home/z00587616/ca-lab/artifacts/acceptance/20260921-111355-s4-simulated-5gc-live/s4-03-runtime-stale-c7-binding-test.log"
+      ],
+      "assertion": "stale pre-reset binding rejected before side-effect barrier (ErrBindingMismatch), no auto-rebind/replay"
+    },
+    {
+      "caseId": "S5-05",
+      "result": "PASS",
+      "acceptanceTier": "CROSS_REPO",
+      "evidence": [
+        "20260921-112039-f5-live-c1-c3/runtime-c4-live-test.log",
+        "20260921-112039-f5-live-c1-c3/pfcp-resource-fact-result.json",
+        "20260921-112039-f5-live-c1-c3/s6-03-pfcp-fact.json",
+        "20260921-112039-f5-live-c1-c3/s6-03-network-observations.json"
+      ],
+      "assertion": "C2 domain fact and C4 network observations kept separate owner types/refs/sequences; combined only by explicit transactionRef"
+    },
+    {
+      "caseId": "S5-06",
+      "result": "PASS",
+      "acceptanceTier": "CROSS_REPO",
+      "evidence": [
+        "20260921-112039-f5-live-c1-c3/s5-06-no-evaluator-leakage-test.log"
+      ],
+      "assertion": "ordinary C2 PDU_SESSION+PFCP_RESOURCE reads carry no EVALUATOR_ONLY material; adapter never requests evaluator expansion (denial seam covered by focused tests)"
+    },
+    {
+      "caseId": "S6-03",
+      "result": "PARTIAL",
+      "acceptanceTier": "CROSS_REPO",
+      "evidence": [
+        "20260921-112039-f5-live-c1-c3/s6-03-response-loss-test.log",
+        "20260921-112039-f5-live-c1-c3/s6-03-response-loss-validated.json",
+        "20260921-112039-f5-live-c1-c3/s6-03-pfcp-fact.json",
+        "20260921-112039-f5-live-c1-c3/s6-03-network-observations.json",
+        "20260921-112039-f5-live-c1-c3/s6-03-lease-after.json"
+      ],
+      "assertion": "fact triple live: C2 FOUND count1 (domain) + DROPPED+receipt (network) + adapter UNKNOWN knowledge (DISPATCHED/UNKNOWN, OUTCOME_UNKNOWN); engine-level Outcome/Reconcile NOT_RUN so tier stays CROSS_REPO, not SYSTEM_E2E"
+    },
+    {
+      "caseId": "S6-04",
+      "result": "PASS",
+      "acceptanceTier": "CROSS_REPO",
+      "evidence": [
+        "20260921-112039-f5-live-c1-c3/s6-03-pfcp-fact.json",
+        "20260921-112039-f5-live-c1-c3/s6-03-network-observations.json",
+        "20260921-112039-f5-live-c1-c3/s6-03-lease-after.json"
+      ],
+      "assertion": "single Invoke only: resourceCount==1, exactly [OBSERVED,DROPPED], lease hitCount==1; no blind retry ran"
+    }
+  ]
+}

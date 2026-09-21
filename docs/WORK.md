@@ -26,9 +26,9 @@ Implementation Plan                     ACCEPTED / S0+S2 EXECUTED / S1 PARTIAL /
  S3-S5 Cross-repo Integration Design     ACCEPTED / C1+C3 CONSUMERS IMPLEMENTED / S3 VERIFIED CROSS_REPO 2026-09-21
  S6 Reliability E2E Design               ACCEPTED / EXECUTION OWNER-CHAIN GATED
  S7 Legacy Removal Design                ACCEPTED / DESTRUCTIVE EXECUTION GATED
- S1-S7 Implementation Runbook            ACCEPTED / S2 EXECUTED / S1 PARTIAL / S3 VERIFIED / S4 VERIFIED / S5 PARTIAL / S6-S7 OPEN
- Acceptance Matrix                       ACCEPTED / 62 CASES / 38 PASS / 24 NOT RUN
- Acceptance Evidence                     ACTIVE / S0+S2 LOCAL + S3/S4 CROSS_REPO LIVE EVIDENCE RECORDED
+ S1-S7 Implementation Runbook            ACCEPTED / S2 EXECUTED / S1 PARTIAL / S3 VERIFIED / S4 VERIFIED / S5 VERIFIED / S6 PARTIAL / S7 OPEN
+ Acceptance Matrix                       ACCEPTED / 62 CASES / 45 PASS+1 PARTIAL / 16 NOT RUN
+ Acceptance Evidence                     ACTIVE / S0+S2 LOCAL + S3/S4/S5 CROSS_REPO LIVE EVIDENCE RECORDED
 Machine Contract Ledger                 ACCEPTED / 2026-09-20 OWNER RECHECKED
 Implementation                          STARTED / S0+S2 COMPLETE / PROCESS PREPARATION IMPLEMENTED
 ```
@@ -1402,32 +1402,56 @@ S4-01..05   CROSS_REPO PASS (5/5, evidence-mapped above)
 S4 stage    VERIFIED
 ```
 
-### S5 status: PARTIAL (live subset executed, not VERIFIED)
+### S5 status: VERIFIED (all 6 live CROSS_REPO PASS, 2026-09-21)
 
-Already executed live in this round's runs (not new claims):
+New live entrypoints (ca-runtime-owned, opt-in, skipped in normal gates):
 
 ```text
-S5-01/S5-02 read+ObservationSource -> C2
-  Runtime TestLiveFiveGCSimC7Read live PASS (S4 bundle: s4-04-runtime-c7-live-test.log)
-S5-04 stale binding fail closed
-  Runtime TestLiveFiveGCSimC7StaleBindingRejected live PASS (S4 bundle: s4-03-runtime-stale-c7-binding-test.log)
-S5-05 C2 domain + C4 network combination
-  Runtime TestLiveServiceFabricC4 live PASS (S3/F5 bundle: runtime-c4-live-test.log)
-S5-03 live Runtime mutation -> C6 with dispatch separation   NOT_RUN
-S5-06 evaluator-only leakage live negative                   NOT_RUN
+adapter/fivegcsim/live_mutation_acceptance_test.go
+  TestLiveFiveGCSimC6MutationHappy        S5-03
+  TestLiveFiveGCSimResponseLossUnknown    S6-03 knowledge / S6-04 single-invocation
+  TestLiveFiveGCSimNoEvaluatorLeakage     S5-06
 ```
 
-S5-03/S5-06 need a Runtime-engine-driven live mutation run against the Lab-managed
-composition; the local adapter tests (WAIT_EXPIRED mapping, C2 lineage, transport
-ambiguity) are not CROSS_REPO evidence for these cases. Next step: extend the S4
-lab script (or a Runtime-owned live entrypoint) to dispatch a live mutation and
-assert both Runtime dispatch and C6 backendEffectDispatch records plus the
-evaluator refusal.
+Driven by the shared F5 harness (extended in
+`ca-service-fabric/scripts/live_simulated_acceptance.py`; no second harness):
 
-### S6 status: NOT_RUN (design READY, execution gated on S5-03)
+```text
+run: ca-service-fabric@3aae8e7 + ca-runtime@4cafbde
+evidence: .../artifacts/acceptance/20260921-112039-f5-live-c1-c3  status PASS
+```
 
-The F5 bundles already preserve the S6-03 fact triple in owner-native form
-(C2 ESTABLISHED resource + Fabric DROPPED receipt + C6 WAIT_EXPIRED+DISPATCHED),
-but Runtime OUTCOME_UNKNOWN, no-blind-retry, reconcile, exact cleanup, controlled
-retry and replay equivalence have no live execution yet. Next: S5-03 live mutation
-first, then the response-loss E2E through Runtime Outcome/Reconcile.
+CaseId -> evidence map: `artifacts/acceptance/20260921-s5-live-runtime/run-manifest.json`.
+Spot-verified raw records:
+
+```text
+S5-03 mutation  Runtime DispatchBinding ToolRef fivegc-sim/c6/pdu-session-create kept;
+                C6 COMPLETED backend-operation-000010 + exact pfcp-transaction-000011
+                preserved in knowledge; DISPATCHED/COMMITTED
+S5-06           ordinary PDU_SESSION + PFCP_RESOURCE reads contain no EVALUATOR_ONLY;
+                adapter Observe OBSERVED/Valid on the ordinary path
+S6-03 triple    C2 FOUND resourceCount=1 (domain) +
+                [OBSERVED,DROPPED] + BoundaryFaultReceipt (network) +
+                adapter knowledge DISPATCHED/UNKNOWN, RemoteResult OUTCOME_UNKNOWN/WAIT_EXPIRED
+                backend-operation-000013 (Runtime knowledge, not engine Outcome yet)
+S6-04           single Invoke only: exactly one resource, exactly one DROPPED event,
+                lease hitCount==1; no blind retry ran
+```
+
+Acceptance judgement:
+
+```text
+S5-01..06   CROSS_REPO PASS (6/6, evidence-mapped above)
+S5 stage    VERIFIED
+S6-03       PARTIAL (fact triple live at adapter tier; engine Outcome/Reconcile NOT_RUN)
+S6-04       CROSS_REPO PASS (no-duplicate negative evidence live)
+S6-01/02/05/06/07/08  NOT_RUN
+```
+
+### S6 remaining (NOT_RUN except S6-03 PARTIAL / S6-04 PASS)
+
+Still requires engine-level execution: S6-01 happy create and S6-02 happy release
+as SYSTEM_E2E happy paths, S6-05 reconcile from admitted C2+C4 only, S6-06 exact
+cleanup + controlled retry with new backendOperationRef lineage, S6-07 independent
+next transaction, S6-08 reset/replay semantic equivalence. The S6-03 adapter-tier
+triple above is the input these cases must start from; nothing here pre-passes them.
