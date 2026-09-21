@@ -4,7 +4,7 @@
 
 它将原先内嵌在 `ca-sandbox` 中的 5GC source state / reference behavior 独立出来，并以 Open5GS 的真实 5GC 状态与生命周期语义为重要参考，为后续 modified Open5GS `real_nf` 集成建立可对照的 semantic baseline。
 
-第一版 N4/PFCP slice 的设计文档已收口，尚未开始代码迁移；broader 5GC 与 real_nf/Open5GS parity 仍按后续 scope 推进。
+首个 N4/PFCP vertical slice 已进入实装阶段：S0 Contract Gate 与 S2 Owner-local Core 已完成本地验收，正式 process/C2-C6 HTTP、C1 Sandbox scheduler consumer 与 C3 Service Fabric consumer 已落到 `main`；当前重点是 fresh full-repository Gate 与 S3 真实跨仓 composition。legacy cutover 尚未执行，broader 5GC 与 real_nf/Open5GS parity 仍按后续 scope 推进。
 
 ## 文档入口
 
@@ -35,22 +35,22 @@ HTTP/JSON owner API ADR                ACCEPTED
 Repository boundary design            ACCEPTED
 5GC domain/state model                ACCEPTED / first-slice baseline; broader scope open
 Open5GS semantic alignment            ACCEPTED / source-reviewed first-slice baseline
-C2 world / typed fact-read           ACCEPTED / canonical schema present / impl open
-C6 operation                         ACCEPTED / canonical schema present / impl open
-Simulated Network/Fabric design       ACCEPTED / semantic baseline
-Sandbox simulator migration design    ACCEPTED / not executed
-Implementation plan                   ACCEPTED / S0-S7
-S0 contract gate design               ACCEPTED / impl not started
-S2 owner-local core design            ACCEPTED / starts after S0 PASS
-Versioning/compatibility design         ACCEPTED
-Process/bindings design                ACCEPTED / process schemas + OpenAPI present / impl open
-S3-S5 integration design               ACCEPTED / owner contracts gated
-S6 reliability E2E design              ACCEPTED / execution gated
-S7 legacy removal design               ACCEPTED / destructive phase gated
-Acceptance matrix                     ACCEPTED / 62 cases / NOT RUN
+C2 world / typed fact-read           IMPLEMENTED FIRST-SLICE / S2 COMPONENT PASS
+C6 operation                         IMPLEMENTED FIRST-SLICE / S2 COMPONENT PASS
+Simulated Network/Fabric design       C3 PRODUCTION HTTP ADAPTER IMPLEMENTED / LIVE COMPOSITION PENDING
+Sandbox simulator migration design    ACCEPTED / legacy source characterized / cutover not executed
+Implementation plan                   ACCEPTED / S0+S2 EXECUTED / S1 PARTIAL / S3-S7 OPEN
+S0 Contract Gate                      REOPENED / post-process+C3 fresh rerun pending
+S2 Owner-local Core                   PASS / S2-01..17 / COMPONENT / LOCAL VERIFIED
+Versioning/compatibility design       ACCEPTED
+Process/bindings                      IMPLEMENTED LOCAL / C1+C3 OWNER ADAPTERS WIRED / FRESH FULL-REPO RERUN PENDING
+S3-S5 integration design              ACCEPTED / S3 LIVE EXECUTION PENDING
+S6 reliability E2E design             ACCEPTED / execution owner-chain gated
+S7 legacy removal design              ACCEPTED / destructive execution gated
+Acceptance matrix                     ACCEPTED / 62 cases / 22 PASS / 40 NOT RUN
 Machine-contract dependency ledger    ACCEPTED / live blocker view
-First-slice design documentation       CLOSED / READY FOR IMPLEMENTATION
-Implementation                        NOT STARTED
+First-slice design documentation      CLOSED
+Implementation                        STARTED / S0+S2 COMPLETE / PROCESS PREPARATION IMPLEMENTED
 ```
 
 具体状态以 [`docs/WORK.md`](docs/WORK.md) 为准。
