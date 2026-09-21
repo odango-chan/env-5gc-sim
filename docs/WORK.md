@@ -489,9 +489,9 @@ Network Observation/Fabric decision   ACCEPTED
 Repository boundary design            ACCEPTED
 5GC domain/state design               ACCEPTED / FIRST-SLICE BASELINE; BROADER SCOPE OPEN
 Open5GS alignment                     ACCEPTED / SOURCE-REVIEWED FIRST-SLICE BASELINE
-C2 world/fact-read                   ACCEPTED / SCHEMA PRESENT / IMPL OPEN
-C6 operation                         ACCEPTED / SCHEMA PRESENT / IMPL OPEN
-Simulated network semantic baseline   FROZEN / MACHINE CONTRACT OPEN
+C2 world/fact-read                   IMPLEMENTED FIRST-SLICE / S2 COMPONENT PASS
+C6 operation                         IMPLEMENTED FIRST-SLICE / S2 COMPONENT PASS
+Simulated network semantic baseline   FROZEN / C3 PRODUCTION CONSUMER IMPLEMENTED / LIVE COMPOSITION PENDING
 Offline typed-fact retention design   DESIGN FROZEN / C8 IMPLEMENTATION OPEN
 Migration design                      ACCEPTED FIRST-SLICE BASELINE / NOT EXECUTED
 Code / tests                          S0 + S2 IMPLEMENTED / LOCAL PASS
