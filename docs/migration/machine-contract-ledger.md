@@ -378,7 +378,7 @@ Human design ready，machine closure representation / bindings implementation op
 |S0 Contract Gate|C2/C6|历史 S0-01..05 已 PASS；Process/C1/C3 consumer 变更后 Gate REOPENED，fresh full-repository rerun pending|
 |S1 Legacy Characterization|legacy sandbox code + current canonical design|S1-05 PASS；S1-01..04 source characterized / component evidence open|
 |S2 Owner-local Core|C2/C6|PASS / S2-01..17 COMPONENT / local verified|
-|S3 Fabric Lane|C1/C3/C4/C5/C6|C1+C3 consumers implemented；C4 Runtime consumer + live entrypoint implemented；C5 Engine consumer + live install/receipt entrypoint implemented；fresh gates + dedicated live scenarios pending，S3-01..11 NOT_RUN|
+|S3 Fabric Lane|C1/C3/C4/C5/C6|C1+C3 consumers、C4 Runtime consumer、C5 Engine consumer均已接入 shared F5 harness；S3-01..11 executable live coverage IMPLEMENTED / execution NOT_RUN；fresh full-repo gates + real sibling-checkout run pending|
 |S4 Sandbox Composition|C1/C2/C3/C4|`docs/design/cross-repo-integration.md` design READY；真实 materialize/reset lineage NOT_RUN|
 |S5 Runtime Integration|C2/C4/C6/C7|C7 reference-simulation adapter local PASS；真实 Runtime↔simulator + C4 composition NOT_RUN|
 |S6 Reliability E2E|C1～C8 relevant subset|`docs/design/reliability-e2e.md` design READY；等待 S3-S5 live chain 与 C8 evidence closure|
@@ -478,5 +478,5 @@ C4 consumer integration        OPEN
 C5 Engine consumer             LOCAL PASS / live Fabric executor integration pending
 C7 Runtime adapter             LOCAL PASS / live integration pending
 fresh full-repository Gate     PENDING
-S3-01..11                      NOT_RUN / LIVE CROSS_REPO PENDING
+S3-01..11                      EXECUTABLE COVERAGE IMPLEMENTED / LIVE CROSS_REPO NOT_RUN
 ```
