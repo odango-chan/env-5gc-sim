@@ -47,11 +47,11 @@ S3 Fabric Lane                        PASS / S3-01..11 / CROSS_REPO
 S4 Sandbox Composition                PASS / S4-01..05 / CROSS_REPO
 S5 Runtime Integration                PASS / S5-01..06 / CROSS_REPO
 S6 Reliability E2E                    PASS / S6-01..08 / SYSTEM_E2E
-S7 Legacy Removal                     OPEN / S7-03 PASS / S7-01,02,04,05 NOT_RUN
-Acceptance matrix                     62 cases / 58 PASS / 4 NOT RUN
+S7 Legacy Removal                     CUTOVER READY / S7-01..05 NOT_RUN (fresh S7 evidence required)
+Acceptance matrix                     62 cases / 57 PASS / 5 NOT RUN
 Machine-contract dependency ledger    ACCEPTED / S0～S6 closure recorded
 First-slice reliability execution     VERIFIED THROUGH S6
-Implementation                        ACTIVE / S7 CUTOVER REMAINS
+Implementation                        ACTIVE / S7 CUTOVER GATE REMAINS
 ```
 
 具体状态以 [`docs/WORK.md`](docs/WORK.md) 为准。
