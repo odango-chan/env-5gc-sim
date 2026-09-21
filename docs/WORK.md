@@ -367,7 +367,7 @@ C2 ca-5gc-sim world identity / generation / revision
 C6 ca-5gc-sim operation contract
    + backend knowledge/result semantics
    + explicit operation/correlation inputs
-   STATUS = CANONICAL SCHEMA PRESENT / IMPLEMENTATION OPEN
+   STATUS = IMPLEMENTED FIRST-SLICE / S2 COMPONENT PASS
 ```
 
 本仓消费但不重新定义：
