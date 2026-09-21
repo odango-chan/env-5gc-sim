@@ -4,7 +4,7 @@ Status: Accepted
 Version: v1.5  
 Date: 2026-09-21
 
-本目录是 `ca-5gc-sim` 的唯一开发文档入口。第一版 N4/PFCP slice 的设计文档已收口并进入实装：S0/S2 已有本地验收证据，process/C1/C3 consumer 已落地，S3+ 正在等待 fresh Gate 与真实跨仓 composition。**实时实现/验收状态只以 `WORK.md` 为准，本页不复制第二套进度台账。**
+本目录是 `ca-5gc-sim` 的唯一开发文档入口。第一版 N4/PFCP reference-simulation reliability slice 已完成 S0～S6 验收，当前进入 S7 legacy cutover；C8 typed evidence closure 属于独立离线评测能力。**实时实现/验收状态只以 `WORK.md` 为准，本页不复制第二套进度台账。**
 
 ## 1. 固定阅读顺序
 
@@ -109,7 +109,7 @@ docs/
 | 行为验收编号 | [`migration/phase-acceptance.md`](migration/phase-acceptance.md) | Accepted |
 | 验收证据规范 | [`migration/acceptance-evidence.md`](migration/acceptance-evidence.md) | Accepted |
 | Sandbox 抽取迁移 | [`migration/sandbox-simulator-extraction.md`](migration/sandbox-simulator-extraction.md) | Accepted migration baseline / not executed |
-| Legacy characterization | [`migration/legacy-characterization.md`](migration/legacy-characterization.md) | Accepted migration inventory / S1 partial |
+| Legacy characterization | [`migration/legacy-characterization.md`](migration/legacy-characterization.md) | S1 VERIFIED / removal inventory feeds S7 |
 
 一个主题只维护一份正文。
 
