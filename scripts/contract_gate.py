@@ -246,7 +246,7 @@ def load_manifest():
             raise ValueError(f"duplicate fixture file {entry['file']}")
         ids.add(entry["id"])
         files.add(entry["file"])
-    actual = {str(p.relative_to(FIXTURE_DIR)) for p in FIXTURE_DIR.rglob("*.json")}
+    actual = {p.relative_to(FIXTURE_DIR).as_posix() for p in FIXTURE_DIR.rglob("*.json")}
     if files != actual:
         raise ValueError(f"fixture manifest/file mismatch: missing={sorted(actual-files)} stale={sorted(files-actual)}")
     return doc
