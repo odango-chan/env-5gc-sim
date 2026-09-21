@@ -25,6 +25,7 @@ LEGACY_ENGINE_FILES = (
     "server/v2alpha1/runtime_sandbox_formal.go",
     "server/v2alpha1/formal_judgment.go",
     "server/v2alpha1/runtime_sandbox_integration_test.go",
+    "server/v2alpha1/runtime_sandbox_remote_test.go",
     "server/v2alpha1/formal_judgment_test.go",
 )
 
