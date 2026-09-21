@@ -245,9 +245,22 @@ func (a *App) Reset(ctx context.Context, req contract.WorldResetRequest) (contra
 		return contract.WorldResetResult{}, &e
 	}
 	newHandle := a.store.Handle()
-	if err := a.scheduler.Bind(ctx, binding.BindingContext(newHandle, a.cfg.Spec.Bindings.Scheduler.EnvironmentRef, a.cfg.Spec.Bindings.Scheduler.ConsumerRef, a.cfg.Spec.Bindings.Scheduler.ConnectionRef)); err != nil {
+	schedCtx := binding.BindingContext(newHandle, a.cfg.Spec.Bindings.Scheduler.EnvironmentRef, a.cfg.Spec.Bindings.Scheduler.ConsumerRef, a.cfg.Spec.Bindings.Scheduler.ConnectionRef)
+	// Cross-generation rotation re-pins the C1 binding through the explicit
+	// reset point. Rebind verifies the new ref against the authoritative
+	// owner before accepting it; adapters without rotation support keep the
+	// strict Bind path and fail closed on drift.
+	schedErr := a.scheduler.Bind(ctx, schedCtx)
+	if schedErr != nil {
+		if rebinder, ok := a.scheduler.(interface {
+			Rebind(context.Context, binding.Context) error
+		}); ok {
+			schedErr = rebinder.Rebind(ctx, schedCtx)
+		}
+	}
+	if schedErr != nil {
 		a.setPhase(PhaseBinding, "BINDING_UNAVAILABLE")
-		e := a.ProcessError("BINDING_UNAVAILABLE", err.Error())
+		e := a.ProcessError("BINDING_UNAVAILABLE", schedErr.Error())
 		return contract.WorldResetResult{}, &e
 	}
 	a.mu.RLock()

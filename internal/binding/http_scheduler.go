@@ -161,13 +161,30 @@ func (s *HTTPScheduler) ValidateBinding(v string) bool {
 }
 
 func (s *HTTPScheduler) Bind(ctx context.Context, b Context) error {
+	return s.bind(ctx, b, false)
+}
+
+// Rebind re-pins the expected C1 scheduler binding across an Environment
+// generation rotation. It is only valid at the explicit, fenced reset point:
+// the new ref is accepted if and only if the authoritative owner advertises
+// exactly the requested Environment/generation/binding/profile identity.
+// Steady-state drift outside reset keeps failing closed in Bind.
+func (s *HTTPScheduler) Rebind(ctx context.Context, b Context) error {
+	return s.bind(ctx, b, true)
+}
+
+func (s *HTTPScheduler) bind(ctx context.Context, b Context, allowRepin bool) error {
 	if err := validateC1OwnerOrigin(s.baseURL); err != nil {
 		return fmt.Errorf("%w: owner connectionRef: %v", ErrC1BindingMismatch, err)
 	}
 	if b.EnvironmentRef == "" || b.EnvironmentGeneration == "" || b.SchedulerBindingRef == "" || b.ConsumerRef == "" {
 		return fmt.Errorf("%w: incomplete Environment/scheduler/consumer identity", ErrC1BindingMismatch)
 	}
-	if b.SchedulerBindingRef != s.expectedBindingRef || strings.TrimRight(b.ConnectionRef, "/") != s.baseURL {
+	if !allowRepin {
+		if b.SchedulerBindingRef != s.expectedBindingRef || strings.TrimRight(b.ConnectionRef, "/") != s.baseURL {
+			return fmt.Errorf("%w: configured binding/connection drift", ErrC1BindingMismatch)
+		}
+	} else if strings.TrimRight(b.ConnectionRef, "/") != s.baseURL {
 		return fmt.Errorf("%w: configured binding/connection drift", ErrC1BindingMismatch)
 	}
 	var owner c1Binding
@@ -185,6 +202,9 @@ func (s *HTTPScheduler) Bind(ctx context.Context, b Context) error {
 	}
 
 	s.mu.Lock()
+	if allowRepin {
+		s.expectedBindingRef = b.SchedulerBindingRef
+	}
 	if s.bindCancel != nil {
 		s.bindCancel()
 	}

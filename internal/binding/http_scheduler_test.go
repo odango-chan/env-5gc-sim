@@ -214,6 +214,34 @@ func TestHTTPSchedulerBindRejectsOwnerBindingDrift(t *testing.T){
 	if !errors.Is(err,ErrC1BindingMismatch){t.Fatalf("err=%v",err)}
 }
 
+func TestHTTPSchedulerRebindAcrossGenerationRotation(t *testing.T){
+	owner,server:=newFakeC1Owner(t);defer server.Close()
+	s:=bindHTTPScheduler(t,server)
+	rotated:=Context{
+		WorldRef:"world-1",WorldGeneration:"gen-2",
+		EnvironmentRef:"env-1",EnvironmentGeneration:"gen-2",
+		SchedulerBindingRef:"sched-2",ConnectionRef:server.URL,ConsumerRef:"ca-5gc-sim/test",
+	}
+	if err:=s.Bind(context.Background(),rotated);!errors.Is(err,ErrC1BindingMismatch){
+		t.Fatalf("steady-state rotation unexpectedly accepted: %v",err)
+	}
+	owner.mu.Lock()
+	owner.binding.EnvironmentGeneration="gen-2"
+	owner.binding.SchedulerBindingRef="sched-2"
+	owner.mu.Unlock()
+	hallucinated:=rotated
+	hallucinated.SchedulerBindingRef="sched-9"
+	if err:=s.Rebind(context.Background(),hallucinated);!errors.Is(err,ErrC1BindingMismatch){
+		t.Fatalf("rebind of non-owner ref unexpectedly accepted: %v",err)
+	}
+	if err:=s.Rebind(context.Background(),rotated);err!=nil{
+		t.Fatalf("owner-advertised rotation rejected: %v",err)
+	}
+	if s.BindingRef()!="sched-2"||!s.Ready()||!s.ValidateBinding("sched-2"){
+		t.Fatalf("rebind did not re-pin scheduler binding: ref=%s ready=%v",s.BindingRef(),s.Ready())
+	}
+}
+
 func TestHTTPSchedulerScheduleRunsOnlyAfterDueClaimAndCompletes(t *testing.T){
 	owner,server:=newFakeC1Owner(t);defer server.Close()
 	s:=bindHTTPScheduler(t,server)
