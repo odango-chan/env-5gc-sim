@@ -19,16 +19,16 @@ M4.5 Simulated Network/Fabric Design    C3 PRODUCTION HTTP ADAPTER IMPLEMENTED /
 M4.6 Offline Typed Fact Retention       DESIGN READY / C8 IMPLEMENTATION OPEN
 M5 Sandbox Simulator Migration          LEGACY SOURCE CHARACTERIZED / CUTOVER NOT EXECUTED
 Implementation Plan                     ACCEPTED / S0+S2 EXECUTED / S1 PARTIAL / S3-S7 OPEN
-S0 Contract Gate                         REOPENED / PROCESS+C3 CONSUMER CHANGES REQUIRE RERUN
-S2 Owner-local Core                     PASS / S2-01..17 / COMPONENT / LOCAL VERIFIED
-Versioning / Compatibility Design      ACCEPTED
-Process / Bindings                      IMPLEMENTED LOCAL / C1+C3 OWNER ADAPTERS WIRED / FRESH FULL-REPO RERUN PENDING
-S3-S5 Cross-repo Integration Design     ACCEPTED / C1+C3 CONSUMERS IMPLEMENTED / S3 LIVE EXECUTION PENDING
-S6 Reliability E2E Design               ACCEPTED / EXECUTION OWNER-CHAIN GATED
-S7 Legacy Removal Design                ACCEPTED / DESTRUCTIVE EXECUTION GATED
-S1-S7 Implementation Runbook            ACCEPTED / S2 EXECUTED / S1 PARTIAL / S3-S7 OPEN
-Acceptance Matrix                       ACCEPTED / 62 CASES / 22 PASS / 40 NOT RUN
-Acceptance Evidence                     ACTIVE / S0+S2 LOCAL EVIDENCE RECORDED
+ S0 Contract Gate                         PASS / FRESH FULL-REPO RERUN 2026-09-21 (gate repair 4ae82c6)
+ S2 Owner-local Core                     PASS / S2-01..17 / COMPONENT / LOCAL VERIFIED
+ Versioning / Compatibility Design      ACCEPTED
+ Process / Bindings                      IMPLEMENTED LOCAL / C1+C3 OWNER ADAPTERS WIRED / FULL-REPO GATE PASS 2026-09-21
+ S3-S5 Cross-repo Integration Design     ACCEPTED / C1+C3 CONSUMERS IMPLEMENTED / S3 VERIFIED CROSS_REPO 2026-09-21
+ S6 Reliability E2E Design               ACCEPTED / EXECUTION OWNER-CHAIN GATED
+ S7 Legacy Removal Design                ACCEPTED / DESTRUCTIVE EXECUTION GATED
+ S1-S7 Implementation Runbook            ACCEPTED / S2 EXECUTED / S1 PARTIAL / S3 VERIFIED / S4-S7 OPEN
+ Acceptance Matrix                       ACCEPTED / 62 CASES / 33 PASS / 29 NOT RUN
+ Acceptance Evidence                     ACTIVE / S0+S2 LOCAL + S3 CROSS_REPO LIVE EVIDENCE RECORDED
 Machine Contract Ledger                 ACCEPTED / 2026-09-20 OWNER RECHECKED
 Implementation                          STARTED / S0+S2 COMPLETE / PROCESS PREPARATION IMPLEMENTED
 ```
@@ -1298,3 +1298,65 @@ S3-11 exhausted one-shot lease -> second matching response delivers with no seco
 ```
 
 This is **coverage implemented, execution NOT_RUN**. A real sibling-checkout run plus fresh full-repository local gates are still required before S3-01..11 may be promoted to CROSS_REPO PASS.
+
+## 33. S0 fresh rerun + S3 CROSS_REPO execution — 2026-09-21
+
+Date: 2026-09-21
+Simulator commit: `4ae82c6` (gate repair: manifest invariant family via S0-03/S0-04 cases, no second Go schema validator; detached-operation test sends valid create params)
+
+Fresh local gates on `4ae82c6`:
+
+```text
+GOWORK=off go test ./...          PASS (all packages; contracttest + httpapi fixed)
+GOWORK=off go vet ./...           PASS
+GOWORK=off go test -race ./internal/...  PASS
+python3 scripts/contract_gate.py  PASS — 15 schemas
+S2-01..17 targeted rerun          PASS (world/fact/operation/endpoint)
+```
+
+This closes the S0 REOPENED state: the S0 gate was red on main (broken manifest test references + invalid detached-operation fixture), now green with no schema/contract change.
+
+S3 live execution (shared entrypoint `ca-service-fabric/scripts/live_simulated_acceptance.py`, not a ca-5gc-sim copy):
+
+```text
+run 1: odango-chan/ca-service-fabric@b578d75
+       artifacts/acceptance/20260921-110227-f5-live-c1-c3  status PASS
+run 2: same code, clean rerun
+       artifacts/acceptance/20260921-110339-f5-live-c1-c3  status PASS
+```
+
+Dependency SHAs for both runs:
+
+```text
+ca-5gc-sim            4ae82c6
+ca-sandbox            d18b9cc (C1 scheduler machine contract frozen + completion barrier)
+ca-service-fabric     b578d75 (F5 harness + gate repairs in this round)
+ca-benchmark-engine   af0ddc4 (live C5 consumer entrypoint)
+ca-runtime            ee6a14d (live C4 ObservationSource entrypoint)
+```
+
+CaseId -> evidence/assertion map: `artifacts/acceptance/20260921-s3-live-f5/run-manifest.json` (S3-01..11 all CROSS_REPO PASS).
+Raw owner evidence stays in the fabric-repo bundles above; spot-verified here:
+
+```text
+C6 response-loss op      WAIT_EXPIRED + DISPATCHED, 1 protocolTransactionRef
+C2 domain fact           FOUND, resourceCount=1, ESTABLISHED
+request DROP fact        KNOWN_ABSENT, zero response records
+response lease           hitCount=1 EXHAUSTED; still 1 after second match
+second create            COMPLETED, response [OBSERVED,FORWARDED,DELIVERED]
+BoundaryFaultReceipt     leaseRef match, effect DROP
+S3-06 A/B dispositions   A [OBSERVED,DELAYED,FORWARDED,DELIVERED] / B [OBSERVED,FORWARDED,DELIVERED]
+S3-06 replay             run1 order [B,A] == run2 order [B,A]; only stamp refs differ
+all Level-1 records      SEMANTIC_ONLY, no captureRef/captureDigest
+```
+
+S3-06 replay note: two consecutive clean runs with identical seed/profile produce identical semantic ordering (B overtakes delayed A; A released only by authoritative C1 `advance` EXECUTED). No sleep/mock/fake PASS; wall-clock only used for poll deadlines, never for ordering authority.
+
+Acceptance judgement:
+
+```text
+S3-01..11   CROSS_REPO PASS (11/11, evidence-mapped above)
+S3 stage    VERIFIED
+```
+
+S3 VERIFIED unblocks S4/S5/S6 execution; it does not pre-pass them. Next: S4 reset composition (ca-lab S4 live script), S5 live Runtime binding, S6 reliability E2E.

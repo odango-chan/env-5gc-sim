@@ -1,0 +1,143 @@
+{
+  "schemaVersion": "ca-5gc-sim.acceptance-run/v1",
+  "runId": "20260921-s3-live-f5",
+  "simulatorCommit": "4ae82c6ecee52fd8f4f3675b140981b854643441",
+  "dependencyRefs": {
+    "ca-sandbox": "d18b9cc8f72f8a2d4a31841ba2e74e9e6d814ff1",
+    "ca-service-fabric": "b578d75873035e2dad4f8b2761696f13408a08aa",
+    "ca-benchmark-engine": "af0ddc4e1c9b73bae518b0e8ac555d6bc020683a",
+    "ca-runtime": "ee6a14d24c0830ce49a5ab1a9316006e9216fcbf"
+  },
+  "evidenceBase": "/home/z00587616/connectionagent-service-fabric/artifacts/acceptance",
+  "runs": [
+    "20260921-110227-f5-live-c1-c3",
+    "20260921-110339-f5-live-c1-c3"
+  ],
+  "replayNote": "S3-06 semantic order compared across both runs: B before A, A [OBSERVED,DELAYED,FORWARDED,DELIVERED] in both; only stamp-derived refs differ",
+  "cases": [
+    {
+      "caseId": "S3-01",
+      "result": "PASS",
+      "acceptanceTier": "CROSS_REPO",
+      "evidence": [
+        "20260921-110227-f5-live-c1-c3/sandbox-binding.json",
+        "20260921-110227-f5-live-c1-c3/fivegc-sim-world.json",
+        "20260921-110227-f5-live-c1-c3/service-fabric-identity.json"
+      ],
+      "assertion": "sim world + fabric share env-1/gen-1/scheduler:env-1:gen-1; single scheduler clock"
+    },
+    {
+      "caseId": "S3-02",
+      "result": "PASS",
+      "acceptanceTier": "CROSS_REPO",
+      "evidence": [
+        "20260921-110227-f5-live-c1-c3/reset-fence-lease-installed.json",
+        "20260921-110227-f5-live-c1-c3/reset-fence-lease.after-reset.json",
+        "20260921-110227-f5-live-c1-c3/ackloss-old-registration-submit.after-reset.json",
+        "20260921-110227-f5-live-c1-c3/ackloss-attempt.replay-after-reset.json"
+      ],
+      "assertion": "old-gen registration submit + attempt replay fail closed after reset to gen-2"
+    },
+    {
+      "caseId": "S3-03",
+      "result": "PASS",
+      "acceptanceTier": "CROSS_REPO",
+      "evidence": [
+        "20260921-110227-f5-live-c1-c3/pfcp-request-observations.json",
+        "20260921-110227-f5-live-c1-c3/operation-result.json"
+      ],
+      "assertion": "request dispositions [OBSERVED,FORWARDED,DELIVERED]; only then UPF endpoint received"
+    },
+    {
+      "caseId": "S3-04",
+      "result": "PASS",
+      "acceptanceTier": "CROSS_REPO",
+      "evidence": [
+        "20260921-110227-f5-live-c1-c3/pfcp-resource-fact-result.json",
+        "20260921-110227-f5-live-c1-c3/pfcp-response-observations.json",
+        "20260921-110227-f5-live-c1-c3/operation-result.json"
+      ],
+      "assertion": "C2 ESTABLISHED commit precedes response candidate; response [OBSERVED,DROPPED]; WAIT_EXPIRED+DISPATCHED"
+    },
+    {
+      "caseId": "S3-05",
+      "result": "PASS",
+      "acceptanceTier": "CROSS_REPO",
+      "evidence": [
+        "20260921-110227-f5-live-c1-c3/s3-05-request-drop-observations.json",
+        "20260921-110227-f5-live-c1-c3/s3-05-request-drop-response-observations.json",
+        "20260921-110227-f5-live-c1-c3/s3-05-request-drop-pfcp-fact.json",
+        "20260921-110227-f5-live-c1-c3/s3-05-request-drop-lease-after.json"
+      ],
+      "assertion": "request [OBSERVED,DROPPED]; zero response records; C2 KNOWN_ABSENT; lease EXHAUSTED hitCount=1"
+    },
+    {
+      "caseId": "S3-06",
+      "result": "PASS",
+      "acceptanceTier": "CROSS_REPO",
+      "evidence": [
+        "20260921-110227-f5-live-c1-c3/s3-06-callback-order.json",
+        "20260921-110227-f5-live-c1-c3/s3-06-delay-a-observations.json",
+        "20260921-110227-f5-live-c1-c3/s3-06-fast-b-observations.json",
+        "20260921-110227-f5-live-c1-c3/s3-06-authoritative-advance.json",
+        "20260921-110227-f5-live-c1-c3/s3-06-delay-lease-after.json"
+      ],
+      "assertion": "B before A; A [OBSERVED,DELAYED,FORWARDED,DELIVERED]; released only by C1 advance EXECUTED; replay: 2 runs identical semantic order"
+    },
+    {
+      "caseId": "S3-07",
+      "result": "PASS",
+      "acceptanceTier": "CROSS_REPO",
+      "evidence": [
+        "20260921-110227-f5-live-c1-c3/operation-result.json",
+        "20260921-110227-f5-live-c1-c3/pfcp-resource-fact-result.json",
+        "20260921-110227-f5-live-c1-c3/dropped-response-observations.json"
+      ],
+      "assertion": "C6 protocolTransactionRefs == Fabric filter transactionRef == C2 subject; no timestamp proximity"
+    },
+    {
+      "caseId": "S3-08",
+      "result": "PASS",
+      "acceptanceTier": "CROSS_REPO",
+      "evidence": [
+        "20260921-110227-f5-live-c1-c3/pfcp-request-observations.json",
+        "20260921-110227-f5-live-c1-c3/pfcp-response-observations.json",
+        "20260921-110227-f5-live-c1-c3/s3-11-second-response-observations.json"
+      ],
+      "assertion": "all Level-1 records SEMANTIC_ONLY; captureRef/captureDigest absent"
+    },
+    {
+      "caseId": "S3-09",
+      "result": "PASS",
+      "acceptanceTier": "CROSS_REPO",
+      "evidence": [
+        "20260921-110227-f5-live-c1-c3/intervention-instance.json",
+        "20260921-110227-f5-live-c1-c3/lease-installed.json",
+        "20260921-110227-f5-live-c1-c3/engine-c5-install-test.log"
+      ],
+      "assertion": "Engine TestLiveFabricInstallC5 installed one-shot response DROP before mutation"
+    },
+    {
+      "caseId": "S3-10",
+      "result": "PASS",
+      "acceptanceTier": "CROSS_REPO",
+      "evidence": [
+        "20260921-110227-f5-live-c1-c3/boundary-fault-receipt.json",
+        "20260921-110227-f5-live-c1-c3/engine-c5-receipt-validated.json",
+        "20260921-110227-f5-live-c1-c3/lease-after.json"
+      ],
+      "assertion": "receipt leaseRef==installed lease, effect DROP, hit ordinal 1, enforcementCommitRef; no 5GC state rewrite"
+    },
+    {
+      "caseId": "S3-11",
+      "result": "PASS",
+      "acceptanceTier": "CROSS_REPO",
+      "evidence": [
+        "20260921-110227-f5-live-c1-c3/s3-11-second-operation-result.json",
+        "20260921-110227-f5-live-c1-c3/s3-11-second-response-observations.json",
+        "20260921-110227-f5-live-c1-c3/s3-11-lease-after-second-match.json"
+      ],
+      "assertion": "second create COMPLETED; response [OBSERVED,FORWARDED,DELIVERED]; no fault refs; lease still hitCount=1 EXHAUSTED"
+    }
+  ]
+}
