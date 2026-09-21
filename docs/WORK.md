@@ -1,8 +1,8 @@
 # ca-5gc-sim 当前工作状态
 
 Status: Accepted  
-Version: v1.11  
-Date: 2026-09-20
+Version: v1.12  
+Date: 2026-09-21
 
 `WORK.md` 是本仓当前真实进度、readiness、blocker 和下一步的唯一人类可读来源。
 
@@ -15,7 +15,7 @@ M2 5GC Domain Model                     ACCEPTED FIRST-SLICE BASELINE / BROADER 
 M3 Open5GS Semantic Alignment           ACCEPTED FIRST-SLICE BASELINE / SOURCE-REVIEWED
 M4.1 C2 World / Typed Fact-Read        IMPLEMENTED FIRST-SLICE / S2 COMPONENT PASS
 M4.2 C6 Operation                     IMPLEMENTED FIRST-SLICE / S2 COMPONENT PASS
-M4.5 Simulated Network/Fabric Design    C3 PRODUCTION HTTP ADAPTER IMPLEMENTED / LIVE C1-GATED
+M4.5 Simulated Network/Fabric Design    C3 PRODUCTION HTTP ADAPTER IMPLEMENTED / LIVE COMPOSITION PENDING
 M4.6 Offline Typed Fact Retention       DESIGN READY / C8 IMPLEMENTATION OPEN
 M5 Sandbox Simulator Migration          LEGACY SOURCE CHARACTERIZED / CUTOVER NOT EXECUTED
 Implementation Plan                     ACCEPTED / S0+S2 EXECUTED / S1 PARTIAL / S3-S7 OPEN
@@ -33,14 +33,14 @@ Machine Contract Ledger                 ACCEPTED / 2026-09-20 OWNER RECHECKED
 Implementation                          STARTED / S0+S2 COMPLETE / PROCESS PREPARATION IMPLEMENTED
 ```
 
-首个 N4/PFCP vertical slice 已进入实装阶段。S0 Contract Gate 与 S2 Owner-local Core 均已本地验证通过；Process Preparation 已实现并通过 process-local Gate，完整私有仓 byte-identical replay 因当前执行容器无法访问 GitHub 网络保持 PENDING；当前下一执行面是重新核对 C1/C3/C4/C5/C7/C8 owner machine contract readiness，同时继续补齐 S1 legacy characterization 的可执行证据。response-loss 仍必须真实经过 Service Fabric SIMULATED boundary；SimulatedProtocolEnvelope 为 Service Fabric acquisition input，不是 simulator projection。
+首个 N4/PFCP vertical slice 已进入实装阶段。S0 Contract Gate 与 S2 Owner-local Core 均已本地验证通过；Process Preparation、C1 Sandbox scheduler production consumer 与 C3 Service Fabric production consumer 已实现。由于这些后续改动发生在历史 S0/full-repository evidence 之后，当前必须先做 fresh local full-repository Gate，再进入真实 Sandbox + Service Fabric + simulator 的 S3 composition；同时继续补齐 S1 legacy characterization 的 component evidence，并闭合 C4/C5/C7/C8 所需 live integration。response-loss 仍必须真实经过 Service Fabric SIMULATED boundary；SimulatedProtocolEnvelope 为 Service Fabric acquisition input，不是 simulator projection。
 
 截至 2026-09-20，首片的本仓 human-design/documentation blocker 已清零。仍然存在且必须保留为真实 Gate 的只有：
 
 ```text
 S1-05 PASS; S1-01..04 COMPONENT evidence still open; S3-S7 implementation / acceptance still open
-C1 Sandbox scheduler machine binding
-C3 Service Fabric endpoint registration/delivery — production HTTP adapter present; identity/profile admission, registration, submit, callback and same-attempt ACK replay implemented; live C1-gated
+C1 Sandbox scheduler machine binding — owner contract present; production HTTP consumer implemented; fresh full-repository Gate + live composition pending
+C3 Service Fabric endpoint registration/delivery — production HTTP adapter present; identity/profile admission, registration, submit, callback and same-attempt ACK replay implemented; fresh owner/consumer Gate + live composition pending
 C4 FabricEvent / Network Observation / BoundaryFaultReceipt
 C5 executable intervention lease binding — Engine machine contract/consumer local PASS; live Fabric integration pending
 C7 Runtime concrete provider/read/ObservationSource binding — adapter implemented/local PASS; live integration pending
@@ -355,14 +355,14 @@ Sandbox MCP                                    -> DO NOT MIGRATE
 
 跨仓 machine contract 统一沿用 ConnectionAgent 的 C1-C8 编号；本仓不再维护第二套 A-N 清单。
 
-本仓直接 owning；human/machine semantic design 已冻结，canonical schema 已落盘，下一步是 schema gate + implementation：
+本仓直接 owning；human/machine semantic design、canonical schema 与首片 producer implementation 已落地：
 
 ```text
 C2 ca-5gc-sim world identity / generation / revision
    + typed fact/read schema/profile
    + stable fact/material refs
    + evaluator-only Source Fact access seam
-   STATUS = CANONICAL SCHEMA PRESENT / IMPLEMENTATION OPEN
+   STATUS = IMPLEMENTED FIRST-SLICE / S2 COMPONENT PASS
 
 C6 ca-5gc-sim operation contract
    + backend knowledge/result semantics
@@ -545,16 +545,16 @@ docs/migration/acceptance-evidence.md
 
 ```text
 repository ownership / boundaries       READY
-C2/C6 semantic + machine schema         READY FOR IMPLEMENTATION
+C2/C6 semantic + machine contract       IMPLEMENTED FIRST-SLICE / S2 COMPONENT PASS
 package responsibilities / order        READY
 local S0 work                           PASS
 local S1 work                           S1-05 PASS / S1-01..04 SOURCE-CHARACTERIZED / COMPONENT EVIDENCE OPEN
 S2 executable design                    ACCEPTED / IMPLEMENTED
 local S2 work                           PASS / S2-01..17 COMPONENT
-S3 Fabric integration design            READY / C3 consumer contract LOCAL PASS / execution BLOCKED by C1 + remaining owner runtime integration
-S4 Sandbox composition design           READY / execution PARTIAL-BLOCKED
-S5 Runtime integration design           READY / execution PARTIAL-BLOCKED
-S6 reliability system design            READY / execution BLOCKED by owner chain
+S3 Fabric integration design            READY / C1+C3 production consumers implemented / fresh gates + live composition pending
+S4 Sandbox composition design           READY / live materialize+reset acceptance NOT_RUN
+S5 Runtime integration design           READY / C7 adapter local PASS / live integration NOT_RUN
+S6 reliability system design            READY / waits S3-S5 live chain + C8 evidence closure
 S7 removal design                       READY / destructive execution BLOCKED by S4-S6
 full broader 5GC scope                  NOT READY; remains Proposed by design
 ```
@@ -792,7 +792,7 @@ S0-01..05   PASS
 S1-01..04   NOT RUN / SOURCE CHARACTERIZED
 S1-05       PASS / hidden-consumer inventory recorded
 S2-01..17   PASS / COMPONENT / LOCAL VERIFIED
-S3+          NOT RUN / owner-contract gated
+S3+          NOT RUN / fresh gates + live cross-repo composition gated
 implementation STARTED / S0+S2 COMPLETE / PROCESS PREPARATION IMPLEMENTED
 ```
 
@@ -857,10 +857,10 @@ S7:
 当前阶段判断：
 
 ```text
-S3 design  READY; C3 consumer contract LOCAL PASS; authoritative execution BLOCKED by C1 + remaining owner runtime integration
-S4 design  READY; execution PARTIAL/BLOCKED
-S5 design  READY; execution PARTIAL/BLOCKED
-S6 design  READY; execution BLOCKED by owner chain/C8
+S3 design  READY; C1+C3 production consumers implemented; authoritative execution NOT_RUN / live composition pending
+S4 design  READY; authoritative live acceptance NOT_RUN
+S5 design  READY; C7 adapter local PASS / authoritative live acceptance NOT_RUN
+S6 design  READY; waits S3-S5 live chain + C8
 S7 design  READY; destructive execution waits S4-S6 PASS
 ```
 
@@ -905,7 +905,7 @@ host reset is not a Runtime business capability
 first-slice human design documentation      CLOSED / READY FOR IMPLEMENTATION
 first-slice owner machine artifacts         PRESENT / S0 PASS / S2 PASS / PROCESS-LOCAL GATE PASS
 implementation                              STARTED / S0+S2 COMPLETE / PROCESS PREPARATION IMPLEMENTED
-S3+ authoritative integration               still owner-contract gated
+S3+ authoritative integration               fresh gates + live cross-repo composition pending
 broader 5GC / Open5GS parity expansion      intentionally deferred to later scope
 ```
 
@@ -1138,7 +1138,7 @@ go vet ./internal/binding       PASS
 
 通过：C3 PFCP delivery mapping、Environment/generation/scheduler fence、ACK identity、deliveryAttemptRef replay cache、worldRef 与 environmentRef 分离。
 
-限制：这是 consumer contract/mapping Gate，不等于 live Service Fabric integration。当前真正剩余的 S3 blockers 已进一步收缩为 C1 scheduler machine binding、Service Fabric fresh full-repo gates/live composition，以及后续 C4/C7/C8 reference-source closure。C5 Engine consumer machine binding已不再是“缺 schema/client”的 blocker。
+限制：这是 consumer contract/mapping Gate，不等于 live Service Fabric integration。当前真正剩余的 S3 blockers 已进一步收缩为 fresh full-repository consumer Gate、真实 Sandbox + Service Fabric live composition，以及后续 C4/C5/C7/C8 reference-source/live closure。C5 Engine consumer machine binding已不再是“缺 schema/client”的 blocker。
 
 
 ## 29. S1 legacy characterization execution record
@@ -1183,7 +1183,7 @@ adapter focused local test/vet/race均 PASS。它保留 C2 SourceFact lineage，
 live ca-runtime <-> ca-5gc-sim process integration NOT_RUN
 S5-01..06 CROSS_REPO acceptance NOT_RUN
 C4 Network Observation composition仍需同一 Runtime run闭合
-C1/C3/C5 owner chain 尚未完全 READY，完整 reference Environment还不能真实 materialize
+C1/C3 consumer 已具备，但完整 reference Environment 的真实 materialize/live composition 尚未执行；C4/C5/C8 等后续证据链仍需在同一跨仓运行中闭合
 ```
 
 不得把 adapter-local PASS 提升成 S5 VERIFIED。
@@ -1205,7 +1205,7 @@ live Fabric executor integration                    NOT_RUN
 active intervention crash/recovery                  OPEN
 ```
 
-因此 S3-09..11 不再因“Benchmark Engine 没有 InterventionInstance/consumer binding”本身阻塞；仍需 Service Fabric full F0 + owner implementation、C1 scheduler binding和真实跨进程环境后才能进行 CROSS_REPO acceptance。
+因此 S3-09..11 不再因“Benchmark Engine 没有 InterventionInstance/consumer binding”本身阻塞；仍需 Service Fabric fresh full Gate、真实 Sandbox scheduler binding 与跨进程 Environment composition 后才能进行 CROSS_REPO acceptance。
 
 
 ## C3 production adapter refresh — 2026-09-20
