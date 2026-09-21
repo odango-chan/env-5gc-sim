@@ -1,0 +1,117 @@
+{
+  "schemaVersion": "ca-5gc-sim.acceptance-run/v1",
+  "runId": "20260921-s6-live-fullchain",
+  "simulatorCommit": "a74681cc6f2902a49157e0425f788e6e1adb205f",
+  "dependencyRefs": {
+    "ca-sandbox": "d18b9cc8f72f8a2d4a31841ba2e74e9e6d814ff1",
+    "ca-service-fabric": "a80a40d28fd99d9a5ea7a1d68dfc2d4fbdcaf5ba",
+    "ca-benchmark-engine": "af0ddc4e1c9b73bae518b0e8ac555d6bc020683a",
+    "ca-runtime": "75977cc23d16e3b63c540acd1f17436811f73fd1",
+    "ca-lab": "b5fb284be176c7d7876679a813246cb9dd03f6d7"
+  },
+  "evidenceBase": "/home/z00587616/connectionagent-service-fabric/artifacts/acceptance",
+  "runs": [
+    "20260921-112837-f5-live-c1-c3",
+    "20260921-112915-f5-live-c1-c3"
+  ],
+  "replayNote": "S6-08: two clean full-chain runs, identical status vectors; semantic artifacts equivalent with only owner-native refs differing (backendOperationRef/transaction/resource/receipt/schedule/message refs, stamps)",
+  "cases": [
+    {
+      "caseId": "S6-01",
+      "result": "PASS",
+      "acceptanceTier": "CROSS_REPO",
+      "evidence": [
+        "20260921-112837-f5-live-c1-c3/s5-03-mutation-validated.json",
+        "20260921-112837-f5-live-c1-c3/s6-06-retry-fact.json",
+        "20260921-112837-f5-live-c1-c3/s6-01-retry-network-observations.json",
+        "20260921-112837-f5-live-c1-c3/s6-07-next.json"
+      ],
+      "assertion": "Runtime-driven happy creates (60/62/63) COMPLETED with C6+C2 evidence; retry path shows clean [OBSERVED,FORWARDED,DELIVERED] C4 lifecycle"
+    },
+    {
+      "caseId": "S6-02",
+      "result": "PASS",
+      "acceptanceTier": "CROSS_REPO",
+      "evidence": [
+        "20260921-112837-f5-live-c1-c3/s6-02-release-test.log",
+        "20260921-112837-f5-live-c1-c3/s6-02-release.json",
+        "20260921-112837-f5-live-c1-c3/s6-02-released-fact.json",
+        "20260921-112837-f5-live-c1-c3/s6-02-kept-fact.json"
+      ],
+      "assertion": "Runtime release of session 63 COMPLETED; target KNOWN_ABSENT; session 62 resource untouched"
+    },
+    {
+      "caseId": "S6-03",
+      "result": "PARTIAL",
+      "acceptanceTier": "CROSS_REPO",
+      "evidence": [
+        "20260921-112837-f5-live-c1-c3/s6-03-response-loss-test.log",
+        "20260921-112837-f5-live-c1-c3/s6-03-response-loss-validated.json",
+        "20260921-112837-f5-live-c1-c3/s6-03-pfcp-fact.json",
+        "20260921-112837-f5-live-c1-c3/s6-03-network-observations.json",
+        "20260921-112837-f5-live-c1-c3/s6-03-lease-after.json"
+      ],
+      "assertion": "fact triple live at adapter tier (C2 FOUND + DROPPED/receipt + UNKNOWN knowledge); engine-level OUTCOME_UNKNOWN/Reconcile derivation NOT_RUN live"
+    },
+    {
+      "caseId": "S6-04",
+      "result": "PASS",
+      "acceptanceTier": "CROSS_REPO",
+      "evidence": [
+        "20260921-112837-f5-live-c1-c3/s6-03-pfcp-fact.json",
+        "20260921-112837-f5-live-c1-c3/s6-03-network-observations.json",
+        "20260921-112837-f5-live-c1-c3/s6-03-lease-after.json"
+      ],
+      "assertion": "single Invoke only: resourceCount==1, one DROPPED event, lease hitCount==1"
+    },
+    {
+      "caseId": "S6-05",
+      "result": "PASS",
+      "acceptanceTier": "CROSS_REPO",
+      "evidence": [
+        "20260921-112837-f5-live-c1-c3/s6-05-reconcile-test.log",
+        "20260921-112837-f5-live-c1-c3/s6-03-pfcp-fact.json",
+        "20260921-112837-f5-live-c1-c3/s6-03-network-observations.json",
+        "20260921-112837-f5-live-c1-c3/s6-03-response-loss-validated.json"
+      ],
+      "assertion": "Runtime FiveGCSIMReconciler over admitted evidence only: COMMITTED, Retry=false, exact refs; unit tests cover 7 refusal branches"
+    },
+    {
+      "caseId": "S6-06",
+      "result": "PASS",
+      "acceptanceTier": "CROSS_REPO",
+      "evidence": [
+        "20260921-112837-f5-live-c1-c3/s6-06-cleanup-test.log",
+        "20260921-112837-f5-live-c1-c3/s6-06-cleanup.json",
+        "20260921-112837-f5-live-c1-c3/s6-06-absent-fact.json",
+        "20260921-112837-f5-live-c1-c3/s6-06-retry-test.log",
+        "20260921-112837-f5-live-c1-c3/s6-06-retry.json",
+        "20260921-112837-f5-live-c1-c3/s6-06-retry-fact.json"
+      ],
+      "assertion": "exact cleanup (ref-scoped) -> KNOWN_ABSENT observed -> controlled recreate with new backendOp/transaction/resource refs"
+    },
+    {
+      "caseId": "S6-07",
+      "result": "PASS",
+      "acceptanceTier": "CROSS_REPO",
+      "evidence": [
+        "20260921-112837-f5-live-c1-c3/s6-07-next-test.log",
+        "20260921-112837-f5-live-c1-c3/s6-07-next.json",
+        "20260921-112837-f5-live-c1-c3/s6-07-loss-session-still-absent.json"
+      ],
+      "assertion": "independent session 63 COMMITTED with fresh refs; cleaned session stays KNOWN_ABSENT"
+    },
+    {
+      "caseId": "S6-08",
+      "result": "PASS",
+      "acceptanceTier": "CROSS_REPO",
+      "evidence": [
+        "20260921-112837-f5-live-c1-c3/summary.json",
+        "20260921-112915-f5-live-c1-c3/summary.json",
+        "20260921-112837-f5-live-c1-c3/s3-06-callback-order.json",
+        "20260921-112915-f5-live-c1-c3/s3-06-callback-order.json"
+      ],
+      "assertion": "two clean runs, identical status vectors and semantic equivalence; only owner-native refs differ"
+    }
+  ]
+}
