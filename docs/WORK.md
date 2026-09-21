@@ -551,7 +551,7 @@ local S0 work                           PASS
 local S1 work                           S1-05 PASS / S1-01..04 SOURCE-CHARACTERIZED / COMPONENT EVIDENCE OPEN
 S2 executable design                    ACCEPTED / IMPLEMENTED
 local S2 work                           PASS / S2-01..17 COMPONENT
-S3 Fabric integration design            READY / C1+C3 consumers + C4 Runtime consumer + C5 Engine live entrypoint present / live execution gaps remain
+S3 Fabric integration design            READY / S3-01..11 executable live coverage implemented / execution NOT_RUN
 S4 Sandbox composition design           READY / live materialize+reset acceptance NOT_RUN
 S5 Runtime integration design           READY / C7 5GC adapter + C4 Fabric ObservationSource local PASS / live integration NOT_RUN
 S6 reliability system design            READY / waits S3-S5 live chain + C8 evidence closure
@@ -1281,13 +1281,20 @@ C4 ca-5gc-sim consumer implementation   NOT REQUIRED by design
 C5 Engine->Fabric production consumer   IMPLEMENTED + live entrypoint wired
 ```
 
-It does **not** promote S3 to PASS. The current F5 response-loss harness proves a large common slice but does not yet cover every ca-5gc-sim S3 acceptance case. Remaining dedicated live scenarios include at least:
+It does **not** promote S3 to PASS. The shared F5 harness now contains explicit executable evidence paths for the full S3-01..11 matrix:
 
 ```text
-S3-05 request DROP -> prove no UPF handler/domain commit
-S3-06 DELAY/REORDER -> deterministic shared C1 ordering/replay
-S3-08 semantic Level-1 -> explicit no fabricated capture/PCAP
-S3-11 second matching response -> exhausted one-shot lease causes no second hit
+S3-01 shared Sandbox scheduler identity
+S3-02 current-generation endpoint registration / reset fence
+S3-03 request traverses Fabric before destination handler
+S3-04 response traverses Fabric after UPF-side commit
+S3-05 Engine-installed request DROP -> no UPF/domain commit
+S3-06 Engine-installed DELAY + authoritative C1 logical advance -> deterministic reorder
+S3-07 explicit transaction/session/ref correlation
+S3-08 semantic Level-1 -> no fabricated capture/PCAP
+S3-09 Engine production consumer installs one-shot response DROP before mutation
+S3-10 Engine consumer validates exact owner-native BoundaryFaultReceipt
+S3-11 exhausted one-shot lease -> second matching response delivers with no second hit
 ```
 
-Fresh full-repository local gates are also still required before any authoritative CROSS_REPO promotion.
+This is **coverage implemented, execution NOT_RUN**. A real sibling-checkout run plus fresh full-repository local gates are still required before S3-01..11 may be promoted to CROSS_REPO PASS.
