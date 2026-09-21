@@ -195,7 +195,7 @@ known Runtime/Sandbox/Fabric consumers
 
 跨仓 Go source-layout authority 是 `odango-chan/connectionagent/docs/engineering/go-repository-layout.md`。
 
-本仓当前尚未初始化 `go.mod`，因此仍属于 **design / implementation not started**。按照 `docs/design/contract-gate.md`，S0 是首次初始化 Go module 的阶段；创建 `go.mod` 本身不表示 simulator business implementation 已开始。首次初始化采用：
+本仓已初始化 `go.mod` 并进入实现阶段：S0 Contract Gate 与 S2 Owner-local Core 已落地，正式 `cmd/ca-5gc-sim`、process/C2-C6 HTTP 与 C1/C3 production consumer 也已存在。Go layout 仍以 `docs/design/contract-gate.md` 和中央 profile 为约束；后续新增目录或 public package 不得绕过既有 layout/contract Gate。当前采用：
 
 ```text
 repository class = application
@@ -212,7 +212,7 @@ internal/contractcodec/
 internal/contracttest/
 ```
 
-S2 起再逐步出现：
+S2 及后续 process preparation 已实际出现：
 
 ```text
 cmd/ca-5gc-sim/
@@ -270,7 +270,7 @@ old-generation callback commits fail closed
 historical OperationResult is immutable
 ```
 
-S2 不要求 `cmd/ca-5gc-sim`、HTTP/readiness/Environment binding；这些在 S2 PASS 后按 `docs/design/process-and-bindings.md` 的 Process Preparation 实现。缺 C1/C3/C4/C5/C7/C8 时仍按 ledger BLOCKED。
+S2 本身不要求 `cmd/ca-5gc-sim`、HTTP/readiness/Environment binding；这些已在 S2 PASS 后按 `docs/design/process-and-bindings.md` 的 Process Preparation 落地。进入 S3+ 时，以 ledger 的当前 owner readiness 为准；未达到对应 acceptance case 所需 readiness 的依赖必须保持 `BLOCKED / NOT_RUN`，不得用 local adapter 或 mock 冒充跨仓 PASS。
 
 
 ## 12. Process / Binding Rule
@@ -288,7 +288,7 @@ Service Fabric owns simulated delivery/Network Observation
 Runtime owns ProviderBinding/Outcome/Reconcile
 ```
 
-生产进程禁止自动 fallback 到 S2 的 TestScheduler / ImmediateLocalFabric。C1/C3/C4/C7 未 READY 时只允许 adapter seam，不得自行发明 wire contract。
+生产进程禁止自动 fallback 到 S2 的 TestScheduler / ImmediateLocalFabric。任何 C1/C3/C4/C7 owner binding 未达到当前 ledger 对相应 acceptance case 的 required readiness 时，都不得自行发明 wire contract，也不得把 local consumer PASS 升级为 CROSS_REPO PASS。
 
 HTTP transport cancellation不得改写已经越过 backend dispatch barrier 的 C6 operation lifecycle。
 
