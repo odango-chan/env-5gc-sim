@@ -1,10 +1,11 @@
 # WORK v2 精简前内容恢复
 
-**Status: Historical Recovery**  
+**Status: Historical Recovery / Relocation Reviewed**  
 **Recovered from:** `34c65bc4966d989aa5a866c2efcaeab6cab162fb`  
 **Recovered on:** 2026-09-21
+**Relocation review:** `docs/migration/work-v2-relocation-review.md`  
 
-> 本文件恢复 WORK v2 compact 前的完整 `docs/WORK.md` 内容，目的是保证迁移无损、可审计。它**不是当前 live status authority**；当前状态仍只看 `docs/WORK.md`。后续若其中某段仍是唯一稳定语义/验收索引，应迁入对应 canonical architecture/design/migration/acceptance 文档，再从本 recovery 文档标记其正式落点。
+> 本文件恢复 WORK v2 compact 前的完整 `docs/WORK.md` 内容，目的是保证迁移无损、可审计。它**不是当前 live status authority**；当前状态仍只看 `docs/WORK.md`。逐段内容去向已在 `work-v2-relocation-review.md` 完成审计：稳定语义归 canonical，live 状态归 WORK，执行记录归 evidence/history，被后续设计取代的旧语义明确标记为 superseded。
 
 ---
 
