@@ -62,6 +62,10 @@ func (s *Server) world(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, s.app.World())
 }
 func (s *Server) factRead(w http.ResponseWriter, r *http.Request) {
+	if !s.app.Ready() {
+		writeJSON(w, http.StatusServiceUnavailable, s.app.ProcessError("SERVICE_NOT_READY", "required owner bindings are not ready"))
+		return
+	}
 	var req contract.FactReadRequest
 	if err := strictDecode(r, &req); err != nil {
 		writeJSON(w, http.StatusBadRequest, s.app.ProcessError("MALFORMED_REQUEST", err.Error()))
