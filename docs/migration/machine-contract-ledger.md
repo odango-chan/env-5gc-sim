@@ -140,12 +140,13 @@ schemas/v1alpha1/fivegc-sim-source-fact.schema.yaml
 ```text
 human semantic     ACCEPTED
 machine schema     PRESENT
-producer           NOT IMPLEMENTED
-consumer           NOT INTEGRATED
-full schema gate   OPEN
+producer           IMPLEMENTED FIRST-SLICE
+component evidence S2-01..09 PASS
+Runtime consumer   C7 ADAPTER LOCAL PASS / live S5 integration NOT_RUN
+fresh repo Gate    PENDING after later process/C1/C3 changes
 ```
 
-S0 补齐 fixtures/schema gate 后即可进入 S2 实现。
+C2 owner-local producer 已闭合；当前工作不再是“进入 S2 实现”，而是保持 fresh contract/repository Gate，并在 S5 用真实 Runtime consumer 做 CROSS_REPO 验收。
 
 ### 退出条件
 
@@ -273,11 +274,13 @@ schemas/v1alpha1/fivegc-sim-operation-error.schema.yaml
 ```text
 human semantic     ACCEPTED
 machine schema     PRESENT
-producer           NOT IMPLEMENTED
-Runtime consumer   NOT INTEGRATED
+producer           IMPLEMENTED FIRST-SLICE
+component evidence S2-10..17 PASS
+Runtime consumer   C7 ADAPTER LOCAL PASS / live S5 integration NOT_RUN
+fresh repo Gate    PENDING after later process/C1/C3 changes
 ```
 
-S0 补齐 fixture/validation 后直接进入 S2-10～17。
+C6 owner-local producer 已闭合；当前剩余工作是 fresh repository verification、真实 Runtime dispatch integration 与后续 S5/S6 acceptance。
 
 ### 关键不变量
 
@@ -310,14 +313,15 @@ world/environment binding refs
 
 ### 当前判断
 
-Runtime 已有 Provider/Observation 基础，但 reference-simulation target path 仍是 implementation open。
+ca-runtime 已实现 reference-simulation concrete adapter，覆盖 C2 read/ObservationSource、C6 mutation 与 dispatch preflight，并完成 focused local test/vet/race。该结果仍不是 CROSS_REPO acceptance。
 
 因此：
 
 ```text
-S2                not blocked
-S5 authoritative  PARTIAL/BLOCKED by concrete owner readiness
-S6 UNKNOWN path   requires C7 real integration
+S2                PASS independently
+C7 adapter        IMPLEMENTED / LOCAL PASS
+S5 authoritative  NOT_RUN / live Runtime↔simulator + C4 composition pending
+S6 UNKNOWN path   requires S5 live integration plus Fabric evidence
 ```
 
 ### 禁止
