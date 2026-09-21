@@ -1,8 +1,8 @@
 # ca-5gc-sim 阶段行为验收矩阵
 
 Status: Accepted  
-Version: v0.2  
-Date: 2026-09-18
+Version: v0.3  
+Date: 2026-09-21
 
 ## 1. 目的
 
@@ -120,7 +120,7 @@ S2 的测试不需要 C3/C4 wire contract；它证明本仓 owner-local semantic
 
 C1/C3/C4/C5 machine contract 不 READY 时，对应 case 必须 BLOCKED。
 
-当前跨仓执行入口优先复用 `ca-service-fabric/scripts/live_simulated_acceptance.py`，避免 ca-5gc-sim 再复制一套 owner harness。该 harness 已串起真实 Sandbox C1、Fabric C3/C4/C5、ca-5gc-sim C1/C3、Benchmark Engine C5 consumer 与 Runtime C4 consumer，并已为 S3-01～11 全部 case 写入明确的 live assertion/evidence path，包括 request DROP、DELAY/reorder、no-fake-capture 与 one-shot second-match。**这只表示 executable coverage IMPLEMENTED；在真实 sibling checkout 上跑完并审查 evidence 前，S3-01～11 仍全部保持 NOT_RUN，不得按代码存在自动记 PASS。**
+当前跨仓执行入口优先复用 `ca-service-fabric/scripts/live_simulated_acceptance.py`，避免 ca-5gc-sim 再复制一套 owner harness。该 harness 串起真实 Sandbox C1、Fabric C3/C4/C5、ca-5gc-sim C1/C3、Benchmark Engine C5 consumer 与 Runtime C4 consumer，并覆盖 request DROP、DELAY/reorder、no-fake-capture 与 one-shot second-match。**本页只定义验收要求和执行入口，不记录实时 PASS/NOT_RUN；阶段当前状态唯一以 `docs/WORK.md` 与对应 evidence manifest 为准。**
 
 # S4 — Sandbox Composition / Reset
 
@@ -159,6 +159,19 @@ C1/C3/C4/C5 machine contract 不 READY 时，对应 case 必须 BLOCKED。
 S6 是首片最终行为 Gate。一次 happy path 不能替代 S6-03～S6-08。
 
 # S7 — Migration / Legacy Removal
+
+Canonical local runner:
+
+```bash
+python3 scripts/s7-cutover.py precutover
+# review run-manifest.json; S7-01/S7-02 must be PASS
+
+python3 scripts/s7-remove-engine-legacy-formal.py \
+  --precutover-evidence <precutover-evidence-dir>
+# this applies the Engine deletion patch locally and invokes postremoval gates
+```
+
+The destructive runner never commits automatically. It refuses removal unless the precutover manifest is PASS, all repository refs match exactly, and worktrees are clean. Postremoval evidence includes the digest of the uncommitted Engine deletion patch.
 
 |编号|最低层级|场景与操作|必须观察到|
 |---|---|---|---|
