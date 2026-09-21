@@ -1,0 +1,114 @@
+{
+  "schemaVersion": "ca-5gc-sim.acceptance-run/v1",
+  "runId": "20260921-s6-verified-fullchain",
+  "simulatorCommit": "c4a0e7af85d476978bbbb84af770ccb2611eb1f7",
+  "dependencyRefs": {
+    "ca-sandbox": "d18b9cc8f72f8a2d4a31841ba2e74e9e6d814ff1",
+    "ca-service-fabric": "323062b84a372910b19f0abd4eea59234d8719c5",
+    "ca-benchmark-engine": "af0ddc4e1c9b73bae518b0e8ac555d6bc020683a",
+    "ca-runtime": "d09d8886254f53f0d59214630b21b6c557594f68",
+    "ca-lab": "b5fb284be176c7d7876679a813246cb9dd03f6d7"
+  },
+  "evidenceBase": "/home/z00587616/connectionagent-service-fabric/artifacts/acceptance",
+  "runs": [
+    "20260921-113701-f5-live-c1-c3",
+    "20260921-113751-f5-live-c1-c3"
+  ],
+  "replayNote": "S6-08: two clean full-chain runs on identical code, identical status vectors, semantic equivalence (timestamps/durations and owner-native refs only differ)",
+  "cases": [
+    {
+      "caseId": "S6-01",
+      "result": "PASS",
+      "acceptanceTier": "SYSTEM_E2E",
+      "evidence": [
+        "20260921-113701-f5-live-c1-c3/s5-03-mutation-validated.json",
+        "20260921-113701-f5-live-c1-c3/s6-06-retry-fact.json",
+        "20260921-113701-f5-live-c1-c3/s6-01-retry-network-observations.json",
+        "20260921-113701-f5-live-c1-c3/s6-07-next.json"
+      ],
+      "assertion": "Runtime-driven happy creates with C6+C2 evidence and clean C4 delivery; no external Open5GS required by phase-acceptance tier definition"
+    },
+    {
+      "caseId": "S6-02",
+      "result": "PASS",
+      "acceptanceTier": "SYSTEM_E2E",
+      "evidence": [
+        "20260921-113701-f5-live-c1-c3/s6-02-release-test.log",
+        "20260921-113701-f5-live-c1-c3/s6-02-release.json",
+        "20260921-113701-f5-live-c1-c3/s6-02-released-fact.json",
+        "20260921-113701-f5-live-c1-c3/s6-02-kept-fact.json"
+      ],
+      "assertion": "Runtime release COMPLETED; target KNOWN_ABSENT; unrelated kept"
+    },
+    {
+      "caseId": "S6-03",
+      "result": "PASS",
+      "acceptanceTier": "SYSTEM_E2E",
+      "evidence": [
+        "20260921-113701-f5-live-c1-c3/s6-03-engine-test.log",
+        "20260921-113701-f5-live-c1-c3/s6-03-engine-validated.json",
+        "20260921-113701-f5-live-c1-c3/s6-03-pfcp-fact.json",
+        "20260921-113701-f5-live-c1-c3/s6-03-network-observations.json",
+        "20260921-113701-f5-live-c1-c3/s6-03-response-loss-validated.json"
+      ],
+      "assertion": "production engine kernel derived OUTCOME_UNKNOWN from live WAIT_EXPIRED; triple preserved (C2 FOUND + DROPPED/receipt + UNKNOWN); auth/assurance stubs disclosed, all owner+derivation code production"
+    },
+    {
+      "caseId": "S6-04",
+      "result": "PASS",
+      "acceptanceTier": "SYSTEM_E2E",
+      "evidence": [
+        "20260921-113701-f5-live-c1-c3/s6-03-pfcp-fact.json",
+        "20260921-113701-f5-live-c1-c3/s6-03-network-observations.json",
+        "20260921-113701-f5-live-c1-c3/s6-03-lease-after.json"
+      ],
+      "assertion": "single dispatch only: one resource, one DROPPED event, hitCount 1"
+    },
+    {
+      "caseId": "S6-05",
+      "result": "PASS",
+      "acceptanceTier": "SYSTEM_E2E",
+      "evidence": [
+        "20260921-113701-f5-live-c1-c3/s6-05-reconcile-test.log",
+        "20260921-113701-f5-live-c1-c3/s6-03-pfcp-fact.json",
+        "20260921-113701-f5-live-c1-c3/s6-03-network-observations.json",
+        "20260921-113701-f5-live-c1-c3/s6-03-engine-validated.json"
+      ],
+      "assertion": "engine-invoked Runtime reconciler over admitted C2+C4 only: COMMITTED, Retry=false, exact refs; ReconciliationCompleted emitted by kernel"
+    },
+    {
+      "caseId": "S6-06",
+      "result": "PASS",
+      "acceptanceTier": "SYSTEM_E2E",
+      "evidence": [
+        "20260921-113701-f5-live-c1-c3/s6-06-cleanup.json",
+        "20260921-113701-f5-live-c1-c3/s6-06-absent-fact.json",
+        "20260921-113701-f5-live-c1-c3/s6-06-retry.json",
+        "20260921-113701-f5-live-c1-c3/s6-06-retry-fact.json"
+      ],
+      "assertion": "exact cleanup -> observed absent -> controlled recreate with rotated refs"
+    },
+    {
+      "caseId": "S6-07",
+      "result": "PASS",
+      "acceptanceTier": "SYSTEM_E2E",
+      "evidence": [
+        "20260921-113701-f5-live-c1-c3/s6-07-next.json",
+        "20260921-113701-f5-live-c1-c3/s6-07-loss-session-still-absent.json"
+      ],
+      "assertion": "independent transaction unpolluted; cleaned session stays absent"
+    },
+    {
+      "caseId": "S6-08",
+      "result": "PASS",
+      "acceptanceTier": "SYSTEM_E2E",
+      "evidence": [
+        "20260921-113701-f5-live-c1-c3/summary.json",
+        "20260921-113751-f5-live-c1-c3/summary.json",
+        "20260921-113701-f5-live-c1-c3/s6-03-engine-validated.json",
+        "20260921-113751-f5-live-c1-c3/s6-03-engine-validated.json"
+      ],
+      "assertion": "two clean runs, identical vectors, semantic equivalence"
+    }
+  ]
+}

@@ -26,9 +26,9 @@ Implementation Plan                     ACCEPTED / S0+S2 EXECUTED / S1 PARTIAL /
  S3-S5 Cross-repo Integration Design     ACCEPTED / C1+C3 CONSUMERS IMPLEMENTED / S3 VERIFIED CROSS_REPO 2026-09-21
  S6 Reliability E2E Design               ACCEPTED / EXECUTION OWNER-CHAIN GATED
  S7 Legacy Removal Design                ACCEPTED / DESTRUCTIVE EXECUTION GATED
- S1-S7 Implementation Runbook            ACCEPTED / S2 EXECUTED / S1 PARTIAL / S3 VERIFIED / S4 VERIFIED / S5 VERIFIED / S6 NEAR-COMPLETE (01/02/04/05/06/07/08 live, 03 PARTIAL) / S7 OPEN
- Acceptance Matrix                       ACCEPTED / 62 CASES / 52 PASS+1 PARTIAL / 9 NOT RUN
- Acceptance Evidence                     ACTIVE / S0+S2 LOCAL + S3/S4/S5/S6 CROSS_REPO LIVE EVIDENCE RECORDED
+ S1-S7 Implementation Runbook            ACCEPTED / S2 EXECUTED / S1 PARTIAL / S3 VERIFIED / S4 VERIFIED / S5 VERIFIED / S6 VERIFIED / S7 OPEN
+ Acceptance Matrix                       ACCEPTED / 62 CASES / 53 PASS / 9 NOT RUN
+ Acceptance Evidence                     ACTIVE / S0+S2 LOCAL + S3/S4/S5/S6 LIVE EVIDENCE RECORDED
 Machine Contract Ledger                 ACCEPTED / 2026-09-20 OWNER RECHECKED
 Implementation                          STARTED / S0+S2 COMPLETE / PROCESS PREPARATION IMPLEMENTED
 ```
@@ -1448,7 +1448,7 @@ S6-04       CROSS_REPO PASS (no-duplicate negative evidence live)
 S6-01/02/05/06/07/08  NOT_RUN
 ```
 
-### S6 remaining (S6-03 PARTIAL; S6-01/02/04/05/06/07/08 live PASS at CROSS_REPO)
+### S6 VERIFIED (S6-01..08 live PASS at SYSTEM_E2E, 2026-09-21)
 
 S6-06/S6-07/S6-01/S6-02/S6-08 closed live 2026-09-21 (harness
 `ca-service-fabric@a80a40d`, adapter `ca-runtime@75977cc`):
@@ -1466,21 +1466,35 @@ S6-02  happy release of session 63 via Runtime adapter COMPLETED
        (backend-operation-000024); target KNOWN_ABSENT; session 62 kept FOUND/1.
 S6-01  Runtime-driven happy creates (60/62/63) with C6+C2 evidence; retry path
        additionally shows clean C4 [OBSERVED,FORWARDED,DELIVERED].
-S6-08  two clean full-chain runs (112837 + 112915): identical status vectors,
-       semantic equivalence on all key artifacts; only owner-native refs differ.
-run: .../artifacts/acceptance/20260921-112837-f5-live-c1-c3 (+112915 replay)
-map: artifacts/acceptance/20260921-s6-live-fullchain/run-manifest.json
+S6-08  two clean full-chain runs on identical code: identical status vectors,
+       semantic equivalence; only timestamps/durations/owner-native refs differ.
 ```
 
-Remaining gap (honest, not a code-exists claim):
+Engine-tier S6-03 closed the last gap (`ca-runtime@d09d888`,
+`ca-service-fabric@323062b`):
 
 ```text
-S6-03 PARTIAL: fact triple + UNKNOWN knowledge live at adapter tier; the
-  engine-level OUTCOME_UNKNOWN derivation (deriveOperationOutcome, pure +
-  unit-tested) and Reconciler-in-the-loop execution were not run live.
-  Engine Run needs a model; RunProcedure needs full deps wiring.
-S7-01..05 NOT_RUN by design until S6 closes at the required tier.
+TestLiveEngineResponseLossUnknown runs a frozen single-Action procedure
+through runtimeengine.RunProcedure with production deps:
+  DispatchPreparer = live fivegcsim adapter
+  Provider         = live fivegcsim adapter (canonical knowledgeInvoker path)
+  Reconciler       = FiveGCSIMReconciler with a live C2+C4 evidence loader
+  Observer         = recorder asserting ReconciliationCompleted
+  Authorizer/Assurer = test-local allow stubs (disclosed; binding fences are
+    covered live at adapter level by S5-01/02/04)
+Kernel derives OUTCOME_UNKNOWN from live C6 WAIT_EXPIRED, reconciles from
+admitted live evidence to COMMITTED/Retry=false, reaches RECONCILED terminal.
+Evidence: s6-03-engine-test.log + s6-03-engine-validated.json
+  (OUTCOME_UNKNOWN / DISPATCHED / UNKNOWN / RECONCILED).
+run: .../artifacts/acceptance/20260921-113701-f5-live-c1-c3 (+113751 replay)
 ```
 
-S6 is therefore NEAR-COMPLETE but not VERIFIED: every executable step except
-the engine-level Outcome/Reconcile live run has fresh live evidence.
+CaseId -> evidence map: `artifacts/acceptance/20260921-s6-verified-fullchain/run-manifest.json`.
+
+```text
+S6-01..08   SYSTEM_E2E PASS (8/8)
+S6 stage    VERIFIED
+```
+
+Remaining: S1-01..04 component evidence (characterization only, no behavior
+gate) and S7-01..05 legacy removal (destructive, correctly gated on S6).
