@@ -319,3 +319,62 @@ go test -race ./internal/...
 - 本地环境缺依赖、工具链或跨仓运行条件时，明确记录实际 blocker，并把对应 case 保持为 `BLOCKED / NOT_RUN / ENVIRONMENT_BLOCKED`；
 - 不以静态阅读、远端 status、mock、编译猜测替代要求的真实本地执行；
 - 提交前至少记录本轮实际执行的命令与结果；验收证据仍遵循 `docs/migration/acceptance-evidence.md`。
+
+
+### WORK 刷新模板（必须原位刷新，不追加日志）
+
+每次完成实现、验收、blocker 变化或 scope 关闭时，只按下面模板刷新现有区块：
+
+```markdown
+# <repo> 当前工作状态
+
+Updated: YYYY-MM-DD
+
+## 1. Overall
+
+一句话说明当前阶段与最主要剩余工作。
+
+## 2. Current scope matrix
+
+| Scope | Implementation | Acceptance | Remaining |
+| --- | --- | --- | --- |
+| <scope> | NOT_STARTED / PARTIAL / IMPLEMENTED | NOT_RUN / BLOCKED / FAIL / PASS | <一句话；完成则写 —> |
+
+## 3. Open work
+
+### P0
+- <当前必须先完成的 1～5 项>
+
+### P1
+- <后续项；没有则省略>
+
+## 4. Blockers
+
+- <blocker -> owner/dependency -> 解除条件>
+- 无 blocker 时写 `None.`
+
+## 5. Next actions
+
+1. <下一步>
+2. <下一步>
+3. <下一步>
+
+## 6. Authority / evidence links
+
+- Design: <canonical path>
+- Acceptance: <matrix/ledger path>
+- Latest evidence: <artifact locator>
+- Cross-repo owner: <owner WORK/path，若适用>
+```
+
+刷新规则：
+
+- **实现进度变化**：改 `Current scope matrix` 对应行；不要追加“implementation update”段落。
+- **case 执行完成**：改对应行的 `Acceptance`，必要时更新 `Latest evidence`；不要把完整 run report 粘进 WORK。
+- **出现 blocker/解除 blocker**：原位修改 `Blockers`；解除后删除旧 blocker，不保留历史说明。
+- **阶段关闭**：从 `Open work` 删除该项，并把 matrix 改为 `IMPLEMENTED/PASS` 或 `VERIFIED` 对应事实；不要追加“阶段完成记录”。
+- **下一步变化**：直接重排 `Next actions`；旧顺序不保留。
+- **设计/契约变化**：先改 canonical design/ADR/schema，再更新 WORK 当前状态；WORK 不承载设计正文。
+- **跨仓依赖变化**：引用 owner 当前状态，不复制 owner 的整张状态表。
+
+除非是在新增一个全新的当前 scope，否则 WORK 更新默认应表现为**替换/删除现有内容**，而不是增加文件长度。
