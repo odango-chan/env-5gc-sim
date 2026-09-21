@@ -1,10 +1,10 @@
 # ca-5gc-sim 文档入口
 
 Status: Accepted  
-Version: v1.4  
-Date: 2026-09-20
+Version: v1.5  
+Date: 2026-09-21
 
-本目录是 `ca-5gc-sim` 的唯一开发文档入口。第一版 N4/PFCP slice 的设计文档已收口，当前进入 implementation-ready / code not started 状态。
+本目录是 `ca-5gc-sim` 的唯一开发文档入口。第一版 N4/PFCP slice 的设计文档已收口并进入实装：S0/S2 已有本地验收证据，process/C1/C3 consumer 已落地，S3+ 正在等待 fresh Gate 与真实跨仓 composition。**实时实现/验收状态只以 `WORK.md` 为准，本页不复制第二套进度台账。**
 
 ## 1. 固定阅读顺序
 
@@ -35,7 +35,7 @@ Date: 2026-09-20
 25. [`migration/acceptance-evidence.md`](migration/acceptance-evidence.md) — PASS/FAIL/BLOCKED 证据落盘规范；
 26. [`migration/sandbox-simulator-extraction.md`](migration/sandbox-simulator-extraction.md) — legacy 抽取迁移；
 27. [`migration/legacy-characterization.md`](migration/legacy-characterization.md) — S1 legacy 行为分类、unknown/observation/reset 差异与 hidden-consumer removal gate；
-27. 根目录 [`AGENTS.md`](../AGENTS.md) — 修改规则。
+28. 根目录 [`AGENTS.md`](../AGENTS.md) — 修改规则。
 
 跨仓完整端到端 simulation 流程以 `odango-chan/connectionagent/docs/simulation-end-to-end.md` 为 authority。
 
@@ -75,6 +75,7 @@ docs/
     ├── machine-contract-ledger.md
     ├── phase-acceptance.md
     ├── acceptance-evidence.md
+    ├── legacy-characterization.md
     └── sandbox-simulator-extraction.md
 ```
 
@@ -93,16 +94,16 @@ docs/
 | 5GC domain model | [`architecture/domain-model.md`](architecture/domain-model.md) | Accepted / first-slice baseline; broader scope Proposed |
 | Open5GS 对齐 | [`design/open5gs-alignment.md`](design/open5gs-alignment.md) | Accepted / source-reviewed first-slice baseline; broader parity deferred |
 | 状态机 | [`design/state-machine.md`](design/state-machine.md) | Accepted / first-slice baseline; broader scope Proposed |
-| C6 Operation semantics | [`design/capabilities.md`](design/capabilities.md) | Accepted / canonical schema present; implementation open |
-| C2 5GC fact/read semantics | [`design/observations.md`](design/observations.md) | Accepted / canonical schema present; implementation open |
-| Simulated protocol / Service Fabric | [`design/network-observation-and-service-fabric.md`](design/network-observation-and-service-fabric.md) | Accepted / semantic baseline |
+| C6 Operation semantics | [`design/capabilities.md`](design/capabilities.md) | Accepted design / execution status in WORK |
+| C2 5GC fact/read semantics | [`design/observations.md`](design/observations.md) | Accepted design / execution status in WORK |
+| Simulated protocol / Service Fabric | [`design/network-observation-and-service-fabric.md`](design/network-observation-and-service-fabric.md) | Accepted semantic baseline / execution status in WORK |
 | Versioning / Compatibility | [`design/versioning-and-compatibility.md`](design/versioning-and-compatibility.md) | Accepted |
-| S0 Contract Gate | [`design/contract-gate.md`](design/contract-gate.md) | Accepted / implementation not started |
-| S2 Owner-local Core | [`design/owner-local-core.md`](design/owner-local-core.md) | Accepted / starts after S0 PASS |
-| Process / Bindings | [`design/process-and-bindings.md`](design/process-and-bindings.md) | Accepted / canonical process schemas + OpenAPI present; implementation open; cross-repo adapters gated |
-| S3～S5 Cross-repo Integration | [`design/cross-repo-integration.md`](design/cross-repo-integration.md) | Accepted design / authoritative wire integration gated |
-| S6 Reliability E2E | [`design/reliability-e2e.md`](design/reliability-e2e.md) | Accepted design / execution blocked by owner chain |
-| S7 Legacy Removal | [`design/legacy-removal.md`](design/legacy-removal.md) | Accepted design / destructive removal blocked until S4～S6 PASS |
+| S0 Contract Gate | [`design/contract-gate.md`](design/contract-gate.md) | Accepted design / execution status in WORK |
+| S2 Owner-local Core | [`design/owner-local-core.md`](design/owner-local-core.md) | Accepted design / execution status in WORK |
+| Process / Bindings | [`design/process-and-bindings.md`](design/process-and-bindings.md) | Accepted design / execution status in WORK |
+| S3～S5 Cross-repo Integration | [`design/cross-repo-integration.md`](design/cross-repo-integration.md) | Accepted design / execution status in WORK + ledger |
+| S6 Reliability E2E | [`design/reliability-e2e.md`](design/reliability-e2e.md) | Accepted design / execution status in WORK |
+| S7 Legacy Removal | [`design/legacy-removal.md`](design/legacy-removal.md) | Accepted design / execution status in WORK |
 | 实施顺序 / package map / DoR-DoD | [`migration/implementation-plan.md`](migration/implementation-plan.md) | Accepted |
 | Machine contract 依赖台账 | [`migration/machine-contract-ledger.md`](migration/machine-contract-ledger.md) | Accepted status ledger |
 | 行为验收编号 | [`migration/phase-acceptance.md`](migration/phase-acceptance.md) | Accepted |
