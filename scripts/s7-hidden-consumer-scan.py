@@ -19,6 +19,9 @@ PATTERNS = {
     "ground_truth_lower": "groundtruth",
     "sandbox_mcp": "sandbox-mcp",
     "provider_listen": "provider-listen",
+    "legacy_formal_judge": "judgeFormalRuntimeCase",
+    "legacy_formal_executor": "executeLegacyFormalRuntimeSandboxInput",
+    "legacy_formal_executor_type": "formalRuntimeSandboxExecutor",
 }
 
 TEXT_SUFFIXES = {
