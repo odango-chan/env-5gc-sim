@@ -85,7 +85,7 @@ def main() -> int:
         if not (repo / ".git").exists():
             raise RuntimeError(f"missing git checkout: {repo}")
         repo_refs[name] = git(repo, "rev-parse", "HEAD").strip()
-        status = [line for line in git(repo, "status", "--porcelain").splitlines() if line.strip()]
+        status = [line for line in git(repo, "status", "--porcelain", "--untracked-files=no").splitlines() if line.strip()]
         if status:
             dirty[name] = status
         files = [line for line in git(repo, "ls-files").splitlines() if line.strip()]
