@@ -1691,3 +1691,66 @@ not done:   flipping the engine formal default from the local legacy path
             gates green.
 S7 stage: OPEN (S7-03 PASS; S7-01/02/04/05 NOT_RUN)
 ```
+
+
+## 40. S7 production cutover seam implemented — fresh live still required — 2026-09-21
+
+The remaining S7 blocker has moved from “formal oracle design decision” to a concrete, executable consumer switch.
+
+New main-line implementation:
+
+```text
+ca-lab
+  internal GET /internal/v1/environments/{instanceId}/owner-stack
+  -> calab.owner-stack-binding/v1
+  -> live-verified simulator/Fabric/world/generation/profile identities
+  -> intentionally absent from public Agent Environment projection
+
+ca-benchmark-engine
+  ExecuteFormalRuntimeSandboxCaseWithBinding
+  -> if calab.owner-stack/v1 is present:
+       ca-5gc-sim C2/C6
+       + Service Fabric C4/C5
+       + Runtime FiveGCSIMReconciler
+       + owner-fact G05/G09/E00 judgments
+  -> otherwise:
+       legacy local Runtime/Sandbox qualification path remains temporarily
+```
+
+The production path also owns its intervention installation for G05/G09 through Engine -> Service Fabric; it does not rely on the live harness to inject hidden simulator outcomes.
+
+Fresh live acceptance has been wired into the Lab S4 harness:
+
+```text
+ca-lab/scripts/s4-simulated-5gc-live.py
+  -> materialize current owner stack
+  -> fetch internal owner-stack binding
+  -> run Benchmark Engine TestLiveFormalOwnerStackCutover
+  -> E00 / G05 / G09 through the production bound entrypoint
+```
+
+Current judgment remains deliberately unchanged:
+
+```text
+S7-01   NOT_RUN — executable production cutover path implemented
+S7-02   NOT_RUN — executable production consumer switch implemented
+S7-03   PASS
+S7-04   NOT_RUN — legacy no-binding fallback/import still retained
+S7-05   NOT_RUN — requires post-delete cleanup evidence
+
+Acceptance Matrix = 58 PASS / 4 NOT RUN
+```
+
+Do not promote S7-01/02 merely because the new files exist or because the earlier test-only owner-stack G05/G09/E00 run passed. Required next sequence is:
+
+```text
+fresh Lab-managed production cutover run
+-> fresh Engine gates
+-> remove legacy formal Sandbox simulator/GroundTruth fallback
+-> hidden-consumer search
+-> rerun S4-S6 after deletion
+-> cleanup evidence
+-> then S7 VERIFIED
+```
+
+This also means the historical §37 wording “S7 BLOCKED on owner decision” is superseded. The semantics decision is closed by the already-recorded owner-stack formal verdicts; the remaining work is execution validation and destructive migration discipline.
