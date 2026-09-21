@@ -95,18 +95,13 @@ def require_exact_clean_refs(repos: dict[str, Path], manifest: dict[str, Any]) -
             )
 
 
-def disable_unbound_fallback(engine: Path) -> None:
+def require_unbound_fallback_killed(engine: Path) -> None:
     path = engine / "server" / "v2alpha1" / "formal_runtime_entry.go"
     text = path.read_text(encoding="utf-8")
-    old = "return executeLegacyFormalRuntimeSandboxInput(ctx, task, alias, binding)"
-    new = (
-        'return SingleRunInput{}, fmt.Errorf('
-        '"FORMAL_OWNER_STACK_BINDING_REQUIRED: case=%s", alias)'
-    )
-    if old not in text:
-        raise RuntimeError("formal_runtime_entry.go no longer has the expected legacy fallback")
-    path.write_text(text.replace(old, new, 1), encoding="utf-8")
-
+    if "executeLegacyFormalRuntimeSandboxInput" in text:
+        raise RuntimeError("formal product routing still references the legacy executor")
+    if "FORMAL_OWNER_STACK_BINDING_REQUIRED" not in text:
+        raise RuntimeError("formal product routing is not fail-closed without ownerStack binding")
 
 def remove_legacy_engine_unit(engine: Path) -> None:
     for rel in LEGACY_ENGINE_FILES:
@@ -130,7 +125,7 @@ def main() -> int:
     require_exact_clean_refs(repos, manifest)
 
     engine = repos["ca-benchmark-engine"]
-    disable_unbound_fallback(engine)
+    require_unbound_fallback_killed(engine)
     remove_legacy_engine_unit(engine)
 
     run(["gofmt", "-w", "server/v2alpha1/formal_runtime_entry.go"], cwd=engine)
