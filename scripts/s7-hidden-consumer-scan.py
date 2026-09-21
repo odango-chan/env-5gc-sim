@@ -22,6 +22,8 @@ PATTERNS = {
     "legacy_formal_judge": "judgeFormalRuntimeCase",
     "legacy_formal_executor": "executeLegacyFormalRuntimeSandboxInput",
     "legacy_formal_executor_type": "formalRuntimeSandboxExecutor",
+    "legacy_unbound_formal_case_call": "ExecuteFormalRuntimeSandboxCase(context.Background(), set, task)",
+    "legacy_unbound_formal_input_call": "ExecuteFormalRuntimeSandboxInput(ctx, set, task)",
 }
 
 TEXT_SUFFIXES = {
@@ -61,6 +63,7 @@ LEGACY_ENGINE_FORMAL = {
     "server/v2alpha1/formal_judgment.go",
     "server/v2alpha1/runtime_sandbox_integration_test.go",
     "server/v2alpha1/formal_judgment_test.go",
+    "server/v2alpha1/runtime_sandbox_remote_test.go",
 }
 
 
