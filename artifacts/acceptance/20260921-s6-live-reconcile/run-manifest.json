@@ -1,0 +1,30 @@
+{
+  "schemaVersion": "ca-5gc-sim.acceptance-run/v1",
+  "runId": "20260921-s6-live-reconcile",
+  "simulatorCommit": "68001c87a438d4c485376b178e768f5e9616676d",
+  "dependencyRefs": {
+    "ca-sandbox": "d18b9cc8f72f8a2d4a31841ba2e74e9e6d814ff1",
+    "ca-service-fabric": "47a0cf4a4356bcf27cabd5cb3e864358dd17d9bb",
+    "ca-benchmark-engine": "af0ddc4e1c9b73bae518b0e8ac555d6bc020683a",
+    "ca-runtime": "2875bc51503d356e4bac357b1cf4e773d5bbf221",
+    "ca-lab": "b5fb284be176c7d7876679a813246cb9dd03f6d7"
+  },
+  "evidenceBase": "/home/z00587616/connectionagent-service-fabric/artifacts/acceptance",
+  "runs": [
+    "20260921-112458-f5-live-c1-c3"
+  ],
+  "cases": [
+    {
+      "caseId": "S6-05",
+      "result": "PASS",
+      "acceptanceTier": "CROSS_REPO",
+      "evidence": [
+        "20260921-112458-f5-live-c1-c3/s6-05-reconcile-test.log",
+        "20260921-112458-f5-live-c1-c3/s6-03-pfcp-fact.json",
+        "20260921-112458-f5-live-c1-c3/s6-03-network-observations.json",
+        "20260921-112458-f5-live-c1-c3/s6-03-response-loss-validated.json"
+      ],
+      "assertion": "Runtime-owned FiveGCSIMReconciler over admitted C2+C4+knowledge only: COMMITTED, Retry=false, exact resource/operation/receipt refs named; no GroundTruth/hidden state readable"
+    }
+  ]
+}

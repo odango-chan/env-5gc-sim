@@ -26,9 +26,9 @@ Implementation Plan                     ACCEPTED / S0+S2 EXECUTED / S1 PARTIAL /
  S3-S5 Cross-repo Integration Design     ACCEPTED / C1+C3 CONSUMERS IMPLEMENTED / S3 VERIFIED CROSS_REPO 2026-09-21
  S6 Reliability E2E Design               ACCEPTED / EXECUTION OWNER-CHAIN GATED
  S7 Legacy Removal Design                ACCEPTED / DESTRUCTIVE EXECUTION GATED
- S1-S7 Implementation Runbook            ACCEPTED / S2 EXECUTED / S1 PARTIAL / S3 VERIFIED / S4 VERIFIED / S5 VERIFIED / S6 PARTIAL / S7 OPEN
- Acceptance Matrix                       ACCEPTED / 62 CASES / 45 PASS+1 PARTIAL / 16 NOT RUN
- Acceptance Evidence                     ACTIVE / S0+S2 LOCAL + S3/S4/S5 CROSS_REPO LIVE EVIDENCE RECORDED
+ S1-S7 Implementation Runbook            ACCEPTED / S2 EXECUTED / S1 PARTIAL / S3 VERIFIED / S4 VERIFIED / S5 VERIFIED / S6 PARTIAL (03/04/05 live, 01/02/06/07/08 open) / S7 OPEN
+ Acceptance Matrix                       ACCEPTED / 62 CASES / 46 PASS+1 PARTIAL / 15 NOT RUN
+ Acceptance Evidence                     ACTIVE / S0+S2 LOCAL + S3/S4/S5/S6-05 CROSS_REPO LIVE EVIDENCE RECORDED
 Machine Contract Ledger                 ACCEPTED / 2026-09-20 OWNER RECHECKED
 Implementation                          STARTED / S0+S2 COMPLETE / PROCESS PREPARATION IMPLEMENTED
 ```
@@ -1448,10 +1448,26 @@ S6-04       CROSS_REPO PASS (no-duplicate negative evidence live)
 S6-01/02/05/06/07/08  NOT_RUN
 ```
 
-### S6 remaining (NOT_RUN except S6-03 PARTIAL / S6-04 PASS)
+### S6 remaining (S6-03 PARTIAL, S6-04/05 live PASS; S6-01/02/06/07/08 NOT_RUN)
 
-Still requires engine-level execution: S6-01 happy create and S6-02 happy release
-as SYSTEM_E2E happy paths, S6-05 reconcile from admitted C2+C4 only, S6-06 exact
-cleanup + controlled retry with new backendOperationRef lineage, S6-07 independent
-next transaction, S6-08 reset/replay semantic equivalence. The S6-03 adapter-tier
-triple above is the input these cases must start from; nothing here pre-passes them.
+S6-05 is now live PASS at CROSS_REPO tier (2026-09-21):
+
+```text
+Runtime-owned FiveGCSIMReconciler (ca-runtime/adapter/fivegcsim/reconcile.go)
+  implements the canonical knowledgeReconciler seam; pure ReconcileResponseLoss
+  decides COMMITTED/UNRESOLVED and never Retry (controlled retry stays a
+  separate S6-06 execution step)
+unit: exact-ref reason, 7 blind-retry refusals, fail-closed loader
+live: TestLiveFiveGCSimReconcileFromAdmittedEvidence over the live S6-03 owner
+  files (C2 fact + C4 DROPPED bundle + Runtime knowledge), driven by the F5
+  harness; COMMITTED + Retry=false with exact live refs
+run: ca-service-fabric@47a0cf4 + ca-runtime@2875bc5
+evidence: .../artifacts/acceptance/20260921-112458-f5-live-c1-c3 (s6-05-reconcile-test.log)
+map: artifacts/acceptance/20260921-s6-live-reconcile/run-manifest.json
+```
+
+Still NOT_RUN: S6-01 happy create and S6-02 happy release as SYSTEM_E2E happy
+paths, S6-06 exact cleanup + controlled retry with new backendOperationRef
+lineage, S6-07 independent next transaction, S6-08 reset/replay semantic
+equivalence. Engine-level `Run` needs a model and `RunProcedure` needs full
+deps wiring, so these stay engine-gated; nothing here pre-passes them.
