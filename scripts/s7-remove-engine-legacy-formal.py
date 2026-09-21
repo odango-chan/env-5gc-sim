@@ -156,6 +156,7 @@ def main() -> int:
             "--runtime-repo", str(repos["ca-runtime"]),
             "--benchmark-engine-repo", str(repos["ca-benchmark-engine"]),
             "--evidence-root", str(post),
+            "--allow-dirty-engine",
         ],
         cwd=repos["ca-5gc-sim"],
     )
