@@ -41,6 +41,8 @@ def run(cmd: list[str], *, cwd: Path, log: Path | None = None) -> subprocess.Com
         cmd,
         cwd=cwd,
         text=True,
+        encoding="utf-8",
+        errors="replace",
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
     )
