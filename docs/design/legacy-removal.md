@@ -1,8 +1,8 @@
 # S7 Legacy Removal Design
 
 Status: Accepted  
-Version: v0.1  
-Date: 2026-09-18  
+Version: v0.2  
+Date: 2026-09-21  
 Scope: migrated N4/PFCP reference-simulation slice
 
 ## 1. 目的
@@ -582,4 +582,106 @@ ca-runtime
 
 legacy ca-sandbox 5GC simulator shortcuts
   absent from migrated live path
+```
+
+
+## 16. Current executable S7 cutover
+
+The migrated formal consumer is now split so the owner-stack path can survive deletion of the legacy Runtime/Sandbox path.
+
+### 16.1 Benchmark Engine removal unit
+
+The current Engine deletion unit is intentionally narrow:
+
+```text
+production legacy:
+  server/v2alpha1/runtime_sandbox_formal.go
+  server/v2alpha1/formal_judgment.go
+
+legacy-only characterization tests:
+  server/v2alpha1/runtime_sandbox_integration_test.go
+  server/v2alpha1/formal_judgment_test.go
+```
+
+The following are **not** part of that deletion unit:
+
+```text
+formal_case_common.go
+  canonical/published case identity + neutral check helpers
+
+formal_ownerstack*.go
+  ca-5gc-sim C2/C6 + Fabric C4/C5 + Runtime owner-stack execution/judgment
+
+formal_case_common_test.go
+formal_ownerstack*_test.go
+  replacement-path unit/live coverage
+```
+
+This split matters because deleting the legacy unit must not delete case identity, verdict shape, or owner-stack coverage.
+
+### 16.2 Local authoritative sequence
+
+```bash
+# 1. clean sibling current-main checkouts
+python3 scripts/s7-cutover.py precutover
+
+# 2. inspect run-manifest.json
+#    S7-01 / S7-02 must be PASS and cleanup must be PASS
+
+# 3. apply the narrow Engine deletion patch and run all post-removal gates
+python3 scripts/s7-remove-engine-legacy-formal.py \
+  --precutover-evidence <precutover-evidence-dir>
+```
+
+The removal tool:
+
+```text
+requires exact repository refs from precutover evidence
+requires clean worktrees
+disables no-binding formal fallback
+deletes only the four Engine legacy files above
+runs Engine test/vet/race/diff gates
+runs S7 postremoval orchestrator
+records the Engine working-tree patch digest
+does not commit automatically
+```
+
+### 16.3 Hidden-consumer classification
+
+`scripts/s7-hidden-consumer-scan.py` scans source/config/script surfaces for migrated legacy terms and symbols.
+
+It distinguishes:
+
+```text
+REQUIRED_CONSUMER
+  product/runtime/config consumer that blocks S7
+
+LEGACY_OWNER_SOURCE
+  ca-sandbox legacy producer/characterization source; not itself proof of a live consumer
+
+RETAIN_TEST_OR_CHARACTERIZATION
+  non-production regression/characterization reference
+
+RETAIN_EVALUATOR_GROUNDTRUTH
+  Benchmark evaluator GroundTruth semantics outside the migrated simulator consumer
+
+RETAIN_COMMENT / RETAIN_NONPRODUCTION
+  explanatory/history-only references
+```
+
+S7 does not require deleting Benchmark GroundTruth as a domain concept. It requires eliminating the migrated simulator GroundTruth/Observation shortcut as a product consumer/fallback.
+
+### 16.4 PASS discipline
+
+Code presence alone does not promote S7.
+
+```text
+precutover runner PASS
+  -> may promote S7-01/S7-02 after evidence review
+
+legacy deletion + postremoval runner PASS
+  -> may promote S7-03/S7-04/S7-05 after evidence review
+
+no local execution
+  -> remain NOT_RUN
 ```
