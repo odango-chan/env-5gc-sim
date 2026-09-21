@@ -68,8 +68,8 @@ owner machine contract 未达到对应 case 的 required readiness 时，不得�
 |C1|ca-sandbox|Environment identity/generation、schedulerBindingRef、logical ordering/tie-break/reset fence|OWNER CONTRACT PRESENT / PRODUCTION CONSUMER IMPLEMENTED / fresh full-repo rerun + live composition pending|保持 owner schema authority；执行 fresh consumer Gate 与 S3/S4 live acceptance，不得把 focused PASS 升级为 CROSS_REPO PASS|
 |C2|ca-5gc-sim|WorldHandle、FactRead、SourceFact、generation/revision/fact refs|IMPLEMENTED FIRST-SLICE / S2 COMPONENT PASS|producer 与本地 component tests 已闭合；跨 Runtime consumer 留待 C7|
 |C3|ca-service-fabric|SimulatedProtocolEnvelope、endpoint registration/delivery/ACK|OWNER CONTRACT PRESENT / PRODUCTION CONSUMER IMPLEMENTED / fresh owner+consumer Gate + live composition pending|运行 fresh owner/consumer Gate，并用真实 Service Fabric 完成 S3-02..08；不得用 focused adapter test 代替 CROSS_REPO evidence|
-|C4|ca-service-fabric|FabricEvent、delivery disposition、BoundaryFaultReceipt、Network Observation refs|OWNER CONTRACT GATE LOCAL PASS / CONSUMER INTEGRATION OPEN|可实现 consumer decode/ref gate；不得自己生产 FabricEvent/BoundaryFaultReceipt|
-|C5|ca-benchmark-engine + ca-service-fabric|InterventionInstance binding、executable one-shot boundary lease install/cancel/recovery|OWNER ARTIFACTS PRESENT / ENGINE CONSUMER LOCAL PASS / live Fabric executor integration pending|继续真实 lease install/cancel/receipt/recovery integration；不得用 simulator shortcut 代替 fault integration|
+|C4|ca-service-fabric|FabricEvent、delivery disposition、BoundaryFaultReceipt、Network Observation refs|OWNER RUNTIME IMPLEMENTED / ca-runtime PRODUCTION OBSERVATIONSOURCE IMPLEMENTED + LIVE ENTRYPOINT / execution NOT_RUN|ca-5gc-sim 不实现 C4 state consumer；仅保留显式 correlation refs，由 Runtime/Engine/evidence collector读取 owner-native records|
+|C5|ca-benchmark-engine + ca-service-fabric|InterventionInstance binding、executable one-shot boundary lease install/cancel/recovery|FABRIC OWNER RUNTIME IMPLEMENTED / ENGINE PRODUCTION CONSUMER LOCAL PASS + LIVE INSTALL/RECEIPT ENTRYPOINT / execution NOT_RUN|由 Fabric F5 harness 走 Engine consumer做 live one-shot DROP；simulator 不安装/镜像 lease 或 receipt|
 |C6|ca-5gc-sim|OperationRequest/Result/Error、backend knowledge/dispatch semantics|IMPLEMENTED FIRST-SLICE / S2 COMPONENT PASS|producer 与本地 component tests 已闭合；Runtime binding 留待 C7|
 |C7|ca-runtime|Provider/read/ObservationSource binding、Outcome/Reconcile、Runtime dispatch identity|REFERENCE-SIMULATION ADAPTER IMPLEMENTED / LOCAL PASS / live cross-repo integration open|执行真实 Runtime↔simulator S5 acceptance；adapter-local PASS 不等于 S5 VERIFIED|
 |C8|ca-benchmark-engine / evidence owners|typed owner-native retention、closure manifest/digest/sufficiency|BLOCKED/PARTIAL; human design ready, machine representation open|保证 C2 material 可 canonicalize/freeze；不得发明 global trajectory/evidence authority|
@@ -212,17 +212,19 @@ capture/payload availability
 
 ### 当前判断
 
-Owner machine schema/profile 已发布且 owner contract Gate 本地通过；ca-5gc-sim consumer integration尚未闭合。
+Owner machine schema/profile 与 SIMULATED runtime 已实现；`ca-runtime` 也已实现 production C4 ObservationSource，并提供由 Service Fabric F5 harness 驱动的 live acceptance entrypoint。
+
+**ca-5gc-sim 不需要、也不应该再实现 C4 consumer。** Canonical S3 design 已规定 simulator 的 domain commit 不依赖 C4；本仓只保留必要显式 correlation（例如 backendOperationRef / protocolTransactionRef / owner messageRef），C4 owner records由 Runtime、Benchmark Engine 或 acceptance/evidence collector读取。
 
 影响：
 
 ```text
-S3-03..11
-S5-05
-S6-03..08 evidence closure
+S3-03..11  -> evidence来自真实 Fabric owner records
+S5-05      -> Runtime C4 ObservationSource live acceptance
+S6-03..08  -> C2 domain + C4 network evidence closure
 ```
 
-本仓只能保存 opaque explicit refs，不重新定义字段。
+本仓不得复制 FabricEvent/BoundaryFaultReceipt字段到 WorldStore。
 
 ## 8. C5 — Intervention Binding
 
@@ -251,7 +253,9 @@ cancel/recovery semantics
 
 ### 当前判断
 
-Service Fabric executable boundary lease / BoundaryFaultReceipt machine contract 已发布并通过 owner contract Gate；Benchmark Engine intervention orchestration / executor binding仍 OPEN。
+Service Fabric executable boundary lease / BoundaryFaultReceipt runtime 已实现；Benchmark Engine `InterventionInstance` + production `FabricExecutor` consumer 已实现并 focused local PASS。2026-09-21 又新增 opt-in live install/receipt acceptance，并已接入 Service Fabric F5 harness。
+
+当前剩余不是 consumer/schema 缺失，而是 fresh full-repo Gate 与真实跨仓执行；DELAY/timed-lease/durable recovery仍有更广 qualification。
 
 因此 protocol response-loss 的 S3-09～11/S6-03 仍不得用 simulator shortcut 代替。
 
@@ -374,7 +378,7 @@ Human design ready，machine closure representation / bindings implementation op
 |S0 Contract Gate|C2/C6|历史 S0-01..05 已 PASS；Process/C1/C3 consumer 变更后 Gate REOPENED，fresh full-repository rerun pending|
 |S1 Legacy Characterization|legacy sandbox code + current canonical design|S1-05 PASS；S1-01..04 source characterized / component evidence open|
 |S2 Owner-local Core|C2/C6|PASS / S2-01..17 COMPONENT / local verified|
-|S3 Fabric Lane|C1/C3/C4/C5/C6|C1+C3 production consumers implemented；C4 owner contract present；C5 Engine consumer local PASS；fresh gates + real Sandbox/Fabric composition pending，S3-01..11 NOT_RUN|
+|S3 Fabric Lane|C1/C3/C4/C5/C6|C1+C3 consumers implemented；C4 Runtime consumer + live entrypoint implemented；C5 Engine consumer + live install/receipt entrypoint implemented；fresh gates + dedicated live scenarios pending，S3-01..11 NOT_RUN|
 |S4 Sandbox Composition|C1/C2/C3/C4|`docs/design/cross-repo-integration.md` design READY；真实 materialize/reset lineage NOT_RUN|
 |S5 Runtime Integration|C2/C4/C6/C7|C7 reference-simulation adapter local PASS；真实 Runtime↔simulator + C4 composition NOT_RUN|
 |S6 Reliability E2E|C1～C8 relevant subset|`docs/design/reliability-e2e.md` design READY；等待 S3-S5 live chain 与 C8 evidence closure|
