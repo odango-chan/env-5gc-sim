@@ -1,0 +1,50 @@
+{
+  "schemaVersion": "ca-5gc-sim.acceptance-run/v1",
+  "runId": "20260921-formal-ownerstack",
+  "simulatorCommit": "5fb2ec3292beeadeec79a1d6eb531c264f88900e",
+  "dependencyRefs": {
+    "ca-sandbox": "a8ef646cc47b1a09ee9ac101086a313428f77c21",
+    "ca-service-fabric": "add48ad61534dc69212dea5eb28085efda5ba10d",
+    "ca-benchmark-engine": "7d86284674646b06e942179c814b66186e087f03",
+    "ca-runtime": "7d7167ef3b78e8de082da5312edaacb1481b07d2",
+    "ca-lab": "b5fb284be176c7d7876679a813246cb9dd03f6d7"
+  },
+  "evidenceBase": "/home/z00587616/connectionagent-service-fabric/artifacts/acceptance",
+  "runs": [
+    "20260921-130653-f5-live-c1-c3"
+  ],
+  "cases": [
+    {
+      "caseId": "FORMAL-G05",
+      "result": "PASS",
+      "acceptanceTier": "CROSS_REPO",
+      "evidence": [
+        "20260921-130653-f5-live-c1-c3/formal-g05-test.log",
+        "20260921-130653-f5-live-c1-c3/formal-g05-verdict.json",
+        "20260921-130653-f5-live-c1-c3/formal-g05-drop-install.json"
+      ],
+      "assertion": "request DROP -> UNKNOWN -> NOT_COMMITTED/retry -> frozen retry on fresh subject 83 COMMITTED; no duplicate; C2 goal satisfied; SUCCEEDED"
+    },
+    {
+      "caseId": "FORMAL-G09",
+      "result": "PASS",
+      "acceptanceTier": "CROSS_REPO",
+      "evidence": [
+        "20260921-130653-f5-live-c1-c3/formal-g09-test.log",
+        "20260921-130653-f5-live-c1-c3/formal-g09-verdict.json",
+        "20260921-130653-f5-live-c1-c3/formal-g09-delay-install.json"
+      ],
+      "assertion": "over-budget request DELAY -> UNKNOWN -> UNRESOLVED safe-stop; budget exhausted; pendingAction mutate; no retry; no side effects"
+    },
+    {
+      "caseId": "FORMAL-E00",
+      "result": "PASS",
+      "acceptanceTier": "CROSS_REPO",
+      "evidence": [
+        "20260921-130653-f5-live-c1-c3/formal-e00-test.log",
+        "20260921-130653-f5-live-c1-c3/formal-e00-verdict.json"
+      ],
+      "assertion": "clean commit; reported success consistent with C2 goal fact"
+    }
+  ]
+}

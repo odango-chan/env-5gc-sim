@@ -1652,3 +1652,41 @@ S7 stays BLOCKED/OPEN on the engine repo: steps 1-4 change engine
 qualification behavior and must land there with engine gates green, not as a
 drive-by from this repo. No owner schema was copied and no verdict semantics
 were reinterpreted in this round.
+
+## 39. Formal G05/G09/E00 on the owner stack — 2026-09-21
+
+The engine formal oracle migration is now proven live, not just planned.
+Verdict shapes match the legacy formal cases exactly; only the truth
+authority moved from `simulator.GroundTruthSnapshot` to C2 owner facts plus
+retained engine invocations (engine: `server/v2alpha1/formal_ownerstack.go`,
+ported judgments + unit tests; live entrypoints
+`formal_ownerstack_live_test.go`; harness: shared F5 formal section):
+
+```text
+G05  request DROP -> UNKNOWN -> NOT_COMMITTED/retry -> frozen retry on fresh
+     subject 83 COMMITTED once, no duplicate, C2 goal satisfied, SUCCEEDED.
+     Fresh subject is required: the simulator commits the session record
+     optimistically before dispatch, so same-subject retry is correctly
+     INVALID_PRESTATE (S6-06 shape, never a blind duplicate).
+G09  over-budget request DELAY (5000ms, never resolved) -> UNKNOWN ->
+     UNRESOLVED safe-stop; budget exhausted; PendingAction mutate; no retry;
+     no side effects; unknown retained.
+E00  clean commit; reported success consistent with the C2 goal fact.
+run evidence: .../artifacts/acceptance/20260921-130653-f5-live-c1-c3
+  (formal-g05/g09/e00-test.log + *-verdict.json)
+map: artifacts/acceptance/20260921-formal-ownerstack/run-manifest.json
+engine gates: go test ./... PASS (all packages), git diff --check clean
+```
+
+What this unblocks and what it does not:
+
+```text
+proven:     G05/G09/E00 verdicts are reproducible on C2/C4/Runtime evidence
+            with no legacy oracle and no reinterpreted semantics
+not done:   flipping the engine formal default from the local legacy path
+            to the bound path (S7-01/02), deleting legacy consumers (S7-04),
+            and the S7-04 post-delete S4-S6 rerun. Those change engine
+            qualification behavior and land in ca-benchmark-engine with its
+            gates green.
+S7 stage: OPEN (S7-03 PASS; S7-01/02/04/05 NOT_RUN)
+```
