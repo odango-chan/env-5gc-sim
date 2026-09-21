@@ -1,7 +1,7 @@
 # ca-5gc-sim 当前工作状态
 
 Status: Accepted  
-Version: v1.12  
+Version: v1.13  
 Date: 2026-09-21
 
 `WORK.md` 是本仓当前真实进度、readiness、blocker 和下一步的唯一人类可读来源。
@@ -15,36 +15,37 @@ M2 5GC Domain Model                     ACCEPTED FIRST-SLICE BASELINE / BROADER 
 M3 Open5GS Semantic Alignment           ACCEPTED FIRST-SLICE BASELINE / SOURCE-REVIEWED
 M4.1 C2 World / Typed Fact-Read        IMPLEMENTED FIRST-SLICE / S2 COMPONENT PASS
 M4.2 C6 Operation                     IMPLEMENTED FIRST-SLICE / S2 COMPONENT PASS
-M4.5 Simulated Network/Fabric Design    C3 PRODUCTION HTTP ADAPTER IMPLEMENTED / LIVE COMPOSITION PENDING
-M4.6 Offline Typed Fact Retention       DESIGN READY / C8 IMPLEMENTATION OPEN
-M5 Sandbox Simulator Migration          LEGACY SOURCE CHARACTERIZED / CUTOVER NOT EXECUTED
-Implementation Plan                     ACCEPTED / S0+S2 EXECUTED / S1 PARTIAL / S3-S7 OPEN
- S0 Contract Gate                         PASS / FRESH FULL-REPO RERUN 2026-09-21 (gate repair 4ae82c6)
- S2 Owner-local Core                     PASS / S2-01..17 / COMPONENT / LOCAL VERIFIED
- Versioning / Compatibility Design      ACCEPTED
- Process / Bindings                      IMPLEMENTED LOCAL / C1+C3 OWNER ADAPTERS WIRED / FULL-REPO GATE PASS 2026-09-21
- S3-S5 Cross-repo Integration Design     ACCEPTED / C1+C3 CONSUMERS IMPLEMENTED / S3 VERIFIED CROSS_REPO 2026-09-21
- S6 Reliability E2E Design               ACCEPTED / EXECUTION OWNER-CHAIN GATED
- S7 Legacy Removal Design                ACCEPTED / DESTRUCTIVE EXECUTION GATED
- S1-S7 Implementation Runbook            ACCEPTED / S2 EXECUTED / S1 VERIFIED / S3 VERIFIED / S4 VERIFIED / S5 VERIFIED / S6 VERIFIED / S7 OPEN (S7-03 PASS, destructive gates unmet)
- Acceptance Matrix                       ACCEPTED / 62 CASES / 58 PASS / 4 NOT RUN
- Acceptance Evidence                     ACTIVE / S0+S2 LOCAL + S1/S3/S4/S5/S6 LIVE EVIDENCE RECORDED
-Machine Contract Ledger                 ACCEPTED / 2026-09-20 OWNER RECHECKED
-Implementation                          STARTED / S0+S2 COMPLETE / PROCESS PREPARATION IMPLEMENTED
+M4.5 Simulated Network/Fabric           IMPLEMENTED / S3 CROSS_REPO VERIFIED
+M4.6 Offline Typed Fact Retention       C8 MACHINE BASELINE IMPLEMENTED / LIVE CLOSURE OPEN
+M5 Sandbox Simulator Migration          S1 VERIFIED / S7 CUTOVER OPEN
+Implementation Plan                     S0～S6 EXECUTED / S7 OPEN
+S0 Contract Gate                        PASS / FRESH FULL-REPO RERUN 2026-09-21
+S1 Legacy Characterization              PASS / S1-01..05
+S2 Owner-local Core                     PASS / S2-01..17 / COMPONENT
+S3 Fabric Lane                          PASS / S3-01..11 / CROSS_REPO
+S4 Sandbox Composition                  PASS / S4-01..05 / CROSS_REPO
+S5 Runtime Integration                  PASS / S5-01..06 / CROSS_REPO
+S6 Reliability E2E                      PASS / S6-01..08 / SYSTEM_E2E
+S7 Legacy Removal                       OPEN / S7-03 PASS / S7-01,02,04,05 NOT_RUN
+Versioning / Compatibility Design       ACCEPTED
+Process / Bindings                      IMPLEMENTED / FULL-REPO GATE PASS
+Acceptance Matrix                       62 CASES / 58 PASS / 4 NOT RUN
+Acceptance Evidence                     S0～S6 + FORMAL OWNER-STACK LIVE EVIDENCE RECORDED
+Machine Contract Ledger                 ACCEPTED / S0～S6 LIVE CLOSURE RECORDED
+Implementation                          ACTIVE / PRIMARY REMAINING WORK = S7 CUTOVER
 ```
 
-首个 N4/PFCP vertical slice 已进入实装阶段。S0 Contract Gate 与 S2 Owner-local Core 均已本地验证通过；Process Preparation、C1 Sandbox scheduler production consumer 与 C3 Service Fabric production consumer 已实现。由于这些后续改动发生在历史 S0/full-repository evidence 之后，当前必须先做 fresh local full-repository Gate，再进入真实 Sandbox + Service Fabric + simulator 的 S3 composition；同时继续补齐 S1 legacy characterization 的 component evidence，并闭合 C4/C5/C7/C8 所需 live integration。response-loss 仍必须真实经过 Service Fabric SIMULATED boundary；SimulatedProtocolEnvelope 为 Service Fabric acquisition input，不是 simulator projection。
+首个 N4/PFCP reference-simulation reliability slice 已完成 S0～S6。真实 owner 链已经覆盖 Sandbox C1、Service Fabric C3/C4/C5、ca-5gc-sim C2/C6、Runtime C7、Lab composition/reset，以及 Benchmark Engine intervention/formal owner-stack验证。response-loss 主链已真实经过 Service Fabric SIMULATED boundary，并完成 `WAIT_EXPIRED -> OUTCOME_UNKNOWN -> C2+C4 Reconcile -> exact recovery -> replay`。
 
-截至 2026-09-20，首片的本仓 human-design/documentation blocker 已清零。仍然存在且必须保留为真实 Gate 的只有：
+当前剩余工作已经收缩为：
 
 ```text
-S1-05 PASS; S1-01..04 COMPONENT evidence still open; S3-S7 implementation / acceptance still open
-C1 Sandbox scheduler machine binding — owner contract present; production HTTP consumer implemented; fresh full-repository Gate + live composition pending
-C3 Service Fabric endpoint registration/delivery — production HTTP adapter present; identity/profile admission, registration, submit, callback and same-attempt ACK replay implemented; fresh owner/consumer Gate + live composition pending
-C4 FabricEvent / Network Observation / BoundaryFaultReceipt — owner + Runtime production consumer implemented; simulator intentionally does not consume C4 into domain state; live evidence read NOT_RUN
-C5 executable intervention lease binding — Fabric owner runtime + Engine production consumer implemented; Engine live install/receipt entrypoint wired into Fabric F5 harness; execution NOT_RUN
-C7 Runtime concrete provider/read/ObservationSource binding — ca-5gc-sim C2/C6 adapter + Fabric C4 ObservationSource implemented/local PASS; live integration pending
-C8 typed evidence closure/materialization
+S7-01  formal/reference-simulation consumer 默认切到新 owner stack
+S7-02  Runtime/Engine 正式 consumer 不再依赖 Sandbox 5GC relay/legacy simulator
+S7-04  删除/禁用 migrated legacy path 后重跑 S4～S6
+S7-05  post-cutover cleanup / close / reset ownership evidence
+
+C8      live typed-evidence closure / immutable retention（独立于 S7）
 ```
 
 其中 C1/C3/C4/C5/C7/C8 的 authority 属于其他 owner。本仓不得复制 owner schema 或 fake CROSS_REPO evidence。特别是 C4 不应在 ca-5gc-sim 增加第二 consumer/state projection；Network Observation 由 Runtime / Benchmark Engine / acceptance evidence collector 读取。
@@ -376,7 +377,7 @@ C6 ca-5gc-sim operation contract
 C1 ca-sandbox Environment identity / deterministic scheduler binding
 C3 Service Fabric SimulatedProtocolEnvelope / endpoint registration-delivery
 C4 FabricEvent / Network Observation / boundary receipt
-C5 Benchmark Engine intervention binding + Fabric executable boundary lease — Engine machine contract/consumer local PASS; live integration pending
+C5 Benchmark Engine intervention binding + Fabric executable boundary lease — LIVE CROSS_REPO VERIFIED in S3/S4/S6
 C7 Runtime Provider/read/ObservationSource binding + Outcome/Reconcile
 C8 typed evidence closure / immutable retention
 ```
@@ -491,42 +492,42 @@ Repository boundary design            ACCEPTED
 Open5GS alignment                     ACCEPTED / SOURCE-REVIEWED FIRST-SLICE BASELINE
 C2 world/fact-read                   IMPLEMENTED FIRST-SLICE / S2 COMPONENT PASS
 C6 operation                         IMPLEMENTED FIRST-SLICE / S2 COMPONENT PASS
-Simulated network semantic baseline   FROZEN / C3 PRODUCTION CONSUMER IMPLEMENTED / LIVE COMPOSITION PENDING
-Offline typed-fact retention design   DESIGN FROZEN / C8 IMPLEMENTATION OPEN
-Migration design                      ACCEPTED FIRST-SLICE BASELINE / NOT EXECUTED
-Code / tests                          S0 + S2 IMPLEMENTED / LOCAL PASS
+Simulated network semantic baseline   IMPLEMENTED / S3 CROSS_REPO VERIFIED
+Offline typed-fact retention          C8 MACHINE BASELINE / LIVE CLOSURE OPEN
+Migration                             S1 VERIFIED / S7 CUTOVER OPEN
+Code / tests                          S0～S6 VERIFIED at required acceptance tiers
 ```
 
 ## 16. 下一步
 
-当前不再以“继续补一轮总设计”为默认下一步，改为按已接受的实施/验收包推进：
+当前默认主线已经从“实现 simulator / 打 S3”切换为 **S7 consumer cutover**：
 
 ```text
-S0 Contract Gate
-  -> initialize minimal Go module + central layout profile
-  -> strict schema/fixture parsing
-  -> complete positive + invalid C2/C6 fixtures
-  -> Draft 2020-12 + offline local $ref validation
-  -> schema.lock + canonical digest + cross-record invariant gate
+1. ca-benchmark-engine
+   -> 将 G05/G09/E00 正式 qualification 默认切到已验证 owner-stack path
+   -> C2/C4 + Runtime Reconciler 替代 legacy GroundTruthSnapshot / manager.Reconcile
 
-S1 Legacy Characterization
-  -> inventory ca-sandbox/simulator
-  -> KEEP / CHANGE / MOVE_TO_FABRIC / MOVE_TO_SANDBOX / DROP
+2. hidden-consumer clean
+   -> 清理 Engine 对 ca-sandbox/simulator 与 legacy relay 的 REQUIRED imports
+   -> S7-03 search 保持 PASS
 
-S2 Owner-local Core
-  -> follow docs/design/owner-local-core.md
-  -> implement schema-backed internal contract types
-  -> implement world Store/Snapshot/Commit/Reset
-  -> implement C2 FactReader/SourceFact producer
-  -> implement C6 OperationService + immutable operation journal
-  -> implement local SMF/UPF/PFCP endpoint semantics
-  -> prove S2-01..17 with deterministic TestScheduler + ImmediateLocalFabric
+3. ca-sandbox legacy removal
+   -> 仅在 Engine consumer switch 后删除/禁用 migrated 5GC simulator/relay path
+   -> 不影响 Sandbox 自己拥有的 Environment/C1/control facts
 
-S3+
-  -> only after required C1/C3/C4/C5 owner machine contracts are READY
+4. post-cutover verification
+   -> fresh repo gates
+   -> rerun S4-01..05 / S5-01..06 / S6-01..08
+   -> cleanup evidence
+   -> promote S7-01/02/04/05 only from fresh evidence
+
+5. C8 独立推进
+   -> live ExecutionAttempt closure assembly
+   -> immutable owner-native material retention
+   -> Sandbox scheduler/environment typed admission
 ```
 
-S0 与 S2 已 PASS。S1 characterization 可继续补可执行证据；Process Preparation 已实现，process-local Gate PASS，full-repository replay PENDING_ENVIRONMENT。S3/S4/S5/S6 的 authoritative integration 仍受跨仓 machine-contract Gate 约束。broader registration/N11/N2/N3/QoS review 可并行，但不得偷带进首片。
+broader registration/N11/N2/N3/QoS 与 Open5GS parity 仍是后续 scope，不应混入 S7 cutover。
 
 
 ## 17. Zero-context developer readiness
@@ -548,14 +549,14 @@ repository ownership / boundaries       READY
 C2/C6 semantic + machine contract       IMPLEMENTED FIRST-SLICE / S2 COMPONENT PASS
 package responsibilities / order        READY
 local S0 work                           PASS
-local S1 work                           S1-05 PASS / S1-01..04 SOURCE-CHARACTERIZED / COMPONENT EVIDENCE OPEN
+local S1 work                           PASS / S1-01..05
 S2 executable design                    ACCEPTED / IMPLEMENTED
 local S2 work                           PASS / S2-01..17 COMPONENT
-S3 Fabric integration design            READY / S3-01..11 executable live coverage implemented / execution NOT_RUN
-S4 Sandbox composition design           READY / live materialize+reset acceptance NOT_RUN
-S5 Runtime integration design           READY / C7 5GC adapter + C4 Fabric ObservationSource local PASS / live integration NOT_RUN
-S6 reliability system design            READY / waits S3-S5 live chain + C8 evidence closure
-S7 removal design                       READY / destructive execution BLOCKED by S4-S6
+S3 Fabric integration                   VERIFIED / S3-01..11 CROSS_REPO
+S4 Sandbox composition                  VERIFIED / S4-01..05 CROSS_REPO
+S5 Runtime integration                  VERIFIED / S5-01..06 CROSS_REPO
+S6 reliability system                   VERIFIED / S6-01..08 SYSTEM_E2E
+S7 removal                              READY TO EXECUTE / ENGINE CONSUMER SWITCH FIRST
 full broader 5GC scope                  NOT READY; remains Proposed by design
 ```
 
