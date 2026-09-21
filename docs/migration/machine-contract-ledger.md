@@ -1,8 +1,8 @@
 # ca-5gc-sim Machine Contract Dependency Ledger
 
 Status: Accepted  
-Version: v0.3  
-Date: 2026-09-20
+Version: v0.4  
+Date: 2026-09-21
 
 ## 1. 目的
 
@@ -59,19 +59,19 @@ C1SchedulerAdapter seam
 C3FabricAdapter seam
 ```
 
-不能据此实现 authoritative C1/C3/C4/C7 wire mapping，也不能把 local adapter fake 记成 CROSS_REPO PASS。
+owner machine contract 未达到对应 case 的 required readiness 时，不得自行发明 authoritative wire mapping，也不能把 local adapter/component PASS 记成 CROSS_REPO PASS。当前 C1/C3 已有 owner contract 与 production consumer，但 fresh repository Gate 和真实 live composition 仍是独立验收门槛。
 
 ## 3. C1～C8 总表
 
 |Contract|Owner|首片所需能力|当前状态|ca-5gc-sim 当前允许做|
 |---|---|---|---|---|
-|C1|ca-sandbox|Environment identity/generation、schedulerBindingRef、logical ordering/tie-break/reset fence|BLOCKED field-level machine API / human semantics frozen|定义 `SchedulerPort` 消费 seam、local fake 仅做 component test；不得发布第二 scheduler schema|
+|C1|ca-sandbox|Environment identity/generation、schedulerBindingRef、logical ordering/tie-break/reset fence|OWNER CONTRACT PRESENT / PRODUCTION CONSUMER IMPLEMENTED / fresh full-repo rerun + live composition pending|保持 owner schema authority；执行 fresh consumer Gate 与 S3/S4 live acceptance，不得把 focused PASS 升级为 CROSS_REPO PASS|
 |C2|ca-5gc-sim|WorldHandle、FactRead、SourceFact、generation/revision/fact refs|IMPLEMENTED FIRST-SLICE / S2 COMPONENT PASS|producer 与本地 component tests 已闭合；跨 Runtime consumer 留待 C7|
-|C3|ca-service-fabric|SimulatedProtocolEnvelope、endpoint registration/delivery/ACK|PARTIAL; owner profile hardened, owner Gate rerun required; consumer codec/tests present on main|继续 consumer fixture/mapping；fresh owner lock/gate + main tests PASS 后再升 CONTRACT_READY|
+|C3|ca-service-fabric|SimulatedProtocolEnvelope、endpoint registration/delivery/ACK|OWNER CONTRACT PRESENT / PRODUCTION CONSUMER IMPLEMENTED / fresh owner+consumer Gate + live composition pending|运行 fresh owner/consumer Gate，并用真实 Service Fabric 完成 S3-02..08；不得用 focused adapter test 代替 CROSS_REPO evidence|
 |C4|ca-service-fabric|FabricEvent、delivery disposition、BoundaryFaultReceipt、Network Observation refs|OWNER CONTRACT GATE LOCAL PASS / CONSUMER INTEGRATION OPEN|可实现 consumer decode/ref gate；不得自己生产 FabricEvent/BoundaryFaultReceipt|
-|C5|ca-benchmark-engine + ca-service-fabric|InterventionInstance binding、executable one-shot boundary lease install/cancel/recovery|FABRIC OWNER CONTRACT GATE LOCAL PASS / ENGINE ORCHESTRATION OPEN|可消费 Fabric lease/receipt contract；不得用 simulator shortcut 代替 fault integration|
+|C5|ca-benchmark-engine + ca-service-fabric|InterventionInstance binding、executable one-shot boundary lease install/cancel/recovery|OWNER ARTIFACTS PRESENT / ENGINE CONSUMER LOCAL PASS / live Fabric executor integration pending|继续真实 lease install/cancel/receipt/recovery integration；不得用 simulator shortcut 代替 fault integration|
 |C6|ca-5gc-sim|OperationRequest/Result/Error、backend knowledge/dispatch semantics|IMPLEMENTED FIRST-SLICE / S2 COMPONENT PASS|producer 与本地 component tests 已闭合；Runtime binding 留待 C7|
-|C7|ca-runtime|Provider/read/ObservationSource binding、Outcome/Reconcile、Runtime dispatch identity|PARTIAL / reference-simulation path implementation open|实现 adapter target seam 与 fixtures；真实 Runtime switch 需 owner contract/implementation|
+|C7|ca-runtime|Provider/read/ObservationSource binding、Outcome/Reconcile、Runtime dispatch identity|REFERENCE-SIMULATION ADAPTER IMPLEMENTED / LOCAL PASS / live cross-repo integration open|执行真实 Runtime↔simulator S5 acceptance；adapter-local PASS 不等于 S5 VERIFIED|
 |C8|ca-benchmark-engine / evidence owners|typed owner-native retention、closure manifest/digest/sufficiency|BLOCKED/PARTIAL; human design ready, machine representation open|保证 C2 material 可 canonicalize/freeze；不得发明 global trajectory/evidence authority|
 
 ## 4. C1 — Sandbox Environment / Scheduler
@@ -95,15 +95,19 @@ reset invalidation
 
 ### 当前判断
 
-Human contract 已冻结，字段级 machine API 尚未冻结。
+Owner machine contract 已发布，`ca-5gc-sim/main` 已实现 production C1 HTTP consumer，并有 focused tests 覆盖 deterministic schedule/claim/complete、wait budget、WorkRef dedup/material drift、generation fence 与 owner-binding readiness loss/recovery。
 
 因此：
 
 ```text
-S2 owner-local deterministic tests      allowed
-S3 shared scheduler integration         BLOCKED
-S4 authoritative reset integration      BLOCKED
+S2 owner-local deterministic tests      PASS independently
+C1 consumer implementation             IMPLEMENTED / focused local tests present
+fresh full-repository consumer Gate    PENDING
+S3 shared scheduler live acceptance    NOT_RUN
+S4 authoritative reset live acceptance NOT_RUN
 ```
+
+这表示“缺 machine API”的历史 blocker 已解除；剩余 Gate 是 fresh verification 与真实 Sandbox + simulator + Fabric composition，而不是允许在本仓复制第二套 scheduler contract。
 
 ### 禁止
 
@@ -113,7 +117,7 @@ S4 authoritative reset integration      BLOCKED
 
 ### 退出条件
 
-C1 versioned machine contract + consumer binding + generation/reset semantics 可被 contract test。
+C1 versioned owner contract、consumer binding 与 generation/reset semantics 已具备；退出到 S3/S4 authoritative PASS 仍要求 fresh local repository Gate 与对应 CROSS_REPO acceptance evidence。
 
 ## 5. C2 — World / Fact Read
 
@@ -363,14 +367,14 @@ Human design ready，machine closure representation / bindings implementation op
 
 |阶段|Required contracts|当前判断|
 |---|---|---|
-|S0 Contract Gate|C2/C6|详细设计已冻结（`docs/design/contract-gate.md`）；可立即初始化最小 Go module 并实现 Gate|
-|S1 Legacy Characterization|legacy sandbox code + current canonical design|可执行|
-|S2 Owner-local Core|C2/C6|`docs/design/owner-local-core.md` 已冻结施工图；S0 PASS 后可直接实现，且不依赖 C1/C3/C4/C5/C7/C8 authoritative wire API|
-|S3 Fabric Lane|C1/C3/C4/C5/C6|C3 consumer contract LOCAL PASS；C3/C4/C5 owner artifacts present；authoritative execution仍 BLOCKED by C1 machine API + Fabric runtime/Engine integration|
-|S4 Sandbox Composition|C1/C2/C3/C4|`docs/design/cross-repo-integration.md` design READY; authoritative execution PARTIAL/BLOCKED|
-|S5 Runtime Integration|C2/C4/C6/C7|`docs/design/cross-repo-integration.md` design READY; authoritative execution PARTIAL/BLOCKED|
-|S6 Reliability E2E|C1～C8 relevant subset|`docs/design/reliability-e2e.md` design READY; execution BLOCKED until owner chain ready|
-|S7 Legacy Removal|S4～S6 acceptance + hidden consumer clean|`docs/design/legacy-removal.md` design READY; destructive execution BLOCKED by previous stages|
+|S0 Contract Gate|C2/C6|历史 S0-01..05 已 PASS；Process/C1/C3 consumer 变更后 Gate REOPENED，fresh full-repository rerun pending|
+|S1 Legacy Characterization|legacy sandbox code + current canonical design|S1-05 PASS；S1-01..04 source characterized / component evidence open|
+|S2 Owner-local Core|C2/C6|PASS / S2-01..17 COMPONENT / local verified|
+|S3 Fabric Lane|C1/C3/C4/C5/C6|C1+C3 production consumers implemented；C4 owner contract present；C5 Engine consumer local PASS；fresh gates + real Sandbox/Fabric composition pending，S3-01..11 NOT_RUN|
+|S4 Sandbox Composition|C1/C2/C3/C4|`docs/design/cross-repo-integration.md` design READY；真实 materialize/reset lineage NOT_RUN|
+|S5 Runtime Integration|C2/C4/C6/C7|C7 reference-simulation adapter local PASS；真实 Runtime↔simulator + C4 composition NOT_RUN|
+|S6 Reliability E2E|C1～C8 relevant subset|`docs/design/reliability-e2e.md` design READY；等待 S3-S5 live chain 与 C8 evidence closure|
+|S7 Legacy Removal|S4～S6 acceptance + hidden consumer clean|`docs/design/legacy-removal.md` design READY；destructive execution waits S4-S6 PASS|
 
 ## 13. Developer Rule
 
@@ -428,10 +432,12 @@ ca-service-fabric
 
 ca-sandbox
   C1 human semantics                                ACCEPTED
-  C1 field-level scheduler machine API              BLOCKED
+  C1 owner scheduler machine contract               PRESENT
+  ca-5gc-sim C1 production consumer                 IMPLEMENTED / focused tests present
+  fresh full-repository + live composition          PENDING
 
 ca-runtime
-  C7 reference-simulation concrete binding          PARTIAL / OPEN
+  C7 reference-simulation concrete binding          IMPLEMENTED / adapter-local PASS / live integration OPEN
 ```
 
 当前 `ca-5gc-sim/main` 已有 C3 consumer implementation：
@@ -458,9 +464,11 @@ go test -race ./internal/binding   PASS
 当前结论：
 
 ```text
-C3 consumer contract closure   LOCAL PASS
+C1 production consumer         IMPLEMENTED / focused tests present
+C3 production consumer         IMPLEMENTED / focused tests present
 C4 consumer integration        OPEN
-C5 Engine orchestration        OPEN
-C1 scheduler machine API       BLOCKED
-S3-01..11                      NOT_RUN / BLOCKED
+C5 Engine consumer             LOCAL PASS / live Fabric executor integration pending
+C7 Runtime adapter             LOCAL PASS / live integration pending
+fresh full-repository Gate     PENDING
+S3-01..11                      NOT_RUN / LIVE CROSS_REPO PENDING
 ```
