@@ -111,6 +111,18 @@ def remove_legacy_engine_unit(engine: Path) -> None:
         path.unlink()
 
 
+def rename_bound_server_executor(engine: Path) -> None:
+    path = engine / "cmd" / "benchmark-server" / "main.go"
+    text = path.read_text(encoding="utf-8")
+    legacy = "formalRuntimeSandboxExecutor"
+    replacement = "formalOwnerStackExecutor"
+    if legacy not in text:
+        raise RuntimeError(
+            "benchmark-server no longer has the expected legacy executor helper name"
+        )
+    path.write_text(text.replace(legacy, replacement), encoding="utf-8")
+
+
 def main() -> int:
     args = parse_args()
     repos = {
@@ -127,8 +139,17 @@ def main() -> int:
     engine = repos["ca-benchmark-engine"]
     require_unbound_fallback_killed(engine)
     remove_legacy_engine_unit(engine)
+    rename_bound_server_executor(engine)
 
-    run(["gofmt", "-w", "server/v2alpha1/formal_runtime_entry.go"], cwd=engine)
+    run(
+        [
+            "gofmt",
+            "-w",
+            "server/v2alpha1/formal_runtime_entry.go",
+            "cmd/benchmark-server/main.go",
+        ],
+        cwd=engine,
+    )
     run(["go", "test", "./..."], cwd=engine)
     run(["go", "vet", "./..."], cwd=engine)
     run(["go", "test", "-race", "./server/v2alpha1", "./internal/intervention"], cwd=engine)
