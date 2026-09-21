@@ -1754,3 +1754,72 @@ fresh Lab-managed production cutover run
 ```
 
 This also means the historical §37 wording “S7 BLOCKED on owner decision” is superseded. The semantics decision is closed by the already-recorded owner-stack formal verdicts; the remaining work is execution validation and destructive migration discipline.
+
+
+## 41. S7 fail-closed local execution tooling — 2026-09-21
+
+S7 now has a concrete local execution/removal toolchain; status remains NOT_RUN because this environment has no sibling checkout and cannot resolve github.com.
+
+Implemented:
+
+```text
+scripts/s7-cutover.py
+  precutover:
+    clean exact sibling refs
+    local go test/vet/race gates
+    Lab S4 + production Engine owner-stack cutover
+    Service Fabric S3/S5/S6 live chain
+    hidden-consumer inventory
+    S7-01/S7-02 evidence manifest
+
+  postremoval:
+    same local/live gates after deletion
+    required hidden-consumer count must be zero
+    S7-03/S7-04/S7-05 evidence manifest
+    may admit only a digested dirty ca-benchmark-engine deletion patch
+
+scripts/s7-hidden-consumer-scan.py
+  path/pattern-aware legacy consumer classification
+  preserves Benchmark evaluator GroundTruth and Sandbox legacy owner source as non-consumer categories
+
+scripts/s7-remove-engine-legacy-formal.py
+  requires fresh precutover PASS manifest
+  requires exact refs + clean worktrees
+  applies narrow Engine legacy deletion locally
+  disables no-binding fallback
+  runs Engine gates + S7 postremoval orchestrator
+  never commits automatically
+```
+
+Engine code was additionally split so the owner-stack path does not inherit legacy GroundTruth semantics:
+
+```text
+formal_case_common.go
+  neutral case identity/check helpers
+
+formal_ownerstack*.go
+  replacement execution/judgment
+
+legacy deletion unit:
+  runtime_sandbox_formal.go
+  formal_judgment.go
+  runtime_sandbox_integration_test.go
+  formal_judgment_test.go
+```
+
+Current acceptance remains:
+
+```text
+S7-01 NOT_RUN
+S7-02 NOT_RUN
+S7-03 PASS (existing inventory baseline; post-removal scan still required for final closure)
+S7-04 NOT_RUN
+S7-05 NOT_RUN
+58 PASS / 4 NOT RUN
+```
+
+Do not promote from tooling existence. The next authoritative action is a local sibling-checkout run of:
+
+```bash
+python3 scripts/s7-cutover.py precutover
+```
