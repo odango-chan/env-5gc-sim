@@ -41,13 +41,13 @@ Implementation                          STARTED / S0+S2 COMPLETE / PROCESS PREPA
 S1-05 PASS; S1-01..04 COMPONENT evidence still open; S3-S7 implementation / acceptance still open
 C1 Sandbox scheduler machine binding — owner contract present; production HTTP consumer implemented; fresh full-repository Gate + live composition pending
 C3 Service Fabric endpoint registration/delivery — production HTTP adapter present; identity/profile admission, registration, submit, callback and same-attempt ACK replay implemented; fresh owner/consumer Gate + live composition pending
-C4 FabricEvent / Network Observation / BoundaryFaultReceipt
-C5 executable intervention lease binding — Engine machine contract/consumer local PASS; live Fabric integration pending
-C7 Runtime concrete provider/read/ObservationSource binding — adapter implemented/local PASS; live integration pending
+C4 FabricEvent / Network Observation / BoundaryFaultReceipt — owner + Runtime production consumer implemented; simulator intentionally does not consume C4 into domain state; live evidence read NOT_RUN
+C5 executable intervention lease binding — Fabric owner runtime + Engine production consumer implemented; Engine live install/receipt entrypoint wired into Fabric F5 harness; execution NOT_RUN
+C7 Runtime concrete provider/read/ObservationSource binding — ca-5gc-sim C2/C6 adapter + Fabric C4 ObservationSource implemented/local PASS; live integration pending
 C8 typed evidence closure/materialization
 ```
 
-其中 C1/C3/C4/C5/C7/C8 属于其他 owner 的 machine-contract readiness，不得通过在本仓复制 schema 或 fake CROSS_REPO evidence 来“补齐”。
+其中 C1/C3/C4/C5/C7/C8 的 authority 属于其他 owner。本仓不得复制 owner schema 或 fake CROSS_REPO evidence。特别是 C4 不应在 ca-5gc-sim 增加第二 consumer/state projection；Network Observation 由 Runtime / Benchmark Engine / acceptance evidence collector 读取。
 
 ## 2. Accepted governance / decisions
 
@@ -551,9 +551,9 @@ local S0 work                           PASS
 local S1 work                           S1-05 PASS / S1-01..04 SOURCE-CHARACTERIZED / COMPONENT EVIDENCE OPEN
 S2 executable design                    ACCEPTED / IMPLEMENTED
 local S2 work                           PASS / S2-01..17 COMPONENT
-S3 Fabric integration design            READY / C1+C3 production consumers implemented / fresh gates + live composition pending
+S3 Fabric integration design            READY / C1+C3 consumers + C4 Runtime consumer + C5 Engine live entrypoint present / live execution gaps remain
 S4 Sandbox composition design           READY / live materialize+reset acceptance NOT_RUN
-S5 Runtime integration design           READY / C7 adapter local PASS / live integration NOT_RUN
+S5 Runtime integration design           READY / C7 5GC adapter + C4 Fabric ObservationSource local PASS / live integration NOT_RUN
 S6 reliability system design            READY / waits S3-S5 live chain + C8 evidence closure
 S7 removal design                       READY / destructive execution BLOCKED by S4-S6
 full broader 5GC scope                  NOT READY; remains Proposed by design
@@ -1268,3 +1268,26 @@ The process config now carries explicit scheduler `environmentRef` and `consumer
 Component/focused tests are present on main for binding drift, deterministic due/claim/complete, wait budget behavior, response-loss windows, WorkRef dedup/material drift, unbind generation fencing, and readiness loss/recovery.
 
 This record does **not** promote S3 or Acceptance Matrix cases to PASS. A fresh local repository test run and real Sandbox + Service Fabric live composition are still required before CROSS_REPO / SYSTEM_E2E claims.
+
+
+## 32. S3 live-harness convergence — 2026-09-21
+
+Current cross-repo execution entrypoint is owned by `ca-service-fabric/scripts/live_simulated_acceptance.py`. It now requires sibling checkouts of Sandbox, Service Fabric, ca-5gc-sim, Benchmark Engine and Runtime, and routes the first-slice response DROP through the **Benchmark Engine production C5 consumer** instead of installing the lease directly from the harness. After the fault hits, the same Engine consumer re-reads and validates the owner-native `BoundaryFaultReceipt`; Runtime separately validates the exact C4 DROPPED observation.
+
+This removes two stale implementation blockers:
+
+```text
+C4 ca-5gc-sim consumer implementation   NOT REQUIRED by design
+C5 Engine->Fabric production consumer   IMPLEMENTED + live entrypoint wired
+```
+
+It does **not** promote S3 to PASS. The current F5 response-loss harness proves a large common slice but does not yet cover every ca-5gc-sim S3 acceptance case. Remaining dedicated live scenarios include at least:
+
+```text
+S3-05 request DROP -> prove no UPF handler/domain commit
+S3-06 DELAY/REORDER -> deterministic shared C1 ordering/replay
+S3-08 semantic Level-1 -> explicit no fabricated capture/PCAP
+S3-11 second matching response -> exhausted one-shot lease causes no second hit
+```
+
+Fresh full-repository local gates are also still required before any authoritative CROSS_REPO promotion.
