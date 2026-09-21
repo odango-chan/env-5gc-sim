@@ -90,6 +90,15 @@ func TestHTTPIdentityWorldAndFactRead(t *testing.T) {
 		t.Fatalf("fact=%d %s", w.Code, w.Body.String())
 	}
 }
+func TestHTTPFactReadBlockedWhenNotReady(t *testing.T) {
+	h := New(testApp(t, false)).Handler()
+	body := `{"apiVersion":"connectionagent.io/v1alpha1","kind":"FiveGCSimFactReadRequest","contractVersion":"v1","spec":{"worldRef":"w","worldGeneration":"g1","factSemantic":"PDU_SESSION","subjectRef":{"kind":"PDU_SESSION","supi":"imsi-001","pduSessionId":10},"readMode":{"mode":"CURRENT"}}}`
+	w := do(h, "POST", "/v1/facts/read", body)
+	if w.Code != 503 || !strings.Contains(w.Body.String(), "SERVICE_NOT_READY") {
+		t.Fatalf("got %d %s", w.Code, w.Body.String())
+	}
+}
+
 func TestHTTPOperationBlockedWhenNotReady(t *testing.T) {
 	h := New(testApp(t, false)).Handler()
 	w := do(h, "POST", "/v1/operations", `{"apiVersion":"connectionagent.io/v1alpha1","kind":"FiveGCSimOperationRequest","contractVersion":"v1","spec":{"worldRef":"w","worldGeneration":"g1","operationSemantic":"PDU_SESSION_CREATE","subjectRef":{"kind":"PDU_SESSION","supi":"imsi-001","pduSessionId":10},"responseWaitBudget":{"schedulerBindingRef":"sched","logicalDuration":"normal"}}}`)
