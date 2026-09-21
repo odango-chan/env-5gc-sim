@@ -11,6 +11,7 @@ The script writes evidence only. It never edits WORK.md or promotes PASS by itse
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import subprocess
 import sys
@@ -31,6 +32,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--runtime-repo", type=Path, default=parent / "ca-runtime")
     parser.add_argument("--benchmark-engine-repo", type=Path, default=parent / "ca-benchmark-engine")
     parser.add_argument("--evidence-root", type=Path)
+    parser.add_argument("--allow-dirty-engine", action="store_true")
     return parser.parse_args()
 
 
@@ -54,16 +56,26 @@ def git(repo: Path, *args: str) -> str:
     return run(["git", "-C", str(repo), *args], cwd=repo).stdout.strip()
 
 
-def require_clean_repos(repos: dict[str, Path]) -> dict[str, str]:
+def require_repos(
+    repos: dict[str, Path],
+    *,
+    allow_dirty_engine: bool,
+) -> tuple[dict[str, str], dict[str, str]]:
     refs: dict[str, str] = {}
+    patch_digests: dict[str, str] = {}
     for name, repo in repos.items():
         if not (repo / "go.mod").is_file() or not (repo / ".git").exists():
             raise RuntimeError(f"{name}: sibling Go checkout missing: {repo}")
         dirty = git(repo, "status", "--porcelain")
         if dirty:
-            raise RuntimeError(f"{name}: worktree must be clean before authoritative S7 run:\n{dirty}")
+            if not (allow_dirty_engine and name == "ca-benchmark-engine"):
+                raise RuntimeError(f"{name}: worktree must be clean before authoritative S7 run:\n{dirty}")
+            patch = run(["git", "-C", str(repo), "diff", "--binary"], cwd=repo).stdout
+            if not patch.strip():
+                raise RuntimeError("ca-benchmark-engine dirty state has no tracked deletion patch")
+            patch_digests[name] = "sha256:" + hashlib.sha256(patch.encode()).hexdigest()
         refs[name] = git(repo, "rev-parse", "HEAD")
-    return refs
+    return refs, patch_digests
 
 
 def local_gates(repos: dict[str, Path], evidence: Path) -> None:
@@ -164,7 +176,7 @@ def run_s3_s6(repos: dict[str, Path], evidence: Path) -> dict[str, Any]:
     return {"summary": summary, "cleanup": cleanup}
 
 
-def hidden_consumer_scan(repos: dict[str, Path], evidence: Path, require_clean: bool) -> dict[str, Any]:
+def hidden_consumer_scan(repos: dict[str, Path], evidence: Path) -> dict[str, Any]:
     output = evidence / "s7-hidden-consumers.json"
     cmd = [
         sys.executable,
@@ -177,8 +189,6 @@ def hidden_consumer_scan(repos: dict[str, Path], evidence: Path, require_clean: 
         "--lab-repo", str(repos["ca-lab"]),
         "--output", str(output),
     ]
-    if require_clean:
-        cmd.append("--require-clean")
     run(cmd, cwd=repos["ca-5gc-sim"], log=evidence / "s7-hidden-consumer-scan.log")
     return json.loads(output.read_text(encoding="utf-8"))
 
@@ -190,6 +200,7 @@ def write_manifest(
     lab: dict[str, Any],
     chain: dict[str, Any],
     scan: dict[str, Any],
+    patch_digests: dict[str, str],
 ) -> None:
     cases: list[dict[str, str]] = [
         {"caseId": "S7-01", "acceptanceTier": "CROSS_REPO", "result": "PASS", "evidence": "lab-s4"},
@@ -207,6 +218,7 @@ def write_manifest(
         "phase": phase,
         "simulatorCommit": refs["ca-5gc-sim"],
         "dependencyRefs": {k: v for k, v in refs.items() if k != "ca-5gc-sim"},
+        "workingTreePatchDigests": patch_digests,
         "cases": cases,
         "hiddenConsumerRequiredCount": scan.get("requiredConsumerCount"),
         "labCleanup": lab["cleanup"].get("status"),
@@ -242,9 +254,13 @@ def main() -> int:
 
     status: dict[str, Any] = {"status": "NOT_RUN", "phase": args.phase}
     try:
-        refs = require_clean_repos(repos)
+        allow_dirty_engine = args.phase == "postremoval" and args.allow_dirty_engine
+        if args.allow_dirty_engine and args.phase != "postremoval":
+            raise RuntimeError("--allow-dirty-engine is valid only for postremoval")
+        refs, patch_digests = require_repos(repos, allow_dirty_engine=allow_dirty_engine)
         evidence.mkdir(parents=True, exist_ok=False)
         status["repositoryRefs"] = refs
+        status["workingTreePatchDigests"] = patch_digests
         (evidence / "repository-refs.json").write_text(
             json.dumps(refs, indent=2, sort_keys=True) + "\n", encoding="utf-8"
         )
@@ -252,8 +268,12 @@ def main() -> int:
         local_gates(repos, evidence)
         lab = run_lab_s4(repos, evidence)
         chain = run_s3_s6(repos, evidence)
-        scan = hidden_consumer_scan(repos, evidence, require_clean=args.phase == "postremoval")
-        write_manifest(evidence, args.phase, refs, lab, chain, scan)
+        scan = hidden_consumer_scan(repos, evidence)
+        if args.phase == "postremoval" and scan.get("requiredConsumerCount") != 0:
+            raise RuntimeError(
+                f"postremoval hidden-consumer scan found {scan.get('requiredConsumerCount')} required consumer(s)"
+            )
+        write_manifest(evidence, args.phase, refs, lab, chain, scan, patch_digests)
 
         status.update({
             "status": "PASS",
