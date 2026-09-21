@@ -120,7 +120,7 @@ S2 的测试不需要 C3/C4 wire contract；它证明本仓 owner-local semantic
 
 C1/C3/C4/C5 machine contract 不 READY 时，对应 case 必须 BLOCKED。
 
-当前跨仓执行入口优先复用 `ca-service-fabric/scripts/live_simulated_acceptance.py`，避免 ca-5gc-sim 再复制一套 owner harness。该 harness 已串起真实 Sandbox C1、Fabric C3/C4/C5、ca-5gc-sim C1/C3、Benchmark Engine C5 consumer 与 Runtime C4 consumer，但**不能把一次 response-loss run 自动等价成 S3-01～11 全 PASS**。未被该 run 直接证明的场景（当前至少 S3-05 request DROP、S3-06 DELAY/REORDER、S3-08 no-fake-capture、S3-11 second-match one-shot）仍需独立 live evidence。
+当前跨仓执行入口优先复用 `ca-service-fabric/scripts/live_simulated_acceptance.py`，避免 ca-5gc-sim 再复制一套 owner harness。该 harness 已串起真实 Sandbox C1、Fabric C3/C4/C5、ca-5gc-sim C1/C3、Benchmark Engine C5 consumer 与 Runtime C4 consumer，并已为 S3-01～11 全部 case 写入明确的 live assertion/evidence path，包括 request DROP、DELAY/reorder、no-fake-capture 与 one-shot second-match。**这只表示 executable coverage IMPLEMENTED；在真实 sibling checkout 上跑完并审查 evidence 前，S3-01～11 仍全部保持 NOT_RUN，不得按代码存在自动记 PASS。**
 
 # S4 — Sandbox Composition / Reset
 
