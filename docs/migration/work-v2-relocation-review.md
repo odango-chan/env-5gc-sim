@@ -1,8 +1,7 @@
 # WORK v2 内容归位审计
 
-Status: Accepted  
-Date: 2026-09-21
-
+**Status: Accepted**  
+**Date: 2026-09-21**
 本文件审计 `docs/migration/work-v2-precompact-recovery.md` 的内容去向。目标不是复制旧 WORK，而是证明每类内容已经进入正确 authority，或明确作为历史/evidence 保留。
 
 分类：
