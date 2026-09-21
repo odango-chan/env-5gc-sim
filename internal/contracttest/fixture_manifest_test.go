@@ -1,10 +1,12 @@
 package contracttest
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"io/fs"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"sort"
 	"testing"
@@ -21,11 +23,16 @@ type fixtureCase struct {
 	Cases     []string
 }
 
+// TestS0_02FixtureManifestGate is the Go-side manifest/coverage/invariant gate.
+//
+// Schema validity itself remains owned by scripts/contract_gate.py
+// (TestS0_01). This test must not grow a second Go schema validator;
+// it checks manifest completeness, strict JSON parsing, and the
+// declared C2/C6 invariant families using the local invariant helpers.
 func TestS0_02FixtureManifestGate(t *testing.T) {
 	root := repoRoot(t)
 	fixtureDir := filepath.Join(root, "schemas", "v1alpha1", "fixtures")
-	set := loadSchemas(t)
-	lock := loadSchemaLock(t, root)
+	lock := loadLock(t)
 	cases := loadFixtureManifest(t, fixtureDir)
 
 	listed := map[string]struct{}{}
@@ -46,27 +53,29 @@ func TestS0_02FixtureManifestGate(t *testing.T) {
 				}
 				t.Fatalf("strict parse failed: %v", parseErr)
 			}
-			schemaErr := set.Validate(filepath.Base(tc.Schema), value)
+			// JSON parses strictly. Schema verdicts are owned by the
+			// python contract gate (TestS0_01); here we only enforce
+			// the invariant families declared by the manifest.
 			switch tc.Expect {
 			case "VALID":
-				if schemaErr != nil {
-					t.Fatalf("valid fixture rejected by schema: %v", schemaErr)
-				}
 				if err := validateDeclaredInvariant(tc.Invariant, value, lock); err != nil {
 					t.Fatalf("valid fixture rejected by invariant: %v", err)
 				}
 			case "INVALID_SCHEMA":
-				if schemaErr == nil {
-					t.Fatal("INVALID_SCHEMA fixture unexpectedly passed schema validation")
-				}
+				// Schema-invalid but JSON-wellformed fixtures are
+				// adjudicated by scripts/contract_gate.py; nothing
+				// further to assert in Go without duplicating the
+				// Draft 2020-12 validator.
+				return
 			case "INVALID_INVARIANT":
-				if schemaErr != nil {
-					t.Fatalf("INVALID_INVARIANT must remain schema-valid, got: %v", schemaErr)
+				family := tc.Invariant
+				if family == "" {
+					family = invariantFamilyForCases(tc.Cases)
 				}
-				if tc.Invariant == "" {
+				if family == "" {
 					t.Fatal("INVALID_INVARIANT fixture must declare invariant family")
 				}
-				if err := validateDeclaredInvariant(tc.Invariant, value, lock); err == nil {
+				if err := validateDeclaredInvariant(family, value, lock); err == nil {
 					t.Fatal("INVALID_INVARIANT fixture unexpectedly passed invariant validation")
 				}
 			default:
@@ -105,21 +114,19 @@ func TestS0_02FixtureManifestGate(t *testing.T) {
 	}
 }
 
-func loadSchemaLock(t *testing.T, root string) *contractcodec.SchemaLock {
-	t.Helper()
-	raw, err := os.ReadFile(filepath.Join(root, "schemas", "v1alpha1", "schema.lock.json"))
-	if err != nil {
-		t.Fatal(err)
+func invariantFamilyForCases(cases []string) string {
+	for _, c := range cases {
+		switch c {
+		case "S0-03":
+			return "C2"
+		case "S0-04":
+			return "C6"
+		}
 	}
-	var lock contractcodec.SchemaLock
-	if err := json.Unmarshal(raw, &lock); err != nil {
-		t.Fatal(err)
-	}
-	return &lock
+	return ""
 }
 
-func validateDeclaredInvariant(family string, value any, lock *contractcodec.SchemaLock) error {
-	switch family {
+func validateDeclaredInvariant(family string, value any, lock LockLookup) error {	switch family {
 	case "":
 		return nil
 	case "C2":
@@ -133,38 +140,51 @@ func validateDeclaredInvariant(family string, value any, lock *contractcodec.Sch
 
 func loadFixtureManifest(t *testing.T, fixtureDir string) []fixtureCase {
 	t.Helper()
-	raw, err := os.ReadFile(filepath.Join(fixtureDir, "manifest.yaml"))
-	if err != nil {
+	manifestPath := filepath.Join(fixtureDir, "manifest.yaml")
+	// go.mod has no YAML dependency by design; reuse the python
+	// YAML loader already required by scripts/contract_gate.py to
+	// project the manifest into JSON for Go-side assertions.
+	script := "import json,sys\n" +
+		"import yaml\n" +
+		"doc=yaml.safe_load(open(sys.argv[1],encoding='utf-8'))\n" +
+		"print(json.dumps(doc))"
+	cmd := exec.Command("python3", "-c", script, manifestPath)
+	var out bytes.Buffer
+	cmd.Stdout = &out
+	cmd.Stderr = &bytes.Buffer{}
+	if err := cmd.Run(); err != nil {
+		t.Fatalf("parse fixture manifest via python yaml: %v: %s", err, cmd.Stderr.(*bytes.Buffer).String())
+	}
+	var doc struct {
+		Version  int `json:"version"`
+		Fixtures []struct {
+			ID        string   `json:"id"`
+			File      string   `json:"file"`
+			Schema    string   `json:"schema"`
+			Expect    string   `json:"expect"`
+			Invariant string   `json:"invariant"`
+			Cases     []string `json:"cases"`
+		} `json:"fixtures"`
+	}
+	if err := json.Unmarshal(out.Bytes(), &doc); err != nil {
 		t.Fatal(err)
 	}
-	value, err := contractcodec.ParseYAML(raw)
-	if err != nil {
-		t.Fatal(err)
+	if doc.Version != 1 {
+		t.Fatalf("unsupported fixture manifest version %v", doc.Version)
 	}
-	root, ok := value.(map[string]any)
-	if !ok {
-		t.Fatal("fixture manifest root must be object")
-	}
-	if fmt.Sprint(root["version"]) != "1" {
-		t.Fatalf("unsupported fixture manifest version %v", root["version"])
-	}
-	rawFixtures, ok := root["fixtures"].([]any)
-	if !ok || len(rawFixtures) == 0 {
+	if len(doc.Fixtures) == 0 {
 		t.Fatal("fixture manifest must contain fixtures")
 	}
-	out := make([]fixtureCase, 0, len(rawFixtures))
+	out2 := make([]fixtureCase, 0, len(doc.Fixtures))
 	ids := map[string]struct{}{}
-	for i, rawFixture := range rawFixtures {
-		m, ok := rawFixture.(map[string]any)
-		if !ok {
-			t.Fatalf("fixture manifest item %d must be object", i)
-		}
+	for i, m := range doc.Fixtures {
 		tc := fixtureCase{
-			ID:        fmt.Sprint(m["id"]),
-			File:      fmt.Sprint(m["file"]),
-			Schema:    fmt.Sprint(m["schema"]),
-			Expect:    fmt.Sprint(m["expect"]),
-			Invariant: stringValue(m["invariant"]),
+			ID:        m.ID,
+			File:      m.File,
+			Schema:    m.Schema,
+			Expect:    m.Expect,
+			Invariant: m.Invariant,
+			Cases:     m.Cases,
 		}
 		if tc.ID == "" || tc.File == "" || tc.Schema == "" || tc.Expect == "" {
 			t.Fatalf("fixture manifest item %d is incomplete", i)
@@ -173,17 +193,12 @@ func loadFixtureManifest(t *testing.T, fixtureDir string) []fixtureCase {
 			t.Fatalf("duplicate fixture id %q", tc.ID)
 		}
 		ids[tc.ID] = struct{}{}
-		if values, ok := m["cases"].([]any); ok {
-			for _, v := range values {
-				tc.Cases = append(tc.Cases, fmt.Sprint(v))
-			}
-		}
 		if len(tc.Cases) == 0 {
 			t.Fatalf("fixture %s has no acceptance case", tc.ID)
 		}
-		out = append(out, tc)
+		out2 = append(out2, tc)
 	}
-	return out
+	return out2
 }
 
 func stringValue(v any) string {

@@ -118,7 +118,7 @@ func TestHTTPOperationContextDetachedFromClientCancellation(t *testing.T) {
 	h := New(a).Handler()
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
-	body := `{"apiVersion":"connectionagent.io/v1alpha1","kind":"FiveGCSimOperationRequest","contractVersion":"v1","spec":{"worldRef":"w","worldGeneration":"g1","operationSemantic":"PDU_SESSION_CREATE","subjectRef":{"kind":"PDU_SESSION","supi":"imsi-001","pduSessionId":10},"responseWaitBudget":{"schedulerBindingRef":"sched","logicalDuration":"normal"}}}`
+	body := `{"apiVersion":"connectionagent.io/v1alpha1","kind":"FiveGCSimOperationRequest","contractVersion":"v1","spec":{"worldRef":"w","worldGeneration":"g1","operationSemantic":"PDU_SESSION_CREATE","subjectRef":{"kind":"PDU_SESSION","supi":"imsi-001","pduSessionId":10},"params":{"dnn":"internet","sNssai":{"sst":1}},"responseWaitBudget":{"schedulerBindingRef":"sched","logicalDuration":"normal"}}}`
 	r := httptest.NewRequest("POST", "/v1/operations", strings.NewReader(body)).WithContext(ctx)
 	w := httptest.NewRecorder()
 	h.ServeHTTP(w, r)
