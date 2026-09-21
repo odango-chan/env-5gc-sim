@@ -1,7 +1,7 @@
 # ca-5gc-sim Machine Contract Dependency Ledger
 
 Status: Accepted  
-Version: v0.4  
+Version: v0.5  
 Date: 2026-09-21
 
 ## 1. 目的
@@ -65,13 +65,13 @@ owner machine contract 未达到对应 case 的 required readiness 时，不得�
 
 |Contract|Owner|首片所需能力|当前状态|ca-5gc-sim 当前允许做|
 |---|---|---|---|---|
-|C1|ca-sandbox|Environment identity/generation、schedulerBindingRef、logical ordering/tie-break/reset fence|OWNER CONTRACT PRESENT / PRODUCTION CONSUMER IMPLEMENTED / fresh full-repo rerun + live composition pending|保持 owner schema authority；执行 fresh consumer Gate 与 S3/S4 live acceptance，不得把 focused PASS 升级为 CROSS_REPO PASS|
+|C1|ca-sandbox|Environment identity/generation、schedulerBindingRef、logical ordering/tie-break/reset fence|READY / S3+S4 LIVE VERIFIED|保持 owner authority；S7 不删除 Sandbox C1/Environment control owner|
 |C2|ca-5gc-sim|WorldHandle、FactRead、SourceFact、generation/revision/fact refs|IMPLEMENTED FIRST-SLICE / S2 COMPONENT PASS|producer 与本地 component tests 已闭合；跨 Runtime consumer 留待 C7|
-|C3|ca-service-fabric|SimulatedProtocolEnvelope、endpoint registration/delivery/ACK|OWNER CONTRACT PRESENT / PRODUCTION CONSUMER IMPLEMENTED / fresh owner+consumer Gate + live composition pending|运行 fresh owner/consumer Gate，并用真实 Service Fabric 完成 S3-02..08；不得用 focused adapter test 代替 CROSS_REPO evidence|
-|C4|ca-service-fabric|FabricEvent、delivery disposition、BoundaryFaultReceipt、Network Observation refs|OWNER RUNTIME IMPLEMENTED / ca-runtime PRODUCTION OBSERVATIONSOURCE IMPLEMENTED + LIVE ENTRYPOINT / execution NOT_RUN|ca-5gc-sim 不实现 C4 state consumer；仅保留显式 correlation refs，由 Runtime/Engine/evidence collector读取 owner-native records|
-|C5|ca-benchmark-engine + ca-service-fabric|InterventionInstance binding、executable one-shot boundary lease install/cancel/recovery|FABRIC OWNER RUNTIME IMPLEMENTED / ENGINE PRODUCTION CONSUMER LOCAL PASS + LIVE INSTALL/RECEIPT ENTRYPOINT / execution NOT_RUN|由 Fabric F5 harness 走 Engine consumer做 live one-shot DROP；simulator 不安装/镜像 lease 或 receipt|
+|C3|ca-service-fabric|SimulatedProtocolEnvelope、endpoint registration/delivery/ACK|READY / S3 LIVE VERIFIED|已完成真实 Fabric composition；S7 rerun用于证明 legacy removal 后无 fallback|
+|C4|ca-service-fabric|FabricEvent、delivery disposition、BoundaryFaultReceipt、Network Observation refs|READY / Runtime PRODUCTION CONSUMER / S3+S5+S6 LIVE VERIFIED|ca-5gc-sim 不实现 C4 state consumer；S7 保持 Runtime/Engine 直接消费 owner records|
+|C5|ca-benchmark-engine + ca-service-fabric|InterventionInstance binding、executable one-shot boundary lease install/cancel/recovery|READY FIRST-SLICE / S3+S4+S6 LIVE VERIFIED|protocol fault继续走 Engine→Fabric；不得回退 Sandbox relay|
 |C6|ca-5gc-sim|OperationRequest/Result/Error、backend knowledge/dispatch semantics|IMPLEMENTED FIRST-SLICE / S2 COMPONENT PASS|producer 与本地 component tests 已闭合；Runtime binding 留待 C7|
-|C7|ca-runtime|Provider/read/ObservationSource binding、Outcome/Reconcile、Runtime dispatch identity|REFERENCE-SIMULATION ADAPTER IMPLEMENTED / LOCAL PASS / live cross-repo integration open|执行真实 Runtime↔simulator S5 acceptance；adapter-local PASS 不等于 S5 VERIFIED|
+|C7|ca-runtime|Provider/read/ObservationSource binding、Outcome/Reconcile、Runtime dispatch identity|READY FIRST-SLICE / S5+S6 LIVE VERIFIED|S7 Engine formal default切到该 owner stack，并删除 legacy simulator consumer|
 |C8|ca-benchmark-engine / evidence owners|typed owner-native retention、closure manifest/digest/sufficiency|BLOCKED/PARTIAL; human design ready, machine representation open|保证 C2 material 可 canonicalize/freeze；不得发明 global trajectory/evidence authority|
 
 ## 4. C1 — Sandbox Environment / Scheduler
@@ -102,9 +102,9 @@ Owner machine contract 已发布，`ca-5gc-sim/main` 已实现 production C1 HTT
 ```text
 S2 owner-local deterministic tests      PASS independently
 C1 consumer implementation             IMPLEMENTED / focused local tests present
-fresh full-repository consumer Gate    PENDING
-S3 shared scheduler live acceptance    NOT_RUN
-S4 authoritative reset live acceptance NOT_RUN
+fresh full-repository consumer Gate    PASS
+S3 shared scheduler live acceptance    PASS
+S4 authoritative reset live acceptance PASS
 ```
 
 这表示“缺 machine API”的历史 blocker 已解除；剩余 Gate 是 fresh verification 与真实 Sandbox + simulator + Fabric composition，而不是允许在本仓复制第二套 scheduler contract。
@@ -142,8 +142,8 @@ human semantic     ACCEPTED
 machine schema     PRESENT
 producer           IMPLEMENTED FIRST-SLICE
 component evidence S2-01..09 PASS
-Runtime consumer   C7 ADAPTER LOCAL PASS / live S5 integration NOT_RUN
-fresh repo Gate    PENDING after later process/C1/C3 changes
+Runtime consumer   C7 LIVE VERIFIED via S5/S6
+fresh repo Gate    PASS
 ```
 
 C2 owner-local producer 已闭合；当前工作不再是“进入 S2 实现”，而是保持 fresh contract/repository Gate，并在 S5 用真实 Runtime consumer 做 CROSS_REPO 验收。
@@ -323,9 +323,9 @@ ca-runtime 已实现 reference-simulation concrete adapter，覆盖 C2 read/Obse
 
 ```text
 S2                PASS independently
-C7 adapter        IMPLEMENTED / LOCAL PASS
-S5 authoritative  NOT_RUN / live Runtime↔simulator + C4 composition pending
-S6 UNKNOWN path   requires S5 live integration plus Fabric evidence
+C7 adapter        IMPLEMENTED
+S5 authoritative  PASS / CROSS_REPO
+S6 UNKNOWN path   PASS / SYSTEM_E2E
 ```
 
 ### 禁止
@@ -375,14 +375,14 @@ Human design ready，machine closure representation / bindings implementation op
 
 |阶段|Required contracts|当前判断|
 |---|---|---|
-|S0 Contract Gate|C2/C6|历史 S0-01..05 已 PASS；Process/C1/C3 consumer 变更后 Gate REOPENED，fresh full-repository rerun pending|
-|S1 Legacy Characterization|legacy sandbox code + current canonical design|S1-05 PASS；S1-01..04 source characterized / component evidence open|
-|S2 Owner-local Core|C2/C6|PASS / S2-01..17 COMPONENT / local verified|
-|S3 Fabric Lane|C1/C3/C4/C5/C6|C1+C3 consumers、C4 Runtime consumer、C5 Engine consumer均已接入 shared F5 harness；S3-01..11 executable live coverage IMPLEMENTED / execution NOT_RUN；fresh full-repo gates + real sibling-checkout run pending|
-|S4 Sandbox Composition|C1/C2/C3/C4|`docs/design/cross-repo-integration.md` design READY；真实 materialize/reset lineage NOT_RUN|
-|S5 Runtime Integration|C2/C4/C6/C7|C7 reference-simulation adapter local PASS；真实 Runtime↔simulator + C4 composition NOT_RUN|
-|S6 Reliability E2E|C1～C8 relevant subset|`docs/design/reliability-e2e.md` design READY；等待 S3-S5 live chain 与 C8 evidence closure|
-|S7 Legacy Removal|S4～S6 acceptance + hidden consumer clean|`docs/design/legacy-removal.md` design READY；destructive execution waits S4-S6 PASS|
+|S0 Contract Gate|C2/C6|PASS / fresh full-repository Gate 2026-09-21|
+|S1 Legacy Characterization|legacy sandbox code + current canonical design|PASS / S1-01..05|
+|S2 Owner-local Core|C2/C6|PASS / S2-01..17 COMPONENT|
+|S3 Fabric Lane|C1/C3/C4/C5/C6|PASS / S3-01..11 CROSS_REPO / replay evidence|
+|S4 Sandbox Composition|C1/C2/C3/C4|PASS / S4-01..05 CROSS_REPO / Lab-managed reset|
+|S5 Runtime Integration|C2/C4/C6/C7|PASS / S5-01..06 CROSS_REPO|
+|S6 Reliability E2E|C1～C8 relevant subset|PASS / S6-01..08 SYSTEM_E2E; C8 full offline closure remains independent open scope|
+|S7 Legacy Removal|S4～S6 acceptance + hidden consumer clean|OPEN / S7-03 PASS; Engine formal consumer switch is next required action before destructive removal|
 
 ## 13. Developer Rule
 
@@ -440,12 +440,12 @@ ca-service-fabric
 
 ca-sandbox
   C1 human semantics                                ACCEPTED
-  C1 owner scheduler machine contract               PRESENT
-  ca-5gc-sim C1 production consumer                 IMPLEMENTED / focused tests present
-  fresh full-repository + live composition          PENDING
+  C1 owner scheduler machine contract               READY
+  ca-5gc-sim C1 production consumer                 LIVE VERIFIED
+  fresh full-repository + live composition          PASS
 
 ca-runtime
-  C7 reference-simulation concrete binding          IMPLEMENTED / adapter-local PASS / live integration OPEN
+  C7 reference-simulation concrete binding          LIVE VERIFIED / S5+S6
 ```
 
 当前 `ca-5gc-sim/main` 已有 C3 consumer implementation：
