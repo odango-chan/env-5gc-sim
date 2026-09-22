@@ -1,8 +1,8 @@
 # Simulated Protocol 与 Service Fabric 边界
 
 Status: Accepted / Semantic Baseline  
-Version: v0.2  
-Date: 2026-09-18
+Version: v0.3  
+Date: 2026-09-22
 
 ## 1. 目的
 
@@ -78,7 +78,7 @@ transition commits but response is lost
 
 `ca-5gc-sim` 在需要模拟协议交互时，应产生一个稳定的 protocol-message/envelope seam。
 
-machine 字段仍待 owner schema 冻结，但 contract ownership 已冻结：`SimulatedProtocolEnvelope` 属于 `ca-service-fabric` 的 SIMULATED acquisition 输入合同；`ca-5gc-sim` 直接作为 producer 使用，不再定义平行 projection。human contract 至少需要表达：
+当前 C3 machine contract 已由 `ca-service-fabric` 发布并被本仓 production adapter 消费：`SimulatedProtocolEnvelope` 属于 `ca-service-fabric` 的 SIMULATED acquisition 输入合同；`ca-5gc-sim` 直接作为 producer 使用 owner contract/fixture，不定义平行 projection。该 contract 至少表达：
 
 ```text
 source endpoint ref
@@ -100,6 +100,39 @@ semantic payload or encoded payload descriptor
 
 它不是 Network Observation；是否真正 delivered、是否应用 fault、最终 Fabric event ref 由 Service Fabric 决定。
 
+### 4.1 SIMULATED lane 的 emit / submit 语义
+
+本文后续出现的“endpoint emits request/response”统一表示：
+
+```text
+ca-5gc-sim endpoint
+  -> build internal protocol message candidate
+  -> encode owner-owned SimulatedProtocolEnvelope
+  -> explicitly submit through C3 to Service Fabric
+```
+
+不表示：
+
+```text
+Service Fabric polls ca-5gc-sim for messages
+ca-5gc-sim directly invokes the destination endpoint
+ca-5gc-sim creates FabricEvent / NetworkObservation
+```
+
+SIMULATED lane 的固定语义是：
+
+```text
+produce candidate
+-> C3 submit
+-> Fabric observe
+-> Fabric disposition
+-> delivery callback (if admitted)
+-> endpoint ACK
+-> Fabric DELIVERED (only after canonical ACK)
+```
+
+因此 Service Fabric 的“感知”发生在 producer 显式 submit 进入 Fabric authority boundary 时，不是轮询式发现。
+
 ## 5. Endpoint / Network 分工
 
 一个需要 mediation 的协议 exchange：
@@ -107,9 +140,12 @@ semantic payload or encoded payload descriptor
 ```text
 source simulated endpoint
   -> build message candidate
-  -> Service Fabric simulated lane
+  -> C3 submit SimulatedProtocolEnvelope
+  -> Service Fabric observes and assigns owner refs
   -> forwarding/fault disposition
+  -> delivery callback
   -> destination simulated endpoint if delivered
+  -> canonical ACK back to Service Fabric
 ```
 
 因此：
@@ -131,17 +167,17 @@ Simulator 必须明确每类 simulated NF 的 commit point。
 以 PFCP Establishment 为例：
 
 ```text
-SMF emits request
+SMF builds request candidate and submits it through C3
   -> no UPF resource exists yet
 
-Fabric forwards request
-  -> UPF endpoint receives request
+Fabric observes / assigns messageRef / forwards request
+  -> UPF endpoint receives request through Fabric callback
 
 UPF handles request
   -> PFCP resource transition commits
 
-UPF emits response
-  -> response delivery is a separate network fact
+UPF builds response candidate and submits it through C3
+  -> response delivery is a separate Fabric-owned network fact
 ```
 
 因此：
@@ -157,23 +193,31 @@ response dropped
 
 ```text
 simulated SMF
-  -> PFCP Establishment Request candidate
+  -> build PFCP Establishment Request candidate
+  -> C3 submit SimulatedProtocolEnvelope
 
 Service Fabric
+  -> accept submission / assign messageRef
   -> OBSERVE request
-  -> FORWARD request
+  -> disposition
+  -> delivery callback to UPF
 
 simulated UPF
-  -> validate
+  -> validate request
   -> create PFCP resource
-  -> PFCP Establishment Response candidate
+  -> ACK request delivery
+  -> build PFCP Establishment Response candidate
+  -> C3 submit response envelope
 
 Service Fabric
+  -> accept submission / assign response messageRef
   -> OBSERVE response
-  -> FORWARD response
+  -> disposition
+  -> delivery callback to SMF
 
 simulated SMF
   -> consume response
+  -> ACK response delivery
   -> advance SM session state
 ```
 
@@ -183,18 +227,21 @@ Network Observation 来自 Service Fabric；PFCP resource / SM Session facts 来
 
 ```text
 simulated SMF
-  -> PFCP request
+  -> build PFCP request candidate
+  -> C3 submit request
 
 Service Fabric
-  -> FORWARD
+  -> OBSERVE / FORWARD / deliver request
 
 simulated UPF
   -> commits PFCP resource
-  -> response candidate
+  -> build response candidate
+  -> C3 submit response
 
 Service Fabric
+  -> OBSERVE response
   -> matches one-shot fault
-  -> DROP response
+  -> DROP response before SMF callback
   -> produces Network Observation / BoundaryFaultReceipt
 
 simulated SMF
@@ -392,27 +439,28 @@ ca-5gc-sim hidden/current world facts
 
 该 restricted seam 不经过 Service Fabric，也不自动进入普通 Runtime ObservationSource。Service Fabric 的 response dropped 则是独立 Network Source Fact/Evidence。
 
-## 17. 首版 machine-contract gap
+## 17. 当前 machine-contract 状态
 
-后续至少冻结：
+首个 N4/PFCP slice 所需的 C1/C3/C4/C5 machine contract 已进入实际跨仓路径：
 
 ```text
-Service Fabric-owned SimulatedProtocolEnvelope schema + endpoint registration/delivery
-endpoint identity
-semantic message vocabulary
-Service Fabric simulated delivery result/disposition
-Sandbox-owned logical scheduler binding consumed by simulator/Fabric
-correlation refs
+Service Fabric-owned SimulatedProtocolEnvelope + endpoint registration/delivery
+canonical messageRef / deliveryAttemptRef / ACK
+FabricEvent / disposition / BoundaryFaultReceipt
+Sandbox-owned scheduler binding consumed by simulator/Fabric
+explicit transaction/correlation refs
 fault match fields
-encoded-payload upgrade point
+semantic-only payload availability
 ```
 
-这些字段不能由本仓单方面复制成 Service Fabric machine authority；跨仓字段以 owner contract + shared neutral contract 决策为准。
+`ca-5gc-sim` 只消费这些 owner contract，不复制成第二套 Fabric authority。后续 encoded-payload / Level 2 fidelity 可以扩展 profile，但不改变本节的 submit/observe/ownership 语义。
 
 ## 18. 不变量
 
 ```text
 ca-5gc-sim owns simulated endpoint/domain behavior, not Network Observation.
+SIMULATED protocol traffic enters Fabric only through explicit producer C3 submit; Fabric does not poll ca-5gc-sim.
+ca-5gc-sim never bypasses Fabric by directly delivering a mediated protocol message to the destination endpoint.
 Service Fabric owns Network Observation in simulation and real inline modes.
 Network faults are enforced at the Fabric boundary.
 Simulator endpoint/domain commit points are independent from response delivery.

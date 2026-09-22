@@ -1,8 +1,8 @@
 # S3-S5 Cross-Repository Integration Design
 
 Status: Accepted  
-Version: v0.1  
-Date: 2026-09-18  
+Version: v0.2  
+Date: 2026-09-22  
 Scope: first N4/PFCP reference-simulation slice
 
 ## 1. 目的
@@ -199,15 +199,18 @@ no wall-clock fallback
 SMF/UPF owner-local endpoint
 -> pfcp.Message candidate
 -> C3FabricAdapter
--> C3 acquisition input
--> Service Fabric
+-> explicit C3 submit (SimulatedProtocolEnvelope)
+-> Service Fabric OBSERVED / disposition
 -> C3 delivery callback
 -> C3FabricAdapter
 -> endpoint.Registry
 -> destination handler
+-> canonical ACK back to Service Fabric
 ```
 
 ### 5.1 Outbound translation
+
+Service Fabric **不会轮询** `ca-5gc-sim` 获取 protocol message。每条需要 mediation 的 SIMULATED 消息都必须由 source endpoint 经 `C3FabricAdapter` 显式 submit；submit 是消息进入 Fabric authority boundary 的唯一 production 路径。producer 只提交 candidate/envelope，不创建 `FabricEvent`，也不能直接调用 destination handler 绕过 Fabric。
 
 只翻译：
 
@@ -359,12 +362,15 @@ PFCP response DROPPED
 Runtime/provider caller
 -> ca-5gc-sim C6 create
 -> session CREATING commit
--> SMF emits PFCP request candidate
--> Fabric accepts / emits owner refs
+-> SMF builds PFCP request candidate
+-> C3FabricAdapter explicitly submits request envelope
+-> Fabric accepts / OBSERVED / emits owner refs
 -> request DELIVERED to UPF
 -> UPF commits PFCP resource
--> UPF emits response candidate
--> Fabric DELIVERED to SMF
+-> UPF builds response candidate
+-> C3FabricAdapter explicitly submits response envelope
+-> Fabric OBSERVED / disposition
+-> response DELIVERED to SMF
 -> SMF commits session ESTABLISHED
 -> C6 COMPLETED
 ```
