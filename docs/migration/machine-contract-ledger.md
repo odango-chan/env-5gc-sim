@@ -72,7 +72,7 @@ owner machine contract 未达到对应 case 的 required readiness 时，不得�
 |C5|ca-benchmark-engine + ca-service-fabric|InterventionInstance binding、executable one-shot boundary lease install/cancel/recovery|READY FIRST-SLICE / S3+S4+S6 LIVE VERIFIED|protocol fault继续走 Engine→Fabric；不得回退 Sandbox relay|
 |C6|ca-5gc-sim|OperationRequest/Result/Error、backend knowledge/dispatch semantics|IMPLEMENTED FIRST-SLICE / S2 COMPONENT PASS|producer 与本地 component tests 已闭合；Runtime binding 留待 C7|
 |C7|ca-runtime|Provider/read/ObservationSource binding、Outcome/Reconcile、Runtime dispatch identity|READY FIRST-SLICE / S5+S6 LIVE VERIFIED|S7 Engine formal default切到该 owner stack，并删除 legacy simulator consumer|
-|C8|ca-benchmark-engine / evidence owners|typed owner-native retention、closure manifest/digest/sufficiency|BLOCKED/PARTIAL; human design ready, machine representation open|保证 C2 material 可 canonicalize/freeze；不得发明 global trajectory/evidence authority|
+|C8|ca-benchmark-engine / evidence owners|typed owner-native retention、closure manifest/digest/sufficiency|PARTIAL / machine baseline PASS; live closure OPEN|保证 C2 material 可 canonicalize/freeze；不得发明 global trajectory/evidence authority；等待 Benchmark live assembly、Sandbox admission、Agent parity|
 
 ## 4. C1 — Sandbox Environment / Scheduler
 
@@ -356,7 +356,7 @@ immutable retention/materialization
 
 ### 当前判断
 
-Human design ready，machine closure representation / bindings implementation open。
+Human design ready；Benchmark Engine machine baseline、Runtime/Fabric/5GC typed admission 已实现并通过 owner-local gates，但 live ExecutionAttempt closure assembly、Sandbox Environment/scheduler admission、Agent cross-host parity 与 immutable retention 仍 OPEN。该 blocker 属 downstream owner，不影响 S0～S7 first-slice closure。
 
 ### ca-5gc-sim 当前应做
 
@@ -382,7 +382,7 @@ Human design ready，machine closure representation / bindings implementation op
 |S4 Sandbox Composition|C1/C2/C3/C4|PASS / S4-01..05 CROSS_REPO / Lab-managed reset|
 |S5 Runtime Integration|C2/C4/C6/C7|PASS / S5-01..06 CROSS_REPO|
 |S6 Reliability E2E|C1～C8 relevant subset|PASS / S6-01..08 SYSTEM_E2E; C8 full offline closure remains independent open scope|
-|S7 Legacy Removal|S4～S6 acceptance + hidden consumer clean|OPEN / S7-03 PASS; Engine+Lab production owner-stack cutover seam IMPLEMENTED, fresh live NOT_RUN; destructive removal follows only after PASS|
+|S7 Legacy Removal|S4～S6 acceptance + hidden consumer clean|VERIFIED / S7-01..05 PASS on final committed refs; required hidden consumer count 0|
 
 ## 13. Developer Rule
 
@@ -482,17 +482,17 @@ S3-01..11                      EXECUTABLE COVERAGE IMPLEMENTED / LIVE CROSS_REPO
 ```
 
 
-## 16. 2026-09-21 S7 cutover readiness
+## 16. 2026-09-22 S7 cutover closure
 
-The S0～S6 owner contracts above are live-verified. The remaining migration dependency is no longer a missing machine contract.
+The S0～S6 owner contracts above are live-verified. S7 is now closed on final committed owner refs; the remaining independent dependency is C8 live evidence closure/retention.
 
 ```text
-ca-lab internal owner-stack binding      IMPLEMENTED
-Engine bound formal production seam      IMPLEMENTED
-owner-fact G05/G09/E00 semantics         PREVIOUS LIVE PASS
-fresh production bound cutover run       NOT_RUN
-legacy no-binding simulator fallback     PRESENT
-post-delete S4-S6 regression             NOT_RUN
+ca-lab internal owner-stack binding      IMPLEMENTED / VERIFIED
+Engine bound formal production seam      IMPLEMENTED / VERIFIED
+owner-fact G05/G09/E00 semantics         PASS / fresh owner-stack evidence
+fresh production bound cutover run       PASS / final committed postremoval
+legacy no-binding simulator fallback     REMOVED / fail-closed retained
+post-delete S4-S6 regression             PASS / final committed postremoval
 ```
 
-Therefore S7 is gated by **fresh cutover evidence + consumer deletion discipline**, not C1/C3/C4/C5/C7 contract readiness. The 2026-09-20 status block above is retained only as an audit snapshot.
+Therefore S7 is closed by **fresh cutover evidence + consumer deletion discipline**, not C1/C3/C4/C5/C7 contract readiness. Earlier readiness blocks are retained only as historical audit snapshots.

@@ -1,10 +1,10 @@
 # ca-5gc-sim 当前工作状态
 
-Updated: 2026-09-21
+Updated: 2026-09-22
 
 ## 1. Overall
 
-首个 N4/PFCP reference-simulation reliability slice 已完成 S0～S6。当前 acceptance matrix 为 **62 cases / 57 PASS / 5 NOT_RUN**；主线剩余工作已收缩为 S7 fresh legacy cutover，以及独立的 C8 immutable typed-evidence retention。
+首个 N4/PFCP reference-simulation reliability slice 已完成 S0～S7。当前 acceptance matrix 为 **62 cases / 62 PASS / 0 NOT_RUN**。S7 已在最终 committed owner refs 上完成 clean post-removal；C8 仍是独立的 typed-evidence live closure/retention 范围，不回退 S0～S7 状态。
 
 ## 2. Current scope matrix
 
@@ -16,9 +16,9 @@ Updated: 2026-09-21
 | M3 Open5GS semantic alignment first slice | IMPLEMENTED | PASS | broader scope按需扩展 |
 | C2 World / Typed Fact-Read | IMPLEMENTED | PASS | C8 retention integration |
 | C6 Operation | IMPLEMENTED | PASS | — |
-| C3 Service Fabric SIMULATED lane | IMPLEMENTED | PASS | post-cutover regression |
-| C1 Sandbox scheduler binding | IMPLEMENTED | PASS | post-cutover regression |
-| C7 Runtime integration / UNKNOWN-Reconcile | IMPLEMENTED | PASS | post-cutover regression |
+| C3 Service Fabric SIMULATED lane | IMPLEMENTED | PASS | — |
+| C1 Sandbox scheduler binding | IMPLEMENTED | PASS | — |
+| C7 Runtime integration / UNKNOWN-Reconcile | IMPLEMENTED | PASS | — |
 | S0 Contract Gate | IMPLEMENTED | PASS | — |
 | S1 Legacy Characterization | IMPLEMENTED | PASS | — |
 | S2 Owner-local Core | IMPLEMENTED | PASS | — |
@@ -26,34 +26,24 @@ Updated: 2026-09-21
 | S4 Sandbox/Lab Composition | IMPLEMENTED | PASS | — |
 | S5 Runtime Integration | IMPLEMENTED | PASS | — |
 | S6 Reliability E2E | IMPLEMENTED | PASS | — |
-| S7 Legacy Removal | IMPLEMENTED | NOT_RUN | S7-01..05 fresh cutover gate |
-| C8 Offline Typed Fact Retention | PARTIAL | NOT_RUN | immutable materialization/retention + live closure |
+| S7 Legacy Removal | IMPLEMENTED | VERIFIED | S7-01..05 final committed post-removal PASS |
+| C8 Offline Typed Fact Retention | PARTIAL | NOT VERIFIED | live ExecutionAttempt assembly, Sandbox/Agent typed material and immutable retention remain open |
 
 ## 3. Open work
 
 ### P0
-- S7-01：fresh precutover evidence 证明 formal/reference-simulation consumer 走新 owner stack。
-- S7-02：证明 Runtime/Engine 正式 consumer 不依赖 legacy Sandbox 5GC relay/simulator。
-- S7-03：legacy removal 后 hidden-consumer required count = 0。
-- S7-04：legacy removal 后重跑 S4～S6。
-- S7-05：完成 post-cutover cleanup / close / reset ownership evidence。
-
-### P1
-- C8 immutable typed source-fact materialization/retention。
+- C8 immutable typed source-fact materialization/retention and live closure, subject to Benchmark/Evaluation and remaining owner contracts.
 - 根据后续产品范围扩展 registration / N11 / N2 / N3 / QoS；不影响当前首片 S7 closure。
 
 ## 4. Blockers
 
-- S7 没有设计 blocker；必须由 fresh `scripts/s7-cutover.py` evidence 晋级，不能复用历史 search 结果。
-- C8 依赖 Benchmark Engine typed closure/retention 与各 owner record family 的最终 live assembly。
+- S7 已无 blocker；最终 clean committed evidence 已通过。
+- C8 external-owner blocker：Benchmark Engine 当前仍将 live ExecutionAttempt closure assembly、immutable snapshot/material retention 标为 OPEN；Sandbox Environment/scheduler owner-native admission 与 Agent cross-host ModelInput/Output parity 也未完成。ca-5gc-sim 不复制这些 authority，只继续提供可 canonicalize/freeze 的 C2 SourceFactMaterial 和 world/generation/revision provenance。
 
 ## 5. Next actions
 
-1. 在 clean sibling current-main checkouts 运行 S7 precutover。
-2. 审核 fresh manifest。
-3. 执行 legacy consumer removal。
-4. 重跑 S4～S6 + hidden-consumer + cleanup。
-5. S7 VERIFIED 后单独推进 C8 retention。
+1. 继续按 Benchmark/Evaluation owner contract 推进 C8 live closure/retention；补齐 owner machine capability 后再做跨仓 acceptance。
+2. 保持 C2 SourceFactMaterial 的 immutable identity、digest、materialRef 与 world fence，不引入 global trajectory/evidence authority。
 
 ## 6. Authority / evidence links
 
@@ -66,4 +56,7 @@ Updated: 2026-09-21
 - Acceptance evidence rules: `docs/migration/acceptance-evidence.md`
 - S7 design: `docs/design/legacy-removal.md`
 - Cutover runner: `scripts/s7-cutover.py`
+- S7 precutover: `artifacts/acceptance/20260922-s7-precutover/run-manifest.json`
+- S7 dirty-patch postremoval: `artifacts/acceptance/20260922-s7-dirty-postremoval-v4/run-manifest.json`
+- S7 final committed-head postremoval: `artifacts/acceptance/20260922-s7-final-committed-postremoval/run-manifest.json`
 - Raw evidence: `artifacts/acceptance/`
