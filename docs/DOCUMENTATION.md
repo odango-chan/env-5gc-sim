@@ -437,4 +437,4 @@ GroundTruth / Authoritative Source Fact / Evidence / Oracle / Verdict 的跨仓�
 
 ## Implementation traceability
 
-- [`engineering/implementation-traceability.md`](engineering/implementation-traceability.md) — 从 WORK scope 定位 canonical contract、production code、tests、acceptance case 与 durable evidence；不承担 live status authority。
+- [`TRACEABILITY.md`](TRACEABILITY.md) — 从 WORK scope 定位 canonical contract、production code、tests、acceptance case 与 durable evidence；不承担 live status authority。
