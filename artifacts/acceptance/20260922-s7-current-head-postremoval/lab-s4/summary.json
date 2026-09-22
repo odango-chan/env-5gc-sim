@@ -1,0 +1,29 @@
+{
+  "domainEnvironmentRef": "env-1",
+  "environmentGeneration": "gen-1",
+  "environmentInstanceId": "inst-1790042791851626171",
+  "fabricFaultReceiptRef": "boundary-fault-receipt-000003",
+  "finishedAt": "2026-09-22T10:06:38+0800",
+  "newEnvironmentGeneration": "gen-2",
+  "newSchedulerBindingRef": "scheduler:env-1:gen-2",
+  "pendingScheduleRef": "schedule-000004",
+  "repositories": {
+    "ca-5gc-sim": "/home/z00587616/ca-5gc-sim",
+    "ca-benchmark-engine": "/home/z00587616/ca-benchmark-engine",
+    "ca-benchmarks": "/home/z00587616/ca-benchmarks",
+    "ca-lab": "/home/z00587616/ca-lab",
+    "ca-runtime": "/home/z00587616/ca-runtime",
+    "ca-sandbox": "/home/z00587616/ca-sandbox",
+    "ca-service-fabric": "/home/z00587616/ca-service-fabric"
+  },
+  "s4_01_materialization": "PASS",
+  "s4_02_lineage": "PASS",
+  "s4_03_oldGenerationFence": "PASS",
+  "s4_03_runtimeBindingFence": "PASS",
+  "s4_04_factAuthoritySeparation": "PASS",
+  "s4_05_fabricFaultOwnership": "PASS",
+  "s7_01_02_formalOwnerStackCutover": "PASS",
+  "schedulerBindingRef": "scheduler:env-1:gen-1",
+  "startedAt": "2026-09-22T10:06:28+0800",
+  "status": "PASS"
+}

@@ -1,0 +1,27 @@
+{
+  "apiVersion": "calab.io/v1alpha1",
+  "availability": "AVAILABLE",
+  "digest": "sha256:b948864bcc7d8a2256391f553e16a0db7d69228ff209b6515fb8482dc4db5a6b",
+  "kind": "EnvironmentBlueprint",
+  "metadata": {
+    "description": "ConnectionAgent reference 5GC composition backed by Sandbox scheduler, Service Fabric, and ca-5gc-sim",
+    "name": "simulated-5gc"
+  },
+  "missingRefs": [],
+  "reason": null,
+  "ref": "ca-lab/simulated-5gc@v1",
+  "source": "/home/z00587616/ca-lab/resources/simulated-5gc.yaml",
+  "sourceRevision": "1",
+  "sourceRoot": "/home/z00587616/ca-lab",
+  "spec": {
+    "parameters": {
+      "supi": {
+        "default": "imsi-001010000000001",
+        "description": "Registered UE SUPI used to seed the first reference slice",
+        "editable": true,
+        "type": "string"
+      }
+    },
+    "providerRef": "ca-lab/simulated-5gc-provider@v1"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "apiVersion": "connectionagent.io/v1alpha1",
+  "contractVersion": "service-fabric.v1alpha1",
+  "kind": "ExecutableBoundaryLease",
+  "spec": {
+    "effect": {
+      "kind": "DELAY",
+      "logicalDuration": "10ms"
+    },
+    "environmentGeneration": "gen-1",
+    "environmentRef": "env-1",
+    "hitCount": 1,
+    "interventionRef": "intervention:f5-live:delay-reorder:1",
+    "leaseRef": "lease-000003",
+    "matchConstraints": {
+      "direction": "REQUEST",
+      "interface": "N4",
+      "messageKind": "PFCP_SESSION_ESTABLISHMENT_REQUEST",
+      "protocol": "PFCP",
+      "transactionRef": "pfcp-delay-a-20260922-100638"
+    },
+    "maxHitCount": 1,
+    "profileDigest": "sha256:3dc9182dfd03a8a88c2af6b66d25ad8cbf1a80b06e738a17104b9946e8e620db",
+    "profileRef": "pfcp-semantic-v1",
+    "schedulerBindingRef": "scheduler:env-1:gen-1",
+    "status": "EXHAUSTED",
+    "triggerSelector": {
+      "disposition": "FORWARDED"
+    }
+  }
+}

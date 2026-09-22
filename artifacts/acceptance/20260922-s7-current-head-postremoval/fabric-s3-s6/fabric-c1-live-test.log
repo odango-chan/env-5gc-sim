@@ -1,0 +1,4 @@
+=== RUN   TestLiveSandboxOwnerC1
+--- PASS: TestLiveSandboxOwnerC1 (0.02s)
+PASS
+ok  	github.com/odango-chan/ca-service-fabric/internal/scheduler/c1http	0.023s

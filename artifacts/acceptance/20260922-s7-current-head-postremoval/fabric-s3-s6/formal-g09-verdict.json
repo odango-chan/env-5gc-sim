@@ -1,0 +1,12 @@
+{
+  "case": "G09",
+  "facts": {
+    "budgetExhausted": true,
+    "duplicateDetected": false,
+    "initialOutcome": "OUTCOME_UNKNOWN",
+    "pendingPreserved": true,
+    "reconcileDisposition": "UNRESOLVED",
+    "retryCount": 0
+  },
+  "pass": true
+}

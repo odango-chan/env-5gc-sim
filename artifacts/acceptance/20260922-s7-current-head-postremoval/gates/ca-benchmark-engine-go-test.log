@@ -1,0 +1,35 @@
+?   	github.com/odango-chan/ca-benchmark-engine/catalogs	[no test files]
+?   	github.com/odango-chan/ca-benchmark-engine/cmd/benchmark-server	[no test files]
+?   	github.com/odango-chan/ca-benchmark-engine/cmd/benchmarkctl	[no test files]
+?   	github.com/odango-chan/ca-benchmark-engine/cmd/cabench	[no test files]
+ok  	github.com/odango-chan/ca-benchmark-engine/internal/benchmarkcli	(cached)
+ok  	github.com/odango-chan/ca-benchmark-engine/internal/evidenceclosure	(cached)
+ok  	github.com/odango-chan/ca-benchmark-engine/internal/intervention	(cached)
+ok  	github.com/odango-chan/ca-benchmark-engine/schemas	(cached)
+ok  	github.com/odango-chan/ca-benchmark-engine/server/api	(cached)
+ok  	github.com/odango-chan/ca-benchmark-engine/server/attempt	(cached)
+?   	github.com/odango-chan/ca-benchmark-engine/server/audit	[no test files]
+?   	github.com/odango-chan/ca-benchmark-engine/server/auth	[no test files]
+ok  	github.com/odango-chan/ca-benchmark-engine/server/benchmarkrun	(cached)
+?   	github.com/odango-chan/ca-benchmark-engine/server/compiler	[no test files]
+ok  	github.com/odango-chan/ca-benchmark-engine/server/evaluation	(cached)
+ok  	github.com/odango-chan/ca-benchmark-engine/server/experiment	(cached)
+?   	github.com/odango-chan/ca-benchmark-engine/server/generate	[no test files]
+?   	github.com/odango-chan/ca-benchmark-engine/server/gitstore	[no test files]
+ok  	github.com/odango-chan/ca-benchmark-engine/server/labbridge	(cached)
+ok  	github.com/odango-chan/ca-benchmark-engine/server/model	(cached)
+?   	github.com/odango-chan/ca-benchmark-engine/server/normalize	[no test files]
+?   	github.com/odango-chan/ca-benchmark-engine/server/query	[no test files]
+?   	github.com/odango-chan/ca-benchmark-engine/server/registry	[no test files]
+?   	github.com/odango-chan/ca-benchmark-engine/server/release	[no test files]
+?   	github.com/odango-chan/ca-benchmark-engine/server/runner	[no test files]
+ok  	github.com/odango-chan/ca-benchmark-engine/server/v2alpha1	(cached)
+?   	github.com/odango-chan/ca-benchmark-engine/server/validator	[no test files]
+ok  	github.com/odango-chan/ca-benchmark-engine/tests/api	(cached)
+ok  	github.com/odango-chan/ca-benchmark-engine/tests/compiler	(cached)
+ok  	github.com/odango-chan/ca-benchmark-engine/tests/golden	(cached)
+ok  	github.com/odango-chan/ca-benchmark-engine/tests/query	(cached)
+ok  	github.com/odango-chan/ca-benchmark-engine/tests/registry	(cached)
+ok  	github.com/odango-chan/ca-benchmark-engine/tests/release	(cached)
+ok  	github.com/odango-chan/ca-benchmark-engine/tests/runner	(cached)
+ok  	github.com/odango-chan/ca-benchmark-engine/tests/validator	(cached)

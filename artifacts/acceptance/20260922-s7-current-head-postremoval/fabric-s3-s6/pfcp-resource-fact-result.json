@@ -1,0 +1,64 @@
+{
+  "apiVersion": "connectionagent.io/v1alpha1",
+  "contractVersion": "v1",
+  "kind": "FiveGCSimFactReadResult",
+  "spec": {
+    "correlationRefs": [
+      {
+        "authority": "live-acceptance",
+        "ref": "f5-c1-c3-response-drop",
+        "type": "case"
+      }
+    ],
+    "evaluatedWorldRevision": "2",
+    "factSemantic": "PFCP_RESOURCE",
+    "resolution": "FOUND",
+    "sourceFact": {
+      "apiVersion": "connectionagent.io/v1alpha1",
+      "contractVersion": "v1",
+      "kind": "FiveGCSimSourceFact",
+      "spec": {
+        "accessClass": "ORDINARY",
+        "contentDigest": "sha256:bbb6bf0a5cc2d77e326dcdae5469fafc4accfd00529fda0e17f303406392d658",
+        "correlationRefs": [
+          {
+            "authority": "live-acceptance",
+            "ref": "f5-c1-c3-response-drop",
+            "type": "case"
+          }
+        ],
+        "factRef": "fact-ee2ef5d81832e5ad03f47de9d1fec30f",
+        "recordFamily": "5gc.pfcp_resource",
+        "recordType": "PfcpResourceFact.v1",
+        "resolution": "FOUND",
+        "schemaDigest": "sha256:df00fd1d6aab5004553e5a4cf09a86a3c9f06e6367675eb2a93731f3757b1435",
+        "schemaRef": "fivegc-sim-source-fact.schema.yaml",
+        "sourceAuthority": "ca-5gc-sim",
+        "subjectRef": {
+          "kind": "PDU_SESSION",
+          "pduSessionId": 10,
+          "supi": "imsi-001010000000001"
+        },
+        "value": {
+          "resourceCount": 1,
+          "resources": [
+            {
+              "lifecycle": "ESTABLISHED",
+              "pfcpResourceRef": "pfcp-resource-000003"
+            }
+          ]
+        },
+        "worldGeneration": "gen-1",
+        "worldRef": "world-live-acceptance",
+        "worldRevision": "2"
+      }
+    },
+    "subjectRef": {
+      "kind": "PDU_SESSION",
+      "pduSessionId": 10,
+      "supi": "imsi-001010000000001"
+    },
+    "worldGeneration": "gen-1",
+    "worldRef": "world-live-acceptance"
+  }
+}

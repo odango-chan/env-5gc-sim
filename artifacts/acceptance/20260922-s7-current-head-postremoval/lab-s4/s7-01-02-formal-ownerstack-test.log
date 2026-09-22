@@ -1,0 +1,4 @@
+=== RUN   TestLiveFormalOwnerStackCutover
+--- PASS: TestLiveFormalOwnerStackCutover (0.11s)
+PASS
+ok  	github.com/odango-chan/ca-benchmark-engine/server/v2alpha1	0.120s

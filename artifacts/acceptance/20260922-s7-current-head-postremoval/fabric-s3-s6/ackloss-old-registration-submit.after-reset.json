@@ -1,0 +1,9 @@
+{
+  "apiVersion": "connectionagent.io/v1alpha1",
+  "contractVersion": "service-fabric.v1alpha1",
+  "kind": "ServiceFabricError",
+  "spec": {
+    "code": "SERVICE_NOT_READY",
+    "reasonText": "SIMULATED_LANE_NOT_READY"
+  }
+}

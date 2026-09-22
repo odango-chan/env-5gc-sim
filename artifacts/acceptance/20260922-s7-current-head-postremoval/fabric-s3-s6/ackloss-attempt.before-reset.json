@@ -1,0 +1,14 @@
+{
+  "apiVersion": "connectionagent.io/v1alpha1",
+  "contractVersion": "service-fabric.v1alpha1",
+  "kind": "SimulatedDeliveryAttempt",
+  "spec": {
+    "deliveryAttemptRef": "delivery-attempt-000022",
+    "endpointRef": "f5-ackloss-probe",
+    "environmentGeneration": "gen-1",
+    "environmentRef": "env-1",
+    "messageRef": "message-000028",
+    "schedulerBindingRef": "scheduler:env-1:gen-1",
+    "state": "ACK_UNKNOWN"
+  }
+}
