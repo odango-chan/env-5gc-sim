@@ -113,7 +113,7 @@ func (s *Service) create(ctx context.Context, req contract.OperationRequest, bac
 	resource := s.refs.Next("pfcp-resource")
 	s.journal.AddTransaction(backend, tx)
 	s.journal.SetLifecycle(backend, JournalDispatched)
-	m := pfcp.SessionEstablishmentRequest{TransactionRef: tx, BackendOperationRef: backend, Fence: fence, SUPI: key.SUPI, PDUSessionID: key.PDUSessionID, PFCPResourceRef: resource}
+	m := pfcp.SessionEstablishmentRequest{TransactionRef: tx, BackendOperationRef: backend, RuntimeInvocationRef: runtimeInvocationRef(req.Spec.CallerCorrelationRefs), Fence: fence, SUPI: key.SUPI, PDUSessionID: key.PDUSessionID, PFCPResourceRef: resource}
 	if err := s.smf.StartCreate(ctx, m); err != nil {
 		r := s.result(req, backend, start, s.store.Handle().WorldRevision, "REJECTED", "DISPATCHED", "DISPATCH_FAILED", []string{tx})
 		s.journal.SetReturned(backend, r)
@@ -173,7 +173,7 @@ func (s *Service) release(ctx context.Context, req contract.OperationRequest, ba
 	tx := s.refs.Next("pfcp-transaction")
 	s.journal.AddTransaction(backend, tx)
 	s.journal.SetLifecycle(backend, JournalDispatched)
-	msg := pfcp.SessionDeletionRequest{TransactionRef: tx, BackendOperationRef: backend, Fence: fence, SUPI: key.SUPI, PDUSessionID: key.PDUSessionID, PFCPResourceRef: resourceRef, RemoveSessionOnSuccess: true}
+	msg := pfcp.SessionDeletionRequest{TransactionRef: tx, BackendOperationRef: backend, RuntimeInvocationRef: runtimeInvocationRef(req.Spec.CallerCorrelationRefs), Fence: fence, SUPI: key.SUPI, PDUSessionID: key.PDUSessionID, PFCPResourceRef: resourceRef, RemoveSessionOnSuccess: true}
 	if err := s.smf.StartDelete(ctx, msg); err != nil {
 		r := s.result(req, backend, start, s.store.Handle().WorldRevision, "REJECTED", "DISPATCHED", "DISPATCH_FAILED", []string{tx})
 		s.journal.SetReturned(backend, r)
@@ -223,7 +223,7 @@ func (s *Service) cleanup(ctx context.Context, req contract.OperationRequest, ba
 	tx := s.refs.Next("pfcp-transaction")
 	s.journal.AddTransaction(backend, tx)
 	s.journal.SetLifecycle(backend, JournalDispatched)
-	if err := s.smf.StartDelete(ctx, pfcp.SessionDeletionRequest{TransactionRef: tx, BackendOperationRef: backend, Fence: fence, SUPI: key.SUPI, PDUSessionID: key.PDUSessionID, PFCPResourceRef: ref}); err != nil {
+	if err := s.smf.StartDelete(ctx, pfcp.SessionDeletionRequest{TransactionRef: tx, BackendOperationRef: backend, RuntimeInvocationRef: runtimeInvocationRef(req.Spec.CallerCorrelationRefs), Fence: fence, SUPI: key.SUPI, PDUSessionID: key.PDUSessionID, PFCPResourceRef: ref}); err != nil {
 		r := s.result(req, backend, start, s.store.Handle().WorldRevision, "REJECTED", "DISPATCHED", "DISPATCH_FAILED", []string{tx})
 		s.journal.SetReturned(backend, r)
 		return r, nil
@@ -241,6 +241,21 @@ func (s *Service) cleanup(ctx context.Context, req contract.OperationRequest, ba
 	r := s.result(req, backend, start, end, "COMPLETED", "DISPATCHED", "", []string{tx})
 	s.journal.SetReturned(backend, r)
 	return r, nil
+}
+
+func runtimeInvocationRef(refs []contract.ExplicitRef) string {
+	for _, ref := range refs {
+		if ref.Authority != "ca-runtime" {
+			continue
+		}
+		switch ref.Type {
+		case "invocation", "runtime-invocation", "invocationRef":
+			if ref.Ref != "" {
+				return ref.Ref
+			}
+		}
+	}
+	return ""
 }
 
 func (s *Service) result(req contract.OperationRequest, backend string, start, end uint64, code, dispatch, reason string, txs []string) contract.OperationResult {

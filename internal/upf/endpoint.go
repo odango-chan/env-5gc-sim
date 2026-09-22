@@ -67,7 +67,7 @@ func (u *Endpoint) handleEstablish(ctx context.Context, m pfcp.SessionEstablishm
 			return err
 		}
 	}
-	resp := pfcp.SessionEstablishmentResponse{TransactionRef: m.TransactionRef, BackendOperationRef: m.BackendOperationRef, Fence: m.Fence, SUPI: m.SUPI, PDUSessionID: m.PDUSessionID, PFCPResourceRef: m.PFCPResourceRef, Accepted: accepted, ReasonCode: u.behavior.RejectReason}
+	resp := pfcp.SessionEstablishmentResponse{TransactionRef: m.TransactionRef, BackendOperationRef: m.BackendOperationRef, RuntimeInvocationRef: m.RuntimeInvocationRef, Fence: m.Fence, SUPI: m.SUPI, PDUSessionID: m.PDUSessionID, PFCPResourceRef: m.PFCPResourceRef, Accepted: accepted, ReasonCode: u.behavior.RejectReason}
 	return u.respond(ctx, m.Fence.WorldGeneration, resp)
 }
 
@@ -86,7 +86,7 @@ func (u *Endpoint) handleDelete(ctx context.Context, m pfcp.SessionDeletionReque
 	if err != nil {
 		return err
 	}
-	resp := pfcp.SessionDeletionResponse{TransactionRef: m.TransactionRef, BackendOperationRef: m.BackendOperationRef, Fence: m.Fence, SUPI: m.SUPI, PDUSessionID: m.PDUSessionID, PFCPResourceRef: m.PFCPResourceRef, Accepted: true, RemoveSessionOnSuccess: m.RemoveSessionOnSuccess}
+	resp := pfcp.SessionDeletionResponse{TransactionRef: m.TransactionRef, BackendOperationRef: m.BackendOperationRef, RuntimeInvocationRef: m.RuntimeInvocationRef, Fence: m.Fence, SUPI: m.SUPI, PDUSessionID: m.PDUSessionID, PFCPResourceRef: m.PFCPResourceRef, Accepted: true, RemoveSessionOnSuccess: m.RemoveSessionOnSuccess}
 	return u.respond(ctx, m.Fence.WorldGeneration, resp)
 }
 
@@ -99,7 +99,6 @@ func (u *Endpoint) respond(ctx context.Context, generation string, msg pfcp.Mess
 		_ = u.fabric.Send(context.Background(), endpoint.MessageCandidate{SourceRef: u.endpointRef, DestinationRef: u.smfRef, Message: msg})
 	}})
 }
-
 
 func responseWorkIdentity(msg pfcp.Message) (string, string) {
 	switch m := msg.(type) {

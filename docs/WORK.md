@@ -27,7 +27,7 @@ Updated: 2026-09-22
 | S5 Runtime Integration | IMPLEMENTED | PASS | — |
 | S6 Reliability E2E | IMPLEMENTED | PASS | — |
 | S7 Legacy Removal | IMPLEMENTED | VERIFIED | S7-01..05 final committed post-removal PASS |
-| C8 Offline Typed Fact Retention | PARTIAL | NOT VERIFIED | live ExecutionAttempt assembly, Sandbox/Agent typed material and immutable retention remain open |
+| C8 Offline Typed Fact Retention | PARTIAL | NOT VERIFIED | Runtime invocation correlation now reaches C3 PFCP envelopes; live ExecutionAttempt assembly, Sandbox/Agent typed material and immutable retention remain open |
 
 ## 3. Open work
 
@@ -39,6 +39,7 @@ Updated: 2026-09-22
 
 - S7 已无 blocker；最终 clean committed evidence 已通过。
 - C8 external-owner blocker：Benchmark Engine 当前仍将 live ExecutionAttempt closure assembly、immutable snapshot/material retention 标为 OPEN；Sandbox Environment/scheduler owner-native admission 与 Agent cross-host ModelInput/Output parity 也未完成。ca-5gc-sim 不复制这些 authority，只继续提供可 canonicalize/freeze 的 C2 SourceFactMaterial 和 world/generation/revision provenance。
+- C8 本仓已补齐 owner-local correlation plumbing：ca-runtime caller correlation -> PFCP message -> C3 `runtimeInvocationRef`；这只证明 simulator producer path 可传递显式 ref，不提升为 CROSS_REPO/SYSTEM_E2E 或 C8 VERIFIED。
 
 ## 5. Next actions
 

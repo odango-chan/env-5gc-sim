@@ -23,14 +23,14 @@ type httpDoer interface {
 
 type HTTPFabric struct {
 	mu               sync.RWMutex
-	baseURL           string
-	client            httpDoer
-	binding           Context
-	registry          *endpoint.Registry
-	profileDigest     string
+	baseURL          string
+	client           httpDoer
+	binding          Context
+	registry         *endpoint.Registry
+	profileDigest    string
 	registrationRefs map[string]string
-	replay            *AckReplayCache
-	bound             bool
+	replay           *AckReplayCache
+	bound            bool
 }
 
 func NewHTTPFabric(baseURL string, client httpDoer) *HTTPFabric {
@@ -38,17 +38,17 @@ func NewHTTPFabric(baseURL string, client httpDoer) *HTTPFabric {
 		client = &http.Client{Timeout: 5 * time.Second}
 	}
 	return &HTTPFabric{
-		baseURL: strings.TrimRight(baseURL, "/"),
-		client: client,
+		baseURL:          strings.TrimRight(baseURL, "/"),
+		client:           client,
 		registrationRefs: map[string]string{},
-		replay: NewAckReplayCache(),
+		replay:           NewAckReplayCache(),
 	}
 }
 
 type fabricIdentitySpec struct {
-	Service                   string `json:"service"`
-	ProcessInstanceRef        string `json:"processInstanceRef"`
-	ServiceVersion            string `json:"serviceVersion"`
+	Service                   string   `json:"service"`
+	ProcessInstanceRef        string   `json:"processInstanceRef"`
+	ServiceVersion            string   `json:"serviceVersion"`
 	SupportedContractVersions []string `json:"supportedContractVersions"`
 	SupportedAcquisitionModes []string `json:"supportedAcquisitionModes"`
 	SupportedProtocolProfiles []struct {
@@ -57,10 +57,10 @@ type fabricIdentitySpec struct {
 		ProfileRef    string `json:"profileRef"`
 		ProfileDigest string `json:"profileDigest"`
 	} `json:"supportedProtocolProfiles"`
-	SupportedEffects []string `json:"supportedEffects"`
-	BuildCommit string `json:"buildCommit,omitempty"`
-	StartedAt string `json:"startedAt,omitempty"`
-	SchemaProfileDigest string `json:"schemaProfileDigest,omitempty"`
+	SupportedEffects    []string `json:"supportedEffects"`
+	BuildCommit         string   `json:"buildCommit,omitempty"`
+	StartedAt           string   `json:"startedAt,omitempty"`
+	SchemaProfileDigest string   `json:"schemaProfileDigest,omitempty"`
 }
 
 type registrationRequestSpec struct {
@@ -68,7 +68,7 @@ type registrationRequestSpec struct {
 	EnvironmentGeneration string `json:"environmentGeneration"`
 	SchedulerBindingRef   string `json:"schedulerBindingRef"`
 	EndpointRef           string `json:"endpointRef"`
-	Capabilities []struct {
+	Capabilities          []struct {
 		Interface     string `json:"interface"`
 		Protocol      string `json:"protocol"`
 		ProfileRef    string `json:"profileRef"`
@@ -88,7 +88,7 @@ type registrationSpec struct {
 	EnvironmentGeneration string `json:"environmentGeneration"`
 	SchedulerBindingRef   string `json:"schedulerBindingRef"`
 	EndpointRef           string `json:"endpointRef"`
-	Capabilities []struct {
+	Capabilities          []struct {
 		Interface     string `json:"interface"`
 		Protocol      string `json:"protocol"`
 		ProfileRef    string `json:"profileRef"`
@@ -99,7 +99,7 @@ type registrationSpec struct {
 		Endpoint  string `json:"endpoint"`
 	} `json:"deliveryCallback"`
 	DeliveryReplayPolicy string `json:"deliveryReplayPolicy"`
-	Status                string `json:"status"`
+	Status               string `json:"status"`
 }
 
 type submitResultSpec struct {
@@ -204,7 +204,9 @@ func (f *HTTPFabric) Bind(ctx context.Context, b Context, registry *endpoint.Reg
 func (f *HTTPFabric) Unbind(ctx context.Context) error {
 	f.mu.Lock()
 	regs := make(map[string]string, len(f.registrationRefs))
-	for k, v := range f.registrationRefs { regs[k] = v }
+	for k, v := range f.registrationRefs {
+		regs[k] = v
+	}
 	f.bound = false
 	f.registry = nil
 	f.registrationRefs = map[string]string{}
@@ -237,7 +239,9 @@ func (f *HTTPFabric) Send(ctx context.Context, candidate endpoint.MessageCandida
 	f.mu.RUnlock()
 
 	doc, err := encodeC3Envelope(candidate, b, profileDigest)
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	var res c3Document[submitResultSpec]
 	if err := f.doJSON(ctx, http.MethodPost, "/v1/sim/messages", doc, &res); err != nil {
 		return err
@@ -266,7 +270,9 @@ func (f *HTTPFabric) HandleDelivery(ctx context.Context, raw []byte) ([]byte, er
 	f.mu.RUnlock()
 
 	meta, candidate, err := DecodeC3Delivery(raw, b)
-	if err != nil { return nil, err }
+	if err != nil {
+		return nil, err
+	}
 	ack, _, err := replay.Do(meta.DeliveryAttemptRef, meta.Fingerprint, func() ([]byte, error) {
 		handler, ok := registry.Resolve(candidate.DestinationRef)
 		if !ok {
@@ -281,47 +287,61 @@ func (f *HTTPFabric) HandleDelivery(ctx context.Context, raw []byte) ([]byte, er
 }
 
 func encodeC3Envelope(candidate endpoint.MessageCandidate, b Context, profileDigest string) (c3Document[map[string]any], error) {
-	if profileDigest == "" { return c3Document[map[string]any]{}, fmt.Errorf("C3 PFCP profile is not bound") }
+	if profileDigest == "" {
+		return c3Document[map[string]any]{}, fmt.Errorf("C3 PFCP profile is not bound")
+	}
 	spec := map[string]any{
-		"environmentRef": b.EnvironmentRef,
-		"environmentGeneration": b.EnvironmentGeneration,
-		"schedulerBindingRef": b.SchedulerBindingRef,
-		"sourceEndpointRef": candidate.SourceRef,
+		"environmentRef":         b.EnvironmentRef,
+		"environmentGeneration":  b.EnvironmentGeneration,
+		"schedulerBindingRef":    b.SchedulerBindingRef,
+		"sourceEndpointRef":      candidate.SourceRef,
 		"destinationEndpointRef": candidate.DestinationRef,
-		"interface": "N4",
-		"protocol": "PFCP",
-		"protocolProfileRef": C3PFCPProfileRef,
-		"protocolProfileDigest": profileDigest,
+		"interface":              "N4",
+		"protocol":               "PFCP",
+		"protocolProfileRef":     C3PFCPProfileRef,
+		"protocolProfileDigest":  profileDigest,
 	}
 	var transactionRef, backendOperationRef, messageKind, direction, supi, resourceRef string
 	var pduSessionID int
 	payload := map[string]any{}
 	switch m := candidate.Message.(type) {
 	case pfcp.SessionEstablishmentRequest:
-		if err := validateCandidateFence(m.Fence, b); err != nil { return c3Document[map[string]any]{}, err }
+		if err := validateCandidateFence(m.Fence, b); err != nil {
+			return c3Document[map[string]any]{}, err
+		}
 		transactionRef, backendOperationRef = m.TransactionRef, m.BackendOperationRef
 		messageKind, direction = "PFCP_SESSION_ESTABLISHMENT_REQUEST", "REQUEST"
 		supi, pduSessionID, resourceRef = m.SUPI, m.PDUSessionID, m.PFCPResourceRef
 	case pfcp.SessionEstablishmentResponse:
-		if err := validateCandidateFence(m.Fence, b); err != nil { return c3Document[map[string]any]{}, err }
+		if err := validateCandidateFence(m.Fence, b); err != nil {
+			return c3Document[map[string]any]{}, err
+		}
 		transactionRef, backendOperationRef = m.TransactionRef, m.BackendOperationRef
 		messageKind, direction = "PFCP_SESSION_ESTABLISHMENT_RESPONSE", "RESPONSE"
 		supi, pduSessionID, resourceRef = m.SUPI, m.PDUSessionID, m.PFCPResourceRef
 		payload["accepted"] = m.Accepted
-		if m.ReasonCode != "" { payload["reasonCode"] = m.ReasonCode }
+		if m.ReasonCode != "" {
+			payload["reasonCode"] = m.ReasonCode
+		}
 	case pfcp.SessionDeletionRequest:
-		if err := validateCandidateFence(m.Fence, b); err != nil { return c3Document[map[string]any]{}, err }
+		if err := validateCandidateFence(m.Fence, b); err != nil {
+			return c3Document[map[string]any]{}, err
+		}
 		transactionRef, backendOperationRef = m.TransactionRef, m.BackendOperationRef
 		messageKind, direction = "PFCP_SESSION_DELETION_REQUEST", "REQUEST"
 		supi, pduSessionID, resourceRef = m.SUPI, m.PDUSessionID, m.PFCPResourceRef
 		payload["removeSessionOnSuccess"] = m.RemoveSessionOnSuccess
 	case pfcp.SessionDeletionResponse:
-		if err := validateCandidateFence(m.Fence, b); err != nil { return c3Document[map[string]any]{}, err }
+		if err := validateCandidateFence(m.Fence, b); err != nil {
+			return c3Document[map[string]any]{}, err
+		}
 		transactionRef, backendOperationRef = m.TransactionRef, m.BackendOperationRef
 		messageKind, direction = "PFCP_SESSION_DELETION_RESPONSE", "RESPONSE"
 		supi, pduSessionID, resourceRef = m.SUPI, m.PDUSessionID, m.PFCPResourceRef
 		payload["accepted"] = m.Accepted
-		if m.ReasonCode != "" { payload["reasonCode"] = m.ReasonCode }
+		if m.ReasonCode != "" {
+			payload["reasonCode"] = m.ReasonCode
+		}
 		payload["removeSessionOnSuccess"] = m.RemoveSessionOnSuccess
 	default:
 		return c3Document[map[string]any]{}, fmt.Errorf("unsupported PFCP message type %T", candidate.Message)
@@ -334,6 +354,16 @@ func encodeC3Envelope(candidate endpoint.MessageCandidate, b Context, profileDig
 	payload["pduSessionId"] = pduSessionID
 	payload["pfcpResourceRef"] = resourceRef
 	spec["producerCandidateRef"] = "ca-5gc-sim:" + backendOperationRef + ":" + transactionRef + ":" + messageKind
+	switch m := candidate.Message.(type) {
+	case pfcp.SessionEstablishmentRequest:
+		spec["runtimeInvocationRef"] = m.RuntimeInvocationRef
+	case pfcp.SessionEstablishmentResponse:
+		spec["runtimeInvocationRef"] = m.RuntimeInvocationRef
+	case pfcp.SessionDeletionRequest:
+		spec["runtimeInvocationRef"] = m.RuntimeInvocationRef
+	case pfcp.SessionDeletionResponse:
+		spec["runtimeInvocationRef"] = m.RuntimeInvocationRef
+	}
 	spec["messageKind"] = messageKind
 	spec["direction"] = direction
 	spec["transactionRef"] = transactionRef
@@ -353,17 +383,27 @@ func (f *HTTPFabric) doJSON(ctx context.Context, method, path string, requestBod
 	var body io.Reader
 	if requestBody != nil {
 		raw, err := json.Marshal(requestBody)
-		if err != nil { return err }
+		if err != nil {
+			return err
+		}
 		body = bytes.NewReader(raw)
 	}
 	req, err := http.NewRequestWithContext(ctx, method, f.baseURL+path, body)
-	if err != nil { return err }
-	if requestBody != nil { req.Header.Set("Content-Type", "application/json") }
+	if err != nil {
+		return err
+	}
+	if requestBody != nil {
+		req.Header.Set("Content-Type", "application/json")
+	}
 	res, err := f.client.Do(req)
-	if err != nil { return fmt.Errorf("Service Fabric %s %s: %w", method, path, err) }
+	if err != nil {
+		return fmt.Errorf("Service Fabric %s %s: %w", method, path, err)
+	}
 	defer res.Body.Close()
 	raw, err := io.ReadAll(io.LimitReader(res.Body, 1<<20))
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	if res.StatusCode < 200 || res.StatusCode >= 300 {
 		var ferr c3Document[fabricErrorSpec]
 		if len(raw) != 0 && strictDecodeJSON(raw, &ferr) == nil && ferr.Spec.Code != "" {
@@ -371,14 +411,20 @@ func (f *HTTPFabric) doJSON(ctx context.Context, method, path string, requestBod
 		}
 		return fmt.Errorf("Service Fabric %s %s returned %s", method, path, res.Status)
 	}
-	if responseBody == nil { return nil }
-	if len(raw) == 0 { return fmt.Errorf("Service Fabric %s %s returned empty body", method, path) }
+	if responseBody == nil {
+		return nil
+	}
+	if len(raw) == 0 {
+		return fmt.Errorf("Service Fabric %s %s returned empty body", method, path)
+	}
 	return strictDecodeJSON(raw, responseBody)
 }
 
 func validateHTTPURL(value string) error {
 	u, err := url.Parse(value)
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	if (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
 		return fmt.Errorf("expected absolute http(s) URL")
 	}
@@ -386,6 +432,10 @@ func validateHTTPURL(value string) error {
 }
 
 func contains(values []string, want string) bool {
-	for _, v := range values { if v == want { return true } }
+	for _, v := range values {
+		if v == want {
+			return true
+		}
+	}
 	return false
 }

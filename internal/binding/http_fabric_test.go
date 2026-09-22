@@ -165,6 +165,7 @@ func TestHTTPFabricBindRegistersEndpointsAndSendUsesOwnerProfile(t *testing.T) {
 
 	msg := pfcp.SessionEstablishmentRequest{
 		TransactionRef: "tx-1", BackendOperationRef: "op-1",
+		RuntimeInvocationRef: "invocation-1",
 		Fence: world.Fence{WorldRef: "world-1", WorldGeneration: "gen-1"},
 		SUPI: "imsi-001", PDUSessionID: 10, PFCPResourceRef: "pfcp-1",
 	}
@@ -179,6 +180,7 @@ func TestHTTPFabricBindRegistersEndpointsAndSendUsesOwnerProfile(t *testing.T) {
 	if spec["protocolProfileDigest"] != owner.profileDigest ||
 		spec["messageKind"] != "PFCP_SESSION_ESTABLISHMENT_REQUEST" ||
 		spec["direction"] != "REQUEST" ||
+		spec["runtimeInvocationRef"] != "invocation-1" ||
 		payload["backendOperationRef"] != "op-1" ||
 		payload["supi"] != "imsi-001" ||
 		int(payload["pduSessionId"].(float64)) != 10 ||
