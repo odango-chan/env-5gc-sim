@@ -88,6 +88,10 @@ RETAINED_OWNER_LOCAL = {
     ),
     "ca-runtime": ("adapter/mcpprovider/fault_receipt.go",),
     "ca-service-fabric": ("scripts/live_simulated_acceptance.py",),
+    # C8 admits the Sandbox owner's immutable fault-receipt material. Its
+    # responseSuppressed field is owner-native evidence, not a consumer of
+    # the retired Engine formal path or legacy simulator shortcut.
+    "ca-benchmark-engine": ("internal/evidenceclosure/sandbox_material.go",),
 }
 
 
