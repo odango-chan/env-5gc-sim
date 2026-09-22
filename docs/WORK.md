@@ -57,6 +57,8 @@ Updated: 2026-09-21
 
 ## 6. Authority / evidence links
 
+- Implementation traceability: `docs/TRACEABILITY.md`
+
 - Architecture/design: `docs/README.md`
 - Implementation plan: `docs/migration/implementation-plan.md`
 - Machine contract ledger: `docs/migration/machine-contract-ledger.md`

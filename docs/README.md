@@ -80,3 +80,8 @@ go vet ./...
 ```
 
 并按阶段追加 race / targeted / contract / layout tests。没有真实执行证据时保持 `NOT_RUN / BLOCKED / ENVIRONMENT_BLOCKED`。
+
+
+## Implementation traceability
+
+- [TRACEABILITY.md](TRACEABILITY.md) — 从 WORK 的 M*/C*/S* scope 直达 simulator code/schema、case 与 run manifest/raw evidence。

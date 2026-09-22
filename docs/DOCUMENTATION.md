@@ -428,3 +428,8 @@ Cross-repo BLOCKED boundaries are explicit and cannot be bypassed with local dup
 ## GroundTruth terminology freeze
 
 GroundTruth / Authoritative Source Fact / Evidence / Oracle / Verdict 的跨仓定义由 `odango-chan/connectionagent/docs/benchmark-groundtruth-and-oracle.md` 冻结。本仓不得重新定义；旧 `groundtruth` 命名只作为 migration compatibility。
+
+
+## Implementation traceability
+
+`docs/TRACEABILITY.md` 是 WORK scope 到 contract/code/schema/test/case/evidence 的实施索引。它不承担 live status，也不复制 Sandbox/Fabric/Runtime/Benchmark 的 owner truth。

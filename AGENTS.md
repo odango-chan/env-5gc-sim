@@ -166,6 +166,15 @@ go test -race ./internal/...
 - 跨仓 live status 只引用 owner，不复制第二份。
 - 不创建 `v2/final/latest/new` 平行正文。
 
+## Implementation traceability
+
+非纯格式化任务在读取 `docs/WORK.md` 后必须读取 `docs/TRACEABILITY.md`。每个 WORK scope 必须能沿 canonical contract -> production code/schema -> focused test -> acceptance case -> stable evidence 查证。
+
+- IMPLEMENTED 没有 production locator 不算追溯闭环；
+- PASS/VERIFIED 没有 case/evidence locator 不算追溯闭环；
+- S3-S6 不得用 mock/component evidence 替代要求的 CROSS_REPO/SYSTEM_E2E；
+- code/schema/test/case/evidence 任一变化，同 change set 更新 TRACEABILITY。
+
 ## Delivery
 
 保留不相关修改。提交前记录实际执行的命令与结果；没有证据的“看起来能跑”不算完成。
