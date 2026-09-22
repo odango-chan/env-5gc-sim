@@ -35,22 +35,23 @@ type c3ExplicitRef struct {
 }
 
 type c3DeliverySpec struct {
-	DeliveryAttemptRef    string          `json:"deliveryAttemptRef"`
-	MessageRef            string          `json:"messageRef"`
-	TransactionRef        string          `json:"transactionRef"`
-	SourceEndpointRef     string          `json:"sourceEndpointRef"`
-	DestinationEndpointRef string         `json:"destinationEndpointRef"`
-	EnvironmentRef        string          `json:"environmentRef"`
-	EnvironmentGeneration string          `json:"environmentGeneration"`
-	SchedulerBindingRef   string          `json:"schedulerBindingRef"`
-	Interface             string          `json:"interface"`
-	Protocol              string          `json:"protocol"`
-	ProtocolProfileRef    string          `json:"protocolProfileRef"`
-	ProtocolProfileDigest string          `json:"protocolProfileDigest"`
-	MessageKind           string          `json:"messageKind"`
-	Direction             string          `json:"direction"`
-	SubjectRefs           []c3ExplicitRef `json:"subjectRefs"`
-	SemanticPayload       json.RawMessage `json:"semanticPayload"`
+	DeliveryAttemptRef     string          `json:"deliveryAttemptRef"`
+	MessageRef             string          `json:"messageRef"`
+	TransactionRef         string          `json:"transactionRef"`
+	SourceEndpointRef      string          `json:"sourceEndpointRef"`
+	DestinationEndpointRef string          `json:"destinationEndpointRef"`
+	EnvironmentRef         string          `json:"environmentRef"`
+	EnvironmentGeneration  string          `json:"environmentGeneration"`
+	SchedulerBindingRef    string          `json:"schedulerBindingRef"`
+	Interface              string          `json:"interface"`
+	Protocol               string          `json:"protocol"`
+	ProtocolProfileRef     string          `json:"protocolProfileRef"`
+	ProtocolProfileDigest  string          `json:"protocolProfileDigest"`
+	MessageKind            string          `json:"messageKind"`
+	Direction              string          `json:"direction"`
+	RuntimeInvocationRef   string          `json:"runtimeInvocationRef,omitempty"`
+	SubjectRefs            []c3ExplicitRef `json:"subjectRefs"`
+	SemanticPayload        json.RawMessage `json:"semanticPayload"`
 }
 
 type c3PFCPPayload struct {
@@ -65,14 +66,14 @@ type c3PFCPPayload struct {
 }
 
 type c3AckSpec struct {
-	DeliveryAttemptRef     string `json:"deliveryAttemptRef"`
-	MessageRef             string `json:"messageRef"`
-	EndpointRef            string `json:"endpointRef"`
-	EnvironmentRef         string `json:"environmentRef"`
-	EnvironmentGeneration  string `json:"environmentGeneration"`
-	AckStatus              string `json:"ackStatus"`
-	EndpointReceiptRef     string `json:"endpointReceiptRef,omitempty"`
-	ReasonCode             string `json:"reasonCode,omitempty"`
+	DeliveryAttemptRef    string `json:"deliveryAttemptRef"`
+	MessageRef            string `json:"messageRef"`
+	EndpointRef           string `json:"endpointRef"`
+	EnvironmentRef        string `json:"environmentRef"`
+	EnvironmentGeneration string `json:"environmentGeneration"`
+	AckStatus             string `json:"ackStatus"`
+	EndpointReceiptRef    string `json:"endpointReceiptRef,omitempty"`
+	ReasonCode            string `json:"reasonCode,omitempty"`
 }
 
 type DeliveryMetadata struct {
@@ -118,7 +119,8 @@ func DecodeC3Delivery(raw []byte, expected Context) (DeliveryMetadata, endpoint.
 		}
 		msg = pfcp.SessionEstablishmentRequest{
 			TransactionRef: s.TransactionRef, BackendOperationRef: payload.BackendOperationRef,
-			Fence: fence, SUPI: payload.SUPI, PDUSessionID: payload.PDUSessionID,
+			RuntimeInvocationRef: s.RuntimeInvocationRef,
+			Fence:                fence, SUPI: payload.SUPI, PDUSessionID: payload.PDUSessionID,
 			PFCPResourceRef: payload.PFCPResourceRef,
 		}
 	case "PFCP_SESSION_ESTABLISHMENT_RESPONSE":
@@ -127,7 +129,8 @@ func DecodeC3Delivery(raw []byte, expected Context) (DeliveryMetadata, endpoint.
 		}
 		msg = pfcp.SessionEstablishmentResponse{
 			TransactionRef: s.TransactionRef, BackendOperationRef: payload.BackendOperationRef,
-			Fence: fence, SUPI: payload.SUPI, PDUSessionID: payload.PDUSessionID,
+			RuntimeInvocationRef: s.RuntimeInvocationRef,
+			Fence:                fence, SUPI: payload.SUPI, PDUSessionID: payload.PDUSessionID,
 			PFCPResourceRef: payload.PFCPResourceRef, Accepted: *payload.Accepted, ReasonCode: payload.ReasonCode,
 		}
 	case "PFCP_SESSION_DELETION_REQUEST":
@@ -136,7 +139,8 @@ func DecodeC3Delivery(raw []byte, expected Context) (DeliveryMetadata, endpoint.
 		}
 		msg = pfcp.SessionDeletionRequest{
 			TransactionRef: s.TransactionRef, BackendOperationRef: payload.BackendOperationRef,
-			Fence: fence, SUPI: payload.SUPI, PDUSessionID: payload.PDUSessionID,
+			RuntimeInvocationRef: s.RuntimeInvocationRef,
+			Fence:                fence, SUPI: payload.SUPI, PDUSessionID: payload.PDUSessionID,
 			PFCPResourceRef: payload.PFCPResourceRef, RemoveSessionOnSuccess: *payload.RemoveSessionOnSuccess,
 		}
 	case "PFCP_SESSION_DELETION_RESPONSE":
@@ -145,7 +149,8 @@ func DecodeC3Delivery(raw []byte, expected Context) (DeliveryMetadata, endpoint.
 		}
 		msg = pfcp.SessionDeletionResponse{
 			TransactionRef: s.TransactionRef, BackendOperationRef: payload.BackendOperationRef,
-			Fence: fence, SUPI: payload.SUPI, PDUSessionID: payload.PDUSessionID,
+			RuntimeInvocationRef: s.RuntimeInvocationRef,
+			Fence:                fence, SUPI: payload.SUPI, PDUSessionID: payload.PDUSessionID,
 			PFCPResourceRef: payload.PFCPResourceRef, Accepted: *payload.Accepted,
 			ReasonCode: payload.ReasonCode, RemoveSessionOnSuccess: *payload.RemoveSessionOnSuccess,
 		}
@@ -158,9 +163,9 @@ func DecodeC3Delivery(raw []byte, expected Context) (DeliveryMetadata, endpoint.
 	}
 	return DeliveryMetadata{
 		DeliveryAttemptRef: s.DeliveryAttemptRef,
-		MessageRef: s.MessageRef,
-		EndpointRef: s.DestinationEndpointRef,
-		Fingerprint: fingerprint,
+		MessageRef:         s.MessageRef,
+		EndpointRef:        s.DestinationEndpointRef,
+		Fingerprint:        fingerprint,
 	}, endpoint.MessageCandidate{SourceRef: s.SourceEndpointRef, DestinationRef: s.DestinationEndpointRef, Message: msg}, nil
 }
 
@@ -182,14 +187,14 @@ func encodeC3Ack(meta DeliveryMetadata, expected Context, status, endpointReceip
 	doc := c3Document[c3AckSpec]{
 		APIVersion: C3APIVersion, Kind: "SimulatedDeliveryAck", ContractVersion: C3ContractVersion,
 		Spec: c3AckSpec{
-			DeliveryAttemptRef: meta.DeliveryAttemptRef,
-			MessageRef: meta.MessageRef,
-			EndpointRef: meta.EndpointRef,
-			EnvironmentRef: expected.EnvironmentRef,
+			DeliveryAttemptRef:    meta.DeliveryAttemptRef,
+			MessageRef:            meta.MessageRef,
+			EndpointRef:           meta.EndpointRef,
+			EnvironmentRef:        expected.EnvironmentRef,
 			EnvironmentGeneration: expected.EnvironmentGeneration,
-			AckStatus: status,
-			EndpointReceiptRef: endpointReceiptRef,
-			ReasonCode: reasonCode,
+			AckStatus:             status,
+			EndpointReceiptRef:    endpointReceiptRef,
+			ReasonCode:            reasonCode,
 		},
 	}
 	return json.Marshal(doc)
@@ -198,27 +203,31 @@ func encodeC3Ack(meta DeliveryMetadata, expected Context, status, endpointReceip
 func deliveryFingerprint(s c3DeliverySpec, payload c3PFCPPayload) (string, error) {
 	refs := append([]c3ExplicitRef(nil), s.SubjectRefs...)
 	sort.Slice(refs, func(i, j int) bool {
-		if refs[i].Authority != refs[j].Authority { return refs[i].Authority < refs[j].Authority }
-		if refs[i].Type != refs[j].Type { return refs[i].Type < refs[j].Type }
+		if refs[i].Authority != refs[j].Authority {
+			return refs[i].Authority < refs[j].Authority
+		}
+		if refs[i].Type != refs[j].Type {
+			return refs[i].Type < refs[j].Type
+		}
 		return refs[i].Ref < refs[j].Ref
 	})
 	material := struct {
-		DeliveryAttemptRef string
-		MessageRef string
-		TransactionRef string
-		SourceEndpointRef string
+		DeliveryAttemptRef     string
+		MessageRef             string
+		TransactionRef         string
+		SourceEndpointRef      string
 		DestinationEndpointRef string
-		EnvironmentRef string
-		EnvironmentGeneration string
-		SchedulerBindingRef string
-		Interface string
-		Protocol string
-		ProtocolProfileRef string
-		ProtocolProfileDigest string
-		MessageKind string
-		Direction string
-		SubjectRefs []c3ExplicitRef
-		Payload c3PFCPPayload
+		EnvironmentRef         string
+		EnvironmentGeneration  string
+		SchedulerBindingRef    string
+		Interface              string
+		Protocol               string
+		ProtocolProfileRef     string
+		ProtocolProfileDigest  string
+		MessageKind            string
+		Direction              string
+		SubjectRefs            []c3ExplicitRef
+		Payload                c3PFCPPayload
 	}{
 		s.DeliveryAttemptRef, s.MessageRef, s.TransactionRef,
 		s.SourceEndpointRef, s.DestinationEndpointRef,
@@ -227,7 +236,9 @@ func deliveryFingerprint(s c3DeliverySpec, payload c3PFCPPayload) (string, error
 		s.MessageKind, s.Direction, refs, payload,
 	}
 	raw, err := json.Marshal(material)
-	if err != nil { return "", err }
+	if err != nil {
+		return "", err
+	}
 	sum := sha256.Sum256(raw)
 	return "sha256:" + hex.EncodeToString(sum[:]), nil
 }

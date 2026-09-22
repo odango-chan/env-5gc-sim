@@ -27,7 +27,7 @@ Updated: 2026-09-22
 | S5 Runtime Integration | IMPLEMENTED | PASS | — |
 | S6 Reliability E2E | IMPLEMENTED | PASS | — |
 | S7 Legacy Removal | IMPLEMENTED | VERIFIED | S7-01..05 final committed post-removal PASS |
-| C8 Offline Typed Fact Retention | PARTIAL | NOT VERIFIED | Runtime invocation correlation now reaches C3 PFCP envelopes; live ExecutionAttempt assembly, Sandbox/Agent typed material and immutable retention remain open |
+| C8 Offline Typed Fact Retention | IMPLEMENTED | VERIFIED (downstream first slice) | [Benchmark Engine C8 N4/PFCP closure](https://github.com/odango-chan/ca-benchmark-engine/blob/main/artifacts/acceptance/20260922-c8-live-runtime-closure/manifest.json); broader evidence domains remain downstream scope |
 
 ## 3. Open work
 
@@ -38,12 +38,11 @@ Updated: 2026-09-22
 ## 4. Blockers
 
 - S7 已无 blocker；最终 clean committed evidence 已通过。
-- C8 external-owner blocker：Benchmark Engine 当前仍将 live ExecutionAttempt closure assembly、immutable snapshot/material retention 标为 OPEN；Sandbox Environment/scheduler owner-native admission 与 Agent cross-host ModelInput/Output parity 也未完成。ca-5gc-sim 不复制这些 authority，只继续提供可 canonicalize/freeze 的 C2 SourceFactMaterial 和 world/generation/revision provenance。
-- C8 本仓已补齐 owner-local correlation plumbing：ca-runtime caller correlation -> PFCP message -> C3 `runtimeInvocationRef`；这只证明 simulator producer path 可传递显式 ref，不提升为 CROSS_REPO/SYSTEM_E2E 或 C8 VERIFIED。
+- C8 N4/PFCP first slice 已由 Benchmark Engine 真实 owner stack 组装并离线重载验证；本仓提供的 C2 SourceFact pre/post state、world/generation/revision provenance 与 C3 `runtimeInvocationRef` 已进入 durable closure。Agent parity、Secondary Reviewability 与更宽 C8 域仍不属于本仓 authority。
 
 ## 5. Next actions
 
-1. 继续按 Benchmark/Evaluation owner contract 推进 C8 live closure/retention；补齐 owner machine capability 后再做跨仓 acceptance。
+1. 维持 C2/C3 producer contract 与跨仓 closure regression；不在本仓复制 Benchmark evidence authority。
 2. 保持 C2 SourceFactMaterial 的 immutable identity、digest、materialRef 与 world fence，不引入 global trajectory/evidence authority。
 
 ## 6. Authority / evidence links
