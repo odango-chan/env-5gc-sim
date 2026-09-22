@@ -66,12 +66,40 @@ LEGACY_ENGINE_FORMAL = {
     "server/v2alpha1/runtime_sandbox_remote_test.go",
 }
 
+# The scan is for hidden *cross-repository consumers* of the retired Engine
+# formal path.  These files are themselves inventory tooling or owner-local /
+# compatibility surfaces.  Matching a historical symbol in them is not a
+# consumer of the retired path and must not make S7 fail closed.
+RETAINED_TOOLING = {
+    "scripts/s7-hidden-consumer-scan.py",
+    "scripts/s7-remove-engine-legacy-formal.py",
+}
+
+RETAINED_OWNER_LOCAL = {
+    "ca-sandbox": ("cmd/ca-sandbox/main.go", "internal/legacymcp/", "managed/", "surface/", "simulator/"),
+    "ca-lab": (
+        "examples/integration/source-baseline.json",
+        "internal/server/m2.go",
+        "internal/server/m2b.go",
+        "scripts/m3-lower-chain-active-cancel.sh",
+        "scripts/m3-lower-chain-cancel-restart-case.sh",
+        "scripts/m3-public-real-case.sh",
+        "scripts/m3-sandbox-lifecycle-case.sh",
+    ),
+    "ca-runtime": ("adapter/mcpprovider/fault_receipt.go",),
+    "ca-service-fabric": ("scripts/live_simulated_acceptance.py",),
+}
+
 
 def classification(repo_name: str, rel: str, pattern: str, line_text: str) -> str:
     path = rel.replace("\\", "/")
     suffix = Path(path).suffix.lower()
     stripped = line_text.lstrip()
 
+    if path in RETAINED_TOOLING:
+        return "RETAIN_TOOLING"
+    if any(path == prefix or path.startswith(prefix) for prefix in RETAINED_OWNER_LOCAL.get(repo_name, ())):
+        return "RETAIN_OWNER_LOCAL_OR_COMPAT"
     if path.startswith(("docs/", "artifacts/")) or suffix == ".md":
         return "RETAIN_NONPRODUCTION"
     if stripped.startswith(("//", "#", "/*", "*")):
