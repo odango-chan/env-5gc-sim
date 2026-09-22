@@ -85,3 +85,8 @@ go vet ./...
 ## Implementation traceability
 
 - [TRACEABILITY.md](TRACEABILITY.md) — 从 WORK 的 M*/C*/S* scope 直达 simulator code/schema、case 与 run manifest/raw evidence。
+
+
+## Implementation traceability
+
+- [`TRACEABILITY.md`](TRACEABILITY.md) — 从 WORK scope 定位 canonical contract、production code、tests、acceptance case 与 durable evidence；不承担 live status authority。

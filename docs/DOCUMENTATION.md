@@ -433,3 +433,8 @@ GroundTruth / Authoritative Source Fact / Evidence / Oracle / Verdict 的跨仓�
 ## Implementation traceability
 
 `docs/TRACEABILITY.md` 是 WORK scope 到 contract/code/schema/test/case/evidence 的实施索引。它不承担 live status，也不复制 Sandbox/Fabric/Runtime/Benchmark 的 owner truth。
+
+
+## Implementation traceability
+
+- [`TRACEABILITY.md`](TRACEABILITY.md) — 从 WORK scope 定位 canonical contract、production code、tests、acceptance case 与 durable evidence；不承担 live status authority。

@@ -173,7 +173,10 @@ go test -race ./internal/...
 - IMPLEMENTED 没有 production locator 不算追溯闭环；
 - PASS/VERIFIED 没有 case/evidence locator 不算追溯闭环；
 - S3-S6 不得用 mock/component evidence 替代要求的 CROSS_REPO/SYSTEM_E2E；
-- code/schema/test/case/evidence 任一变化，同 change set 更新 TRACEABILITY。
+- code/schema/test/case/evidence 任一变化，同 change set 更新 implementation traceability index。
+
+- Evidence locator 只允许 repo-relative artifact/manifest、CI/release artifact identity 或显式跨仓 `owner-repo:path`；禁止本机绝对路径作为唯一证明。
+- 没有真实 evidence 时保持 `NOT_RUN / BLOCKED / ENVIRONMENT_BLOCKED`；代码/单测存在不等于 acceptance PASS。
 
 ## Delivery
 
