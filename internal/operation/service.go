@@ -91,8 +91,10 @@ func (s *Service) create(ctx context.Context, req contract.OperationRequest, bac
 		if !ok || r.State != world.RegistrationRegistered {
 			return errInvalidPrestate
 		}
-		if _, ok := st.Sessions[key]; ok {
-			return errInvalidPrestate
+		if session, ok := st.Sessions[key]; ok {
+			if session.Lifecycle != world.SessionCreating || !s.authorizedControlledRetry(req, key) {
+				return errInvalidPrestate
+			}
 		}
 		if len(world.ResourcesFor(*st, key)) > 0 {
 			return errInvalidPrestate
@@ -256,6 +258,25 @@ func runtimeInvocationRef(refs []contract.ExplicitRef) string {
 		}
 	}
 	return ""
+}
+
+// authorizedControlledRetry admits only the exact Runtime retry following a
+// returned WAIT_EXPIRED operation for the same subject. A caller cannot turn
+// an arbitrary CREATING marker into a new mutation by merely adding a
+// correlation ref.
+func (s *Service) authorizedControlledRetry(req contract.OperationRequest, key world.SessionKey) bool {
+	for _, ref := range req.Spec.CallerCorrelationRefs {
+		if ref.Authority != "ca-runtime" || ref.Type != "controlled-retry" || ref.Ref == "" {
+			continue
+		}
+		entry, ok := s.journal.Entry(ref.Ref)
+		if !ok || entry.Returned == nil || entry.Returned.Spec.ResultCode != "WAIT_EXPIRED" {
+			return false
+		}
+		subject := entry.Returned.Spec.SubjectRef
+		return subject.SUPI == key.SUPI && subject.PDUSessionID == key.PDUSessionID
+	}
+	return false
 }
 
 func (s *Service) result(req contract.OperationRequest, backend string, start, end uint64, code, dispatch, reason string, txs []string) contract.OperationResult {
