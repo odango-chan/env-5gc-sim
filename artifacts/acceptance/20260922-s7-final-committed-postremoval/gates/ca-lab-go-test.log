@@ -1,0 +1,9 @@
+?   	github.com/odango-chan/ca-lab/cmd/calab	[no test files]
+ok  	github.com/odango-chan/ca-lab/internal/component	0.220s
+ok  	github.com/odango-chan/ca-lab/internal/maintenance	0.243s
+ok  	github.com/odango-chan/ca-lab/internal/migration	0.254s
+?   	github.com/odango-chan/ca-lab/internal/model	[no test files]
+ok  	github.com/odango-chan/ca-lab/internal/resolver	0.007s
+ok  	github.com/odango-chan/ca-lab/internal/server	1.730s
+ok  	github.com/odango-chan/ca-lab/internal/store	0.011s
+ok  	github.com/odango-chan/ca-lab/internal/workspace	0.008s

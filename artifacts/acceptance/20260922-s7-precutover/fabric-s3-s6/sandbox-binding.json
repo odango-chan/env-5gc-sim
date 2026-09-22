@@ -1,0 +1,9 @@
+{
+  "contractVersion": "ca-sandbox.scheduler/v1alpha1",
+  "environmentGeneration": "gen-1",
+  "environmentRef": "env-1",
+  "logicalNow": "0",
+  "schedulerBindingRef": "scheduler:env-1:gen-1",
+  "schedulerProfileDigest": "sha256:f399b1b9e5fbe68508b76429f5ee4018b289fff429a8cb41281d2068d11e062c",
+  "schedulerProfileRef": "ca-sandbox.logical-scheduler-v1"
+}

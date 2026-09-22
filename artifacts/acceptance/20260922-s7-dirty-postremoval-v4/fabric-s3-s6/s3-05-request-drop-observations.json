@@ -1,0 +1,89 @@
+{
+  "apiVersion": "connectionagent.io/v1alpha1",
+  "contractVersion": "service-fabric.v1alpha1",
+  "kind": "NetworkObservationResult",
+  "spec": {
+    "availability": "COMPLETE",
+    "queryRef": "query-000006",
+    "records": [
+      {
+        "apiVersion": "connectionagent.io/v1alpha1",
+        "contractVersion": "service-fabric.v1alpha1",
+        "kind": "FabricEvent",
+        "spec": {
+          "acquisitionMode": "SIMULATED",
+          "correlationRefs": [],
+          "destinationEndpointRef": "upf",
+          "direction": "REQUEST",
+          "disposition": "OBSERVED",
+          "environmentGeneration": "gen-1",
+          "environmentRef": "env-1",
+          "fabricEventRef": "fabric-event-000012",
+          "interface": "N4",
+          "messageKind": "PFCP_SESSION_ESTABLISHMENT_REQUEST",
+          "messageRef": "message-000005",
+          "ownerSequence": "13",
+          "payloadAvailability": "SEMANTIC_ONLY",
+          "protocol": "PFCP",
+          "recordDigest": "sha256:08016ccc9ec4e0ba40c766bbd30f02d493a61dd1acfeb350f8058d9e8b87598c",
+          "recordFamily": "NETWORK_OBSERVATION",
+          "recordType": "FABRIC_EVENT",
+          "schedulerBindingRef": "scheduler:env-1:gen-1",
+          "schemaDigest": "sha256:0bed493aa65e0c21c94e04334b353af6e50541e8d7e1a2b7427b74e48db4e824",
+          "schemaRef": "fabric-event.schema.yaml",
+          "semanticPayloadDigest": "sha256:c2160e42132cb81e06006fef3b55b6345353fcef81d3bff198063139033810a4",
+          "sourceEndpointRef": "smf",
+          "subjectRefs": [
+            {
+              "authority": "ca-5gc-sim",
+              "ref": "imsi-001010000000001/20",
+              "type": "pdu-session"
+            }
+          ],
+          "transactionRef": "pfcp-transaction-000008"
+        }
+      },
+      {
+        "apiVersion": "connectionagent.io/v1alpha1",
+        "contractVersion": "service-fabric.v1alpha1",
+        "kind": "FabricEvent",
+        "spec": {
+          "acquisitionMode": "SIMULATED",
+          "correlationRefs": [],
+          "destinationEndpointRef": "upf",
+          "direction": "REQUEST",
+          "disposition": "DROPPED",
+          "enforcementCommitRef": "enforcement-commit-000002",
+          "environmentGeneration": "gen-1",
+          "environmentRef": "env-1",
+          "fabricEventRef": "fabric-event-000013",
+          "faultReceiptRef": "boundary-fault-receipt-000002",
+          "interface": "N4",
+          "messageKind": "PFCP_SESSION_ESTABLISHMENT_REQUEST",
+          "messageRef": "message-000005",
+          "ownerSequence": "15",
+          "payloadAvailability": "SEMANTIC_ONLY",
+          "protocol": "PFCP",
+          "reasonCode": "INTERVENTION_DROP",
+          "recordDigest": "sha256:41dd6f73a4cdb27c930826717862eafebe4d707a46562b451450c848ee08202d",
+          "recordFamily": "NETWORK_OBSERVATION",
+          "recordType": "FABRIC_EVENT",
+          "schedulerBindingRef": "scheduler:env-1:gen-1",
+          "schemaDigest": "sha256:0bed493aa65e0c21c94e04334b353af6e50541e8d7e1a2b7427b74e48db4e824",
+          "schemaRef": "fabric-event.schema.yaml",
+          "semanticPayloadDigest": "sha256:c2160e42132cb81e06006fef3b55b6345353fcef81d3bff198063139033810a4",
+          "sourceEndpointRef": "smf",
+          "subjectRefs": [
+            {
+              "authority": "ca-5gc-sim",
+              "ref": "imsi-001010000000001/20",
+              "type": "pdu-session"
+            }
+          ],
+          "transactionRef": "pfcp-transaction-000008"
+        }
+      }
+    ],
+    "sourceAuthority": "ca-service-fabric"
+  }
+}

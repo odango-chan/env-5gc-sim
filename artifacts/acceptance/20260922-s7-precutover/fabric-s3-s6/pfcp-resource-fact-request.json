@@ -1,0 +1,25 @@
+{
+  "apiVersion": "connectionagent.io/v1alpha1",
+  "contractVersion": "v1",
+  "kind": "FiveGCSimFactReadRequest",
+  "spec": {
+    "correlationRefs": [
+      {
+        "authority": "live-acceptance",
+        "ref": "f5-c1-c3-response-drop",
+        "type": "case"
+      }
+    ],
+    "factSemantic": "PFCP_RESOURCE",
+    "readMode": {
+      "mode": "CURRENT"
+    },
+    "subjectRef": {
+      "kind": "PDU_SESSION",
+      "pduSessionId": 10,
+      "supi": "imsi-001010000000001"
+    },
+    "worldGeneration": "gen-1",
+    "worldRef": "world-live-acceptance"
+  }
+}

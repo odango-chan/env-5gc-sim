@@ -1,0 +1,37 @@
+{
+  "apiVersion": "connectionagent.io/v1alpha1",
+  "contractVersion": "v1",
+  "kind": "FiveGCSimProcessConfig",
+  "spec": {
+    "bindings": {
+      "fabric": {
+        "adapter": "c3-owner",
+        "connectionRef": "http://127.0.0.1:18791",
+        "environmentRef": "env-1"
+      },
+      "scheduler": {
+        "adapter": "c1-owner",
+        "bindingRef": "scheduler:env-1:gen-1",
+        "connectionRef": "http://127.0.0.1:18788",
+        "consumerRef": "ca-5gc-sim/live-acceptance",
+        "environmentRef": "env-1"
+      }
+    },
+    "contracts": {
+      "apiProfile": "connectionagent.io/v1alpha1",
+      "schemaLockDigest": "sha256:1d574c6805361871554bdcaf68da73a7f086034ad994bd41b3e9b07009ba0b84"
+    },
+    "process": {
+      "listen": "127.0.0.1:18792"
+    },
+    "world": {
+      "schedulerBindingRef": "scheduler:env-1:gen-1",
+      "seedParameters": {
+        "supi": "imsi-001010000000001"
+      },
+      "seedProfile": "first-slice-registered-ue-v1",
+      "worldGeneration": "gen-1",
+      "worldRef": "world-live-acceptance"
+    }
+  }
+}

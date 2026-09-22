@@ -1,0 +1,4 @@
+=== RUN   TestLiveFiveGCSimReconcileFromAdmittedEvidence
+--- PASS: TestLiveFiveGCSimReconcileFromAdmittedEvidence (0.00s)
+PASS
+ok  	github.com/odango-chan/ca-runtime/adapter/fivegcsim	0.006s

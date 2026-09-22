@@ -1,0 +1,15 @@
+{
+  "commit": "UNKNOWN",
+  "evidence": [
+    "fivegc-backend-operation:backend-operation-000038",
+    "fivegc-protocol-transaction:pfcp-transaction-000039"
+  ],
+  "execution": "DISPATCHED",
+  "operationOutcome": "OUTCOME_UNKNOWN",
+  "reconciliation": {
+    "resolution": "COMMITTED",
+    "retry": false,
+    "reason": "response loss after commit: resource pfcp-resource-000040 committed under backend-operation-000038; response dropped per boundary-fault-receipt-000007; exact cleanup required before any controlled retry"
+  },
+  "terminal": "RECONCILED"
+}

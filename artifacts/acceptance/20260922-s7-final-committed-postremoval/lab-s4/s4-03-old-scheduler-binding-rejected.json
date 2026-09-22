@@ -1,0 +1,9 @@
+{
+  "body": {
+    "error": {
+      "code": "SCHEDULER_STALE_BINDING",
+      "message": "SCHEDULER_STALE_BINDING"
+    }
+  },
+  "status": 409
+}

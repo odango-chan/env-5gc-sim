@@ -1,0 +1,25 @@
+{
+  "apiVersion": "connectionagent.io/v1alpha1",
+  "contractVersion": "service-fabric.v1alpha1",
+  "kind": "BoundaryFaultReceipt",
+  "spec": {
+    "boundaryFaultReceiptRef": "boundary-fault-receipt-000001",
+    "effect": {
+      "kind": "DROP"
+    },
+    "enforcementCommitRef": "enforcement-commit-000001",
+    "environmentGeneration": "gen-1",
+    "environmentRef": "env-1",
+    "hitOrdinal": 1,
+    "interventionRef": "intervention:f5-live:attempt-1:1",
+    "leaseRef": "lease-000001",
+    "matchedFabricEventRef": "fabric-event-000003",
+    "matchedMessageRef": "message-000002",
+    "ownerSequence": "4",
+    "profileDigest": "sha256:3dc9182dfd03a8a88c2af6b66d25ad8cbf1a80b06e738a17104b9946e8e620db",
+    "recordDigest": "sha256:179131cccd4cde17632af23610d49090593e295e4b08dfba0fd191a6c6e67ffc",
+    "schedulerBindingRef": "scheduler:env-1:gen-1",
+    "schemaDigest": "sha256:cc2c99eed02ed842ddaccd0a86b33c3dd022c20581f88f3201cbb900ea2ec389",
+    "schemaRef": "boundary-fault-receipt.schema.yaml"
+  }
+}

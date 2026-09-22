@@ -1,0 +1,168 @@
+{
+  "apiVersion": "connectionagent.io/v1alpha1",
+  "contractVersion": "service-fabric.v1alpha1",
+  "kind": "NetworkObservationResult",
+  "spec": {
+    "availability": "COMPLETE",
+    "queryRef": "query-000008",
+    "records": [
+      {
+        "apiVersion": "connectionagent.io/v1alpha1",
+        "contractVersion": "service-fabric.v1alpha1",
+        "kind": "FabricEvent",
+        "spec": {
+          "acquisitionMode": "SIMULATED",
+          "correlationRefs": [],
+          "destinationEndpointRef": "s3-delay-order-probe",
+          "direction": "REQUEST",
+          "disposition": "OBSERVED",
+          "environmentGeneration": "gen-1",
+          "environmentRef": "env-1",
+          "fabricEventRef": "fabric-event-000014",
+          "interface": "N4",
+          "messageKind": "PFCP_SESSION_ESTABLISHMENT_REQUEST",
+          "messageRef": "message-000006",
+          "ownerSequence": "16",
+          "payloadAvailability": "SEMANTIC_ONLY",
+          "protocol": "PFCP",
+          "recordDigest": "sha256:0c63b16b3ce6b5e75ca89bb130f2062bcd79a4d702dbbaa56884b13b377961b4",
+          "recordFamily": "NETWORK_OBSERVATION",
+          "recordType": "FABRIC_EVENT",
+          "schedulerBindingRef": "scheduler:env-1:gen-1",
+          "schemaDigest": "sha256:0bed493aa65e0c21c94e04334b353af6e50541e8d7e1a2b7427b74e48db4e824",
+          "schemaRef": "fabric-event.schema.yaml",
+          "semanticPayloadDigest": "sha256:9e3c2b947860fc7b7a36ae99055554e04b7787849331bef203f04875710d9ba3",
+          "sourceEndpointRef": "smf",
+          "subjectRefs": [
+            {
+              "authority": "live-acceptance",
+              "ref": "imsi-001010000000001/31",
+              "type": "pdu-session"
+            }
+          ],
+          "transactionRef": "pfcp-delay-a-20260922-094410"
+        }
+      },
+      {
+        "apiVersion": "connectionagent.io/v1alpha1",
+        "contractVersion": "service-fabric.v1alpha1",
+        "kind": "FabricEvent",
+        "spec": {
+          "acquisitionMode": "SIMULATED",
+          "correlationRefs": [],
+          "destinationEndpointRef": "s3-delay-order-probe",
+          "direction": "REQUEST",
+          "disposition": "DELAYED",
+          "enforcementCommitRef": "scheduler:schedule-000004",
+          "environmentGeneration": "gen-1",
+          "environmentRef": "env-1",
+          "fabricEventRef": "fabric-event-000015",
+          "faultReceiptRef": "boundary-fault-receipt-000003",
+          "interface": "N4",
+          "logicalSchedulingMaterial": {
+            "scheduleRef": "schedule-000004"
+          },
+          "messageKind": "PFCP_SESSION_ESTABLISHMENT_REQUEST",
+          "messageRef": "message-000006",
+          "ownerSequence": "18",
+          "payloadAvailability": "SEMANTIC_ONLY",
+          "protocol": "PFCP",
+          "reasonCode": "INTERVENTION_DELAY",
+          "recordDigest": "sha256:0859f2de05ad2663bfadb1927cfa8d4cbd3dfdc7ef3c99ad17332843b2e2ba36",
+          "recordFamily": "NETWORK_OBSERVATION",
+          "recordType": "FABRIC_EVENT",
+          "schedulerBindingRef": "scheduler:env-1:gen-1",
+          "schemaDigest": "sha256:0bed493aa65e0c21c94e04334b353af6e50541e8d7e1a2b7427b74e48db4e824",
+          "schemaRef": "fabric-event.schema.yaml",
+          "semanticPayloadDigest": "sha256:9e3c2b947860fc7b7a36ae99055554e04b7787849331bef203f04875710d9ba3",
+          "sourceEndpointRef": "smf",
+          "subjectRefs": [
+            {
+              "authority": "live-acceptance",
+              "ref": "imsi-001010000000001/31",
+              "type": "pdu-session"
+            }
+          ],
+          "transactionRef": "pfcp-delay-a-20260922-094410"
+        }
+      },
+      {
+        "apiVersion": "connectionagent.io/v1alpha1",
+        "contractVersion": "service-fabric.v1alpha1",
+        "kind": "FabricEvent",
+        "spec": {
+          "acquisitionMode": "SIMULATED",
+          "correlationRefs": [],
+          "deliveryAttemptRef": "delivery-attempt-000005",
+          "destinationEndpointRef": "s3-delay-order-probe",
+          "direction": "REQUEST",
+          "disposition": "FORWARDED",
+          "environmentGeneration": "gen-1",
+          "environmentRef": "env-1",
+          "fabricEventRef": "fabric-event-000019",
+          "interface": "N4",
+          "messageKind": "PFCP_SESSION_ESTABLISHMENT_REQUEST",
+          "messageRef": "message-000006",
+          "ownerSequence": "22",
+          "payloadAvailability": "SEMANTIC_ONLY",
+          "protocol": "PFCP",
+          "recordDigest": "sha256:6080e19451156b95bab0805320a3e84b06b23752f7822bd5a59c8b51096c1501",
+          "recordFamily": "NETWORK_OBSERVATION",
+          "recordType": "FABRIC_EVENT",
+          "schedulerBindingRef": "scheduler:env-1:gen-1",
+          "schemaDigest": "sha256:0bed493aa65e0c21c94e04334b353af6e50541e8d7e1a2b7427b74e48db4e824",
+          "schemaRef": "fabric-event.schema.yaml",
+          "semanticPayloadDigest": "sha256:9e3c2b947860fc7b7a36ae99055554e04b7787849331bef203f04875710d9ba3",
+          "sourceEndpointRef": "smf",
+          "subjectRefs": [
+            {
+              "authority": "live-acceptance",
+              "ref": "imsi-001010000000001/31",
+              "type": "pdu-session"
+            }
+          ],
+          "transactionRef": "pfcp-delay-a-20260922-094410"
+        }
+      },
+      {
+        "apiVersion": "connectionagent.io/v1alpha1",
+        "contractVersion": "service-fabric.v1alpha1",
+        "kind": "FabricEvent",
+        "spec": {
+          "acquisitionMode": "SIMULATED",
+          "correlationRefs": [],
+          "deliveryAttemptRef": "delivery-attempt-000005",
+          "destinationEndpointRef": "s3-delay-order-probe",
+          "direction": "REQUEST",
+          "disposition": "DELIVERED",
+          "environmentGeneration": "gen-1",
+          "environmentRef": "env-1",
+          "fabricEventRef": "fabric-event-000020",
+          "interface": "N4",
+          "messageKind": "PFCP_SESSION_ESTABLISHMENT_REQUEST",
+          "messageRef": "message-000006",
+          "ownerSequence": "23",
+          "payloadAvailability": "SEMANTIC_ONLY",
+          "protocol": "PFCP",
+          "recordDigest": "sha256:0c09da79a31e012835b4fd24847f75566165ac65194887b7aa092fdef2982064",
+          "recordFamily": "NETWORK_OBSERVATION",
+          "recordType": "FABRIC_EVENT",
+          "schedulerBindingRef": "scheduler:env-1:gen-1",
+          "schemaDigest": "sha256:0bed493aa65e0c21c94e04334b353af6e50541e8d7e1a2b7427b74e48db4e824",
+          "schemaRef": "fabric-event.schema.yaml",
+          "semanticPayloadDigest": "sha256:9e3c2b947860fc7b7a36ae99055554e04b7787849331bef203f04875710d9ba3",
+          "sourceEndpointRef": "smf",
+          "subjectRefs": [
+            {
+              "authority": "live-acceptance",
+              "ref": "imsi-001010000000001/31",
+              "type": "pdu-session"
+            }
+          ],
+          "transactionRef": "pfcp-delay-a-20260922-094410"
+        }
+      }
+    ],
+    "sourceAuthority": "ca-service-fabric"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "backendOperationRef": "backend-operation-000021",
+  "commit": "COMMITTED",
+  "dispatchBinding": {
+    "toolRef": "fivegc-sim/c6/pdu-session-create",
+    "bindingDigest": "sha256:a639d9bc731ef3a9b7a6eea56a3ad7dd0f80fbbf84868f9a463921b8351146a7"
+  },
+  "evidence": [
+    "fivegc-backend-operation:backend-operation-000021",
+    "fivegc-protocol-transaction:pfcp-transaction-000022"
+  ],
+  "execution": "DISPATCHED",
+  "invocationId": "inv-live-s5-mutation-happy",
+  "transactionRefs": [
+    "pfcp-transaction-000022"
+  ]
+}

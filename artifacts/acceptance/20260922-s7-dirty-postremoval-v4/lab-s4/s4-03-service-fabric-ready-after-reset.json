@@ -1,0 +1,33 @@
+{
+  "apiVersion": "connectionagent.io/v1alpha1",
+  "contractVersion": "service-fabric.v1alpha1",
+  "kind": "ServiceFabricReadiness",
+  "spec": {
+    "adapters": [],
+    "environmentGeneration": "gen-2",
+    "environmentRef": "env-1",
+    "phase": "READY",
+    "processInstanceRef": "fabric-process-9348ec426eccd9c8b2476bad",
+    "query": {
+      "status": "READY"
+    },
+    "ready": true,
+    "recordStore": {
+      "status": "READY"
+    },
+    "schedulerBindingRef": "scheduler:env-1:gen-2",
+    "service": "ca-service-fabric",
+    "simulatedLane": {
+      "currentRegistrationRefs": [
+        "registration-000001",
+        "registration-000002"
+      ],
+      "enabled": true,
+      "requiredEndpointRefs": [
+        "smf",
+        "upf"
+      ],
+      "status": "READY"
+    }
+  }
+}

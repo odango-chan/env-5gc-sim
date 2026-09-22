@@ -1,0 +1,14 @@
+{
+  "causalRef": "ca-5gc-sim/live-acceptance:wait:000001",
+  "claimedBy": "ca-5gc-sim/live-acceptance",
+  "contractVersion": "ca-sandbox.scheduler/v1alpha1",
+  "dueLogicalTime": "110",
+  "environmentGeneration": "gen-1",
+  "environmentRef": "env-1",
+  "logicalDuration": "100ms",
+  "scheduleRef": "schedule-000002",
+  "scheduleSequence": "2",
+  "schedulerBindingRef": "scheduler:env-1:gen-1",
+  "state": "COMPLETED",
+  "workRef": "ca-5gc-sim/live-acceptance:wait:000001"
+}

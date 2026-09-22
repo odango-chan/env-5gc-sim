@@ -1,0 +1,9 @@
+{
+  "backendOperationRef": "backend-operation-000024",
+  "commit": "COMMITTED",
+  "execution": "DISPATCHED",
+  "invocationId": "inv-live-s6-release",
+  "transactionRefs": [
+    "pfcp-transaction-000025"
+  ]
+}

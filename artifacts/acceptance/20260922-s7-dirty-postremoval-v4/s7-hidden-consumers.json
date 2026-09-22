@@ -1,0 +1,4748 @@
+{
+  "dirtyWorktrees": {
+    "ca-benchmark-engine": [
+      " M cmd/benchmark-server/main.go",
+      " D server/v2alpha1/formal_judgment.go",
+      " D server/v2alpha1/formal_judgment_test.go",
+      " M server/v2alpha1/formal_runtime_entry.go",
+      " D server/v2alpha1/runtime_sandbox_formal.go",
+      " D server/v2alpha1/runtime_sandbox_integration_test.go",
+      " D server/v2alpha1/runtime_sandbox_remote_test.go"
+    ]
+  },
+  "findingCount": 588,
+  "findings": [
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 34,
+      "needle": "GroundTruth",
+      "path": "AGENTS.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 60,
+      "needle": "GroundTruth",
+      "path": "AGENTS.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 85,
+      "needle": "GroundTruth",
+      "path": "README.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 18,
+      "needle": "UnknownDisposition",
+      "path": "artifacts/acceptance/20260920-s1-legacy-characterization/local-verification.txt",
+      "pattern": "unknown_disposition",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 20,
+      "needle": "ResponseSuppressed",
+      "path": "artifacts/acceptance/20260920-s1-legacy-characterization/local-verification.txt",
+      "pattern": "response_suppressed",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 19,
+      "needle": "pendingMutation",
+      "path": "artifacts/acceptance/20260920-s1-legacy-characterization/local-verification.txt",
+      "pattern": "pending_mutation",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 23,
+      "needle": "GroundTruth",
+      "path": "artifacts/acceptance/20260920-s1-legacy-characterization/local-verification.txt",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 11,
+      "needle": "groundtruth",
+      "path": "artifacts/acceptance/20260920-s1-legacy-characterization/local-verification.txt",
+      "pattern": "ground_truth_lower",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 29,
+      "needle": "ResponseSuppressed",
+      "path": "artifacts/acceptance/20260921-s1-legacy-characterization/run-manifest.json",
+      "pattern": "response_suppressed",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 47,
+      "needle": "GroundTruth",
+      "path": "artifacts/acceptance/20260921-s1-legacy-characterization/run-manifest.json",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 27,
+      "needle": "GroundTruth",
+      "path": "artifacts/acceptance/20260921-s6-live-reconcile/run-manifest.json",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 273,
+      "needle": "UnknownDisposition",
+      "path": "docs/DOCUMENTATION.md",
+      "pattern": "unknown_disposition",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 273,
+      "needle": "responseSuppressed",
+      "path": "docs/DOCUMENTATION.md",
+      "pattern": "response_suppressed_lower",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 157,
+      "needle": "GroundTruth",
+      "path": "docs/DOCUMENTATION.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 239,
+      "needle": "GroundTruth",
+      "path": "docs/DOCUMENTATION.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 251,
+      "needle": "GroundTruth",
+      "path": "docs/DOCUMENTATION.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 428,
+      "needle": "GroundTruth",
+      "path": "docs/DOCUMENTATION.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 430,
+      "needle": "GroundTruth",
+      "path": "docs/DOCUMENTATION.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 430,
+      "needle": "groundtruth",
+      "path": "docs/DOCUMENTATION.md",
+      "pattern": "ground_truth_lower",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 430,
+      "needle": "groundtruth",
+      "path": "docs/DOCUMENTATION.md",
+      "pattern": "ground_truth_lower",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 56,
+      "needle": "GroundTruth",
+      "path": "docs/README.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 466,
+      "needle": "UnknownDisposition",
+      "path": "docs/architecture/ca-5gc-sim-architecture.md",
+      "pattern": "unknown_disposition",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 466,
+      "needle": "responseSuppressed",
+      "path": "docs/architecture/ca-5gc-sim-architecture.md",
+      "pattern": "response_suppressed_lower",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 40,
+      "needle": "GroundTruth",
+      "path": "docs/architecture/ca-5gc-sim-architecture.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 109,
+      "needle": "GroundTruth",
+      "path": "docs/architecture/ca-5gc-sim-architecture.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 135,
+      "needle": "GroundTruth",
+      "path": "docs/architecture/ca-5gc-sim-architecture.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 175,
+      "needle": "GroundTruth",
+      "path": "docs/architecture/ca-5gc-sim-architecture.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 180,
+      "needle": "GroundTruth",
+      "path": "docs/architecture/ca-5gc-sim-architecture.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 190,
+      "needle": "GroundTruth",
+      "path": "docs/architecture/ca-5gc-sim-architecture.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 451,
+      "needle": "GroundTruth",
+      "path": "docs/architecture/ca-5gc-sim-architecture.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 521,
+      "needle": "GroundTruth",
+      "path": "docs/architecture/ca-5gc-sim-architecture.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 549,
+      "needle": "GroundTruth",
+      "path": "docs/architecture/ca-5gc-sim-architecture.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 551,
+      "needle": "GroundTruth",
+      "path": "docs/architecture/ca-5gc-sim-architecture.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 555,
+      "needle": "GroundTruth",
+      "path": "docs/architecture/ca-5gc-sim-architecture.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 558,
+      "needle": "GroundTruth",
+      "path": "docs/architecture/ca-5gc-sim-architecture.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 563,
+      "needle": "GroundTruth",
+      "path": "docs/architecture/ca-5gc-sim-architecture.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 563,
+      "needle": "GroundTruth",
+      "path": "docs/architecture/ca-5gc-sim-architecture.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 118,
+      "needle": "GroundTruth",
+      "path": "docs/architecture/domain-model.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 16,
+      "needle": "GroundTruth",
+      "path": "docs/decisions/ADR-0001-extract-5gc-reference-simulator.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 54,
+      "needle": "GroundTruth",
+      "path": "docs/decisions/ADR-0001-extract-5gc-reference-simulator.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 9,
+      "needle": "GroundTruth",
+      "path": "docs/decisions/ADR-0002-fact-owner-direct-observation.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 96,
+      "needle": "GroundTruth",
+      "path": "docs/decisions/ADR-0002-fact-owner-direct-observation.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 138,
+      "needle": "GroundTruth",
+      "path": "docs/decisions/ADR-0002-fact-owner-direct-observation.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 140,
+      "needle": "GroundTruth",
+      "path": "docs/decisions/ADR-0002-fact-owner-direct-observation.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 143,
+      "needle": "GroundTruth",
+      "path": "docs/decisions/ADR-0002-fact-owner-direct-observation.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 154,
+      "needle": "GroundTruth",
+      "path": "docs/decisions/ADR-0002-fact-owner-direct-observation.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 193,
+      "needle": "GroundTruth",
+      "path": "docs/decisions/ADR-0002-fact-owner-direct-observation.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 21,
+      "needle": "UnknownDisposition",
+      "path": "docs/decisions/ADR-0003-network-observation-via-service-fabric.md",
+      "pattern": "unknown_disposition",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 867,
+      "needle": "UnknownDisposition",
+      "path": "docs/design/capabilities.md",
+      "pattern": "unknown_disposition",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 869,
+      "needle": "responseSuppressed",
+      "path": "docs/design/capabilities.md",
+      "pattern": "response_suppressed_lower",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 108,
+      "needle": "GroundTruth",
+      "path": "docs/design/capabilities.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 280,
+      "needle": "GroundTruth",
+      "path": "docs/design/capabilities.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 113,
+      "needle": "UnknownDisposition",
+      "path": "docs/design/legacy-removal.md",
+      "pattern": "unknown_disposition",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 310,
+      "needle": "UnknownDisposition",
+      "path": "docs/design/legacy-removal.md",
+      "pattern": "unknown_disposition",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 112,
+      "needle": "ResponseSuppressed",
+      "path": "docs/design/legacy-removal.md",
+      "pattern": "response_suppressed",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 312,
+      "needle": "ResponseSuppressed",
+      "path": "docs/design/legacy-removal.md",
+      "pattern": "response_suppressed",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 313,
+      "needle": "responseSuppressed",
+      "path": "docs/design/legacy-removal.md",
+      "pattern": "response_suppressed_lower",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 314,
+      "needle": "pendingMutation",
+      "path": "docs/design/legacy-removal.md",
+      "pattern": "pending_mutation",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 317,
+      "needle": "ObservePredicates",
+      "path": "docs/design/legacy-removal.md",
+      "pattern": "observe_predicates",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 140,
+      "needle": "GroundTruth",
+      "path": "docs/design/legacy-removal.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 318,
+      "needle": "GroundTruth",
+      "path": "docs/design/legacy-removal.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 541,
+      "needle": "GroundTruth",
+      "path": "docs/design/legacy-removal.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 666,
+      "needle": "GroundTruth",
+      "path": "docs/design/legacy-removal.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 672,
+      "needle": "GroundTruth",
+      "path": "docs/design/legacy-removal.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 672,
+      "needle": "GroundTruth",
+      "path": "docs/design/legacy-removal.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 143,
+      "needle": "groundtruth",
+      "path": "docs/design/legacy-removal.md",
+      "pattern": "ground_truth_lower",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 319,
+      "needle": "groundtruth",
+      "path": "docs/design/legacy-removal.md",
+      "pattern": "ground_truth_lower",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 157,
+      "needle": "sandbox-mcp",
+      "path": "docs/design/legacy-removal.md",
+      "pattern": "sandbox_mcp",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 315,
+      "needle": "sandbox-mcp",
+      "path": "docs/design/legacy-removal.md",
+      "pattern": "sandbox_mcp",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 158,
+      "needle": "provider-listen",
+      "path": "docs/design/legacy-removal.md",
+      "pattern": "provider_listen",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 316,
+      "needle": "provider-listen",
+      "path": "docs/design/legacy-removal.md",
+      "pattern": "provider_listen",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 62,
+      "needle": "UnknownDisposition",
+      "path": "docs/design/network-observation-and-service-fabric.md",
+      "pattern": "unknown_disposition",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 64,
+      "needle": "responseSuppressed",
+      "path": "docs/design/network-observation-and-service-fabric.md",
+      "pattern": "response_suppressed_lower",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 378,
+      "needle": "GroundTruth",
+      "path": "docs/design/network-observation-and-service-fabric.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 383,
+      "needle": "GroundTruth",
+      "path": "docs/design/network-observation-and-service-fabric.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 391,
+      "needle": "GroundTruth",
+      "path": "docs/design/network-observation-and-service-fabric.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 857,
+      "needle": "GroundTruth",
+      "path": "docs/design/observations.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 883,
+      "needle": "GroundTruth",
+      "path": "docs/design/observations.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 888,
+      "needle": "GroundTruth",
+      "path": "docs/design/observations.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 895,
+      "needle": "GroundTruth",
+      "path": "docs/design/observations.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 901,
+      "needle": "GroundTruth",
+      "path": "docs/design/observations.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 962,
+      "needle": "GroundTruth",
+      "path": "docs/design/observations.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 1594,
+      "needle": "UnknownDisposition",
+      "path": "docs/design/owner-local-core.md",
+      "pattern": "unknown_disposition",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 1957,
+      "needle": "UnknownDisposition",
+      "path": "docs/design/owner-local-core.md",
+      "pattern": "unknown_disposition",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 1596,
+      "needle": "ResponseSuppressed",
+      "path": "docs/design/owner-local-core.md",
+      "pattern": "response_suppressed",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 1594,
+      "needle": "pendingMutation",
+      "path": "docs/design/owner-local-core.md",
+      "pattern": "pending_mutation",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 1957,
+      "needle": "pendingMutation",
+      "path": "docs/design/owner-local-core.md",
+      "pattern": "pending_mutation",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 284,
+      "needle": "GroundTruth",
+      "path": "docs/design/reliability-e2e.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 534,
+      "needle": "GroundTruth",
+      "path": "docs/design/reliability-e2e.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 607,
+      "needle": "GroundTruth",
+      "path": "docs/design/reliability-e2e.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 286,
+      "needle": "groundtruth",
+      "path": "docs/design/reliability-e2e.md",
+      "pattern": "ground_truth_lower",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 454,
+      "needle": "UnknownDisposition",
+      "path": "docs/design/state-machine.md",
+      "pattern": "unknown_disposition",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 572,
+      "needle": "UnknownDisposition",
+      "path": "docs/migration/implementation-plan.md",
+      "pattern": "unknown_disposition",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 586,
+      "needle": "UnknownDisposition",
+      "path": "docs/migration/implementation-plan.md",
+      "pattern": "unknown_disposition",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 1174,
+      "needle": "UnknownDisposition",
+      "path": "docs/migration/implementation-plan.md",
+      "pattern": "unknown_disposition",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 1201,
+      "needle": "UnknownDisposition",
+      "path": "docs/migration/implementation-plan.md",
+      "pattern": "unknown_disposition",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 586,
+      "needle": "ResponseSuppressed",
+      "path": "docs/migration/implementation-plan.md",
+      "pattern": "response_suppressed",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 1201,
+      "needle": "ResponseSuppressed",
+      "path": "docs/migration/implementation-plan.md",
+      "pattern": "response_suppressed",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 572,
+      "needle": "responseSuppressed",
+      "path": "docs/migration/implementation-plan.md",
+      "pattern": "response_suppressed_lower",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 586,
+      "needle": "ObservePredicates",
+      "path": "docs/migration/implementation-plan.md",
+      "pattern": "observe_predicates",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 1201,
+      "needle": "ObservePredicates",
+      "path": "docs/migration/implementation-plan.md",
+      "pattern": "observe_predicates",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 306,
+      "needle": "GroundTruth",
+      "path": "docs/migration/implementation-plan.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 574,
+      "needle": "GroundTruth",
+      "path": "docs/migration/implementation-plan.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 586,
+      "needle": "GroundTruth",
+      "path": "docs/migration/implementation-plan.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 1142,
+      "needle": "GroundTruth",
+      "path": "docs/migration/implementation-plan.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 1201,
+      "needle": "GroundTruth",
+      "path": "docs/migration/implementation-plan.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 1201,
+      "needle": "sandbox-mcp",
+      "path": "docs/migration/implementation-plan.md",
+      "pattern": "sandbox_mcp",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 56,
+      "needle": "UnknownDisposition",
+      "path": "docs/migration/legacy-characterization.md",
+      "pattern": "unknown_disposition",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 70,
+      "needle": "UnknownDisposition",
+      "path": "docs/migration/legacy-characterization.md",
+      "pattern": "unknown_disposition",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 203,
+      "needle": "UnknownDisposition",
+      "path": "docs/migration/legacy-characterization.md",
+      "pattern": "unknown_disposition",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 258,
+      "needle": "UnknownDisposition",
+      "path": "docs/migration/legacy-characterization.md",
+      "pattern": "unknown_disposition",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 60,
+      "needle": "ResponseSuppressed",
+      "path": "docs/migration/legacy-characterization.md",
+      "pattern": "response_suppressed",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 74,
+      "needle": "ResponseSuppressed",
+      "path": "docs/migration/legacy-characterization.md",
+      "pattern": "response_suppressed",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 258,
+      "needle": "ResponseSuppressed",
+      "path": "docs/migration/legacy-characterization.md",
+      "pattern": "response_suppressed",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 58,
+      "needle": "pendingMutation",
+      "path": "docs/migration/legacy-characterization.md",
+      "pattern": "pending_mutation",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 71,
+      "needle": "pendingMutation",
+      "path": "docs/migration/legacy-characterization.md",
+      "pattern": "pending_mutation",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 168,
+      "needle": "GroundTruth",
+      "path": "docs/migration/legacy-characterization.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 170,
+      "needle": "GroundTruth",
+      "path": "docs/migration/legacy-characterization.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 170,
+      "needle": "GroundTruth",
+      "path": "docs/migration/legacy-characterization.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 175,
+      "needle": "GroundTruth",
+      "path": "docs/migration/legacy-characterization.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 178,
+      "needle": "GroundTruth",
+      "path": "docs/migration/legacy-characterization.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 205,
+      "needle": "GroundTruth",
+      "path": "docs/migration/legacy-characterization.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 226,
+      "needle": "GroundTruth",
+      "path": "docs/migration/legacy-characterization.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 257,
+      "needle": "GroundTruth",
+      "path": "docs/migration/legacy-characterization.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 259,
+      "needle": "GroundTruth",
+      "path": "docs/migration/legacy-characterization.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 20,
+      "needle": "groundtruth",
+      "path": "docs/migration/legacy-characterization.md",
+      "pattern": "ground_truth_lower",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 74,
+      "needle": "UnknownDisposition",
+      "path": "docs/migration/phase-acceptance.md",
+      "pattern": "unknown_disposition",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 180,
+      "needle": "UnknownDisposition",
+      "path": "docs/migration/phase-acceptance.md",
+      "pattern": "unknown_disposition",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 180,
+      "needle": "responseSuppressed",
+      "path": "docs/migration/phase-acceptance.md",
+      "pattern": "response_suppressed_lower",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 76,
+      "needle": "GroundTruth",
+      "path": "docs/migration/phase-acceptance.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 77,
+      "needle": "GroundTruth",
+      "path": "docs/migration/phase-acceptance.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 154,
+      "needle": "GroundTruth",
+      "path": "docs/migration/phase-acceptance.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 76,
+      "needle": "groundtruth",
+      "path": "docs/migration/phase-acceptance.md",
+      "pattern": "ground_truth_lower",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 261,
+      "needle": "UnknownDisposition",
+      "path": "docs/migration/sandbox-simulator-extraction.md",
+      "pattern": "unknown_disposition",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 268,
+      "needle": "UnknownDisposition",
+      "path": "docs/migration/sandbox-simulator-extraction.md",
+      "pattern": "unknown_disposition",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 475,
+      "needle": "UnknownDisposition",
+      "path": "docs/migration/sandbox-simulator-extraction.md",
+      "pattern": "unknown_disposition",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 595,
+      "needle": "UnknownDisposition",
+      "path": "docs/migration/sandbox-simulator-extraction.md",
+      "pattern": "unknown_disposition",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 270,
+      "needle": "ResponseSuppressed",
+      "path": "docs/migration/sandbox-simulator-extraction.md",
+      "pattern": "response_suppressed",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 316,
+      "needle": "ResponseSuppressed",
+      "path": "docs/migration/sandbox-simulator-extraction.md",
+      "pattern": "response_suppressed",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 475,
+      "needle": "responseSuppressed",
+      "path": "docs/migration/sandbox-simulator-extraction.md",
+      "pattern": "response_suppressed_lower",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 16,
+      "needle": "GroundTruth",
+      "path": "docs/migration/sandbox-simulator-extraction.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 61,
+      "needle": "GroundTruth",
+      "path": "docs/migration/sandbox-simulator-extraction.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 146,
+      "needle": "GroundTruth",
+      "path": "docs/migration/sandbox-simulator-extraction.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 181,
+      "needle": "GroundTruth",
+      "path": "docs/migration/sandbox-simulator-extraction.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 190,
+      "needle": "GroundTruth",
+      "path": "docs/migration/sandbox-simulator-extraction.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 196,
+      "needle": "GroundTruth",
+      "path": "docs/migration/sandbox-simulator-extraction.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 247,
+      "needle": "GroundTruth",
+      "path": "docs/migration/sandbox-simulator-extraction.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 477,
+      "needle": "GroundTruth",
+      "path": "docs/migration/sandbox-simulator-extraction.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 564,
+      "needle": "GroundTruth",
+      "path": "docs/migration/sandbox-simulator-extraction.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 615,
+      "needle": "GroundTruth",
+      "path": "docs/migration/sandbox-simulator-extraction.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 642,
+      "needle": "GroundTruth",
+      "path": "docs/migration/sandbox-simulator-extraction.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 649,
+      "needle": "GroundTruth",
+      "path": "docs/migration/sandbox-simulator-extraction.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 654,
+      "needle": "GroundTruth",
+      "path": "docs/migration/sandbox-simulator-extraction.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 658,
+      "needle": "GroundTruth",
+      "path": "docs/migration/sandbox-simulator-extraction.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 82,
+      "needle": "groundtruth",
+      "path": "docs/migration/sandbox-simulator-extraction.md",
+      "pattern": "ground_truth_lower",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 179,
+      "needle": "groundtruth",
+      "path": "docs/migration/sandbox-simulator-extraction.md",
+      "pattern": "ground_truth_lower",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 651,
+      "needle": "groundtruth",
+      "path": "docs/migration/sandbox-simulator-extraction.md",
+      "pattern": "ground_truth_lower",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 655,
+      "needle": "groundtruth",
+      "path": "docs/migration/sandbox-simulator-extraction.md",
+      "pattern": "ground_truth_lower",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 345,
+      "needle": "UnknownDisposition",
+      "path": "docs/migration/work-v2-precompact-recovery.md",
+      "pattern": "unknown_disposition",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 1177,
+      "needle": "UnknownDisposition",
+      "path": "docs/migration/work-v2-precompact-recovery.md",
+      "pattern": "unknown_disposition",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 1552,
+      "needle": "UnknownDisposition",
+      "path": "docs/migration/work-v2-precompact-recovery.md",
+      "pattern": "unknown_disposition",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 1552,
+      "needle": "ResponseSuppressed",
+      "path": "docs/migration/work-v2-precompact-recovery.md",
+      "pattern": "response_suppressed",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 347,
+      "needle": "responseSuppressed",
+      "path": "docs/migration/work-v2-precompact-recovery.md",
+      "pattern": "response_suppressed_lower",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 1566,
+      "needle": "responseSuppressed",
+      "path": "docs/migration/work-v2-precompact-recovery.md",
+      "pattern": "response_suppressed_lower",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 1552,
+      "needle": "ObservePredicates",
+      "path": "docs/migration/work-v2-precompact-recovery.md",
+      "pattern": "observe_predicates",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 100,
+      "needle": "GroundTruth",
+      "path": "docs/migration/work-v2-precompact-recovery.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 146,
+      "needle": "GroundTruth",
+      "path": "docs/migration/work-v2-precompact-recovery.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 352,
+      "needle": "GroundTruth",
+      "path": "docs/migration/work-v2-precompact-recovery.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 365,
+      "needle": "GroundTruth",
+      "path": "docs/migration/work-v2-precompact-recovery.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 492,
+      "needle": "GroundTruth",
+      "path": "docs/migration/work-v2-precompact-recovery.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 524,
+      "needle": "GroundTruth",
+      "path": "docs/migration/work-v2-precompact-recovery.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 1177,
+      "needle": "GroundTruth",
+      "path": "docs/migration/work-v2-precompact-recovery.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 1552,
+      "needle": "GroundTruth",
+      "path": "docs/migration/work-v2-precompact-recovery.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 1602,
+      "needle": "GroundTruth",
+      "path": "docs/migration/work-v2-precompact-recovery.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 1606,
+      "needle": "GroundTruth",
+      "path": "docs/migration/work-v2-precompact-recovery.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 1647,
+      "needle": "GroundTruth",
+      "path": "docs/migration/work-v2-precompact-recovery.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 1662,
+      "needle": "GroundTruth",
+      "path": "docs/migration/work-v2-precompact-recovery.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 1677,
+      "needle": "GroundTruth",
+      "path": "docs/migration/work-v2-precompact-recovery.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 1765,
+      "needle": "GroundTruth",
+      "path": "docs/migration/work-v2-precompact-recovery.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 1799,
+      "needle": "GroundTruth",
+      "path": "docs/migration/work-v2-precompact-recovery.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 1810,
+      "needle": "GroundTruth",
+      "path": "docs/migration/work-v2-precompact-recovery.md",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_TOOLING",
+      "line": 12,
+      "needle": "github.com/odango-chan/ca-sandbox/simulator",
+      "path": "scripts/s7-hidden-consumer-scan.py",
+      "pattern": "legacy_simulator_import",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_TOOLING",
+      "line": 13,
+      "needle": "UnknownDisposition",
+      "path": "scripts/s7-hidden-consumer-scan.py",
+      "pattern": "unknown_disposition",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_TOOLING",
+      "line": 14,
+      "needle": "ResponseSuppressed",
+      "path": "scripts/s7-hidden-consumer-scan.py",
+      "pattern": "response_suppressed",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_TOOLING",
+      "line": 15,
+      "needle": "responseSuppressed",
+      "path": "scripts/s7-hidden-consumer-scan.py",
+      "pattern": "response_suppressed_lower",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_TOOLING",
+      "line": 16,
+      "needle": "pendingMutation",
+      "path": "scripts/s7-hidden-consumer-scan.py",
+      "pattern": "pending_mutation",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_TOOLING",
+      "line": 17,
+      "needle": "ObservePredicates",
+      "path": "scripts/s7-hidden-consumer-scan.py",
+      "pattern": "observe_predicates",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_TOOLING",
+      "line": 18,
+      "needle": "GroundTruth",
+      "path": "scripts/s7-hidden-consumer-scan.py",
+      "pattern": "ground_truth",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_TOOLING",
+      "line": 19,
+      "needle": "groundtruth",
+      "path": "scripts/s7-hidden-consumer-scan.py",
+      "pattern": "ground_truth_lower",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_TOOLING",
+      "line": 20,
+      "needle": "sandbox-mcp",
+      "path": "scripts/s7-hidden-consumer-scan.py",
+      "pattern": "sandbox_mcp",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_TOOLING",
+      "line": 21,
+      "needle": "provider-listen",
+      "path": "scripts/s7-hidden-consumer-scan.py",
+      "pattern": "provider_listen",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_TOOLING",
+      "line": 22,
+      "needle": "judgeFormalRuntimeCase",
+      "path": "scripts/s7-hidden-consumer-scan.py",
+      "pattern": "legacy_formal_judge",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_TOOLING",
+      "line": 23,
+      "needle": "executeLegacyFormalRuntimeSandboxInput",
+      "path": "scripts/s7-hidden-consumer-scan.py",
+      "pattern": "legacy_formal_executor",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_TOOLING",
+      "line": 24,
+      "needle": "formalRuntimeSandboxExecutor",
+      "path": "scripts/s7-hidden-consumer-scan.py",
+      "pattern": "legacy_formal_executor_type",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_TOOLING",
+      "line": 25,
+      "needle": "ExecuteFormalRuntimeSandboxCase(context.Background(), set, task)",
+      "path": "scripts/s7-hidden-consumer-scan.py",
+      "pattern": "legacy_unbound_formal_case_call",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_TOOLING",
+      "line": 26,
+      "needle": "ExecuteFormalRuntimeSandboxInput(ctx, set, task)",
+      "path": "scripts/s7-hidden-consumer-scan.py",
+      "pattern": "legacy_unbound_formal_input_call",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_TOOLING",
+      "line": 101,
+      "needle": "executeLegacyFormalRuntimeSandboxInput",
+      "path": "scripts/s7-remove-engine-legacy-formal.py",
+      "pattern": "legacy_formal_executor",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_TOOLING",
+      "line": 117,
+      "needle": "formalRuntimeSandboxExecutor",
+      "path": "scripts/s7-remove-engine-legacy-formal.py",
+      "pattern": "legacy_formal_executor_type",
+      "repository": "ca-5gc-sim"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 9,
+      "needle": "GroundTruth",
+      "path": "README.md",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 20,
+      "needle": "GroundTruth",
+      "path": "README.md",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 54,
+      "needle": "GroundTruth",
+      "path": "README.md",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 83,
+      "needle": "GroundTruth",
+      "path": "README.md",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 99,
+      "needle": "GroundTruth",
+      "path": "README.md",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 109,
+      "needle": "GroundTruth",
+      "path": "README.md",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 112,
+      "needle": "GroundTruth",
+      "path": "README.md",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 112,
+      "needle": "GroundTruth",
+      "path": "README.md",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 134,
+      "needle": "GroundTruth",
+      "path": "README.md",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 149,
+      "needle": "GroundTruth",
+      "path": "README.md",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 152,
+      "needle": "GroundTruth",
+      "path": "README.md",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 159,
+      "needle": "GroundTruth",
+      "path": "README.md",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 159,
+      "needle": "groundtruth",
+      "path": "README.md",
+      "pattern": "ground_truth_lower",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 159,
+      "needle": "groundtruth",
+      "path": "README.md",
+      "pattern": "ground_truth_lower",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 114,
+      "needle": "sandbox-mcp",
+      "path": "README.md",
+      "pattern": "sandbox_mcp",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 114,
+      "needle": "provider-listen",
+      "path": "README.md",
+      "pattern": "provider_listen",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 9,
+      "needle": "GroundTruth",
+      "path": "README.zh-CN.md",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 20,
+      "needle": "GroundTruth",
+      "path": "README.zh-CN.md",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 56,
+      "needle": "GroundTruth",
+      "path": "README.zh-CN.md",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 87,
+      "needle": "GroundTruth",
+      "path": "README.zh-CN.md",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 103,
+      "needle": "GroundTruth",
+      "path": "README.zh-CN.md",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 113,
+      "needle": "GroundTruth",
+      "path": "README.zh-CN.md",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 116,
+      "needle": "GroundTruth",
+      "path": "README.zh-CN.md",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 116,
+      "needle": "GroundTruth",
+      "path": "README.zh-CN.md",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 138,
+      "needle": "GroundTruth",
+      "path": "README.zh-CN.md",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 153,
+      "needle": "GroundTruth",
+      "path": "README.zh-CN.md",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 156,
+      "needle": "GroundTruth",
+      "path": "README.zh-CN.md",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 163,
+      "needle": "GroundTruth",
+      "path": "README.zh-CN.md",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 163,
+      "needle": "groundtruth",
+      "path": "README.zh-CN.md",
+      "pattern": "ground_truth_lower",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 163,
+      "needle": "groundtruth",
+      "path": "README.zh-CN.md",
+      "pattern": "ground_truth_lower",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 118,
+      "needle": "sandbox-mcp",
+      "path": "README.zh-CN.md",
+      "pattern": "sandbox_mcp",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 118,
+      "needle": "provider-listen",
+      "path": "README.zh-CN.md",
+      "pattern": "provider_listen",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 15,
+      "needle": "github.com/odango-chan/ca-sandbox/simulator",
+      "path": "cmd/ca-sandbox/main.go",
+      "pattern": "legacy_simulator_import",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 26,
+      "needle": "GroundTruth",
+      "path": "cmd/ca-sandbox/main.go",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 66,
+      "needle": "GroundTruth",
+      "path": "cmd/ca-sandbox/main.go",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 73,
+      "needle": "GroundTruth",
+      "path": "cmd/ca-sandbox/main.go",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 19,
+      "needle": "sandbox-mcp",
+      "path": "cmd/ca-sandbox/main.go",
+      "pattern": "sandbox_mcp",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 23,
+      "needle": "provider-listen",
+      "path": "cmd/ca-sandbox/main.go",
+      "pattern": "provider_listen",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 24,
+      "needle": "provider-listen",
+      "path": "cmd/ca-sandbox/main.go",
+      "pattern": "provider_listen",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 42,
+      "needle": "provider-listen",
+      "path": "cmd/ca-sandbox/main.go",
+      "pattern": "provider_listen",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_TEST_OR_CHARACTERIZATION",
+      "line": 11,
+      "needle": "github.com/odango-chan/ca-sandbox/simulator",
+      "path": "cmd/ca-sandbox/main_test.go",
+      "pattern": "legacy_simulator_import",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_TEST_OR_CHARACTERIZATION",
+      "line": 127,
+      "needle": "GroundTruth",
+      "path": "cmd/ca-sandbox/main_test.go",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_TEST_OR_CHARACTERIZATION",
+      "line": 104,
+      "needle": "provider-listen",
+      "path": "cmd/ca-sandbox/main_test.go",
+      "pattern": "provider_listen",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_TEST_OR_CHARACTERIZATION",
+      "line": 106,
+      "needle": "provider-listen",
+      "path": "cmd/ca-sandbox/main_test.go",
+      "pattern": "provider_listen",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_TEST_OR_CHARACTERIZATION",
+      "line": 109,
+      "needle": "provider-listen",
+      "path": "cmd/ca-sandbox/main_test.go",
+      "pattern": "provider_listen",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_TEST_OR_CHARACTERIZATION",
+      "line": 117,
+      "needle": "provider-listen",
+      "path": "cmd/ca-sandbox/main_test.go",
+      "pattern": "provider_listen",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_TEST_OR_CHARACTERIZATION",
+      "line": 119,
+      "needle": "provider-listen",
+      "path": "cmd/ca-sandbox/main_test.go",
+      "pattern": "provider_listen",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_TEST_OR_CHARACTERIZATION",
+      "line": 122,
+      "needle": "provider-listen",
+      "path": "cmd/ca-sandbox/main_test.go",
+      "pattern": "provider_listen",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 17,
+      "needle": "GroundTruth",
+      "path": "docs/DOCUMENTATION.md",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 17,
+      "needle": "groundtruth",
+      "path": "docs/DOCUMENTATION.md",
+      "pattern": "ground_truth_lower",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 27,
+      "needle": "GroundTruth",
+      "path": "docs/TRACEABILITY.md",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 27,
+      "needle": "groundtruth",
+      "path": "docs/TRACEABILITY.md",
+      "pattern": "ground_truth_lower",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 27,
+      "needle": "groundtruth",
+      "path": "docs/TRACEABILITY.md",
+      "pattern": "ground_truth_lower",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 27,
+      "needle": "groundtruth",
+      "path": "docs/TRACEABILITY.md",
+      "pattern": "ground_truth_lower",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 27,
+      "needle": "groundtruth",
+      "path": "docs/TRACEABILITY.md",
+      "pattern": "ground_truth_lower",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 7,
+      "needle": "GroundTruth",
+      "path": "docs/WORK.md",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 16,
+      "needle": "GroundTruth",
+      "path": "docs/WORK.md",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 26,
+      "needle": "GroundTruth",
+      "path": "docs/WORK.md",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 318,
+      "needle": "GroundTruth",
+      "path": "docs/environment.md",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 323,
+      "needle": "GroundTruth",
+      "path": "docs/environment.md",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 331,
+      "needle": "GroundTruth",
+      "path": "docs/environment.md",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 333,
+      "needle": "GroundTruth",
+      "path": "docs/environment.md",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 335,
+      "needle": "GroundTruth",
+      "path": "docs/environment.md",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 337,
+      "needle": "GroundTruth",
+      "path": "docs/environment.md",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 389,
+      "needle": "GroundTruth",
+      "path": "docs/environment.md",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 402,
+      "needle": "GroundTruth",
+      "path": "docs/environment.md",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 337,
+      "needle": "groundtruth",
+      "path": "docs/environment.md",
+      "pattern": "ground_truth_lower",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 369,
+      "needle": "GroundTruth",
+      "path": "docs/environment.zh-CN.md",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 374,
+      "needle": "GroundTruth",
+      "path": "docs/environment.zh-CN.md",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 383,
+      "needle": "GroundTruth",
+      "path": "docs/environment.zh-CN.md",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 385,
+      "needle": "GroundTruth",
+      "path": "docs/environment.zh-CN.md",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 391,
+      "needle": "GroundTruth",
+      "path": "docs/environment.zh-CN.md",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 394,
+      "needle": "GroundTruth",
+      "path": "docs/environment.zh-CN.md",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 455,
+      "needle": "GroundTruth",
+      "path": "docs/environment.zh-CN.md",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 468,
+      "needle": "GroundTruth",
+      "path": "docs/environment.zh-CN.md",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 394,
+      "needle": "groundtruth",
+      "path": "docs/environment.zh-CN.md",
+      "pattern": "ground_truth_lower",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 346,
+      "needle": "sandbox-mcp",
+      "path": "docs/environment.zh-CN.md",
+      "pattern": "sandbox_mcp",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 28,
+      "needle": "GroundTruth",
+      "path": "docs/migration/work-v2-precompact-recovery.md",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 44,
+      "needle": "GroundTruth",
+      "path": "docs/migration/work-v2-precompact-recovery.md",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 13,
+      "needle": "github.com/odango-chan/ca-sandbox/simulator",
+      "path": "internal/legacymcp/catalog_artifact_test.go",
+      "pattern": "legacy_simulator_import",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 15,
+      "needle": "github.com/odango-chan/ca-sandbox/simulator",
+      "path": "internal/legacymcp/server.go",
+      "pattern": "legacy_simulator_import",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 12,
+      "needle": "github.com/odango-chan/ca-sandbox/simulator",
+      "path": "internal/legacymcp/server_test.go",
+      "pattern": "legacy_simulator_import",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 74,
+      "needle": "UnknownDisposition",
+      "path": "internal/legacymcp/server_test.go",
+      "pattern": "unknown_disposition",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 83,
+      "needle": "pendingMutation",
+      "path": "internal/legacymcp/server_test.go",
+      "pattern": "pending_mutation",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 114,
+      "needle": "GroundTruth",
+      "path": "internal/legacymcp/server_test.go",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 22,
+      "needle": "github.com/odango-chan/ca-sandbox/simulator",
+      "path": "managed/managed.go",
+      "pattern": "legacy_simulator_import",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 12,
+      "needle": "github.com/odango-chan/ca-sandbox/simulator",
+      "path": "managed/managed_test.go",
+      "pattern": "legacy_simulator_import",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 204,
+      "needle": "GroundTruth",
+      "path": "simulator/environment.go",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 366,
+      "needle": "GroundTruth",
+      "path": "simulator/environment.go",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 15,
+      "needle": "UnknownDisposition",
+      "path": "simulator/environment_test.go",
+      "pattern": "unknown_disposition",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 119,
+      "needle": "UnknownDisposition",
+      "path": "simulator/environment_test.go",
+      "pattern": "unknown_disposition",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 155,
+      "needle": "UnknownDisposition",
+      "path": "simulator/environment_test.go",
+      "pattern": "unknown_disposition",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 253,
+      "needle": "UnknownDisposition",
+      "path": "simulator/environment_test.go",
+      "pattern": "unknown_disposition",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 296,
+      "needle": "UnknownDisposition",
+      "path": "simulator/environment_test.go",
+      "pattern": "unknown_disposition",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 30,
+      "needle": "ResponseSuppressed",
+      "path": "simulator/environment_test.go",
+      "pattern": "response_suppressed",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 35,
+      "needle": "pendingMutation",
+      "path": "simulator/environment_test.go",
+      "pattern": "pending_mutation",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 171,
+      "needle": "ObservePredicates",
+      "path": "simulator/environment_test.go",
+      "pattern": "observe_predicates",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 35,
+      "needle": "GroundTruth",
+      "path": "simulator/environment_test.go",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 39,
+      "needle": "UnknownDisposition",
+      "path": "simulator/file_transfer_test.go",
+      "pattern": "unknown_disposition",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 22,
+      "needle": "pendingMutation",
+      "path": "simulator/groundtruth.go",
+      "pattern": "pending_mutation",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 10,
+      "needle": "GroundTruth",
+      "path": "simulator/groundtruth.go",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 13,
+      "needle": "GroundTruth",
+      "path": "simulator/groundtruth.go",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 18,
+      "needle": "GroundTruth",
+      "path": "simulator/groundtruth.go",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 19,
+      "needle": "GroundTruth",
+      "path": "simulator/groundtruth.go",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 20,
+      "needle": "GroundTruth",
+      "path": "simulator/groundtruth.go",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 21,
+      "needle": "GroundTruth",
+      "path": "simulator/groundtruth.go",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 22,
+      "needle": "GroundTruth",
+      "path": "simulator/groundtruth.go",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 26,
+      "needle": "GroundTruth",
+      "path": "simulator/groundtruth.go",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 36,
+      "needle": "GroundTruth",
+      "path": "simulator/groundtruth.go",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 48,
+      "needle": "GroundTruth",
+      "path": "simulator/groundtruth.go",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 54,
+      "needle": "GroundTruth",
+      "path": "simulator/groundtruth.go",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 61,
+      "needle": "GroundTruth",
+      "path": "simulator/groundtruth.go",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 65,
+      "needle": "GroundTruth",
+      "path": "simulator/groundtruth.go",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 68,
+      "needle": "GroundTruth",
+      "path": "simulator/groundtruth.go",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 71,
+      "needle": "GroundTruth",
+      "path": "simulator/groundtruth.go",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 71,
+      "needle": "GroundTruth",
+      "path": "simulator/groundtruth.go",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 73,
+      "needle": "GroundTruth",
+      "path": "simulator/groundtruth.go",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 78,
+      "needle": "GroundTruth",
+      "path": "simulator/groundtruth.go",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 80,
+      "needle": "GroundTruth",
+      "path": "simulator/groundtruth.go",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 83,
+      "needle": "GroundTruth",
+      "path": "simulator/groundtruth.go",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 84,
+      "needle": "GroundTruth",
+      "path": "simulator/groundtruth.go",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 85,
+      "needle": "GroundTruth",
+      "path": "simulator/groundtruth.go",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 86,
+      "needle": "GroundTruth",
+      "path": "simulator/groundtruth.go",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 87,
+      "needle": "GroundTruth",
+      "path": "simulator/groundtruth.go",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 91,
+      "needle": "GroundTruth",
+      "path": "simulator/groundtruth.go",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 97,
+      "needle": "GroundTruth",
+      "path": "simulator/groundtruth.go",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 100,
+      "needle": "GroundTruth",
+      "path": "simulator/groundtruth.go",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 103,
+      "needle": "GroundTruth",
+      "path": "simulator/groundtruth.go",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 126,
+      "needle": "GroundTruth",
+      "path": "simulator/groundtruth.go",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 127,
+      "needle": "GroundTruth",
+      "path": "simulator/groundtruth.go",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 139,
+      "needle": "GroundTruth",
+      "path": "simulator/groundtruth.go",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 141,
+      "needle": "GroundTruth",
+      "path": "simulator/groundtruth.go",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 141,
+      "needle": "GroundTruth",
+      "path": "simulator/groundtruth.go",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 143,
+      "needle": "GroundTruth",
+      "path": "simulator/groundtruth.go",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 149,
+      "needle": "GroundTruth",
+      "path": "simulator/groundtruth.go",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 153,
+      "needle": "GroundTruth",
+      "path": "simulator/groundtruth.go",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 157,
+      "needle": "GroundTruth",
+      "path": "simulator/groundtruth.go",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 37,
+      "needle": "UnknownDisposition",
+      "path": "simulator/groundtruth_test.go",
+      "pattern": "unknown_disposition",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 44,
+      "needle": "UnknownDisposition",
+      "path": "simulator/groundtruth_test.go",
+      "pattern": "unknown_disposition",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 11,
+      "needle": "GroundTruth",
+      "path": "simulator/groundtruth_test.go",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 20,
+      "needle": "GroundTruth",
+      "path": "simulator/groundtruth_test.go",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 37,
+      "needle": "GroundTruth",
+      "path": "simulator/groundtruth_test.go",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 49,
+      "needle": "GroundTruth",
+      "path": "simulator/groundtruth_test.go",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 57,
+      "needle": "GroundTruth",
+      "path": "simulator/groundtruth_test.go",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 68,
+      "needle": "GroundTruth",
+      "path": "simulator/groundtruth_test.go",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 72,
+      "needle": "GroundTruth",
+      "path": "simulator/groundtruth_test.go",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 82,
+      "needle": "GroundTruth",
+      "path": "simulator/groundtruth_test.go",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 89,
+      "needle": "GroundTruth",
+      "path": "simulator/groundtruth_test.go",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 52,
+      "needle": "UnknownDisposition",
+      "path": "simulator/observation_test.go",
+      "pattern": "unknown_disposition",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 61,
+      "needle": "pendingMutation",
+      "path": "simulator/observation_test.go",
+      "pattern": "pending_mutation",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 61,
+      "needle": "GroundTruth",
+      "path": "simulator/observation_test.go",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 105,
+      "needle": "UnknownDisposition",
+      "path": "simulator/s1_characterization_test.go",
+      "pattern": "unknown_disposition",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 111,
+      "needle": "UnknownDisposition",
+      "path": "simulator/s1_characterization_test.go",
+      "pattern": "unknown_disposition",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 106,
+      "needle": "ResponseSuppressed",
+      "path": "simulator/s1_characterization_test.go",
+      "pattern": "response_suppressed",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 157,
+      "needle": "ResponseSuppressed",
+      "path": "simulator/s1_characterization_test.go",
+      "pattern": "response_suppressed",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 166,
+      "needle": "ResponseSuppressed",
+      "path": "simulator/s1_characterization_test.go",
+      "pattern": "response_suppressed",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 171,
+      "needle": "ResponseSuppressed",
+      "path": "simulator/s1_characterization_test.go",
+      "pattern": "response_suppressed",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 93,
+      "needle": "ObservePredicates",
+      "path": "simulator/s1_characterization_test.go",
+      "pattern": "observe_predicates",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 48,
+      "needle": "GroundTruth",
+      "path": "simulator/s1_characterization_test.go",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 52,
+      "needle": "GroundTruth",
+      "path": "simulator/s1_characterization_test.go",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 80,
+      "needle": "GroundTruth",
+      "path": "simulator/s1_characterization_test.go",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 84,
+      "needle": "GroundTruth",
+      "path": "simulator/s1_characterization_test.go",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 122,
+      "needle": "GroundTruth",
+      "path": "simulator/s1_characterization_test.go",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 147,
+      "needle": "GroundTruth",
+      "path": "simulator/s1_characterization_test.go",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 190,
+      "needle": "GroundTruth",
+      "path": "simulator/s1_characterization_test.go",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 217,
+      "needle": "GroundTruth",
+      "path": "simulator/s1_characterization_test.go",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 255,
+      "needle": "GroundTruth",
+      "path": "simulator/s1_characterization_test.go",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 257,
+      "needle": "GroundTruth",
+      "path": "simulator/s1_characterization_test.go",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 258,
+      "needle": "GroundTruth",
+      "path": "simulator/s1_characterization_test.go",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 263,
+      "needle": "groundtruth",
+      "path": "simulator/s1_characterization_test.go",
+      "pattern": "ground_truth_lower",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 128,
+      "needle": "UnknownDisposition",
+      "path": "simulator/simulation.go",
+      "pattern": "unknown_disposition",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 128,
+      "needle": "UnknownDisposition",
+      "path": "simulator/simulation.go",
+      "pattern": "unknown_disposition",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 161,
+      "needle": "UnknownDisposition",
+      "path": "simulator/simulation.go",
+      "pattern": "unknown_disposition",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 161,
+      "needle": "UnknownDisposition",
+      "path": "simulator/simulation.go",
+      "pattern": "unknown_disposition",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 211,
+      "needle": "UnknownDisposition",
+      "path": "simulator/simulation.go",
+      "pattern": "unknown_disposition",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 378,
+      "needle": "UnknownDisposition",
+      "path": "simulator/simulation.go",
+      "pattern": "unknown_disposition",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 409,
+      "needle": "ResponseSuppressed",
+      "path": "simulator/simulation.go",
+      "pattern": "response_suppressed",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 62,
+      "needle": "pendingMutation",
+      "path": "simulator/simulation.go",
+      "pattern": "pending_mutation",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 91,
+      "needle": "pendingMutation",
+      "path": "simulator/simulation.go",
+      "pattern": "pending_mutation",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 137,
+      "needle": "pendingMutation",
+      "path": "simulator/simulation.go",
+      "pattern": "pending_mutation",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 192,
+      "needle": "pendingMutation",
+      "path": "simulator/simulation.go",
+      "pattern": "pending_mutation",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 193,
+      "needle": "pendingMutation",
+      "path": "simulator/simulation.go",
+      "pattern": "pending_mutation",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 377,
+      "needle": "pendingMutation",
+      "path": "simulator/simulation.go",
+      "pattern": "pending_mutation",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 795,
+      "needle": "pendingMutation",
+      "path": "simulator/simulation.go",
+      "pattern": "pending_mutation",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 884,
+      "needle": "ObservePredicates",
+      "path": "simulator/simulation.go",
+      "pattern": "observe_predicates",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 886,
+      "needle": "ObservePredicates",
+      "path": "simulator/simulation.go",
+      "pattern": "observe_predicates",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 901,
+      "needle": "ObservePredicates",
+      "path": "simulator/simulation.go",
+      "pattern": "observe_predicates",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 176,
+      "needle": "UnknownDisposition",
+      "path": "simulator/simulator_test.go",
+      "pattern": "unknown_disposition",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 178,
+      "needle": "UnknownDisposition",
+      "path": "simulator/simulator_test.go",
+      "pattern": "unknown_disposition",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 278,
+      "needle": "UnknownDisposition",
+      "path": "simulator/simulator_test.go",
+      "pattern": "unknown_disposition",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 243,
+      "needle": "ObservePredicates",
+      "path": "simulator/simulator_test.go",
+      "pattern": "observe_predicates",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 270,
+      "needle": "ObservePredicates",
+      "path": "simulator/simulator_test.go",
+      "pattern": "observe_predicates",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 140,
+      "needle": "UnknownDisposition",
+      "path": "simulator/types.go",
+      "pattern": "unknown_disposition",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 57,
+      "needle": "ResponseSuppressed",
+      "path": "simulator/types.go",
+      "pattern": "response_suppressed",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 57,
+      "needle": "responseSuppressed",
+      "path": "simulator/types.go",
+      "pattern": "response_suppressed_lower",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 159,
+      "needle": "ObservePredicates",
+      "path": "simulator/types.go",
+      "pattern": "observe_predicates",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 90,
+      "needle": "GroundTruth",
+      "path": "simulator/types.go",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 3,
+      "needle": "github.com/odango-chan/ca-sandbox/simulator",
+      "path": "surface/contract.go",
+      "pattern": "legacy_simulator_import",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 38,
+      "needle": "GroundTruth",
+      "path": "surface/contract.go",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 39,
+      "needle": "GroundTruth",
+      "path": "surface/contract.go",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 39,
+      "needle": "GroundTruth",
+      "path": "surface/contract.go",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 14,
+      "needle": "github.com/odango-chan/ca-sandbox/simulator",
+      "path": "surface/surface.go",
+      "pattern": "legacy_simulator_import",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 86,
+      "needle": "GroundTruth",
+      "path": "surface/surface.go",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 102,
+      "needle": "GroundTruth",
+      "path": "surface/surface.go",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 114,
+      "needle": "GroundTruth",
+      "path": "surface/surface.go",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 114,
+      "needle": "GroundTruth",
+      "path": "surface/surface.go",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 11,
+      "needle": "github.com/odango-chan/ca-sandbox/simulator",
+      "path": "surface/surface_test.go",
+      "pattern": "legacy_simulator_import",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 472,
+      "needle": "UnknownDisposition",
+      "path": "surface/surface_test.go",
+      "pattern": "unknown_disposition",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 510,
+      "needle": "UnknownDisposition",
+      "path": "surface/surface_test.go",
+      "pattern": "unknown_disposition",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 492,
+      "needle": "responseSuppressed",
+      "path": "surface/surface_test.go",
+      "pattern": "response_suppressed_lower",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 432,
+      "needle": "pendingMutation",
+      "path": "surface/surface_test.go",
+      "pattern": "pending_mutation",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 487,
+      "needle": "pendingMutation",
+      "path": "surface/surface_test.go",
+      "pattern": "pending_mutation",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 524,
+      "needle": "pendingMutation",
+      "path": "surface/surface_test.go",
+      "pattern": "pending_mutation",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 14,
+      "needle": "GroundTruth",
+      "path": "surface/surface_test.go",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 34,
+      "needle": "GroundTruth",
+      "path": "surface/surface_test.go",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 60,
+      "needle": "GroundTruth",
+      "path": "surface/surface_test.go",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 61,
+      "needle": "GroundTruth",
+      "path": "surface/surface_test.go",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 220,
+      "needle": "GroundTruth",
+      "path": "surface/surface_test.go",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 220,
+      "needle": "GroundTruth",
+      "path": "surface/surface_test.go",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 220,
+      "needle": "GroundTruth",
+      "path": "surface/surface_test.go",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 243,
+      "needle": "GroundTruth",
+      "path": "surface/surface_test.go",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 244,
+      "needle": "GroundTruth",
+      "path": "surface/surface_test.go",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 432,
+      "needle": "GroundTruth",
+      "path": "surface/surface_test.go",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 487,
+      "needle": "GroundTruth",
+      "path": "surface/surface_test.go",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 508,
+      "needle": "GroundTruth",
+      "path": "surface/surface_test.go",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 517,
+      "needle": "GroundTruth",
+      "path": "surface/surface_test.go",
+      "pattern": "ground_truth",
+      "repository": "ca-sandbox"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 7,
+      "needle": "GroundTruth",
+      "path": "AGENTS.md",
+      "pattern": "ground_truth",
+      "repository": "ca-service-fabric"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 39,
+      "needle": "GroundTruth",
+      "path": "README.md",
+      "pattern": "ground_truth",
+      "repository": "ca-service-fabric"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 81,
+      "needle": "GroundTruth",
+      "path": "README.md",
+      "pattern": "ground_truth",
+      "repository": "ca-service-fabric"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 111,
+      "needle": "GroundTruth",
+      "path": "README.md",
+      "pattern": "ground_truth",
+      "repository": "ca-service-fabric"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 390,
+      "needle": "GroundTruth",
+      "path": "README.md",
+      "pattern": "ground_truth",
+      "repository": "ca-service-fabric"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 393,
+      "needle": "GroundTruth",
+      "path": "README.md",
+      "pattern": "ground_truth",
+      "repository": "ca-service-fabric"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 399,
+      "needle": "GroundTruth",
+      "path": "README.md",
+      "pattern": "ground_truth",
+      "repository": "ca-service-fabric"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 39,
+      "needle": "GroundTruth",
+      "path": "README.zh-CN.md",
+      "pattern": "ground_truth",
+      "repository": "ca-service-fabric"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 124,
+      "needle": "GroundTruth",
+      "path": "README.zh-CN.md",
+      "pattern": "ground_truth",
+      "repository": "ca-service-fabric"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 714,
+      "needle": "GroundTruth",
+      "path": "README.zh-CN.md",
+      "pattern": "ground_truth",
+      "repository": "ca-service-fabric"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 717,
+      "needle": "GroundTruth",
+      "path": "README.zh-CN.md",
+      "pattern": "ground_truth",
+      "repository": "ca-service-fabric"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 723,
+      "needle": "GroundTruth",
+      "path": "README.zh-CN.md",
+      "pattern": "ground_truth",
+      "repository": "ca-service-fabric"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 27,
+      "needle": "GroundTruth",
+      "path": "docs/README.md",
+      "pattern": "ground_truth",
+      "repository": "ca-service-fabric"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 30,
+      "needle": "GroundTruth",
+      "path": "docs/architecture/service-fabric-architecture.md",
+      "pattern": "ground_truth",
+      "repository": "ca-service-fabric"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 179,
+      "needle": "GroundTruth",
+      "path": "docs/architecture/service-fabric-architecture.md",
+      "pattern": "ground_truth",
+      "repository": "ca-service-fabric"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 179,
+      "needle": "GroundTruth",
+      "path": "docs/migration/phase-acceptance.md",
+      "pattern": "ground_truth",
+      "repository": "ca-service-fabric"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 1658,
+      "needle": "GroundTruth",
+      "path": "scripts/live_simulated_acceptance.py",
+      "pattern": "ground_truth",
+      "repository": "ca-service-fabric"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 358,
+      "needle": "provider-listen",
+      "path": "scripts/live_simulated_acceptance.py",
+      "pattern": "provider_listen",
+      "repository": "ca-service-fabric"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 54,
+      "needle": "GroundTruth",
+      "path": "README.md",
+      "pattern": "ground_truth",
+      "repository": "ca-runtime"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 66,
+      "needle": "GroundTruth",
+      "path": "README.zh-CN.md",
+      "pattern": "ground_truth",
+      "repository": "ca-runtime"
+    },
+    {
+      "classification": "RETAIN_COMMENT",
+      "line": 332,
+      "needle": "GroundTruth",
+      "path": "adapter/fivegcsim/live_mutation_acceptance_test.go",
+      "pattern": "ground_truth",
+      "repository": "ca-runtime"
+    },
+    {
+      "classification": "RETAIN_COMMENT",
+      "line": 594,
+      "needle": "GroundTruth",
+      "path": "adapter/fivegcsim/live_mutation_acceptance_test.go",
+      "pattern": "ground_truth",
+      "repository": "ca-runtime"
+    },
+    {
+      "classification": "RETAIN_COMMENT",
+      "line": 14,
+      "needle": "GroundTruth",
+      "path": "adapter/fivegcsim/reconcile.go",
+      "pattern": "ground_truth",
+      "repository": "ca-runtime"
+    },
+    {
+      "classification": "RETAIN_TEST_OR_CHARACTERIZATION",
+      "line": 343,
+      "needle": "sandbox-mcp",
+      "path": "adapter/mcpprovider/discovery_integration_test.go",
+      "pattern": "sandbox_mcp",
+      "repository": "ca-runtime"
+    },
+    {
+      "classification": "RETAIN_TEST_OR_CHARACTERIZATION",
+      "line": 353,
+      "needle": "sandbox-mcp",
+      "path": "adapter/mcpprovider/discovery_integration_test.go",
+      "pattern": "sandbox_mcp",
+      "repository": "ca-runtime"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 37,
+      "needle": "ResponseSuppressed",
+      "path": "adapter/mcpprovider/fault_receipt.go",
+      "pattern": "response_suppressed",
+      "repository": "ca-runtime"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 37,
+      "needle": "responseSuppressed",
+      "path": "adapter/mcpprovider/fault_receipt.go",
+      "pattern": "response_suppressed_lower",
+      "repository": "ca-runtime"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 16,
+      "needle": "GroundTruth",
+      "path": "adapter/mcpprovider/fault_receipt.go",
+      "pattern": "ground_truth",
+      "repository": "ca-runtime"
+    },
+    {
+      "classification": "RETAIN_TEST_OR_CHARACTERIZATION",
+      "line": 50,
+      "needle": "ResponseSuppressed",
+      "path": "adapter/mcpprovider/fault_receipt_test.go",
+      "pattern": "response_suppressed",
+      "repository": "ca-runtime"
+    },
+    {
+      "classification": "RETAIN_TEST_OR_CHARACTERIZATION",
+      "line": 40,
+      "needle": "responseSuppressed",
+      "path": "adapter/mcpprovider/fault_receipt_test.go",
+      "pattern": "response_suppressed_lower",
+      "repository": "ca-runtime"
+    },
+    {
+      "classification": "RETAIN_TEST_OR_CHARACTERIZATION",
+      "line": 68,
+      "needle": "responseSuppressed",
+      "path": "adapter/mcpprovider/fault_receipt_test.go",
+      "pattern": "response_suppressed_lower",
+      "repository": "ca-runtime"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 80,
+      "needle": "GroundTruth",
+      "path": "docs/architecture/runtime-architecture.md",
+      "pattern": "ground_truth",
+      "repository": "ca-runtime"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 300,
+      "needle": "GroundTruth",
+      "path": "docs/architecture/runtime-architecture.md",
+      "pattern": "ground_truth",
+      "repository": "ca-runtime"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 65,
+      "needle": "GroundTruth",
+      "path": "docs/design/integrations/service-fabric.md",
+      "pattern": "ground_truth",
+      "repository": "ca-runtime"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 323,
+      "needle": "GroundTruth",
+      "path": "docs/design/observation-source-contract.md",
+      "pattern": "ground_truth",
+      "repository": "ca-runtime"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 328,
+      "needle": "GroundTruth",
+      "path": "docs/design/observation-source-contract.md",
+      "pattern": "ground_truth",
+      "repository": "ca-runtime"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 332,
+      "needle": "GroundTruth",
+      "path": "docs/design/observation-source-contract.md",
+      "pattern": "ground_truth",
+      "repository": "ca-runtime"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 364,
+      "needle": "GroundTruth",
+      "path": "docs/design/observation-source-contract.md",
+      "pattern": "ground_truth",
+      "repository": "ca-runtime"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 436,
+      "needle": "GroundTruth",
+      "path": "docs/design/resolved-ca-toolset.md",
+      "pattern": "ground_truth",
+      "repository": "ca-runtime"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 67,
+      "needle": "GroundTruth",
+      "path": "docs/design/run-event-producer-inventory.md",
+      "pattern": "ground_truth",
+      "repository": "ca-runtime"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 77,
+      "needle": "GroundTruth",
+      "path": "AGENTS.md",
+      "pattern": "ground_truth",
+      "repository": "ca-benchmark-engine"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 59,
+      "needle": "GroundTruth",
+      "path": "README.md",
+      "pattern": "ground_truth",
+      "repository": "ca-benchmark-engine"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 59,
+      "needle": "GroundTruth",
+      "path": "README.zh-CN.md",
+      "pattern": "ground_truth",
+      "repository": "ca-benchmark-engine"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 43,
+      "needle": "GroundTruth",
+      "path": "docs/DOCUMENTATION.md",
+      "pattern": "ground_truth",
+      "repository": "ca-benchmark-engine"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 88,
+      "needle": "GroundTruth",
+      "path": "docs/DOCUMENTATION.md",
+      "pattern": "ground_truth",
+      "repository": "ca-benchmark-engine"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 191,
+      "needle": "GroundTruth",
+      "path": "docs/DOCUMENTATION.md",
+      "pattern": "ground_truth",
+      "repository": "ca-benchmark-engine"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 193,
+      "needle": "GroundTruth",
+      "path": "docs/DOCUMENTATION.md",
+      "pattern": "ground_truth",
+      "repository": "ca-benchmark-engine"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 43,
+      "needle": "groundtruth",
+      "path": "docs/DOCUMENTATION.md",
+      "pattern": "ground_truth_lower",
+      "repository": "ca-benchmark-engine"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 7,
+      "needle": "GroundTruth",
+      "path": "docs/README.md",
+      "pattern": "ground_truth",
+      "repository": "ca-benchmark-engine"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 72,
+      "needle": "GroundTruth",
+      "path": "docs/README.md",
+      "pattern": "ground_truth",
+      "repository": "ca-benchmark-engine"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 95,
+      "needle": "GroundTruth",
+      "path": "docs/README.md",
+      "pattern": "ground_truth",
+      "repository": "ca-benchmark-engine"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 7,
+      "needle": "groundtruth",
+      "path": "docs/README.md",
+      "pattern": "ground_truth_lower",
+      "repository": "ca-benchmark-engine"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 372,
+      "needle": "GroundTruth",
+      "path": "docs/architecture/engine-model.md",
+      "pattern": "ground_truth",
+      "repository": "ca-benchmark-engine"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 374,
+      "needle": "GroundTruth",
+      "path": "docs/architecture/engine-model.md",
+      "pattern": "ground_truth",
+      "repository": "ca-benchmark-engine"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 376,
+      "needle": "GroundTruth",
+      "path": "docs/architecture/engine-model.md",
+      "pattern": "ground_truth",
+      "repository": "ca-benchmark-engine"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 27,
+      "needle": "GroundTruth",
+      "path": "docs/architecture/ownership-boundaries.md",
+      "pattern": "ground_truth",
+      "repository": "ca-benchmark-engine"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 32,
+      "needle": "GroundTruth",
+      "path": "docs/architecture/ownership-boundaries.md",
+      "pattern": "ground_truth",
+      "repository": "ca-benchmark-engine"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 39,
+      "needle": "GroundTruth",
+      "path": "docs/architecture/ownership-boundaries.md",
+      "pattern": "ground_truth",
+      "repository": "ca-benchmark-engine"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 105,
+      "needle": "GroundTruth",
+      "path": "docs/architecture/ownership-boundaries.md",
+      "pattern": "ground_truth",
+      "repository": "ca-benchmark-engine"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 218,
+      "needle": "GroundTruth",
+      "path": "docs/architecture/ownership-boundaries.md",
+      "pattern": "ground_truth",
+      "repository": "ca-benchmark-engine"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 49,
+      "needle": "GroundTruth",
+      "path": "docs/design/evaluation-lifecycle.md",
+      "pattern": "ground_truth",
+      "repository": "ca-benchmark-engine"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 133,
+      "needle": "GroundTruth",
+      "path": "docs/design/evaluation-lifecycle.md",
+      "pattern": "ground_truth",
+      "repository": "ca-benchmark-engine"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 138,
+      "needle": "GroundTruth",
+      "path": "docs/design/evaluation-lifecycle.md",
+      "pattern": "ground_truth",
+      "repository": "ca-benchmark-engine"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 144,
+      "needle": "GroundTruth",
+      "path": "docs/design/evaluation-lifecycle.md",
+      "pattern": "ground_truth",
+      "repository": "ca-benchmark-engine"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 144,
+      "needle": "GroundTruth",
+      "path": "docs/design/evaluation-lifecycle.md",
+      "pattern": "ground_truth",
+      "repository": "ca-benchmark-engine"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 206,
+      "needle": "GroundTruth",
+      "path": "docs/design/evaluation-lifecycle.md",
+      "pattern": "ground_truth",
+      "repository": "ca-benchmark-engine"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 32,
+      "needle": "GroundTruth",
+      "path": "docs/design/offline-evaluation-evidence.md",
+      "pattern": "ground_truth",
+      "repository": "ca-benchmark-engine"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 35,
+      "needle": "GroundTruth",
+      "path": "docs/design/offline-evaluation-evidence.md",
+      "pattern": "ground_truth",
+      "repository": "ca-benchmark-engine"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 39,
+      "needle": "GroundTruth",
+      "path": "docs/design/offline-evaluation-evidence.md",
+      "pattern": "ground_truth",
+      "repository": "ca-benchmark-engine"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 135,
+      "needle": "GroundTruth",
+      "path": "docs/design/offline-evaluation-evidence.md",
+      "pattern": "ground_truth",
+      "repository": "ca-benchmark-engine"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 245,
+      "needle": "GroundTruth",
+      "path": "docs/design/offline-evaluation-evidence.md",
+      "pattern": "ground_truth",
+      "repository": "ca-benchmark-engine"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 257,
+      "needle": "GroundTruth",
+      "path": "docs/design/offline-evaluation-evidence.md",
+      "pattern": "ground_truth",
+      "repository": "ca-benchmark-engine"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 283,
+      "needle": "GroundTruth",
+      "path": "docs/design/offline-evaluation-evidence.md",
+      "pattern": "ground_truth",
+      "repository": "ca-benchmark-engine"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 337,
+      "needle": "GroundTruth",
+      "path": "docs/design/offline-evaluation-evidence.md",
+      "pattern": "ground_truth",
+      "repository": "ca-benchmark-engine"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 435,
+      "needle": "GroundTruth",
+      "path": "docs/design/offline-evaluation-evidence.md",
+      "pattern": "ground_truth",
+      "repository": "ca-benchmark-engine"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 536,
+      "needle": "GroundTruth",
+      "path": "docs/design/offline-evaluation-evidence.md",
+      "pattern": "ground_truth",
+      "repository": "ca-benchmark-engine"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 29,
+      "needle": "groundtruth",
+      "path": "docs/design/offline-evaluation-evidence.md",
+      "pattern": "ground_truth_lower",
+      "repository": "ca-benchmark-engine"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 89,
+      "needle": "GroundTruth",
+      "path": "docs/migration/work-v2-precompact-recovery.md",
+      "pattern": "ground_truth",
+      "repository": "ca-benchmark-engine"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 246,
+      "needle": "GroundTruth",
+      "path": "docs/migration/work-v2-precompact-recovery.md",
+      "pattern": "ground_truth",
+      "repository": "ca-benchmark-engine"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 251,
+      "needle": "GroundTruth",
+      "path": "docs/migration/work-v2-precompact-recovery.md",
+      "pattern": "ground_truth",
+      "repository": "ca-benchmark-engine"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 260,
+      "needle": "GroundTruth",
+      "path": "docs/migration/work-v2-precompact-recovery.md",
+      "pattern": "ground_truth",
+      "repository": "ca-benchmark-engine"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 436,
+      "needle": "GroundTruth",
+      "path": "docs/migration/work-v2-precompact-recovery.md",
+      "pattern": "ground_truth",
+      "repository": "ca-benchmark-engine"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 16,
+      "needle": "GroundTruth",
+      "path": "docs/migration/work-v2-relocation-review.md",
+      "pattern": "ground_truth",
+      "repository": "ca-benchmark-engine"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 16,
+      "needle": "groundtruth",
+      "path": "docs/migration/work-v2-relocation-review.md",
+      "pattern": "ground_truth_lower",
+      "repository": "ca-benchmark-engine"
+    },
+    {
+      "classification": "RETAIN_EVALUATOR_GROUNDTRUTH",
+      "line": 85,
+      "needle": "GroundTruth",
+      "path": "internal/evidenceclosure/closure.go",
+      "pattern": "ground_truth",
+      "repository": "ca-benchmark-engine"
+    },
+    {
+      "classification": "RETAIN_EVALUATOR_GROUNDTRUTH",
+      "line": 109,
+      "needle": "GroundTruth",
+      "path": "internal/evidenceclosure/closure.go",
+      "pattern": "ground_truth",
+      "repository": "ca-benchmark-engine"
+    },
+    {
+      "classification": "RETAIN_EVALUATOR_GROUNDTRUTH",
+      "line": 119,
+      "needle": "GroundTruth",
+      "path": "internal/evidenceclosure/closure.go",
+      "pattern": "ground_truth",
+      "repository": "ca-benchmark-engine"
+    },
+    {
+      "classification": "RETAIN_TEST_OR_CHARACTERIZATION",
+      "line": 23,
+      "needle": "GroundTruth",
+      "path": "internal/evidenceclosure/closure_test.go",
+      "pattern": "ground_truth",
+      "repository": "ca-benchmark-engine"
+    },
+    {
+      "classification": "RETAIN_COMMENT",
+      "line": 40,
+      "needle": "GroundTruth",
+      "path": "internal/evidenceclosure/closure_test.go",
+      "pattern": "ground_truth",
+      "repository": "ca-benchmark-engine"
+    },
+    {
+      "classification": "RETAIN_EVALUATOR_GROUNDTRUTH",
+      "line": 10,
+      "needle": "GroundTruth",
+      "path": "resources/formal.yaml",
+      "pattern": "ground_truth",
+      "repository": "ca-benchmark-engine"
+    },
+    {
+      "classification": "RETAIN_EVALUATOR_GROUNDTRUTH",
+      "line": 26,
+      "needle": "GroundTruth",
+      "path": "resources/formal.yaml",
+      "pattern": "ground_truth",
+      "repository": "ca-benchmark-engine"
+    },
+    {
+      "classification": "RETAIN_EVALUATOR_GROUNDTRUTH",
+      "line": 31,
+      "needle": "GroundTruth",
+      "path": "resources/formal.yaml",
+      "pattern": "ground_truth",
+      "repository": "ca-benchmark-engine"
+    },
+    {
+      "classification": "RETAIN_EVALUATOR_GROUNDTRUTH",
+      "line": 36,
+      "needle": "GroundTruth",
+      "path": "resources/formal.yaml",
+      "pattern": "ground_truth",
+      "repository": "ca-benchmark-engine"
+    },
+    {
+      "classification": "RETAIN_EVALUATOR_GROUNDTRUTH",
+      "line": 246,
+      "needle": "GroundTruth",
+      "path": "schemas/v2alpha1/SemanticEvidenceRecord.json",
+      "pattern": "ground_truth",
+      "repository": "ca-benchmark-engine"
+    },
+    {
+      "classification": "RETAIN_EVALUATOR_GROUNDTRUTH",
+      "line": 563,
+      "needle": "GroundTruth",
+      "path": "schemas/v2alpha1/SemanticEvidenceRecord.json",
+      "pattern": "ground_truth",
+      "repository": "ca-benchmark-engine"
+    },
+    {
+      "classification": "RETAIN_TEST_OR_CHARACTERIZATION",
+      "line": 95,
+      "needle": "pendingMutation",
+      "path": "schemas/v2alpha1_skillflow_test.go",
+      "pattern": "pending_mutation",
+      "repository": "ca-benchmark-engine"
+    },
+    {
+      "classification": "RETAIN_TEST_OR_CHARACTERIZATION",
+      "line": 14,
+      "needle": "pendingMutation",
+      "path": "schemas/v2alpha1_slimming_regression_test.go",
+      "pattern": "pending_mutation",
+      "repository": "ca-benchmark-engine"
+    },
+    {
+      "classification": "RETAIN_TEST_OR_CHARACTERIZATION",
+      "line": 14,
+      "needle": "pendingMutation",
+      "path": "schemas/v2alpha1_slimming_regression_test.go",
+      "pattern": "pending_mutation",
+      "repository": "ca-benchmark-engine"
+    },
+    {
+      "classification": "RETAIN_COMMENT",
+      "line": 293,
+      "needle": "GroundTruth",
+      "path": "server/labbridge/agent.go",
+      "pattern": "ground_truth",
+      "repository": "ca-benchmark-engine"
+    },
+    {
+      "classification": "RETAIN_EVALUATOR_GROUNDTRUTH",
+      "line": 306,
+      "needle": "GroundTruth",
+      "path": "server/labbridge/agent.go",
+      "pattern": "ground_truth",
+      "repository": "ca-benchmark-engine"
+    },
+    {
+      "classification": "RETAIN_EVALUATOR_GROUNDTRUTH",
+      "line": 327,
+      "needle": "GroundTruth",
+      "path": "server/labbridge/agent.go",
+      "pattern": "ground_truth",
+      "repository": "ca-benchmark-engine"
+    },
+    {
+      "classification": "RETAIN_EVALUATOR_GROUNDTRUTH",
+      "line": 341,
+      "needle": "GroundTruth",
+      "path": "server/labbridge/agent.go",
+      "pattern": "ground_truth",
+      "repository": "ca-benchmark-engine"
+    },
+    {
+      "classification": "RETAIN_EVALUATOR_GROUNDTRUTH",
+      "line": 362,
+      "needle": "GroundTruth",
+      "path": "server/labbridge/agent.go",
+      "pattern": "ground_truth",
+      "repository": "ca-benchmark-engine"
+    },
+    {
+      "classification": "RETAIN_COMMENT",
+      "line": 470,
+      "needle": "GroundTruth",
+      "path": "server/labbridge/agent.go",
+      "pattern": "ground_truth",
+      "repository": "ca-benchmark-engine"
+    },
+    {
+      "classification": "RETAIN_COMMENT",
+      "line": 22,
+      "needle": "GroundTruth",
+      "path": "server/labbridge/attempt_dispatcher.go",
+      "pattern": "ground_truth",
+      "repository": "ca-benchmark-engine"
+    },
+    {
+      "classification": "RETAIN_TEST_OR_CHARACTERIZATION",
+      "line": 25,
+      "needle": "GroundTruth",
+      "path": "server/labbridge/attempt_dispatcher_test.go",
+      "pattern": "ground_truth",
+      "repository": "ca-benchmark-engine"
+    },
+    {
+      "classification": "RETAIN_TEST_OR_CHARACTERIZATION",
+      "line": 35,
+      "needle": "GroundTruth",
+      "path": "server/labbridge/attempt_dispatcher_test.go",
+      "pattern": "ground_truth",
+      "repository": "ca-benchmark-engine"
+    },
+    {
+      "classification": "RETAIN_TEST_OR_CHARACTERIZATION",
+      "line": 186,
+      "needle": "GroundTruth",
+      "path": "server/labbridge/bridge_test.go",
+      "pattern": "ground_truth",
+      "repository": "ca-benchmark-engine"
+    },
+    {
+      "classification": "RETAIN_TEST_OR_CHARACTERIZATION",
+      "line": 205,
+      "needle": "GroundTruth",
+      "path": "server/labbridge/bridge_test.go",
+      "pattern": "ground_truth",
+      "repository": "ca-benchmark-engine"
+    },
+    {
+      "classification": "RETAIN_TEST_OR_CHARACTERIZATION",
+      "line": 212,
+      "needle": "GroundTruth",
+      "path": "server/labbridge/bridge_test.go",
+      "pattern": "ground_truth",
+      "repository": "ca-benchmark-engine"
+    },
+    {
+      "classification": "RETAIN_COMMENT",
+      "line": 4,
+      "needle": "GroundTruth",
+      "path": "server/v2alpha1/formal_ownerstack.go",
+      "pattern": "ground_truth",
+      "repository": "ca-benchmark-engine"
+    },
+    {
+      "classification": "RETAIN_COMMENT",
+      "line": 7,
+      "needle": "GroundTruth",
+      "path": "server/v2alpha1/formal_ownerstack.go",
+      "pattern": "ground_truth",
+      "repository": "ca-benchmark-engine"
+    },
+    {
+      "classification": "RETAIN_COMMENT",
+      "line": 12,
+      "needle": "GroundTruth",
+      "path": "server/v2alpha1/formal_ownerstack.go",
+      "pattern": "ground_truth",
+      "repository": "ca-benchmark-engine"
+    },
+    {
+      "classification": "RETAIN_COMMENT",
+      "line": 134,
+      "needle": "GroundTruth",
+      "path": "server/v2alpha1/formal_ownerstack_live_test.go",
+      "pattern": "ground_truth",
+      "repository": "ca-benchmark-engine"
+    },
+    {
+      "classification": "RETAIN_TEST_OR_CHARACTERIZATION",
+      "line": 19,
+      "needle": "github.com/odango-chan/ca-sandbox/simulator",
+      "path": "server/v2alpha1/production_admission_test.go",
+      "pattern": "legacy_simulator_import",
+      "repository": "ca-benchmark-engine"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 75,
+      "needle": "GroundTruth",
+      "path": "docs/design/api-v0.1.md",
+      "pattern": "ground_truth",
+      "repository": "ca-lab"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 83,
+      "needle": "GroundTruth",
+      "path": "docs/design/api-v0.1.md",
+      "pattern": "ground_truth",
+      "repository": "ca-lab"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 46,
+      "needle": "GroundTruth",
+      "path": "docs/design/benchmark-integration.md",
+      "pattern": "ground_truth",
+      "repository": "ca-lab"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 16,
+      "needle": "GroundTruth",
+      "path": "docs/design/component-integration.md",
+      "pattern": "ground_truth",
+      "repository": "ca-lab"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 44,
+      "needle": "GroundTruth",
+      "path": "docs/design/component-integration.md",
+      "pattern": "ground_truth",
+      "repository": "ca-lab"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 52,
+      "needle": "GroundTruth",
+      "path": "docs/design/component-integration.md",
+      "pattern": "ground_truth",
+      "repository": "ca-lab"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 58,
+      "needle": "GroundTruth",
+      "path": "docs/design/component-integration.md",
+      "pattern": "ground_truth",
+      "repository": "ca-lab"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 44,
+      "needle": "provider-listen",
+      "path": "docs/design/component-integration.md",
+      "pattern": "provider_listen",
+      "repository": "ca-lab"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 57,
+      "needle": "GroundTruth",
+      "path": "docs/design/provider-lifecycle.md",
+      "pattern": "ground_truth",
+      "repository": "ca-lab"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 49,
+      "needle": "GroundTruth",
+      "path": "docs/migration/work-v2-precompact-recovery.md",
+      "pattern": "ground_truth",
+      "repository": "ca-lab"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 61,
+      "needle": "GroundTruth",
+      "path": "docs/migration/work-v2-precompact-recovery.md",
+      "pattern": "ground_truth",
+      "repository": "ca-lab"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 101,
+      "needle": "GroundTruth",
+      "path": "docs/migration/work-v2-precompact-recovery.md",
+      "pattern": "ground_truth",
+      "repository": "ca-lab"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 104,
+      "needle": "GroundTruth",
+      "path": "docs/migration/work-v2-precompact-recovery.md",
+      "pattern": "ground_truth",
+      "repository": "ca-lab"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 118,
+      "needle": "GroundTruth",
+      "path": "docs/migration/work-v2-precompact-recovery.md",
+      "pattern": "ground_truth",
+      "repository": "ca-lab"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 120,
+      "needle": "GroundTruth",
+      "path": "docs/migration/work-v2-precompact-recovery.md",
+      "pattern": "ground_truth",
+      "repository": "ca-lab"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 124,
+      "needle": "GroundTruth",
+      "path": "docs/migration/work-v2-precompact-recovery.md",
+      "pattern": "ground_truth",
+      "repository": "ca-lab"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 126,
+      "needle": "GroundTruth",
+      "path": "docs/migration/work-v2-precompact-recovery.md",
+      "pattern": "ground_truth",
+      "repository": "ca-lab"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 144,
+      "needle": "GroundTruth",
+      "path": "docs/migration/work-v2-precompact-recovery.md",
+      "pattern": "ground_truth",
+      "repository": "ca-lab"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 146,
+      "needle": "GroundTruth",
+      "path": "docs/migration/work-v2-precompact-recovery.md",
+      "pattern": "ground_truth",
+      "repository": "ca-lab"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 146,
+      "needle": "GroundTruth",
+      "path": "docs/migration/work-v2-precompact-recovery.md",
+      "pattern": "ground_truth",
+      "repository": "ca-lab"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 146,
+      "needle": "GroundTruth",
+      "path": "docs/migration/work-v2-precompact-recovery.md",
+      "pattern": "ground_truth",
+      "repository": "ca-lab"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 146,
+      "needle": "GroundTruth",
+      "path": "docs/migration/work-v2-precompact-recovery.md",
+      "pattern": "ground_truth",
+      "repository": "ca-lab"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 146,
+      "needle": "GroundTruth",
+      "path": "docs/migration/work-v2-precompact-recovery.md",
+      "pattern": "ground_truth",
+      "repository": "ca-lab"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 148,
+      "needle": "GroundTruth",
+      "path": "docs/migration/work-v2-precompact-recovery.md",
+      "pattern": "ground_truth",
+      "repository": "ca-lab"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 148,
+      "needle": "GroundTruth",
+      "path": "docs/migration/work-v2-precompact-recovery.md",
+      "pattern": "ground_truth",
+      "repository": "ca-lab"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 152,
+      "needle": "GroundTruth",
+      "path": "docs/migration/work-v2-precompact-recovery.md",
+      "pattern": "ground_truth",
+      "repository": "ca-lab"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 154,
+      "needle": "GroundTruth",
+      "path": "docs/migration/work-v2-precompact-recovery.md",
+      "pattern": "ground_truth",
+      "repository": "ca-lab"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 156,
+      "needle": "GroundTruth",
+      "path": "docs/migration/work-v2-precompact-recovery.md",
+      "pattern": "ground_truth",
+      "repository": "ca-lab"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 156,
+      "needle": "GroundTruth",
+      "path": "docs/migration/work-v2-precompact-recovery.md",
+      "pattern": "ground_truth",
+      "repository": "ca-lab"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 577,
+      "needle": "GroundTruth",
+      "path": "docs/migration/work-v2-precompact-recovery.md",
+      "pattern": "ground_truth",
+      "repository": "ca-lab"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 435,
+      "needle": "sandbox-mcp",
+      "path": "docs/migration/work-v2-precompact-recovery.md",
+      "pattern": "sandbox_mcp",
+      "repository": "ca-lab"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 439,
+      "needle": "sandbox-mcp",
+      "path": "docs/migration/work-v2-precompact-recovery.md",
+      "pattern": "sandbox_mcp",
+      "repository": "ca-lab"
+    },
+    {
+      "classification": "RETAIN_NONPRODUCTION",
+      "line": 334,
+      "needle": "provider-listen",
+      "path": "docs/migration/work-v2-precompact-recovery.md",
+      "pattern": "provider_listen",
+      "repository": "ca-lab"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 64,
+      "needle": "sandbox-mcp",
+      "path": "examples/integration/source-baseline.json",
+      "pattern": "sandbox_mcp",
+      "repository": "ca-lab"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 725,
+      "needle": "GroundTruth",
+      "path": "internal/server/m2.go",
+      "pattern": "ground_truth",
+      "repository": "ca-lab"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 727,
+      "needle": "GroundTruth",
+      "path": "internal/server/m2.go",
+      "pattern": "ground_truth",
+      "repository": "ca-lab"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 837,
+      "needle": "GroundTruth",
+      "path": "internal/server/m2b.go",
+      "pattern": "ground_truth",
+      "repository": "ca-lab"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 900,
+      "needle": "GroundTruth",
+      "path": "internal/server/m2b.go",
+      "pattern": "ground_truth",
+      "repository": "ca-lab"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 1014,
+      "needle": "GroundTruth",
+      "path": "internal/server/m2b.go",
+      "pattern": "ground_truth",
+      "repository": "ca-lab"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 882,
+      "needle": "provider-listen",
+      "path": "internal/server/m2b.go",
+      "pattern": "provider_listen",
+      "repository": "ca-lab"
+    },
+    {
+      "classification": "RETAIN_TEST_OR_CHARACTERIZATION",
+      "line": 537,
+      "needle": "GroundTruth",
+      "path": "internal/server/server_test.go",
+      "pattern": "ground_truth",
+      "repository": "ca-lab"
+    },
+    {
+      "classification": "RETAIN_TEST_OR_CHARACTERIZATION",
+      "line": 565,
+      "needle": "GroundTruth",
+      "path": "internal/server/server_test.go",
+      "pattern": "ground_truth",
+      "repository": "ca-lab"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 100,
+      "needle": "GroundTruth",
+      "path": "scripts/m3-lower-chain-active-cancel.sh",
+      "pattern": "ground_truth",
+      "repository": "ca-lab"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 51,
+      "needle": "provider-listen",
+      "path": "scripts/m3-lower-chain-active-cancel.sh",
+      "pattern": "provider_listen",
+      "repository": "ca-lab"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 123,
+      "needle": "GroundTruth",
+      "path": "scripts/m3-lower-chain-cancel-restart-case.sh",
+      "pattern": "ground_truth",
+      "repository": "ca-lab"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 83,
+      "needle": "provider-listen",
+      "path": "scripts/m3-lower-chain-cancel-restart-case.sh",
+      "pattern": "provider_listen",
+      "repository": "ca-lab"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 73,
+      "needle": "GroundTruth",
+      "path": "scripts/m3-public-real-case.sh",
+      "pattern": "ground_truth",
+      "repository": "ca-lab"
+    },
+    {
+      "classification": "RETAIN_OWNER_LOCAL_OR_COMPAT",
+      "line": 33,
+      "needle": "provider-listen",
+      "path": "scripts/m3-sandbox-lifecycle-case.sh",
+      "pattern": "provider_listen",
+      "repository": "ca-lab"
+    },
+    {
+      "classification": "RETAIN_COMMENT",
+      "line": 451,
+      "needle": "GroundTruth",
+      "path": "scripts/s4-simulated-5gc-live.py",
+      "pattern": "ground_truth",
+      "repository": "ca-lab"
+    }
+  ],
+  "patterns": {
+    "ground_truth": "GroundTruth",
+    "ground_truth_lower": "groundtruth",
+    "legacy_formal_executor": "executeLegacyFormalRuntimeSandboxInput",
+    "legacy_formal_executor_type": "formalRuntimeSandboxExecutor",
+    "legacy_formal_judge": "judgeFormalRuntimeCase",
+    "legacy_simulator_import": "github.com/odango-chan/ca-sandbox/simulator",
+    "legacy_unbound_formal_case_call": "ExecuteFormalRuntimeSandboxCase(context.Background(), set, task)",
+    "legacy_unbound_formal_input_call": "ExecuteFormalRuntimeSandboxInput(ctx, set, task)",
+    "observe_predicates": "ObservePredicates",
+    "pending_mutation": "pendingMutation",
+    "provider_listen": "provider-listen",
+    "response_suppressed": "ResponseSuppressed",
+    "response_suppressed_lower": "responseSuppressed",
+    "sandbox_mcp": "sandbox-mcp",
+    "unknown_disposition": "UnknownDisposition"
+  },
+  "repositoryRefs": {
+    "ca-5gc-sim": "6015386b3fc9ec563ebc028c18ad16023fcddc5c",
+    "ca-benchmark-engine": "6b835a14d68226a957fcf4b674da58218992ba03",
+    "ca-lab": "a5ce7946a69f1dd99903d83227fac2546aac7983",
+    "ca-runtime": "3370c894ff03bb4b3a30c951c4b4f4eae02134f3",
+    "ca-sandbox": "216da81cc1e589dff6f9e73c85537a69cccf4049",
+    "ca-service-fabric": "2722fe4326afa406ddcee071e3c69f6f4b6fa85c"
+  },
+  "requiredConsumerCount": 0,
+  "retainedFindingCount": 588,
+  "schemaVersion": "ca-5gc-sim.s7-hidden-consumer-scan/v1"
+}

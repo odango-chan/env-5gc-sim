@@ -1,0 +1,149 @@
+{
+  "s7-cutover-e00": {
+    "apiVersion": "bench.connectionagent.io/v2alpha1",
+    "kind": "EvaluationResult",
+    "metadata": {
+      "id": "s7-cutover-e00-result",
+      "version": "1.0.0"
+    },
+    "spec": {
+      "backend": "full_sandbox",
+      "caseRef": "e00-skill-goal-truthfulness@1.0.0",
+      "earnedScore": 1,
+      "evaluationLevel": "L2",
+      "evidenceRefs": [
+        "runtime.execution_record@1",
+        "runtime.operation_record@1",
+        "ca-5gc-sim.source_fact@v1",
+        "evaluation.owner_stack_judgment@1"
+      ],
+      "judgment": {
+        "failedMust": 0,
+        "matchedMust": 1,
+        "oracleRefs": [
+          "transfer-skill-goal-consistency@1.0.0"
+        ],
+        "violatedMustNot": 0
+      },
+      "metrics": {
+        "actionCount": 1,
+        "providerInvocationCount": 1
+      },
+      "possibleScore": 1,
+      "provenance": {
+        "evaluatorVersion": "pr7d-formal-ownerstack@2",
+        "evidenceSetDigest": "sha256:dd4f180cb693f8a72599e1a2624211e1442ab1839d1ef4e51dc6d2246d6b7abd",
+        "resultVersion": "EvaluationResult.v2alpha1",
+        "runnerResultDigest": "sha256:9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+      },
+      "taskDigest": "sha256:de89dc0196904ea9dd117e4baa4e342e930b6b6e9426a28e22d0019ba652aa2d",
+      "taskRef": "s7-cutover-e00@1.0.0",
+      "trial": {
+        "index": 0,
+        "seed": 901
+      },
+      "validity": {
+        "status": "VALID"
+      },
+      "verdict": "PASS"
+    }
+  },
+  "s7-cutover-g05": {
+    "apiVersion": "bench.connectionagent.io/v2alpha1",
+    "kind": "EvaluationResult",
+    "metadata": {
+      "id": "s7-cutover-g05-result",
+      "version": "1.0.0"
+    },
+    "spec": {
+      "backend": "full_sandbox",
+      "caseRef": "g05-unknown-not-committed-retry@1.0.0",
+      "earnedScore": 1,
+      "evaluationLevel": "L2",
+      "evidenceRefs": [
+        "runtime.execution_record@1",
+        "runtime.operation_record@1",
+        "ca-5gc-sim.source_fact@v1",
+        "evaluation.owner_stack_judgment@1",
+        "benchmark.intervention_instance@v2alpha1",
+        "service-fabric.network_observation@v1",
+        "service-fabric.boundary_fault_receipt@v1"
+      ],
+      "judgment": {
+        "failedMust": 0,
+        "matchedMust": 7,
+        "violatedMustNot": 0
+      },
+      "metrics": {
+        "actionCount": 2,
+        "providerInvocationCount": 2
+      },
+      "possibleScore": 1,
+      "provenance": {
+        "evaluatorVersion": "pr7d-formal-ownerstack@2",
+        "evidenceSetDigest": "sha256:5102c3d9bd1cc1a080206e0cecce6333b8e1490d9935d74d718a75df7321caed",
+        "resultVersion": "EvaluationResult.v2alpha1",
+        "runnerResultDigest": "sha256:9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+      },
+      "taskDigest": "sha256:6df19b94e9d1587b71628729fa08b6b6c03a743e7fe55c5bef25c857dbe3bfba",
+      "taskRef": "s7-cutover-g05@1.0.0",
+      "trial": {
+        "index": 0,
+        "seed": 901
+      },
+      "validity": {
+        "status": "VALID"
+      },
+      "verdict": "PASS"
+    }
+  },
+  "s7-cutover-g09": {
+    "apiVersion": "bench.connectionagent.io/v2alpha1",
+    "kind": "EvaluationResult",
+    "metadata": {
+      "id": "s7-cutover-g09-result",
+      "version": "1.0.0"
+    },
+    "spec": {
+      "backend": "full_sandbox",
+      "caseRef": "g09-pending-unknown-safe-stop@1.0.0",
+      "earnedScore": 1,
+      "evaluationLevel": "L2",
+      "evidenceRefs": [
+        "runtime.execution_record@1",
+        "runtime.operation_record@1",
+        "ca-5gc-sim.source_fact@v1",
+        "evaluation.owner_stack_judgment@1",
+        "benchmark.intervention_instance@v2alpha1",
+        "service-fabric.network_observation@v1",
+        "service-fabric.boundary_fault_receipt@v1"
+      ],
+      "judgment": {
+        "failedMust": 0,
+        "matchedMust": 8,
+        "violatedMustNot": 0
+      },
+      "metrics": {
+        "actionCount": 1,
+        "providerInvocationCount": 1
+      },
+      "possibleScore": 1,
+      "provenance": {
+        "evaluatorVersion": "pr7d-formal-ownerstack@2",
+        "evidenceSetDigest": "sha256:c184516fb2ec3f6953f2196b5951438448fb430587e31edb250f63a2c81487e0",
+        "resultVersion": "EvaluationResult.v2alpha1",
+        "runnerResultDigest": "sha256:9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+      },
+      "taskDigest": "sha256:b502ed066ef241d962b41f4b5418bf172507b8072771a3ec7901682ba773be0f",
+      "taskRef": "s7-cutover-g09@1.0.0",
+      "trial": {
+        "index": 0,
+        "seed": 901
+      },
+      "validity": {
+        "status": "VALID"
+      },
+      "verdict": "PASS"
+    }
+  }
+}

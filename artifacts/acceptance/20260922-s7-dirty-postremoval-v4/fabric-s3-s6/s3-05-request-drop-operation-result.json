@@ -1,0 +1,31 @@
+{
+  "apiVersion": "connectionagent.io/v1alpha1",
+  "contractVersion": "v1",
+  "kind": "FiveGCSimOperationResult",
+  "spec": {
+    "backendEffectDispatch": "DISPATCHED",
+    "backendOperationRef": "backend-operation-000007",
+    "callerCorrelationRefs": [
+      {
+        "authority": "live-acceptance",
+        "ref": "s3-05-request-drop",
+        "type": "case"
+      }
+    ],
+    "endWorldRevision": "6",
+    "operationSemantic": "PDU_SESSION_CREATE",
+    "protocolTransactionRefs": [
+      "pfcp-transaction-000008"
+    ],
+    "reasonCode": "PROTOCOL_RESPONSE_DEADLINE_EXPIRED",
+    "resultCode": "WAIT_EXPIRED",
+    "startWorldRevision": "5",
+    "subjectRef": {
+      "kind": "PDU_SESSION",
+      "pduSessionId": 20,
+      "supi": "imsi-001010000000001"
+    },
+    "worldGeneration": "gen-1",
+    "worldRef": "world-live-acceptance"
+  }
+}

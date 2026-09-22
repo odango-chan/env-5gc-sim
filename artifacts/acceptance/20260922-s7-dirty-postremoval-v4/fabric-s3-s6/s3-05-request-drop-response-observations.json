@@ -1,0 +1,11 @@
+{
+  "apiVersion": "connectionagent.io/v1alpha1",
+  "contractVersion": "service-fabric.v1alpha1",
+  "kind": "NetworkObservationResult",
+  "spec": {
+    "availability": "COMPLETE",
+    "queryRef": "query-000007",
+    "records": null,
+    "sourceAuthority": "ca-service-fabric"
+  }
+}

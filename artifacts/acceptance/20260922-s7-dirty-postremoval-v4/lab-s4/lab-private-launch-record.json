@@ -1,0 +1,17 @@
+{
+  "adapter": "simulated-5gc-environment",
+  "environmentGeneration": "gen-1",
+  "environmentRef": "env-1",
+  "fabricConfig": "/tmp/ca-s4-live-s16nasuf/lab-state/providers/simulated-5gc/inst-1790040918080280903/service-fabric.json",
+  "fabricEndpoint": "http://127.0.0.1:23373",
+  "fabricPid": 3379928,
+  "fabricProcessRef": "fabric-process-4a37ee4574cac586e875b84a",
+  "sandboxControl": "http://127.0.0.1:19373",
+  "sandboxPid": 3379901,
+  "schedulerBindingRef": "scheduler:env-1:gen-1",
+  "simulatorConfig": "/tmp/ca-s4-live-s16nasuf/lab-state/providers/simulated-5gc/inst-1790040918080280903/fivegc-sim.json",
+  "simulatorEndpoint": "http://127.0.0.1:28373",
+  "simulatorPid": 3379936,
+  "simulatorProcessRef": "process-d3fa0933058368438cd95027",
+  "version": 1
+}

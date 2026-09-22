@@ -1,0 +1,29 @@
+{
+  "apiVersion": "connectionagent.io/v1alpha1",
+  "contractVersion": "service-fabric.v1alpha1",
+  "kind": "ExecutableBoundaryLease",
+  "spec": {
+    "effect": {
+      "kind": "DROP"
+    },
+    "environmentGeneration": "gen-1",
+    "environmentRef": "env-1",
+    "hitCount": 1,
+    "interventionRef": "intervention:f5-live:attempt-1:1",
+    "leaseRef": "lease-000001",
+    "matchConstraints": {
+      "direction": "RESPONSE",
+      "interface": "N4",
+      "messageKind": "PFCP_SESSION_ESTABLISHMENT_RESPONSE",
+      "protocol": "PFCP"
+    },
+    "maxHitCount": 1,
+    "profileDigest": "sha256:3dc9182dfd03a8a88c2af6b66d25ad8cbf1a80b06e738a17104b9946e8e620db",
+    "profileRef": "pfcp-semantic-v1",
+    "schedulerBindingRef": "scheduler:env-1:gen-1",
+    "status": "EXHAUSTED",
+    "triggerSelector": {
+      "disposition": "FORWARDED"
+    }
+  }
+}

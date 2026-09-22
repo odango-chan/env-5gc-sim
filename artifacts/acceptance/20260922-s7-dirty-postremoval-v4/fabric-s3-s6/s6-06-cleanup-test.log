@@ -1,0 +1,4 @@
+=== RUN   TestLiveFiveGCSimExactCleanup
+--- PASS: TestLiveFiveGCSimExactCleanup (0.01s)
+PASS
+ok  	github.com/odango-chan/ca-runtime/adapter/fivegcsim	0.017s

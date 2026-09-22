@@ -1,0 +1,35 @@
+?   	github.com/odango-chan/ca-benchmark-engine/catalogs	[no test files]
+?   	github.com/odango-chan/ca-benchmark-engine/cmd/benchmark-server	[no test files]
+?   	github.com/odango-chan/ca-benchmark-engine/cmd/benchmarkctl	[no test files]
+?   	github.com/odango-chan/ca-benchmark-engine/cmd/cabench	[no test files]
+ok  	github.com/odango-chan/ca-benchmark-engine/internal/benchmarkcli	0.025s
+ok  	github.com/odango-chan/ca-benchmark-engine/internal/evidenceclosure	0.019s
+ok  	github.com/odango-chan/ca-benchmark-engine/internal/intervention	0.127s
+ok  	github.com/odango-chan/ca-benchmark-engine/schemas	0.927s
+ok  	github.com/odango-chan/ca-benchmark-engine/server/api	1.557s
+ok  	github.com/odango-chan/ca-benchmark-engine/server/attempt	0.015s
+?   	github.com/odango-chan/ca-benchmark-engine/server/audit	[no test files]
+?   	github.com/odango-chan/ca-benchmark-engine/server/auth	[no test files]
+ok  	github.com/odango-chan/ca-benchmark-engine/server/benchmarkrun	0.060s
+?   	github.com/odango-chan/ca-benchmark-engine/server/compiler	[no test files]
+ok  	github.com/odango-chan/ca-benchmark-engine/server/evaluation	0.877s
+ok  	github.com/odango-chan/ca-benchmark-engine/server/experiment	0.187s
+?   	github.com/odango-chan/ca-benchmark-engine/server/generate	[no test files]
+?   	github.com/odango-chan/ca-benchmark-engine/server/gitstore	[no test files]
+ok  	github.com/odango-chan/ca-benchmark-engine/server/labbridge	0.312s
+ok  	github.com/odango-chan/ca-benchmark-engine/server/model	0.017s
+?   	github.com/odango-chan/ca-benchmark-engine/server/normalize	[no test files]
+?   	github.com/odango-chan/ca-benchmark-engine/server/query	[no test files]
+?   	github.com/odango-chan/ca-benchmark-engine/server/registry	[no test files]
+?   	github.com/odango-chan/ca-benchmark-engine/server/release	[no test files]
+?   	github.com/odango-chan/ca-benchmark-engine/server/runner	[no test files]
+ok  	github.com/odango-chan/ca-benchmark-engine/server/v2alpha1	1.413s
+?   	github.com/odango-chan/ca-benchmark-engine/server/validator	[no test files]
+ok  	github.com/odango-chan/ca-benchmark-engine/tests/api	6.914s
+ok  	github.com/odango-chan/ca-benchmark-engine/tests/compiler	3.506s
+ok  	github.com/odango-chan/ca-benchmark-engine/tests/golden	38.215s
+ok  	github.com/odango-chan/ca-benchmark-engine/tests/query	0.033s
+ok  	github.com/odango-chan/ca-benchmark-engine/tests/registry	1.165s
+ok  	github.com/odango-chan/ca-benchmark-engine/tests/release	3.483s
+ok  	github.com/odango-chan/ca-benchmark-engine/tests/runner	1.326s
+ok  	github.com/odango-chan/ca-benchmark-engine/tests/validator	2.621s

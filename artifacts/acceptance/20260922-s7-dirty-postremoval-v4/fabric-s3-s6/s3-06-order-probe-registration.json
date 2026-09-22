@@ -1,0 +1,27 @@
+{
+  "apiVersion": "connectionagent.io/v1alpha1",
+  "contractVersion": "service-fabric.v1alpha1",
+  "kind": "SimulatedEndpointRegistration",
+  "spec": {
+    "capabilities": [
+      {
+        "interface": "N4",
+        "profileDigest": "sha256:3dc9182dfd03a8a88c2af6b66d25ad8cbf1a80b06e738a17104b9946e8e620db",
+        "profileRef": "pfcp-semantic-v1",
+        "protocol": "PFCP"
+      }
+    ],
+    "deliveryCallback": {
+      "endpoint": "http://127.0.0.1:18794/deliver",
+      "transport": "HTTP_JSON"
+    },
+    "deliveryReplayPolicy": "SAME_ATTEMPT_ACK_REPLAY",
+    "endpointRef": "s3-delay-order-probe",
+    "environmentGeneration": "gen-1",
+    "environmentRef": "env-1",
+    "registrationRef": "registration-000003",
+    "registrationRevision": "3",
+    "schedulerBindingRef": "scheduler:env-1:gen-1",
+    "status": "ACTIVE"
+  }
+}

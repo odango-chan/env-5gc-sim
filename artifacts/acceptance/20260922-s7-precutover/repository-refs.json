@@ -1,0 +1,8 @@
+{
+  "ca-5gc-sim": "b200a129ebf5ff70cc7b360f0329128847220be1",
+  "ca-benchmark-engine": "6b835a14d68226a957fcf4b674da58218992ba03",
+  "ca-lab": "a5ce7946a69f1dd99903d83227fac2546aac7983",
+  "ca-runtime": "3370c894ff03bb4b3a30c951c4b4f4eae02134f3",
+  "ca-sandbox": "216da81cc1e589dff6f9e73c85537a69cccf4049",
+  "ca-service-fabric": "2722fe4326afa406ddcee071e3c69f6f4b6fa85c"
+}

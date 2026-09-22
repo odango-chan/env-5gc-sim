@@ -1,0 +1,10 @@
+{
+  "backendOperationRef": "backend-operation-000016",
+  "cleanedResourceRef": "pfcp-resource-000015",
+  "commit": "COMMITTED",
+  "execution": "DISPATCHED",
+  "invocationId": "inv-live-s6-cleanup",
+  "transactionRefs": [
+    "pfcp-transaction-000017"
+  ]
+}

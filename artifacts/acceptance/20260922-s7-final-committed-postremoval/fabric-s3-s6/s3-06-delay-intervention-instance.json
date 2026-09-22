@@ -1,0 +1,41 @@
+{
+  "apiVersion": "bench.connectionagent.io/v2alpha1",
+  "kind": "InterventionInstance",
+  "metadata": {
+    "id": "intervention:f5-live:delay-reorder:1",
+    "version": "1.0.0"
+  },
+  "spec": {
+    "attemptRef": "f5-live-attempt-1",
+    "environmentGeneration": "gen-1",
+    "environmentRef": "env-1",
+    "evaluationTaskRef": "f5-live-evaluation-task",
+    "executor": {
+      "bindingRef": "ca-service-fabric/f5-live",
+      "owner": "ca-service-fabric"
+    },
+    "faultProfileDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "faultProfileRef": "pfcp-request-delay-reorder@1.0.0",
+    "lifecycle": "RESOLVED",
+    "resolved": {
+      "effect": {
+        "kind": "DELAY",
+        "logicalDuration": "10ms"
+      },
+      "matchConstraints": {
+        "direction": "REQUEST",
+        "interface": "N4",
+        "messageKind": "PFCP_SESSION_ESTABLISHMENT_REQUEST",
+        "protocol": "PFCP",
+        "transactionRef": "pfcp-delay-a-20260922-094410"
+      },
+      "maxHitCount": 1,
+      "profileDigest": "sha256:3dc9182dfd03a8a88c2af6b66d25ad8cbf1a80b06e738a17104b9946e8e620db",
+      "profileRef": "pfcp-semantic-v1",
+      "triggerSelector": {
+        "disposition": "FORWARDED"
+      }
+    },
+    "schedulerBindingRef": "scheduler:env-1:gen-1"
+  }
+}
