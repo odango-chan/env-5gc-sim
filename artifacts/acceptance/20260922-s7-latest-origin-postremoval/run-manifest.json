@@ -1,0 +1,54 @@
+{
+  "cases": [
+    {
+      "acceptanceTier": "CROSS_REPO",
+      "caseId": "S7-01",
+      "evidence": "lab-s4",
+      "result": "PASS"
+    },
+    {
+      "acceptanceTier": "CROSS_REPO",
+      "caseId": "S7-02",
+      "evidence": "lab-s4/s7-01-02-formal-ownerstack-results.json",
+      "result": "PASS"
+    },
+    {
+      "acceptanceTier": "CONTRACT",
+      "caseId": "S7-03",
+      "evidence": "s7-hidden-consumers.json",
+      "result": "PASS"
+    },
+    {
+      "acceptanceTier": "CROSS_REPO",
+      "caseId": "S7-04",
+      "evidence": "lab-s4 + fabric-s3-s6",
+      "result": "PASS"
+    },
+    {
+      "acceptanceTier": "CROSS_REPO",
+      "caseId": "S7-05",
+      "evidence": "lab-s4/cleanup.json + fabric-s3-s6/cleanup.json",
+      "result": "PASS"
+    }
+  ],
+  "crossRepoCleanup": "PASS",
+  "dependencyRefs": {
+    "ca-benchmark-engine": "950274db256a684810d3aa753f6c4217f64a5cfe",
+    "ca-lab": "5dc24c804dd547c46ce4b02d05fb988bb76606ef",
+    "ca-runtime": "a62fca9c4d92c7025482b829b63f85b1d08dd24f",
+    "ca-sandbox": "59fbc91c306abdf5360aca5105559deca0206816",
+    "ca-service-fabric": "bf2afe1c4cbb909deace579c38c6d2f8b6b4fc0e"
+  },
+  "finishedAt": "2026-09-22T10:09:03+0800",
+  "hiddenConsumerRequiredCount": 0,
+  "labCleanup": "PASS",
+  "notes": [
+    "Generated only after local Go gates and live owner-stack harnesses pass.",
+    "This manifest does not edit WORK.md or promote repository status automatically."
+  ],
+  "phase": "postremoval",
+  "runId": "20260922-s7-latest-origin-postremoval",
+  "schemaVersion": "ca-5gc-sim.acceptance-run/v1",
+  "simulatorCommit": "3b768ac311143ab70dcf30d5ed71508e3afd8fde",
+  "workingTreePatchDigests": {}
+}

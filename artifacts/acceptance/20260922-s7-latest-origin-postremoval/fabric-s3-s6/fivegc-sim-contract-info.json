@@ -1,0 +1,6 @@
+{
+  "apiProfile": "connectionagent.io/v1alpha1",
+  "contractVersion": "v1",
+  "processConfigKind": "FiveGCSimProcessConfig",
+  "schemaLockDigest": "sha256:1d574c6805361871554bdcaf68da73a7f086034ad994bd41b3e9b07009ba0b84"
+}

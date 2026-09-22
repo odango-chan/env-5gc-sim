@@ -1,0 +1,21 @@
+{
+  "contractVersion": "ca-sandbox.scheduler/v1alpha1",
+  "disposition": "EXECUTED",
+  "due": [
+    {
+      "causalRef": "fabric-event-000014",
+      "contractVersion": "ca-sandbox.scheduler/v1alpha1",
+      "dueLogicalTime": "220",
+      "environmentGeneration": "gen-1",
+      "environmentRef": "env-1",
+      "logicalDuration": "10ms",
+      "scheduleRef": "schedule-000004",
+      "scheduleSequence": "4",
+      "schedulerBindingRef": "scheduler:env-1:gen-1",
+      "state": "DUE",
+      "workRef": "fabric-delay:message-000006"
+    }
+  ],
+  "logicalNow": "220",
+  "operationRef": "s3-06-delay-advance-20260922-100840"
+}

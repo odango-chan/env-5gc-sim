@@ -1,0 +1,6 @@
+{
+  "calls": 1,
+  "requestBodies": [
+    "{\"apiVersion\":\"connectionagent.io/v1alpha1\",\"kind\":\"SimulatedDeliveryContext\",\"contractVersion\":\"service-fabric.v1alpha1\",\"spec\":{\"deliveryAttemptRef\":\"delivery-attempt-000022\",\"messageRef\":\"message-000028\",\"transactionRef\":\"pfcp-ackloss-20260922-100840\",\"sourceEndpointRef\":\"smf\",\"destinationEndpointRef\":\"f5-ackloss-probe\",\"environmentRef\":\"env-1\",\"environmentGeneration\":\"gen-1\",\"schedulerBindingRef\":\"scheduler:env-1:gen-1\",\"interface\":\"N4\",\"protocol\":\"PFCP\",\"protocolProfileRef\":\"pfcp-semantic-v1\",\"protocolProfileDigest\":\"sha256:3dc9182dfd03a8a88c2af6b66d25ad8cbf1a80b06e738a17104b9946e8e620db\",\"messageKind\":\"PFCP_SESSION_ESTABLISHMENT_REQUEST\",\"direction\":\"REQUEST\",\"subjectRefs\":[{\"authority\":\"live-acceptance\",\"type\":\"pdu-session\",\"ref\":\"imsi-001010000000001/11\"}],\"semanticPayload\":{\"backendOperationRef\":\"ackloss-op-20260922-100840\",\"pduSessionId\":11,\"pfcpResourceRef\":\"pfcp-ackloss-resource-20260922-100840\",\"sequenceNumber\":2001,\"supi\":\"imsi-001010000000001\"}}}"
+  ]
+}

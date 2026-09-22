@@ -1,0 +1,58 @@
+{
+  "apiVersion": "connectionagent.io/v1alpha1",
+  "contractVersion": "service-fabric.v1alpha1",
+  "kind": "ServiceFabricProcessConfig",
+  "spec": {
+    "capture": {
+      "enabled": false
+    },
+    "limits": {
+      "maxActiveLeases": 32,
+      "maxPendingDeliveries": 128,
+      "maxQueryPageSize": 100
+    },
+    "ownerApi": {
+      "listen": "127.0.0.1:18791"
+    },
+    "readiness": {
+      "policy": "ALL_REQUIRED"
+    },
+    "realInline": {
+      "n11": {
+        "enabled": false,
+        "required": false
+      },
+      "n2": {
+        "enabled": false,
+        "required": false
+      },
+      "n3": {
+        "enabled": false,
+        "required": false
+      },
+      "n4": {
+        "enabled": false,
+        "required": false
+      }
+    },
+    "retention": {
+      "profile": "acceptance"
+    },
+    "simulated": {
+      "enabled": true,
+      "environmentGeneration": "gen-1",
+      "environmentRef": "env-1",
+      "requiredEndpointRefs": [
+        "smf",
+        "upf"
+      ],
+      "schedulerBindingRef": "scheduler:env-1:gen-1",
+      "schedulerConsumerRef": "ca-service-fabric/live-acceptance-process",
+      "schedulerOwnerApi": "http://127.0.0.1:18788"
+    },
+    "storage": {
+      "durabilityProfile": "VOLATILE",
+      "mode": "MEMORY"
+    }
+  }
+}

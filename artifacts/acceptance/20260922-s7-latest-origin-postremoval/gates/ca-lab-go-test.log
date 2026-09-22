@@ -1,0 +1,9 @@
+?   	github.com/odango-chan/ca-lab/cmd/calab	[no test files]
+ok  	github.com/odango-chan/ca-lab/internal/component	(cached)
+ok  	github.com/odango-chan/ca-lab/internal/maintenance	(cached)
+ok  	github.com/odango-chan/ca-lab/internal/migration	(cached)
+?   	github.com/odango-chan/ca-lab/internal/model	[no test files]
+ok  	github.com/odango-chan/ca-lab/internal/resolver	(cached)
+ok  	github.com/odango-chan/ca-lab/internal/server	(cached)
+ok  	github.com/odango-chan/ca-lab/internal/store	(cached)
+ok  	github.com/odango-chan/ca-lab/internal/workspace	(cached)

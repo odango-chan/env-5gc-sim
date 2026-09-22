@@ -1,0 +1,26 @@
+{
+  "apiVersion": "connectionagent.io/v1alpha1",
+  "contractVersion": "v1",
+  "kind": "FiveGCSimProcessHealth",
+  "spec": {
+    "bindings": {
+      "fabric": {
+        "reasonCode": "BINDING_UNAVAILABLE",
+        "status": "READY"
+      },
+      "scheduler": {
+        "bindingRef": "scheduler:env-1:gen-1",
+        "reasonCode": "BINDING_UNAVAILABLE",
+        "status": "BLOCKED"
+      }
+    },
+    "configDigest": "sha256:091751e30ad651f03ac5e4ea36d395ecb6494624deabb23924182ca459134166",
+    "phase": "BINDING",
+    "processInstanceRef": "process-5c1e8cb540b3dfdca7e039db",
+    "ready": false,
+    "reasonCode": "BINDING_UNAVAILABLE",
+    "service": "ca-5gc-sim",
+    "worldGeneration": "gen-1",
+    "worldRef": "world-live-acceptance"
+  }
+}

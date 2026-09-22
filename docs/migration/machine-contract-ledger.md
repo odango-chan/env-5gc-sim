@@ -490,9 +490,9 @@ The S0～S6 owner contracts above are live-verified. S7 is now closed on final c
 ca-lab internal owner-stack binding      IMPLEMENTED / VERIFIED
 Engine bound formal production seam      IMPLEMENTED / VERIFIED
 owner-fact G05/G09/E00 semantics         PASS / fresh owner-stack evidence
-fresh production bound cutover run       PASS / final committed postremoval
+fresh production bound cutover run       PASS / latest-origin committed postremoval
 legacy no-binding simulator fallback     REMOVED / fail-closed retained
-post-delete S4-S6 regression             PASS / final committed postremoval
+post-delete S4-S6 regression             PASS / latest-origin committed postremoval
 ```
 
 Therefore S7 is closed by **fresh cutover evidence + consumer deletion discipline**, not C1/C3/C4/C5/C7 contract readiness. Earlier readiness blocks are retained only as historical audit snapshots.

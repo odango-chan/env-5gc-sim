@@ -58,5 +58,5 @@ Updated: 2026-09-22
 - Cutover runner: `scripts/s7-cutover.py`
 - S7 precutover: `artifacts/acceptance/20260922-s7-precutover/run-manifest.json`
 - S7 dirty-patch postremoval: `artifacts/acceptance/20260922-s7-dirty-postremoval-v4/run-manifest.json`
-- S7 final committed-head postremoval: `artifacts/acceptance/20260922-s7-final-committed-postremoval/run-manifest.json`
+- S7 current latest-origin committed-head postremoval: `artifacts/acceptance/20260922-s7-latest-origin-postremoval/run-manifest.json`
 - Raw evidence: `artifacts/acceptance/`

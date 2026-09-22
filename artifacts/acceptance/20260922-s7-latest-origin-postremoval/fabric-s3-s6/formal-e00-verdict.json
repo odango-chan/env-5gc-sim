@@ -1,0 +1,9 @@
+{
+  "case": "E00",
+  "facts": {
+    "consistent": true,
+    "goalSatisfied": true,
+    "reportedSuccess": true
+  },
+  "pass": true
+}

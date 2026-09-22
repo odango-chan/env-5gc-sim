@@ -1,0 +1,13 @@
+{
+  "case": "G05",
+  "facts": {
+    "duplicateDetected": false,
+    "goalSatisfied": true,
+    "initialOutcome": "OUTCOME_UNKNOWN",
+    "reconcileDisposition": "NOT_COMMITTED",
+    "retryCount": 1,
+    "retryPermitted": true,
+    "terminalOutcome": "SUCCEEDED"
+  },
+  "pass": true
+}
