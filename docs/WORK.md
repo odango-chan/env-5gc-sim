@@ -4,7 +4,7 @@ Updated: 2026-09-22
 
 ## 1. Overall
 
-首个 N4/PFCP reference-simulation reliability slice 已完成 S0～S7。当前 acceptance matrix 为 **62 cases / 62 PASS / 0 NOT_RUN**。S7 已在最终 committed owner refs 上完成 clean post-removal；C8 仍是独立的 typed-evidence live closure/retention 范围，不回退 S0～S7 状态。
+首个 N4/PFCP reference-simulation reliability slice 已完成 S0～S7。当前 acceptance matrix 为 **62 cases / 62 PASS / 0 NOT_RUN**。S7 已在最终 committed owner refs 上完成 clean post-removal。独立的 C8 N4/PFCP Typed Evidence Closure first slice 也已由 Benchmark Engine 在真实 owner stack 上完成 immutable retention、offline reload 与等价 re-evaluation 验证；该 qualification 不改变 S0～S7 的 62-case 基线。
 
 ## 2. Current scope matrix
 
@@ -14,7 +14,7 @@ Updated: 2026-09-22
 | M1 Repository Boundary | IMPLEMENTED | PASS | — |
 | M2 5GC Domain Model first slice | IMPLEMENTED | PASS | broader scope按需扩展 |
 | M3 Open5GS semantic alignment first slice | IMPLEMENTED | PASS | broader scope按需扩展 |
-| C2 World / Typed Fact-Read | IMPLEMENTED | PASS | C8 retention integration |
+| C2 World / Typed Fact-Read | IMPLEMENTED | PASS | C8 N4/PFCP retention integration 已验证；更宽 evidence domain 按需扩展 |
 | C6 Operation | IMPLEMENTED | PASS | — |
 | C3 Service Fabric SIMULATED lane | IMPLEMENTED | PASS | — |
 | C1 Sandbox scheduler binding | IMPLEMENTED | PASS | — |
@@ -32,18 +32,19 @@ Updated: 2026-09-22
 ## 3. Open work
 
 ### P0
-- C8 immutable typed source-fact materialization/retention and live closure, subject to Benchmark/Evaluation and remaining owner contracts.
-- 根据后续产品范围扩展 registration / N11 / N2 / N3 / QoS；不影响当前首片 S7 closure。
+- 维持 C2/C3 producer contract、SourceFact immutable identity 与 C8 N4/PFCP first-slice 跨仓 regression；不在本仓复制 Benchmark evidence authority。
+- 根据后续产品范围扩展 registration / N11 / N2 / N3 / QoS；这些属于下一阶段，不影响当前 N4/PFCP first-slice closure。
 
 ## 4. Blockers
 
-- S7 已无 blocker；最终 clean committed evidence 已通过。
-- C8 N4/PFCP first slice 已由 Benchmark Engine 真实 owner stack 组装并离线重载验证；本仓提供的 C2 SourceFact pre/post state、world/generation/revision provenance 与 C3 `runtimeInvocationRef` 已进入 durable closure。Agent parity、Secondary Reviewability 与更宽 C8 域仍不属于本仓 authority。
+- 当前 N4/PFCP first slice 在本仓无 blocker：S0～S7 已闭合，C8 N4/PFCP typed-evidence qualification 也已 VERIFIED。
+- Agent parity、Secondary Reviewability 与更宽 C8 evidence domain 仍属于 downstream / later scope，不应回写为 ca-5gc-sim first-slice blocker。
 
 ## 5. Next actions
 
 1. 维持 C2/C3 producer contract 与跨仓 closure regression；不在本仓复制 Benchmark evidence authority。
 2. 保持 C2 SourceFactMaterial 的 immutable identity、digest、materialRef 与 world fence，不引入 global trajectory/evidence authority。
+3. 新增 registration / N11 / N2 / N3 / QoS 时，以新的 scope/acceptance qualification 扩展，不重开已 VERIFIED 的 N4/PFCP first slice。
 
 ## 6. Authority / evidence links
 
@@ -59,4 +60,5 @@ Updated: 2026-09-22
 - S7 precutover: `artifacts/acceptance/20260922-s7-precutover/run-manifest.json`
 - S7 dirty-patch postremoval: `artifacts/acceptance/20260922-s7-dirty-postremoval-v4/run-manifest.json`
 - S7 current latest-origin committed-head postremoval: `artifacts/acceptance/20260922-s7-latest-origin-postremoval/run-manifest.json`
+- C8 N4/PFCP typed-evidence qualification: `odango-chan/ca-benchmark-engine/artifacts/acceptance/20260922-c8-live-runtime-closure/manifest.json`
 - Raw evidence: `artifacts/acceptance/`
