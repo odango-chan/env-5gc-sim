@@ -140,4 +140,14 @@ func TestS0_05CanonicalizationAndSemanticEquality(t *testing.T) {
 	if got != want {
 		t.Fatalf("sourceFact content digest mismatch got=%s want=%s", got, want)
 	}
+	withMaterial := sf.(map[string]any)
+	withMaterialSpec := withMaterial["spec"].(map[string]any)
+	withMaterialSpec["materialRef"] = "retained:sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+	withMaterialDigest, err := contractcodec.SourceFactContentDigest(withMaterial)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if withMaterialDigest != want {
+		t.Fatalf("retention locator changed source content identity: got=%s want=%s", withMaterialDigest, want)
+	}
 }
