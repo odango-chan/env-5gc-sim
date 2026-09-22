@@ -1,8 +1,8 @@
 # ca-5gc-sim Machine Contract Dependency Ledger
 
 Status: Accepted  
-Version: v0.5  
-Date: 2026-09-21
+Version: v0.6  
+Date: 2026-09-22
 
 ## 1. 目的
 
@@ -59,20 +59,20 @@ C1SchedulerAdapter seam
 C3FabricAdapter seam
 ```
 
-owner machine contract 未达到对应 case 的 required readiness 时，不得自行发明 authoritative wire mapping，也不能把 local adapter/component PASS 记成 CROSS_REPO PASS。当前 C1/C3 已有 owner contract 与 production consumer，但 fresh repository Gate 和真实 live composition 仍是独立验收门槛。
+owner machine contract 未达到对应 case 的 required readiness 时，不得自行发明 authoritative wire mapping，也不能把 local adapter/component PASS 记成 CROSS_REPO PASS。当前首个 N4/PFCP slice 的 C1/C3 owner contract、production consumer、fresh repository Gate 与真实 live composition 均已通过；后续 contract 变化仍需重新执行对应 Gate。
 
 ## 3. C1～C8 总表
 
 |Contract|Owner|首片所需能力|当前状态|ca-5gc-sim 当前允许做|
 |---|---|---|---|---|
 |C1|ca-sandbox|Environment identity/generation、schedulerBindingRef、logical ordering/tie-break/reset fence|READY / S3+S4 LIVE VERIFIED|保持 owner authority；S7 不删除 Sandbox C1/Environment control owner|
-|C2|ca-5gc-sim|WorldHandle、FactRead、SourceFact、generation/revision/fact refs|IMPLEMENTED FIRST-SLICE / S2 COMPONENT PASS|producer 与本地 component tests 已闭合；跨 Runtime consumer 留待 C7|
-|C3|ca-service-fabric|SimulatedProtocolEnvelope、endpoint registration/delivery/ACK|READY / S3 LIVE VERIFIED|已完成真实 Fabric composition；S7 rerun用于证明 legacy removal 后无 fallback|
+|C2|ca-5gc-sim|WorldHandle、FactRead、SourceFact、generation/revision/fact refs|IMPLEMENTED FIRST-SLICE / S2+S5+S6 LIVE VERIFIED|producer、本地 component 与 Runtime consumer 已闭合；保持 SourceFact identity / retention compatibility|
+|C3|ca-service-fabric|SimulatedProtocolEnvelope、endpoint registration/delivery/ACK|READY / S3 LIVE VERIFIED / S7 REGRESSION PASS|真实 Fabric composition 与 post-removal regression 已闭合；继续保持 explicit submit / no-bypass semantics|
 |C4|ca-service-fabric|FabricEvent、delivery disposition、BoundaryFaultReceipt、Network Observation refs|READY / Runtime PRODUCTION CONSUMER / S3+S5+S6 LIVE VERIFIED|ca-5gc-sim 不实现 C4 state consumer；S7 保持 Runtime/Engine 直接消费 owner records|
 |C5|ca-benchmark-engine + ca-service-fabric|InterventionInstance binding、executable one-shot boundary lease install/cancel/recovery|READY FIRST-SLICE / S3+S4+S6 LIVE VERIFIED|protocol fault继续走 Engine→Fabric；不得回退 Sandbox relay|
-|C6|ca-5gc-sim|OperationRequest/Result/Error、backend knowledge/dispatch semantics|IMPLEMENTED FIRST-SLICE / S2 COMPONENT PASS|producer 与本地 component tests 已闭合；Runtime binding 留待 C7|
-|C7|ca-runtime|Provider/read/ObservationSource binding、Outcome/Reconcile、Runtime dispatch identity|READY FIRST-SLICE / S5+S6 LIVE VERIFIED|S7 Engine formal default切到该 owner stack，并删除 legacy simulator consumer|
-|C8|ca-benchmark-engine / evidence owners|typed owner-native retention、closure manifest/digest/sufficiency|PARTIAL / machine baseline PASS; live closure OPEN|保证 C2 material 可 canonicalize/freeze；不得发明 global trajectory/evidence authority；等待 Benchmark live assembly、Sandbox admission、Agent parity|
+|C6|ca-5gc-sim|OperationRequest/Result/Error、backend knowledge/dispatch semantics|IMPLEMENTED FIRST-SLICE / S2+S5+S6 LIVE VERIFIED|producer、本地 component 与 Runtime binding 已闭合；保持 backend dispatch 与 Runtime dispatch authority 分层|
+|C7|ca-runtime|Provider/read/ObservationSource binding、Outcome/Reconcile、Runtime dispatch identity|READY FIRST-SLICE / S5+S6 LIVE VERIFIED / S7 CUTOVER VERIFIED|Runtime owner stack 已成为正式路径；legacy simulator consumer 已删除并完成 post-removal regression|
+|C8|ca-benchmark-engine / evidence owners|typed owner-native retention、closure manifest/digest/sufficiency|VERIFIED / N4-PFCP FIRST SLICE / CROSS_REPO|C2 SourceFact pre/post、world/generation/revision 与 C3 runtimeInvocationRef 已进入 immutable closure；更宽 evidence domain 属 downstream/later scope|
 
 ## 4. C1 — Sandbox Environment / Scheduler
 
@@ -107,7 +107,7 @@ S3 shared scheduler live acceptance    PASS
 S4 authoritative reset live acceptance PASS
 ```
 
-这表示“缺 machine API”的历史 blocker 已解除；剩余 Gate 是 fresh verification 与真实 Sandbox + simulator + Fabric composition，而不是允许在本仓复制第二套 scheduler contract。
+这表示“缺 machine API”的历史 blocker 已解除，且 fresh verification 与真实 Sandbox + simulator + Fabric composition 已在首片验收中通过。后续变更只需维持 regression，不允许在本仓复制第二套 scheduler contract。
 
 ### 禁止
 
@@ -117,7 +117,7 @@ S4 authoritative reset live acceptance PASS
 
 ### 退出条件
 
-C1 versioned owner contract、consumer binding 与 generation/reset semantics 已具备；退出到 S3/S4 authoritative PASS 仍要求 fresh local repository Gate 与对应 CROSS_REPO acceptance evidence。
+C1 versioned owner contract、consumer binding、generation/reset semantics、fresh repository Gate 与 S3/S4 CROSS_REPO evidence 均已具备；当前只保留回归要求。
 
 ## 5. C2 — World / Fact Read
 
@@ -146,7 +146,7 @@ Runtime consumer   C7 LIVE VERIFIED via S5/S6
 fresh repo Gate    PASS
 ```
 
-C2 owner-local producer 已闭合；当前工作不再是“进入 S2 实现”，而是保持 fresh contract/repository Gate，并在 S5 用真实 Runtime consumer 做 CROSS_REPO 验收。
+C2 owner-local producer 与真实 Runtime consumer 已闭合，S5/S6 CROSS_REPO/SYSTEM_E2E 已通过；当前工作是维持 contract/repository Gate、SourceFact canonical identity 与 retention compatibility。
 
 ### 退出条件
 
@@ -175,9 +175,9 @@ delivery input/result
 
 ### 当前判断
 
-Service Fabric machine schema/profile 已发布到 owner main，ca-5gc-sim consumer codec/fixture tests 也已落到 main；但 PFCP profile hardening 后 owner schema.lock/F0 Gate 与 simulator process schema Gate 都需要 fresh rerun。
+Service Fabric machine schema/profile 已发布到 owner main，ca-5gc-sim consumer codec/fixture tests 与 production C3 adapter 已落到 main。fresh owner/consumer Gate、S3-01..11 CROSS_REPO、S7 post-removal regression 均已通过。
 
-因此 C3 不再是“schema 缺失”型 blocker，但在 fresh owner/consumer Gate 通过前，S3-02～08 仍不得标 authoritative PASS。
+因此 C3 当前不是 blocker；后续只需保持 owner contract、explicit C3 submit、delivery ACK/replay 与 runtimeInvocationRef correlation 的回归。
 
 ### 本仓允许提前做
 
@@ -255,9 +255,9 @@ cancel/recovery semantics
 
 Service Fabric executable boundary lease / BoundaryFaultReceipt runtime 已实现；Benchmark Engine `InterventionInstance` + production `FabricExecutor` consumer 已实现并 focused local PASS。2026-09-21 又新增 opt-in live install/receipt acceptance，并已接入 Service Fabric F5 harness。
 
-当前剩余不是 consumer/schema 缺失，而是 fresh full-repo Gate 与真实跨仓执行；DELAY/timed-lease/durable recovery仍有更广 qualification。
+首片所需的真实跨仓 one-shot response-loss 执行已通过 S3/S6；DELAY/timed-lease/durable recovery 仍可作为更广 qualification 单独扩展。
 
-因此 protocol response-loss 的 S3-09～11/S6-03 仍不得用 simulator shortcut 代替。
+protocol response-loss 的 S3-09～11/S6-03 继续不得用 simulator shortcut 代替；现有 VERIFIED evidence 来自 Engine→Fabric owner path。
 
 ## 9. C6 — Operation
 
@@ -280,11 +280,11 @@ human semantic     ACCEPTED
 machine schema     PRESENT
 producer           IMPLEMENTED FIRST-SLICE
 component evidence S2-10..17 PASS
-Runtime consumer   C7 ADAPTER LOCAL PASS / live S5 integration NOT_RUN
-fresh repo Gate    PENDING after later process/C1/C3 changes
+Runtime consumer   C7 LIVE VERIFIED via S5/S6
+fresh repo Gate    PASS
 ```
 
-C6 owner-local producer 已闭合；当前剩余工作是 fresh repository verification、真实 Runtime dispatch integration 与后续 S5/S6 acceptance。
+C6 owner-local producer、fresh repository verification、真实 Runtime dispatch integration 与 S5/S6 acceptance 已闭合；当前只保留 contract/regression 与后续更宽业务 scope。
 
 ### 关键不变量
 
@@ -317,7 +317,7 @@ world/environment binding refs
 
 ### 当前判断
 
-ca-runtime 已实现 reference-simulation concrete adapter，覆盖 C2 read/ObservationSource、C6 mutation 与 dispatch preflight，并完成 focused local test/vet/race。该结果仍不是 CROSS_REPO acceptance。
+ca-runtime 已实现 reference-simulation concrete adapter，覆盖 C2 read/ObservationSource、C6 mutation 与 dispatch preflight；除 focused local gate 外，S5 CROSS_REPO、S6 SYSTEM_E2E 与 S7 cutover regression 均已通过。
 
 因此：
 
@@ -356,14 +356,18 @@ immutable retention/materialization
 
 ### 当前判断
 
-Human design ready；Benchmark Engine machine baseline、Runtime/Fabric/5GC typed admission 已实现并通过 owner-local gates，但 live ExecutionAttempt closure assembly、Sandbox Environment/scheduler admission、Agent cross-host parity 与 immutable retention 仍 OPEN。该 blocker 属 downstream owner，不影响 S0～S7 first-slice closure。
+N4/PFCP first slice 已完成真实跨仓 typed-evidence closure：Benchmark Engine 使用真实 Runtime / Service Fabric / ca-5gc-sim owner material 组装 ExecutionAttempt closure，完成 immutable retention、ClosureStore LoadAndVerify，并在 owner processes 停止后离线重载得到等价的 VALID/PASS re-evaluation。
+
+该 VERIFIED claim 只覆盖 Runtime/System N4/PFCP first slice。Agent cross-host ModelInput/ModelOutput parity、Secondary Reviewability 与更宽 multi-domain C8 明确 DEFERRED / downstream scope，不是 ca-5gc-sim first-slice blocker。
 
 ### ca-5gc-sim 当前应做
 
-- SourceFactMaterial 可稳定 canonicalize；
-- 支持 content digest/materialRef；
-- world fence/provenance 不丢失；
-- live world 销毁后不伪造历史 SourceFact。
+- 维持 SourceFactMaterial 稳定 canonicalization；
+- 保持 content digest 与 materialRef 解耦，retention locator 不改变 source content identity；
+- 保持 world/generation/revision fence/provenance；
+- 保持 Runtime invocation -> PFCP -> C3 `runtimeInvocationRef` 显式 correlation；
+- live world 销毁后不伪造历史 SourceFact；
+- 不在本仓接管 Benchmark closure/retention authority。
 
 ### 禁止
 
@@ -381,7 +385,7 @@ Human design ready；Benchmark Engine machine baseline、Runtime/Fabric/5GC type
 |S3 Fabric Lane|C1/C3/C4/C5/C6|PASS / S3-01..11 CROSS_REPO / replay evidence|
 |S4 Sandbox Composition|C1/C2/C3/C4|PASS / S4-01..05 CROSS_REPO / Lab-managed reset|
 |S5 Runtime Integration|C2/C4/C6/C7|PASS / S5-01..06 CROSS_REPO|
-|S6 Reliability E2E|C1～C8 relevant subset|PASS / S6-01..08 SYSTEM_E2E; C8 full offline closure remains independent open scope|
+|S6 Reliability E2E|C1～C8 relevant subset|PASS / S6-01..08 SYSTEM_E2E；C8 qualification 独立于该 62-case matrix|
 |S7 Legacy Removal|S4～S6 acceptance + hidden consumer clean|VERIFIED / S7-01..05 PASS on final committed refs; required hidden consumer count 0|
 
 ## 13. Developer Rule
@@ -484,7 +488,7 @@ S3-01..11                      EXECUTABLE COVERAGE IMPLEMENTED / LIVE CROSS_REPO
 
 ## 16. 2026-09-22 S7 cutover closure
 
-The S0～S6 owner contracts above are live-verified. S7 is now closed on final committed owner refs; the remaining independent dependency is C8 live evidence closure/retention.
+The S0～S6 owner contracts above are live-verified. S7 is closed on final committed owner refs. C8 N4/PFCP typed-evidence qualification was completed independently afterwards and does not alter the S0～S7 62-case baseline.
 
 ```text
 ca-lab internal owner-stack binding      IMPLEMENTED / VERIFIED
@@ -496,3 +500,33 @@ post-delete S4-S6 regression             PASS / latest-origin committed postremo
 ```
 
 Therefore S7 is closed by **fresh cutover evidence + consumer deletion discipline**, not C1/C3/C4/C5/C7 contract readiness. Earlier readiness blocks are retained only as historical audit snapshots.
+
+## 17. 2026-09-22 C8 N4/PFCP first-slice closure
+
+Independent downstream qualification:
+
+```text
+Benchmark Engine live ExecutionAttempt closure    VERIFIED / CROSS_REPO
+Runtime owner-native run/invocation material      ADMITTED
+Service Fabric event/drop/fault material          ADMITTED
+ca-5gc-sim C2 pre/post SourceFact material        ADMITTED
+runtimeInvocationRef -> PFCP -> C3 correlation    VERIFIED
+immutable retention / digest verification         PASS
+owner processes stopped                           YES
+offline reload / reconstruction                    PASS
+offline re-evaluation                              VALID / PASS
+```
+
+Stable evidence:
+
+```text
+odango-chan/ca-benchmark-engine/
+  artifacts/acceptance/20260922-c8-live-runtime-closure/manifest.json
+```
+
+Claim boundary:
+
+- VERIFIED only for the Runtime/System N4/PFCP first slice;
+- Agent ModelInput/ModelOutput parity is deferred and not required by this slice;
+- Secondary Reviewability and broader multi-domain C8 remain downstream scope;
+- none of those deferred domains re-open ca-5gc-sim S0～S7 or this N4/PFCP first-slice producer closure.
