@@ -1,0 +1,4 @@
+=== RUN   TestLiveFiveGCSimHappyRelease
+--- PASS: TestLiveFiveGCSimHappyRelease (0.01s)
+PASS
+ok  	github.com/odango-chan/ca-runtime/adapter/fivegcsim	0.018s

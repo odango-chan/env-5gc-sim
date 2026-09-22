@@ -1,0 +1,15 @@
+ok  	github.com/odango-chan/ca-service-fabric/cmd/ca-service-fabric	1.032s
+ok  	github.com/odango-chan/ca-service-fabric/internal/config	1.035s
+?   	github.com/odango-chan/ca-service-fabric/internal/contractcodec	[no test files]
+ok  	github.com/odango-chan/ca-service-fabric/internal/contracttest	1.937s
+ok  	github.com/odango-chan/ca-service-fabric/internal/correlation	1.023s
+ok  	github.com/odango-chan/ca-service-fabric/internal/enforcementjournal	1.031s
+ok  	github.com/odango-chan/ca-service-fabric/internal/fabric	1.445s
+ok  	github.com/odango-chan/ca-service-fabric/internal/httpapi	1.038s
+ok  	github.com/odango-chan/ca-service-fabric/internal/identity	1.031s
+ok  	github.com/odango-chan/ca-service-fabric/internal/ordering	1.027s
+ok  	github.com/odango-chan/ca-service-fabric/internal/ownerstate	1.033s
+ok  	github.com/odango-chan/ca-service-fabric/internal/record	1.189s
+ok  	github.com/odango-chan/ca-service-fabric/internal/scheduler/c1http	1.254s
+ok  	github.com/odango-chan/ca-service-fabric/internal/simulated	1.132s
+?   	github.com/odango-chan/ca-service-fabric/schemas/v1alpha1	[no test files]

@@ -1,0 +1,4 @@
+=== RUN   TestLiveFiveGCSimResponseLossUnknown
+--- PASS: TestLiveFiveGCSimResponseLossUnknown (0.02s)
+PASS
+ok  	github.com/odango-chan/ca-runtime/adapter/fivegcsim	0.028s

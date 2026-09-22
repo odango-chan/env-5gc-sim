@@ -1,0 +1,13 @@
+{
+  "backendOperationRef": "backend-operation-000013",
+  "commit": "UNKNOWN",
+  "evidence": [
+    "fivegc-backend-operation:backend-operation-000013",
+    "fivegc-protocol-transaction:pfcp-transaction-000014"
+  ],
+  "execution": "DISPATCHED",
+  "invocationId": "inv-live-s5-mutation-loss",
+  "transactionRefs": [
+    "pfcp-transaction-000014"
+  ]
+}

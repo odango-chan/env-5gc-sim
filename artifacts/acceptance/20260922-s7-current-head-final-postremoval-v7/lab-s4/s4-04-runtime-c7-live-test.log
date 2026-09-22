@@ -1,0 +1,4 @@
+=== RUN   TestLiveFiveGCSimC7Read
+--- PASS: TestLiveFiveGCSimC7Read (0.00s)
+PASS
+ok  	github.com/odango-chan/ca-runtime/adapter/fivegcsim	0.009s

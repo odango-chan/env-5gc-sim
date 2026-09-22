@@ -1,0 +1,16 @@
+{
+  "ackLossProbeStopped": true,
+  "allSpawnedProcessesStopped": true,
+  "claimBoundary": "F5-08 is PASS only when the scenario itself passes and this cleanup record is PASS",
+  "orderProbeStopped": true,
+  "persistentTaskOwnedResources": "probe registration invalidated; reset-fence lease cancelled; child owner state is in-memory only",
+  "processExitCodes": [
+    -15,
+    0,
+    0
+  ],
+  "spawnedProcessCount": 3,
+  "status": "PASS",
+  "taskResourceCleanupSucceeded": true,
+  "temporaryWorkspace": "scoped TemporaryDirectory"
+}

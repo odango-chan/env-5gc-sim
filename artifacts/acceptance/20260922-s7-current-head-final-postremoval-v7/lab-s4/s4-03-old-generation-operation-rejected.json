@@ -1,0 +1,22 @@
+{
+  "body": {
+    "apiVersion": "connectionagent.io/v1alpha1",
+    "contractVersion": "v1",
+    "kind": "FiveGCSimOperationAcceptanceError",
+    "spec": {
+      "callerCorrelationRefs": [
+        {
+          "authority": "ca-lab-live-acceptance",
+          "ref": "S4-03-old-generation",
+          "type": "case"
+        }
+      ],
+      "code": "WORLD_GENERATION_MISMATCH",
+      "operationSemantic": "PDU_SESSION_CREATE",
+      "summary": "world generation mismatch",
+      "worldGeneration": "gen-1",
+      "worldRef": "world:inst-1790062673532586093"
+    }
+  },
+  "status": 409
+}

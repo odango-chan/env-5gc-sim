@@ -1,0 +1,28 @@
+{
+  "apiVersion": "connectionagent.io/v1alpha1",
+  "contractVersion": "service-fabric.v1alpha1",
+  "kind": "ServiceFabricProcessIdentity",
+  "spec": {
+    "processInstanceRef": "fabric-process-73d4770a75c7c9e3f2b544e0",
+    "service": "ca-service-fabric",
+    "serviceVersion": "dev",
+    "supportedAcquisitionModes": [
+      "SIMULATED"
+    ],
+    "supportedContractVersions": [
+      "service-fabric.v1alpha1"
+    ],
+    "supportedEffects": [
+      "DROP",
+      "DELAY"
+    ],
+    "supportedProtocolProfiles": [
+      {
+        "interface": "N4",
+        "profileDigest": "sha256:3dc9182dfd03a8a88c2af6b66d25ad8cbf1a80b06e738a17104b9946e8e620db",
+        "profileRef": "pfcp-semantic-v1",
+        "protocol": "PFCP"
+      }
+    ]
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "finishedAt": "2026-09-22T15:38:28+0800",
+  "phase": "postremoval",
+  "repositoryRefs": {
+    "ca-5gc-sim": "836d80385488609f03a3536962f642016cbebc39",
+    "ca-benchmark-engine": "8d0e1361752331afe503b4ac2e187c52ff2b35b9",
+    "ca-lab": "d40143b796c75a4e086f0b177f8313609e679367",
+    "ca-runtime": "f2711d9762a1d011c674fd52b8587c42fc65d553",
+    "ca-sandbox": "6ce0c935b94e39b6c4daa9985b4e298e750f424e",
+    "ca-service-fabric": "19a419e350a1c9389577201e62fb229130310731"
+  },
+  "s7_01": "PASS",
+  "s7_02": "PASS",
+  "s7_03": "PASS",
+  "s7_04": "PASS",
+  "s7_05": "PASS",
+  "status": "PASS",
+  "workingTreePatchDigests": {}
+}

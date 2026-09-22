@@ -27,7 +27,7 @@ Updated: 2026-09-22
 | S5 Runtime Integration | IMPLEMENTED | PASS | — |
 | S6 Reliability E2E | IMPLEMENTED | PASS | — |
 | S7 Legacy Removal | IMPLEMENTED | VERIFIED | S7-01..05 final committed post-removal PASS |
-| C8 Offline Typed Fact Retention | IMPLEMENTED | VERIFIED (downstream first slice) | [Benchmark Engine C8 N4/PFCP closure](https://github.com/odango-chan/ca-benchmark-engine/blob/main/artifacts/acceptance/20260922-c8-live-runtime-closure/manifest.json); broader evidence domains remain downstream scope |
+| C8 Offline Typed Fact Retention | IMPLEMENTED | VERIFIED (downstream first slice) | [Benchmark Engine current-head C8 N4/PFCP closure](https://github.com/odango-chan/ca-benchmark-engine/blob/main/artifacts/acceptance/20260922-c8-current-head-runtime-closure/manifest.json); broader evidence domains remain downstream scope |
 
 ## 3. Open work
 
@@ -59,6 +59,6 @@ Updated: 2026-09-22
 - Cutover runner: `scripts/s7-cutover.py`
 - S7 precutover: `artifacts/acceptance/20260922-s7-precutover/run-manifest.json`
 - S7 dirty-patch postremoval: `artifacts/acceptance/20260922-s7-dirty-postremoval-v4/run-manifest.json`
-- S7 current latest-origin committed-head postremoval: `artifacts/acceptance/20260922-s7-latest-origin-postremoval/run-manifest.json`
-- C8 N4/PFCP typed-evidence qualification: `odango-chan/ca-benchmark-engine/artifacts/acceptance/20260922-c8-live-runtime-closure/manifest.json`
+- S7 current-head committed postremoval: `artifacts/acceptance/20260922-s7-current-head-final-postremoval-v7/run-manifest.json`
+- C8 N4/PFCP current-head typed-evidence qualification: `odango-chan/ca-benchmark-engine/artifacts/acceptance/20260922-c8-current-head-runtime-closure/manifest.json`
 - Raw evidence: `artifacts/acceptance/`

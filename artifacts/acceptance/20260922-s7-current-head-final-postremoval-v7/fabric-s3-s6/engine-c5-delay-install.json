@@ -1,0 +1,74 @@
+{
+  "instance": {
+    "apiVersion": "bench.connectionagent.io/v2alpha1",
+    "kind": "InterventionInstance",
+    "metadata": {
+      "id": "intervention:f5-live:delay-reorder:1",
+      "version": "1.0.0"
+    },
+    "spec": {
+      "evaluationTaskRef": "f5-live-evaluation-task",
+      "attemptRef": "f5-live-attempt-1",
+      "environmentRef": "env-1",
+      "environmentGeneration": "gen-1",
+      "schedulerBindingRef": "scheduler:env-1:gen-1",
+      "faultProfileRef": "pfcp-request-delay-reorder@1.0.0",
+      "faultProfileDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "resolved": {
+        "triggerSelector": {
+          "disposition": "FORWARDED"
+        },
+        "matchConstraints": {
+          "interface": "N4",
+          "protocol": "PFCP",
+          "messageKind": "PFCP_SESSION_ESTABLISHMENT_REQUEST",
+          "direction": "REQUEST",
+          "transactionRef": "pfcp-delay-a-20260922-153759"
+        },
+        "effect": {
+          "kind": "DELAY",
+          "logicalDuration": "10ms"
+        },
+        "maxHitCount": 1,
+        "profileRef": "pfcp-semantic-v1",
+        "profileDigest": "sha256:3dc9182dfd03a8a88c2af6b66d25ad8cbf1a80b06e738a17104b9946e8e620db"
+      },
+      "executor": {
+        "owner": "ca-service-fabric",
+        "bindingRef": "ca-service-fabric/f5-live"
+      },
+      "lifecycle": "RESOLVED"
+    }
+  },
+  "lease": {
+    "apiVersion": "connectionagent.io/v1alpha1",
+    "kind": "ExecutableBoundaryLease",
+    "contractVersion": "service-fabric.v1alpha1",
+    "spec": {
+      "leaseRef": "lease-000003",
+      "interventionRef": "intervention:f5-live:delay-reorder:1",
+      "environmentRef": "env-1",
+      "environmentGeneration": "gen-1",
+      "schedulerBindingRef": "scheduler:env-1:gen-1",
+      "triggerSelector": {
+        "disposition": "FORWARDED"
+      },
+      "matchConstraints": {
+        "interface": "N4",
+        "protocol": "PFCP",
+        "messageKind": "PFCP_SESSION_ESTABLISHMENT_REQUEST",
+        "direction": "REQUEST",
+        "transactionRef": "pfcp-delay-a-20260922-153759"
+      },
+      "effect": {
+        "kind": "DELAY",
+        "logicalDuration": "10ms"
+      },
+      "maxHitCount": 1,
+      "hitCount": 0,
+      "profileRef": "pfcp-semantic-v1",
+      "profileDigest": "sha256:3dc9182dfd03a8a88c2af6b66d25ad8cbf1a80b06e738a17104b9946e8e620db",
+      "status": "ACTIVE"
+    }
+  }
+}

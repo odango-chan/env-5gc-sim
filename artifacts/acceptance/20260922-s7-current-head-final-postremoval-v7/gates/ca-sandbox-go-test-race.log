@@ -1,0 +1,5 @@
+ok  	github.com/odango-chan/ca-sandbox/cmd/ca-sandbox	1.022s
+ok  	github.com/odango-chan/ca-sandbox/internal/legacymcp	1.557s
+ok  	github.com/odango-chan/ca-sandbox/managed	1.662s
+ok  	github.com/odango-chan/ca-sandbox/simulator	1.053s
+ok  	github.com/odango-chan/ca-sandbox/surface	1.268s

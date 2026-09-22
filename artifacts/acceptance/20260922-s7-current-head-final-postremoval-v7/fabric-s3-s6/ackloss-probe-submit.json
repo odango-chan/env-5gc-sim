@@ -1,0 +1,12 @@
+{
+  "apiVersion": "connectionagent.io/v1alpha1",
+  "contractVersion": "service-fabric.v1alpha1",
+  "kind": "SimulatedMessageSubmitResult",
+  "spec": {
+    "acceptedDisposition": "FORWARDED",
+    "deliveryAttemptRef": "delivery-attempt-000022",
+    "latestFabricEventRef": "fabric-event-000078",
+    "messageRef": "message-000028",
+    "observedFabricEventRef": "fabric-event-000077"
+  }
+}

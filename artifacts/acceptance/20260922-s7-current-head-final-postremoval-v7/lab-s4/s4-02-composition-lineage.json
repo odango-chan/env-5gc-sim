@@ -1,0 +1,10 @@
+{
+  "domainEnvironmentRef": "env-1",
+  "environmentGeneration": "gen-1",
+  "fabricProcessRef": "fabric-process-2b407bdddf18b21b8fad97d6",
+  "labInstanceRef": "inst-1790062673532586093",
+  "schedulerBindingRef": "scheduler:env-1:gen-1",
+  "simulatorProcessRef": "process-251f2427c92fb82efe7353f4",
+  "worldGeneration": "gen-1",
+  "worldRef": "world:inst-1790062673532586093"
+}
