@@ -168,7 +168,7 @@ go test -race ./internal/...
 
 ## Implementation traceability
 
-非纯格式化任务在读取 `docs/WORK.md` 后必须读取 `docs/engineering/implementation-traceability.md`。每个 WORK scope 必须能沿 canonical contract -> production code/schema -> focused test -> acceptance case -> stable evidence 查证。
+非纯格式化任务在读取 `docs/WORK.md` 后必须读取 `docs/TRACEABILITY.md`。每个 WORK scope 必须能沿 canonical contract -> production code/schema -> focused test -> acceptance case -> stable evidence 查证。
 
 - IMPLEMENTED 没有 production locator 不算追溯闭环；
 - PASS/VERIFIED 没有 case/evidence locator 不算追溯闭环；
