@@ -1,8 +1,8 @@
 # ca-5gc-sim 阶段行为验收矩阵
 
 Status: Accepted  
-Version: v0.3  
-Date: 2026-09-21
+Version: v0.4  
+Date: 2026-09-22
 
 ## 1. 目的
 
@@ -11,6 +11,8 @@ Date: 2026-09-21
 架构、状态机、C2/C6 语义仍以对应 canonical design/schema 为准；[implementation-plan.md](implementation-plan.md) 只定义实施顺序；实际 PASS/FAIL/BLOCKED 只写 [../WORK.md](../WORK.md)。
 
 本版按迁移阶段 S0～S7 编号。已有编号后续保持稳定，不因实现顺序变化而重编号。
+
+C8 Typed Evidence Closure 使用**独立 qualification**，不追加或重编号本页 S0～S7 case。因此当前 N4/PFCP migration baseline 继续保持 **62 cases / 62 PASS / 0 NOT_RUN**；C8 N4/PFCP first-slice VERIFIED evidence 见 Benchmark Engine `artifacts/acceptance/20260922-c8-live-runtime-closure/manifest.json`。
 
 ## 2. 验收层级
 
