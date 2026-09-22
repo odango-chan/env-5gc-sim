@@ -1,0 +1,4 @@
+=== RUN   TestLiveFiveGCSimNoEvaluatorLeakage
+--- PASS: TestLiveFiveGCSimNoEvaluatorLeakage (0.01s)
+PASS
+ok  	github.com/odango-chan/ca-runtime/adapter/fivegcsim	0.016s

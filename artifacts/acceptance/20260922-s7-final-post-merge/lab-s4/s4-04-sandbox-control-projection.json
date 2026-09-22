@@ -1,0 +1,47 @@
+{
+  "actions": [
+    {
+      "action": "RESET",
+      "available": true,
+      "permitted": true,
+      "supported": true
+    },
+    {
+      "action": "FAULT",
+      "available": true,
+      "permitted": true,
+      "supported": true
+    },
+    {
+      "action": "CLOSE",
+      "available": true,
+      "permitted": true,
+      "supported": true
+    }
+  ],
+  "capabilities": [
+    "cleanup",
+    "fault",
+    "observation",
+    "provider",
+    "reset"
+  ],
+  "environmentId": "env-1",
+  "faults": [
+    "response_drop",
+    "provider_failure",
+    "delay"
+  ],
+  "observations": [
+    "ue.registration.snapshot",
+    "pdu.session.snapshot",
+    "user_plane.probe"
+  ],
+  "profile": "reference-5gc-simulation-v1",
+  "providers": [
+    "reference-5gc-simulation-v1"
+  ],
+  "revision": 1,
+  "state": "AVAILABLE",
+  "summary": "registrations=0 pending=0 weather=0 normalized=0"
+}

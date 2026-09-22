@@ -1,0 +1,12 @@
+{
+  "body": {
+    "apiVersion": "connectionagent.io/v1alpha1",
+    "contractVersion": "service-fabric.v1alpha1",
+    "kind": "ServiceFabricError",
+    "spec": {
+      "code": "STALE_GENERATION",
+      "reasonText": "Environment identity/generation mismatch"
+    }
+  },
+  "status": 409
+}

@@ -1,0 +1,4 @@
+=== RUN   TestLiveFabricInstallC5
+--- PASS: TestLiveFabricInstallC5 (0.00s)
+PASS
+ok  	github.com/odango-chan/ca-benchmark-engine/internal/intervention	0.010s

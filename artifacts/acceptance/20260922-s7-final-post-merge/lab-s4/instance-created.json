@@ -1,0 +1,46 @@
+{
+  "dependencyInstanceIds": [],
+  "id": "inst-1790042317410864303",
+  "kind": "EnvironmentInstance",
+  "metadata": {
+    "name": "s4-reference-environment-20260922-095833"
+  },
+  "owner": {
+    "id": "platform-1790042316868632271",
+    "kind": "Platform"
+  },
+  "spec": {
+    "assetRefs": {},
+    "bindings": {},
+    "blueprintRef": "ca-lab/simulated-5gc@v1",
+    "configDigest": "sha256:0980953a4fafbbcf027f3f111241467b2111c5d5f8cf2be2a0ef776ef21d6793",
+    "parameters": {
+      "supi": "imsi-001010000000001"
+    },
+    "providerRef": "ca-lab/simulated-5gc-provider@v1",
+    "sourceDigests": {
+      "resources": {
+        "ca-lab/simulated-5gc@v1": "sha256:b948864bcc7d8a2256391f553e16a0db7d69228ff209b6515fb8482dc4db5a6b"
+      }
+    },
+    "sourceRevision": {
+      "workspace": null
+    }
+  },
+  "status": {
+    "busyRunId": null,
+    "connectionRevision": 0,
+    "currentOperationId": null,
+    "endpoints": [],
+    "phase": "PENDING",
+    "reason": null,
+    "recovery": {
+      "attempt": 0,
+      "heldInstanceIds": [],
+      "lastCheckedAt": null,
+      "lastError": null,
+      "phase": "NONE",
+      "unresolvedOperations": []
+    }
+  }
+}

@@ -1,0 +1,4 @@
+=== RUN   TestLiveFabricReceiptC5
+--- PASS: TestLiveFabricReceiptC5 (0.00s)
+PASS
+ok  	github.com/odango-chan/ca-benchmark-engine/internal/intervention	0.010s

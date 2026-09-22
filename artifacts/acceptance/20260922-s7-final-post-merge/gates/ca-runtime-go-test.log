@@ -1,0 +1,32 @@
+ok  	github.com/odango-chan/ca-runtime/adapter/fivegcsim	0.172s
+ok  	github.com/odango-chan/ca-runtime/adapter/liveprovidercontract	(cached)
+ok  	github.com/odango-chan/ca-runtime/adapter/mcpprovider	(cached)
+ok  	github.com/odango-chan/ca-runtime/adapter/noduswire	(cached)
+ok  	github.com/odango-chan/ca-runtime/adapter/offlineprovider	(cached)
+ok  	github.com/odango-chan/ca-runtime/adapter/servicefabriccontract	(cached)
+ok  	github.com/odango-chan/ca-runtime/adapter/servicefabrichttp	(cached)
+ok  	github.com/odango-chan/ca-runtime/adapter/servicefabricobservation	0.197s
+ok  	github.com/odango-chan/ca-runtime/adapter/servicefabricprovider	(cached)
+ok  	github.com/odango-chan/ca-runtime/artifactstore	(cached)
+ok  	github.com/odango-chan/ca-runtime/capabilitycontract	(cached)
+?   	github.com/odango-chan/ca-runtime/cmd/ca-runtime	[no test files]
+?   	github.com/odango-chan/ca-runtime/cmd/deepseek-agent-smoke	[no test files]
+ok  	github.com/odango-chan/ca-runtime/cmd/deepseek-recover-session-smoke	(cached)
+ok  	github.com/odango-chan/ca-runtime/cmd/dsh-release-host-smoke	0.127s
+?   	github.com/odango-chan/ca-runtime/cmd/mcp-acceptance-host	[no test files]
+?   	github.com/odango-chan/ca-runtime/cmd/runtime-bundle-inspect	[no test files]
+ok  	github.com/odango-chan/ca-runtime/hostapi	0.607s
+ok  	github.com/odango-chan/ca-runtime/httpapi	(cached)
+ok  	github.com/odango-chan/ca-runtime/modeladapter	(cached)
+ok  	github.com/odango-chan/ca-runtime/modeladapter/deepseek	(cached)
+ok  	github.com/odango-chan/ca-runtime/observationcatalog	(cached)
+ok  	github.com/odango-chan/ca-runtime/projection	(cached)
+ok  	github.com/odango-chan/ca-runtime/providercontract	(cached)
+ok  	github.com/odango-chan/ca-runtime/runevent	(cached)
+ok  	github.com/odango-chan/ca-runtime/runstore	(cached)
+ok  	github.com/odango-chan/ca-runtime/runtimeapp	0.186s
+ok  	github.com/odango-chan/ca-runtime/runtimebundle	0.007s
+ok  	github.com/odango-chan/ca-runtime/runtimeengine	0.963s
+ok  	github.com/odango-chan/ca-runtime/runtimehost	0.143s
+ok  	github.com/odango-chan/ca-runtime/sessionstore	(cached)
+ok  	github.com/odango-chan/ca-runtime/stream	(cached)

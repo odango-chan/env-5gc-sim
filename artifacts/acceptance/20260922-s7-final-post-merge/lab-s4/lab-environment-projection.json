@@ -1,0 +1,17 @@
+{
+  "capabilities": [
+    "cleanup",
+    "fault",
+    "observation",
+    "provider",
+    "reset"
+  ],
+  "connectionRevision": 1,
+  "contractVersion": "calab.environment/v1",
+  "domainEnvironmentId": "env-1",
+  "environmentId": "inst-1790042317410864303",
+  "environmentInstanceId": "inst-1790042317410864303",
+  "profile": "reference-5gc-simulation-v1",
+  "revision": 1,
+  "state": "AVAILABLE"
+}

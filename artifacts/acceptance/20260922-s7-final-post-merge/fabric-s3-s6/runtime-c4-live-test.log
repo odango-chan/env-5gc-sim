@@ -1,0 +1,4 @@
+=== RUN   TestLiveServiceFabricC4
+--- PASS: TestLiveServiceFabricC4 (0.00s)
+PASS
+ok  	github.com/odango-chan/ca-runtime/adapter/servicefabricobservation	0.012s
