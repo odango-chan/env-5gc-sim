@@ -1,8 +1,8 @@
 # S2 Owner-Local Core Design
 
 Status: Accepted  
-Version: v0.1  
-Date: 2026-09-18  
+Version: v0.2  
+Date: 2026-09-23  
 Scope: N4/PFCP first slice only
 
 ## 1. 目的
@@ -1974,3 +1974,36 @@ WAIT_EXPIRED携带 committed/notCommitted/retrySafe
 S2 的成功标准是：
 
 > **在没有真实 Sandbox/Fabric/Runtime 的情况下，ca-5gc-sim 自己拥有的 domain state、fact/read、operation 与 endpoint commit 语义已经确定、可并发验证、可 reset、可复现，并且后续跨仓 adapter 只能“接上去”，不能重新解释 owner-local semantics。**
+
+
+## 42. Shared-Environment subject concurrency note
+
+`worldRevision` is one monotonic revision for the entire materialized world/generation.
+
+It is intentionally **not** a per-UE or per-PDU-Session revision.
+
+Consequences for concurrent Trials:
+
+```text
+subject reservation/state
+  = scoped by typed subject identity
+
+worldRevision
+  = global world snapshot/commit order
+```
+
+A caller may use `expectedWorldRevision` only when it truly needs whole-world optimistic concurrency.
+
+Do not make `expectedWorldRevision` a default requirement for ordinary operations on independent subjects:
+
+```text
+Trial A / UE-A reads world revision 10
+Trial B / UE-B commits -> revision 11
+Trial A subject is still valid
+```
+
+If Trial A blindly requires revision 10, it gets a false conflict caused by unrelated UE-B activity.
+
+Current Runtime adapter behavior is compatible with this rule: it forwards `expectedWorldRevision` only when explicitly present in invocation arguments.
+
+If future scenarios need subject-local compare-and-swap semantics, add an owner-native subject/session revision contract; do not reinterpret `worldRevision`.
