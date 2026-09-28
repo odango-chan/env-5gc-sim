@@ -1,7 +1,7 @@
 # Simulation Capability Semantics
 
 Status: Accepted  
-Version: v0.6  
+Version: v0.7  
 Date: 2026-09-18  
 Machine status: C6 CANONICAL SCHEMA PRESENT / PRODUCER-CONSUMER NOT IMPLEMENTED
 
@@ -800,6 +800,44 @@ ToolResult != Predicate verdict
 ```
 
 Tool 不拥有事实 authority。
+
+
+## 9A. UE identity lookup is a distinct read-only Provider capability
+
+first-slice 增加：
+
+```text
+ue.identity.lookup@v1
+```
+
+它与 registration 内部的：
+
+```text
+ue.identity.resolve@v1
+```
+
+不是同一个 semantic operation。
+
+reference provider：
+
+```text
+Runtime admitted ue.identity.lookup
+  -> ProviderBinding
+  -> ca-5gc-sim /provider/mcp/identity
+  -> lookup_ue_identity
+  -> current name/alias -> IMSI mapping
+```
+
+mapping 由 trusted Environment control 动态配置：
+
+```text
+/internal/mcp/identity-control
+  -> configure_ue_identity
+```
+
+Agent不得看到 configure Tool。
+
+name/alias 是 logical/user identity；IMSI 是 per-Trial execution identity；lookup result 必须携带 mappingRevision provenance。AMBIGUOUS 不得选择任意 IMSI，NOT_FOUND 不得猜测。
 
 ## 10. Mutation result 与 Runtime Outcome
 

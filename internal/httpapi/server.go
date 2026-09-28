@@ -9,14 +9,26 @@ import (
 
 	"github.com/odango-chan/ca-5gc-sim/internal/app"
 	"github.com/odango-chan/ca-5gc-sim/internal/contract"
+	"github.com/odango-chan/ca-5gc-sim/internal/identitymcp"
 )
 
 type Server struct {
-	app *app.App
-	mux *http.ServeMux
+	app             *app.App
+	mux             *http.ServeMux
+	identityLookup  http.Handler
+	identityControl http.Handler
 }
 
-func New(a *app.App) *Server            { s := &Server{app: a, mux: http.NewServeMux()}; s.routes(); return s }
+func New(a *app.App) *Server {
+	s := &Server{
+		app:             a,
+		mux:             http.NewServeMux(),
+		identityLookup:  identitymcp.NewProviderHandler(a.IdentityDirectory()),
+		identityControl: identitymcp.NewControlHandler(a.IdentityDirectory()),
+	}
+	s.routes()
+	return s
+}
 func (s *Server) Handler() http.Handler { return s.mux }
 func (s *Server) routes() {
 	s.mux.HandleFunc("GET /identity", s.identity)
@@ -26,6 +38,8 @@ func (s *Server) routes() {
 	s.mux.HandleFunc("POST /v1/operations", s.operation)
 	s.mux.HandleFunc("POST /internal/v1/world/reset", s.reset)
 	s.mux.HandleFunc("POST /internal/fabric/delivery", s.fabricDelivery)
+	s.mux.Handle("/provider/mcp/identity", s.identityLookup)
+	s.mux.Handle("/internal/mcp/identity-control", s.identityControl)
 }
 func writeJSON(w http.ResponseWriter, status int, v any) {
 	w.Header().Set("Content-Type", "application/json")

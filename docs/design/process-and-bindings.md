@@ -1,7 +1,7 @@
 # ca-5gc-sim Process and Bindings Design
 
 Status: Accepted  
-Version: v0.1  
+Version: v0.2  
 Date: 2026-09-18  
 Scope: first N4/PFCP reference-simulation slice
 
@@ -1017,20 +1017,38 @@ NETWORK_DELAY
 UNKNOWN_DISPOSITION
 ```
 
-## 27. No MCP
+## 27. Provider-side identity MCP
 
-首片明确：
+ca-5gc-sim 仍然**不暴露 Agent-facing MCP**，也不恢复 Sandbox legacy Provider MCP。
+
+2026-09-28 first-slice identity requirement新增一个独立 Provider-side MCP：
 
 ```text
-ca-5gc-sim does not expose Agent-facing MCP
-ca-5gc-sim does not restore Sandbox Provider MCP
+/provider/mcp/identity
+  -> lookup_ue_identity (read_only)
+
+/internal/mcp/identity-control
+  -> configure_ue_identity (trusted control)
 ```
 
-如果未来 Runtime内部 Provider adapter选择 MCP，必须是独立 Provider MCP设计，并保持：
+设计 authority：
+
+```text
+docs/design/identity-directory-and-mcp.md
+```
+
+必须保持：
 
 ```text
 Provider MCP != ca-mcp
 Provider MCP discovery != Agent tool eligibility
+control MCP != Agent Toolset
+```
+
+Agent仍只经过：
+
+```text
+Agent -> ca-mcp -> RuntimeHost -> admitted Capability -> ProviderBinding
 ```
 
 ## 28. Trust surfaces
@@ -1049,6 +1067,10 @@ deployment diagnostics
 
 host-only control
   /internal/v1/world/reset
+  /internal/mcp/identity-control
+
+Provider-side read-only identity MCP
+  /provider/mcp/identity
 
 Fabric delivery
   owner adapter callback surface; exact route waits C3

@@ -1,6 +1,6 @@
 # ca-5gc-sim 当前工作状态
 
-Updated: 2026-09-23
+Updated: 2026-09-28
 
 ## 1. Overall
 
@@ -20,11 +20,12 @@ Updated: 2026-09-23
 | S0～S6 | IMPLEMENTED | PASS | — |
 | S7 legacy removal | IMPLEMENTED | VERIFIED | — |
 | C8 N4/PFCP typed retention downstream slice | IMPLEMENTED | VERIFIED | — |
+| UE identity directory / Provider MCP | IMPLEMENTED | NOT_RUN | #4 · dynamic name/alias↔IMSI mapping + mappingRevision; provider lookup MCP and trusted control MCP physically separated; local verification pending |
 | N11 / N2 / N3 / QoS broader scope | NOT_STARTED | NOT_RUN | create owner Issue only when scope is opened |
 
 ## 3. Current workstream / blockers
 
-- No active N4/PFCP first-slice blocker.
+- #4 — reference UE identity directory implementation added for Benchmark first slice. Name/logical subject remains stable while IMSI is per-Trial configurable. Provider read-only MCP and trusted control MCP are separate surfaces. Local go test/go vet and cross-repo Runtime ProviderBinding acceptance remain pending.
 - Maintain C2/C3 producer/source identity regression; downstream Agent parity / Secondary Reviewability do not reopen this closure.
 - Broader protocol/domain expansion is future scope and should start with a new owner Issue/acceptance contract, not by growing this WORK.
 

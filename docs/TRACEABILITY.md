@@ -1,8 +1,8 @@
 # ca-5gc-sim 实施追溯索引
 
 **Status: Accepted**  
-**Version: v1.0**  
-**Date: 2026-09-22**
+**Version: v1.1**  
+**Date: 2026-09-28**
 
 本文件把 ca-5gc-sim WORK scope 连到 simulator canonical contract、production code/schema、focused tests、S*/C* acceptance 与稳定 evidence。状态仍只看 WORK。
 
@@ -25,6 +25,7 @@ WORK -> TRACEABILITY -> design/schema -> production package
 
 | Scope | Canonical contract | Production implementation / machine asset | Focused tests | Acceptance | Stable evidence |
 | --- | --- | --- | --- | --- | --- |
+| UE identity directory / Provider MCP | [identity-directory-and-mcp.md](design/identity-directory-and-mcp.md) | [internal/identity](../internal/identity/), [internal/identitymcp](../internal/identitymcp/), [httpapi](../internal/httpapi/server.go) | directory + MCP focused tests | #4 | local verification pending; cross-repo Runtime ProviderBinding live acceptance NOT_RUN |
 | M0 Documentation Governance | [DOCUMENTATION.md](DOCUMENTATION.md) | canonical docs / repository layout | docs/contract gate checks | M0 | current docs + WORK; no separate runtime evidence required |
 | M1 Repository Boundary | [ca-5gc-sim-architecture.md](architecture/ca-5gc-sim-architecture.md) | [cmd/ca-5gc-sim](../cmd/ca-5gc-sim/), [internal/](../internal/) | [architecture_test.go](../internal/testkit/architecture_test.go) | M1 / S0 boundary checks | S0/owner-local evidence below |
 | M2 5GC Domain Model first slice | [domain-model.md](architecture/domain-model.md) | [internal/world](../internal/world/), [internal/smf](../internal/smf/), [internal/upf](../internal/upf/), [internal/pfcp](../internal/pfcp/) | [world_store_s2_test.go](../internal/world/store_s2_test.go), endpoint/controller tests | S2 domain cases | [S2 owner-local](../artifacts/acceptance/20260920-s2-owner-local/run-manifest.json) |
