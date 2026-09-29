@@ -57,10 +57,12 @@ type fabricIdentitySpec struct {
 		ProfileRef    string `json:"profileRef"`
 		ProfileDigest string `json:"profileDigest"`
 	} `json:"supportedProtocolProfiles"`
-	SupportedEffects    []string `json:"supportedEffects"`
-	BuildCommit         string   `json:"buildCommit,omitempty"`
-	StartedAt           string   `json:"startedAt,omitempty"`
-	SchemaProfileDigest string   `json:"schemaProfileDigest,omitempty"`
+	SupportedEffects                      []string `json:"supportedEffects"`
+	SupportedExternalInteractionContracts []string `json:"supportedExternalInteractionContracts"`
+	SupportedProviderMCPEffects           []string `json:"supportedProviderMCPEffects"`
+	BuildCommit                           string   `json:"buildCommit,omitempty"`
+	StartedAt                             string   `json:"startedAt,omitempty"`
+	SchemaProfileDigest                   string   `json:"schemaProfileDigest,omitempty"`
 }
 
 type registrationRequestSpec struct {

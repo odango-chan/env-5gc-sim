@@ -41,9 +41,9 @@ func toolNames(t *testing.T, session *mcp.ClientSession) map[string]bool {
 func TestProviderAndControlToolCatalogsArePhysicallySeparated(t *testing.T) {
 	directory, _ := identity.NewDirectory("identity-empty")
 	providerHTTP := httptest.NewServer(NewProviderHandler(directory))
-	defer providerHTTP.Close()
+	t.Cleanup(providerHTTP.Close)
 	controlHTTP := httptest.NewServer(NewControlHandler(directory))
-	defer controlHTTP.Close()
+	t.Cleanup(controlHTTP.Close)
 
 	provider := connect(t, providerHTTP.URL)
 	control := connect(t, controlHTTP.URL)
@@ -61,9 +61,9 @@ func TestProviderAndControlToolCatalogsArePhysicallySeparated(t *testing.T) {
 func TestControlMCPRemapIsObservedByProviderMCP(t *testing.T) {
 	directory, _ := identity.NewDirectory("identity-empty")
 	providerHTTP := httptest.NewServer(NewProviderHandler(directory))
-	defer providerHTTP.Close()
+	t.Cleanup(providerHTTP.Close)
 	controlHTTP := httptest.NewServer(NewControlHandler(directory))
-	defer controlHTTP.Close()
+	t.Cleanup(controlHTTP.Close)
 
 	provider := connect(t, providerHTTP.URL)
 	control := connect(t, controlHTTP.URL)

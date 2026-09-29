@@ -15,7 +15,7 @@ Updated: 2026-09-28
 | World / typed SourceFact read | IMPLEMENTED | PASS | — |
 | Operation backend | IMPLEMENTED | PASS | — |
 | Service Fabric SIMULATED lane | IMPLEMENTED | PASS | — |
-| Sandbox/Lab composition | IMPLEMENTED | PASS | — |
+| Sandbox/Lab composition | IMPLEMENTED | PASS | current-head Lab S4 rerun also validates startup binding retry and Service Fabric identity compatibility |
 | Runtime UNKNOWN/Reconcile integration | IMPLEMENTED | PASS | — |
 | S0～S6 | IMPLEMENTED | PASS | — |
 | S7 legacy removal | IMPLEMENTED | VERIFIED | — |
@@ -27,6 +27,7 @@ Updated: 2026-09-28
 
 - #4 — reference UE identity directory implementation added for Benchmark first slice. Name/logical subject remains stable while IMSI is per-Trial configurable. Provider read-only MCP and trusted control MCP are separate surfaces. Local go test/go vet and cross-repo Runtime ProviderBinding acceptance remain pending.
 - Maintain C2/C3 producer/source identity regression; downstream Agent parity / Secondary Reviewability do not reopen this closure.
+- Current-head owner-local gate is PASS (`go mod tidy -diff`, `go test ./...`, `go vet ./...`, `git diff --check`); the current Lab S4 owner-stack run is recorded at `ca-lab:artifacts/acceptance/20260928-runtimehost-formal-ownerstack-current9/summary.json`.
 - Broader protocol/domain expansion is future scope and should start with a new owner Issue/acceptance contract, not by growing this WORK.
 
 ## 4. Authority / evidence links

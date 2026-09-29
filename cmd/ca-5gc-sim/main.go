@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"flag"
 	"fmt"
+	"log"
 	"net"
 	"net/http"
 	"os"
@@ -50,10 +51,10 @@ func contractInfo(args []string) error {
 		return fmt.Errorf("contract-info takes no arguments")
 	}
 	return json.NewEncoder(os.Stdout).Encode(map[string]any{
-		"apiProfile":       "connectionagent.io/v1alpha1",
+		"apiProfile":        "connectionagent.io/v1alpha1",
 		"processConfigKind": "FiveGCSimProcessConfig",
-		"contractVersion":  "v1",
-		"schemaLockDigest": config.SchemaLockDigest(schema.SchemaLock),
+		"contractVersion":   "v1",
+		"schemaLockDigest":  config.SchemaLockDigest(schema.SchemaLock),
 	})
 }
 
@@ -122,10 +123,9 @@ func serve(args []string) error {
 		<-serveErr
 		return err
 	}
-	_ = a.EstablishWithCallback(context.Background(), callbackEndpoint)
-
 	sigCtx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
+	go retryEstablish(sigCtx, a.EstablishWithCallback, callbackEndpoint)
 	select {
 	case err := <-serveErr:
 		return err
@@ -138,6 +138,27 @@ func serve(args []string) error {
 	}
 }
 
+// retryEstablish keeps a served process in BINDING until its external owner
+// bindings become available. Lab materialization starts the owners in
+// dependency order, but their readiness is asynchronous; a single failed bind
+// would otherwise leave the process permanently not-ready.
+func retryEstablish(ctx context.Context, establish func(context.Context, string) error, callbackEndpoint string) {
+	const retryInterval = 100 * time.Millisecond
+	ticker := time.NewTicker(retryInterval)
+	defer ticker.Stop()
+	for {
+		if err := establish(ctx, callbackEndpoint); err == nil {
+			return
+		} else {
+			log.Printf("owner binding unavailable: %v", err)
+		}
+		select {
+		case <-ctx.Done():
+			return
+		case <-ticker.C:
+		}
+	}
+}
 
 func callbackEndpointForListener(configured, actual string) (string, error) {
 	host, _, err := net.SplitHostPort(configured)
