@@ -2,7 +2,7 @@
 
 **Status: Accepted**  
 **Version: v1.1**  
-**Date: 2026-09-28**
+**Date: 2026-09-29**
 
 本文件把 ca-5gc-sim WORK scope 连到 simulator canonical contract、production code/schema、focused tests、S*/C* acceptance 与稳定 evidence。状态仍只看 WORK。
 
