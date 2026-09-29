@@ -1,6 +1,6 @@
 # ca-5gc-sim 当前工作状态
 
-Updated: 2026-09-28
+Updated: 2026-09-29
 
 ## 1. Overall
 
@@ -20,12 +20,12 @@ Updated: 2026-09-28
 | S0～S6 | IMPLEMENTED | PASS | — |
 | S7 legacy removal | IMPLEMENTED | VERIFIED | — |
 | C8 N4/PFCP typed retention downstream slice | IMPLEMENTED | VERIFIED | — |
-| UE identity directory / Provider MCP | IMPLEMENTED | NOT_RUN | #4 · dynamic name/alias↔IMSI mapping + mappingRevision; provider lookup MCP and trusted control MCP physically separated; local verification pending |
+| #4 simulated UE identity anchors | ALIGNED (duplicate alias directory removed) | OWNER-LOCAL PASS | #4 · SUPI-anchored C2 subjectRef-first + world-generation fence; alias/mappingRevision authority = ca-provider-common only; evidence `artifacts/acceptance/20260929-identity-anchor-owner-local/` |
 | N11 / N2 / N3 / QoS broader scope | NOT_STARTED | NOT_RUN | create owner Issue only when scope is opened |
 
 ## 3. Current workstream / blockers
 
-- #4 — reference UE identity directory implementation added for Benchmark first slice. Name/logical subject remains stable while IMSI is per-Trial configurable. Provider read-only MCP and trusted control MCP are separate surfaces. Local go test/go vet and cross-repo Runtime ProviderBinding acceptance remain pending.
+- #4 — duplicate alias→IMSI directory removed (owner: ca-provider-common); sim keeps SUPI-anchored C2 domain anchors + world-generation reset fence with focused anchor tests. Owner-local gate PASS; cross-repo Runtime ProviderBinding (ca-runtime#98) / Lab provisioning (ca-lab#4) / Common Provider acceptance (ca-provider-common#5) remain external tracking, not claimed here.
 - Maintain C2/C3 producer/source identity regression; downstream Agent parity / Secondary Reviewability do not reopen this closure.
 - Current-head owner-local gate is PASS (`go mod tidy -diff`, `go test ./...`, `go vet ./...`, `git diff --check`); the current Lab S4 owner-stack run is recorded at `ca-lab:artifacts/acceptance/20260928-runtimehost-formal-ownerstack-current9/summary.json`.
 - Broader protocol/domain expansion is future scope and should start with a new owner Issue/acceptance contract, not by growing this WORK.
@@ -37,5 +37,6 @@ Updated: 2026-09-28
 - Implementation plan: `docs/migration/implementation-plan.md`
 - Acceptance matrix: `docs/migration/phase-acceptance.md`
 - S7 current-head evidence: `artifacts/acceptance/20260922-s7-current-head-final-postremoval-v7/run-manifest.json`
+- #4 identity-anchor owner-local evidence: `artifacts/acceptance/20260929-identity-anchor-owner-local/run-manifest.json`
 - C8 downstream qualification: `odango-chan/ca-benchmark-engine/artifacts/acceptance/20260922-c8-current-head-runtime-closure/manifest.json`
 - Actionable work queue: GitHub Issues

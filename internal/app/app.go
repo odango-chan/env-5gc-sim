@@ -17,7 +17,6 @@ import (
 	"github.com/odango-chan/ca-5gc-sim/internal/endpoint"
 	"github.com/odango-chan/ca-5gc-sim/internal/fact"
 	"github.com/odango-chan/ca-5gc-sim/internal/fixture"
-	"github.com/odango-chan/ca-5gc-sim/internal/identity"
 	"github.com/odango-chan/ca-5gc-sim/internal/operation"
 	"github.com/odango-chan/ca-5gc-sim/internal/smf"
 	"github.com/odango-chan/ca-5gc-sim/internal/upf"
@@ -54,7 +53,6 @@ type App struct {
 	scheduler          binding.Scheduler
 	fabric             binding.Fabric
 	refs               *RefFactory
-	identities          *identity.Directory
 	active             atomic.Int64
 	contracts          []contract.SupportedContract
 	fabricCallbackEndpoint string
@@ -85,11 +83,7 @@ func New(cfg config.Config, configDigest string, sched binding.Scheduler, fabric
 		return nil, err
 	}
 	ops := operation.NewService(store, sched, controller, refs, journal)
-	identities, err := identity.NewDirectory("identity-" + cfg.Spec.World.WorldGeneration + "-empty")
-	if err != nil {
-		return nil, err
-	}
-	a := &App{cfg: cfg, configDigest: configDigest, processInstanceRef: newProcessRef(), startedAt: time.Now().UTC(), phase: PhaseBooting, store: store, facts: fact.NewReader(store, digests), ops: ops, registry: registry, scheduler: sched, fabric: fabric, refs: refs, identities: identities}
+	a := &App{cfg: cfg, configDigest: configDigest, processInstanceRef: newProcessRef(), startedAt: time.Now().UTC(), phase: PhaseBooting, store: store, facts: fact.NewReader(store, digests), ops: ops, registry: registry, scheduler: sched, fabric: fabric, refs: refs}
 	a.contracts = advertisedContracts(digests)
 	return a, nil
 }
@@ -169,7 +163,6 @@ func (a *App) Ready() bool {
 	return true
 }
 func (a *App) Store() *world.Store { return a.store }
-func (a *App) IdentityDirectory() *identity.Directory { return a.identities }
 func (a *App) World() contract.World {
 	h := a.store.Handle()
 	return contract.World{APIVersion: contract.APIVersion, Kind: "FiveGCSimWorld", ContractVersion: contract.ContractVersion, Spec: contract.WorldSpec{SourceAuthority: "ca-5gc-sim", WorldRef: h.WorldRef, WorldGeneration: h.WorldGeneration, WorldRevision: strconv.FormatUint(h.WorldRevision, 10), SchedulerBindingRef: h.SchedulerBindingRef}}
@@ -252,11 +245,6 @@ func (a *App) Reset(ctx context.Context, req contract.WorldResetRequest) (contra
 		return contract.WorldResetResult{}, &e
 	}
 	newHandle := a.store.Handle()
-	if err := a.identities.Clear("identity-" + newHandle.WorldGeneration + "-empty"); err != nil {
-		a.setPhase(PhaseFailed, "INTERNAL_ERROR")
-		e := a.ProcessError("INTERNAL_ERROR", err.Error())
-		return contract.WorldResetResult{}, &e
-	}
 	schedCtx := binding.BindingContext(newHandle, a.cfg.Spec.Bindings.Scheduler.EnvironmentRef, a.cfg.Spec.Bindings.Scheduler.ConsumerRef, a.cfg.Spec.Bindings.Scheduler.ConnectionRef)
 	// Cross-generation rotation re-pins the C1 binding through the explicit
 	// reset point. Rebind verifies the new ref against the authoritative

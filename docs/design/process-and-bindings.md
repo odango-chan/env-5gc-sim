@@ -1017,38 +1017,37 @@ NETWORK_DELAY
 UNKNOWN_DISPOSITION
 ```
 
-## 27. Provider-side identity MCP
+## 27. No Provider-side identity MCP in this repository
 
-ca-5gc-sim 仍然**不暴露 Agent-facing MCP**，也不恢复 Sandbox legacy Provider MCP。
+ca-5gc-sim **不暴露 Agent-facing MCP**，也不恢复 Sandbox legacy
+Provider MCP，且**不拥有**用户可见身份解析 MCP。
 
-2026-09-28 first-slice identity requirement新增一个独立 Provider-side MCP：
+2026-09-28 曾为 first-slice 增加独立 Provider-side identity MCP
+（`/provider/mcp/identity` + `/internal/mcp/identity-control`），但该
+ownership 假设已被 Issue #4 修正：alias 解析 authority 唯一属于
+`ca-provider-common`（canonical `subject.identity.lookup@v1`）。本仓的
+重复实现（`internal/identity`、`internal/identitymcp`、对应设计文档）
+已于 2026-09-29 删除，Git 历史保留记录。
 
-```text
-/provider/mcp/identity
-  -> lookup_ue_identity (read_only)
-
-/internal/mcp/identity-control
-  -> configure_ue_identity (trusted control)
-```
-
-设计 authority：
+sim 侧身份锚点 authority：
 
 ```text
-docs/design/identity-directory-and-mcp.md
+docs/design/simulated-ue-identity-anchors.md
 ```
 
 必须保持：
 
 ```text
-Provider MCP != ca-mcp
-Provider MCP discovery != Agent tool eligibility
-control MCP != Agent Toolset
+alias resolution != simulator domain read
+mappingRevision authority = ca-provider-common only
+sim world generation authority = ca-5gc-sim only
 ```
 
-Agent仍只经过：
+Agent 仍只经过：
 
 ```text
 Agent -> ca-mcp -> RuntimeHost -> admitted Capability -> ProviderBinding
+  -> ca-provider-common (identity) -> ca-5gc-sim (SUPI-anchored domain)
 ```
 
 ## 28. Trust surfaces
@@ -1067,10 +1066,6 @@ deployment diagnostics
 
 host-only control
   /internal/v1/world/reset
-  /internal/mcp/identity-control
-
-Provider-side read-only identity MCP
-  /provider/mcp/identity
 
 Fabric delivery
   owner adapter callback surface; exact route waits C3

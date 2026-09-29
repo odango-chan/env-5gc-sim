@@ -802,42 +802,26 @@ ToolResult != Predicate verdict
 Tool 不拥有事实 authority。
 
 
-## 9A. UE identity lookup is a distinct read-only Provider capability
+## 9A. UE identity lookup is owned by ca-provider-common, not this simulator
 
-first-slice 增加：
-
-```text
-ue.identity.lookup@v1
-```
-
-它与 registration 内部的：
+用户可见 name/alias 到执行身份的解析是跨域能力，由
+`ca-provider-common` 拥有（canonical `subject.identity.lookup@v1` +
+compatibility `ue.identity.lookup@v1`）；它与 registration 内部的
+`ue.identity.resolve@v1` 不是同一个 semantic operation。
 
 ```text
-ue.identity.resolve@v1
+Agent -> ca-mcp -> RuntimeHost admitted capability
+  -> ProviderBinding -> ca-provider-common provider
+  -> subjectRef + 5gc.supi + mappingRevision/provenance
+  -> ca-5gc-sim C2/C6 (SUPI-anchored domain read/operation)
 ```
 
-不是同一个 semantic operation。
-
-reference provider：
-
-```text
-Runtime admitted ue.identity.lookup
-  -> ProviderBinding
-  -> ca-5gc-sim /provider/mcp/identity
-  -> lookup_ue_identity
-  -> current name/alias -> IMSI mapping
-```
-
-mapping 由 trusted Environment control 动态配置：
-
-```text
-/internal/mcp/identity-control
-  -> configure_ue_identity
-```
-
-Agent不得看到 configure Tool。
-
-name/alias 是 logical/user identity；IMSI 是 per-Trial execution identity；lookup result 必须携带 mappingRevision provenance。AMBIGUOUS 不得选择任意 IMSI，NOT_FOUND 不得猜测。
+`ca-5gc-sim` 不提供任何 alias lookup surface，不承担
+`mappingRevision` authority。sim 侧稳定的 domain anchor 见
+`docs/design/simulated-ue-identity-anchors.md`：SUPI (+ pduSessionId /
+pfcpResourceRef) + `(worldRef, worldGeneration)` fence。联合 Trial 的
+seed SUPI 必须与 Common Provider `5gc.supi`（15 位数字）逐字相等；
+对齐方式由 trusted setup 同时 provision 两边保证，不在运行时互相推导。
 
 ## 10. Mutation result 与 Runtime Outcome
 
