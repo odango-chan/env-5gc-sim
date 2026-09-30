@@ -17,6 +17,13 @@ type Config struct {
 	ContractVersion string `json:"contractVersion"`
 	Spec            Spec   `json:"spec"`
 }
+
+const (
+	SeedProfileFirstSliceRegisteredUE      = "first-slice-registered-ue-v1"
+	SeedProfileRegisteredActivePDUSessions = "registered-active-pdu-sessions-v1"
+	maxSeedProfileSUPIs                    = 64
+)
+
 type Spec struct {
 	Process   ProcessSpec   `json:"process"`
 	World     WorldSpec     `json:"world"`
@@ -119,10 +126,10 @@ func Validate(c Config, catalog AdapterCatalog, schemaLock []byte) error {
 	if w.WorldRef == "" || w.WorldGeneration == "" || w.SchedulerBindingRef == "" {
 		return fmt.Errorf("world identity and schedulerBindingRef required")
 	}
-	if w.SeedProfile != "first-slice-registered-ue-v1" {
+	if w.SeedProfile != SeedProfileFirstSliceRegisteredUE && w.SeedProfile != SeedProfileRegisteredActivePDUSessions {
 		return fmt.Errorf("unknown seedProfile %q", w.SeedProfile)
 	}
-	if err := validateSeedParameters(w.SeedParameters); err != nil {
+	if err := ValidateSeedParameters(w.SeedProfile, w.SeedParameters); err != nil {
 		return err
 	}
 	if c.Spec.Bindings.Scheduler.Adapter == "" || c.Spec.Bindings.Scheduler.BindingRef == "" ||
@@ -161,15 +168,56 @@ func Validate(c Config, catalog AdapterCatalog, schemaLock []byte) error {
 	}
 	return nil
 }
-func validateSeedParameters(m map[string]any) error {
-	if len(m) != 1 {
-		return fmt.Errorf("seedParameters must contain exactly supi")
+
+// ValidateSeedParameters applies the strict parameter contract for a named
+// seed profile. The generic process schema intentionally leaves this object
+// open; this profile validator is its only extension point.
+func ValidateSeedParameters(profile string, m map[string]any) error {
+	switch profile {
+	case SeedProfileFirstSliceRegisteredUE:
+		if len(m) != 1 {
+			return fmt.Errorf("seedParameters must contain exactly supi")
+		}
+		v, ok := m["supi"].(string)
+		if !ok || v == "" {
+			return fmt.Errorf("seedParameters.supi required")
+		}
+		return nil
+	case SeedProfileRegisteredActivePDUSessions:
+		if len(m) != 1 {
+			return fmt.Errorf("seedParameters must contain exactly supis")
+		}
+		values, ok := m["supis"].([]any)
+		if !ok || len(values) < 2 || len(values) > maxSeedProfileSUPIs {
+			return fmt.Errorf("seedParameters.supis must contain 2..%d IMSIs", maxSeedProfileSUPIs)
+		}
+		seen := map[string]bool{}
+		for i, raw := range values {
+			supi, ok := raw.(string)
+			if !ok || !validIMSI(supi) {
+				return fmt.Errorf("seedParameters.supis[%d] must be a 15-digit IMSI", i)
+			}
+			if seen[supi] {
+				return fmt.Errorf("seedParameters.supis contains duplicate IMSI %q", supi)
+			}
+			seen[supi] = true
+		}
+		return nil
+	default:
+		return fmt.Errorf("unknown seedProfile %q", profile)
 	}
-	v, ok := m["supi"].(string)
-	if !ok || v == "" {
-		return fmt.Errorf("seedParameters.supi required")
+}
+
+func validIMSI(value string) bool {
+	if len(value) != 15 {
+		return false
 	}
-	return nil
+	for _, r := range value {
+		if r < '0' || r > '9' {
+			return false
+		}
+	}
+	return true
 }
 func SchemaLockDigest(data []byte) string {
 	s := sha256.Sum256(data)

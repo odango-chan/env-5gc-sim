@@ -233,6 +233,21 @@ adapter
 
 `seedParameters` 是显式 `seedProfile` 扩展对象；generic process schema不定义内部 key，具体参数由 seed profile validator fail closed 校验。它不是允许未知顶层配置字段的后门。
 
+当前 owner seed profiles：
+
+```text
+first-slice-registered-ue-v1
+  seedParameters = {supi: string}
+  = 保持既有单 UE REGISTERED baseline，不自动创建 PDU Session
+
+registered-active-pdu-sessions-v1
+  seedParameters = {supis: [15-digit IMSI, ...]}
+  = 2..64 个唯一 UE，每个 UE 有 REGISTERED fact 和 PDU Session 10
+    (ESTABLISHED, DNN internet, S-NSSAI 1/000000, UP state ACTIVE)
+```
+
+第二个 profile 是确定性的模拟 5GC baseline。它由 Environment owner 配置；不会引入 Benchmark/Case/Trial 字段，也不代表真实网络注册。旧 profile 的行为不变。
+
 C1/C3 owner machine contract READY 后，adapter消费 owner typed contract；本 config 不复制它们的字段。
 
 ### 6.3 Immutable-at-start

@@ -1,0 +1,24 @@
+{
+  "contractVersion": "connectionagent.ca-5gc-sim-owner-acceptance/v1",
+  "issue": "ca-5gc-sim#6",
+  "scope": "registered-active-pdu-sessions-v1 seed profile owner-local implementation",
+  "status": "OWNER_LOCAL_PASS",
+  "baseHead": "a2fb7da0cc491a709e5b07d42b3c39a4959168cf",
+  "profile": {
+    "name": "registered-active-pdu-sessions-v1",
+    "parameters": {"supis": ["001019876543210", "001019876543211"]},
+    "parameterPolicy": "2..64 unique 15-digit IMSIs; unknown profile parameters rejected",
+    "effectiveState": "Each IMSI receives a REGISTERED fact and PDU Session 10 at ESTABLISHED / internet / S-NSSAI 1-000000 / UP ACTIVE"
+  },
+  "checks": [
+    {"command": "go test ./internal/config ./internal/app ./internal/fixture ./internal/fact ./internal/world", "status": "PASS"},
+    {"command": "go test ./internal/httpapi", "status": "PASS", "details": "owner HTTP /v1/facts/read confirms registration and active-session source facts for each configured IMSI"},
+    {"command": "go test ./...", "status": "PASS", "details": "PyYAML, jsonschema, and referencing installed in task-local ignored venv to enable the existing contract gate"},
+    {"command": "go vet ./...", "status": "PASS"},
+    {"command": "go mod tidy -diff", "status": "PASS"},
+    {"command": "git diff --check", "status": "PASS"}
+  ],
+  "crossRepositoryLabLaunch": "NOT_RUN",
+  "liveEngineTrial": "NOT_RUN",
+  "notes": "This proves deterministic 5GC-Sim owner seed and owner HTTP fact read only. It does not prove Lab parameter forwarding, Engine preparation receipts, E00 execution, or a Benchmark verdict."
+}

@@ -2,6 +2,7 @@ package httpapi
 
 import (
 	"context"
+	"encoding/json"
 	"github.com/odango-chan/ca-5gc-sim/internal/app"
 	"github.com/odango-chan/ca-5gc-sim/internal/binding"
 	"github.com/odango-chan/ca-5gc-sim/internal/config"
@@ -49,8 +50,11 @@ func (f *fabric) Send(ctx context.Context, c endpoint.MessageCandidate) error {
 	return h.Handle(ctx, c.Message)
 }
 func testApp(t *testing.T, ready bool) *app.App {
+	return testAppWithSeed(t, ready, config.SeedProfileFirstSliceRegisteredUE, map[string]any{"supi": "imsi-001"})
+}
+func testAppWithSeed(t *testing.T, ready bool, profile string, seedParameters map[string]any) *app.App {
 	t.Helper()
-	c := config.Config{APIVersion: contract.APIVersion, Kind: "FiveGCSimProcessConfig", ContractVersion: contract.ContractVersion, Spec: config.Spec{World: config.WorldSpec{WorldRef: "w", WorldGeneration: "g1", SchedulerBindingRef: "sched", SeedProfile: "first-slice-registered-ue-v1", SeedParameters: map[string]any{"supi": "imsi-001"}}, Bindings: config.BindingsSpec{Scheduler: config.SchedulerAdapterSpec{BindingRef: "sched", ConnectionRef: "http://127.0.0.1:8788", EnvironmentRef: "env-1", ConsumerRef: "ca-5gc-sim/test"}, Fabric: config.FabricAdapterSpec{ConnectionRef: "c3", EnvironmentRef: "env-1"}}}}
+	c := config.Config{APIVersion: contract.APIVersion, Kind: "FiveGCSimProcessConfig", ContractVersion: "v1", Spec: config.Spec{World: config.WorldSpec{WorldRef: "w", WorldGeneration: "g1", SchedulerBindingRef: "sched", SeedProfile: profile, SeedParameters: seedParameters}, Bindings: config.BindingsSpec{Scheduler: config.SchedulerAdapterSpec{BindingRef: "sched", ConnectionRef: "http://127.0.0.1:8788", EnvironmentRef: "env-1", ConsumerRef: "ca-5gc-sim/test"}, Fabric: config.FabricAdapterSpec{ConnectionRef: "c3", EnvironmentRef: "env-1"}}}}
 	a, err := app.New(c, "sha256:0000000000000000000000000000000000000000000000000000000000000000", &sched{b: "sched"}, &fabric{}, dg{})
 	if err != nil {
 		t.Fatal(err)
@@ -90,6 +94,26 @@ func TestHTTPIdentityWorldAndFactRead(t *testing.T) {
 		t.Fatalf("fact=%d %s", w.Code, w.Body.String())
 	}
 }
+
+func TestHTTPFactReadConfirmsRegisteredActiveSessionSeed(t *testing.T) {
+	a := testAppWithSeed(t, true, config.SeedProfileRegisteredActivePDUSessions, map[string]any{"supis": []any{"001019876543210", "001019876543211"}})
+	h := New(a).Handler()
+	for _, supi := range []string{"001019876543210", "001019876543211"} {
+		regBody := `{"apiVersion":"connectionagent.io/v1alpha1","kind":"FiveGCSimFactReadRequest","contractVersion":"v1","spec":{"worldRef":"w","worldGeneration":"g1","factSemantic":"UE_REGISTRATION","subjectRef":{"kind":"UE","supi":"` + supi + `"},"readMode":{"mode":"CURRENT"}}}`
+		regResponse := do(h, http.MethodPost, "/v1/facts/read", regBody)
+		var registration contract.FactReadResult
+		if regResponse.Code != http.StatusOK || json.Unmarshal(regResponse.Body.Bytes(), &registration) != nil || registration.Spec.Resolution != "FOUND" || registration.Spec.SourceFact == nil || registration.Spec.SourceFact.Spec.Value == nil || registration.Spec.SourceFact.Spec.Value.RegistrationManagementState != "REGISTERED" {
+			t.Fatalf("registration fact for %s: status=%d body=%s", supi, regResponse.Code, regResponse.Body.String())
+		}
+		sessionBody := `{"apiVersion":"connectionagent.io/v1alpha1","kind":"FiveGCSimFactReadRequest","contractVersion":"v1","spec":{"worldRef":"w","worldGeneration":"g1","factSemantic":"PDU_SESSION","subjectRef":{"kind":"PDU_SESSION","supi":"` + supi + `","pduSessionId":10},"readMode":{"mode":"CURRENT"}}}`
+		sessionResponse := do(h, http.MethodPost, "/v1/facts/read", sessionBody)
+		var session contract.FactReadResult
+		if sessionResponse.Code != http.StatusOK || json.Unmarshal(sessionResponse.Body.Bytes(), &session) != nil || session.Spec.Resolution != "FOUND" || session.Spec.SourceFact == nil || session.Spec.SourceFact.Spec.Value == nil || session.Spec.SourceFact.Spec.Value.SMLifecycle != "ESTABLISHED" || session.Spec.SourceFact.Spec.Value.UPConnectionState != "ACTIVE" {
+			t.Fatalf("session fact for %s: status=%d body=%s", supi, sessionResponse.Code, sessionResponse.Body.String())
+		}
+	}
+}
+
 func TestHTTPFactReadBlockedWhenNotReady(t *testing.T) {
 	h := New(testApp(t, false)).Handler()
 	body := `{"apiVersion":"connectionagent.io/v1alpha1","kind":"FiveGCSimFactReadRequest","contractVersion":"v1","spec":{"worldRef":"w","worldGeneration":"g1","factSemantic":"PDU_SESSION","subjectRef":{"kind":"PDU_SESSION","supi":"imsi-001","pduSessionId":10},"readMode":{"mode":"CURRENT"}}}`
