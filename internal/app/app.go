@@ -39,22 +39,22 @@ type RefFactory struct{ n atomic.Uint64 }
 func (r *RefFactory) Next(kind string) string { return fmt.Sprintf("%s-%06d", kind, r.n.Add(1)) }
 
 type App struct {
-	mu                 sync.RWMutex
-	cfg                config.Config
-	configDigest       string
-	processInstanceRef string
-	startedAt          time.Time
-	phase              Phase
-	reason             string
-	store              *world.Store
-	facts              *fact.Reader
-	ops                *operation.Service
-	registry           *endpoint.Registry
-	scheduler          binding.Scheduler
-	fabric             binding.Fabric
-	refs               *RefFactory
-	active             atomic.Int64
-	contracts          []contract.SupportedContract
+	mu                     sync.RWMutex
+	cfg                    config.Config
+	configDigest           string
+	processInstanceRef     string
+	startedAt              time.Time
+	phase                  Phase
+	reason                 string
+	store                  *world.Store
+	facts                  *fact.Reader
+	ops                    *operation.Service
+	registry               *endpoint.Registry
+	scheduler              binding.Scheduler
+	fabric                 binding.Fabric
+	refs                   *RefFactory
+	active                 atomic.Int64
+	contracts              []contract.SupportedContract
 	fabricCallbackEndpoint string
 }
 
@@ -88,14 +88,29 @@ func New(cfg config.Config, configDigest string, sched binding.Scheduler, fabric
 	return a, nil
 }
 func seedFrom(profile string, p map[string]any) (fixture.SeedSpec, error) {
-	if profile != "first-slice-registered-ue-v1" {
-		return fixture.SeedSpec{}, fmt.Errorf("unsupported seed profile")
+	if err := config.ValidateSeedParameters(profile, p); err != nil {
+		return fixture.SeedSpec{}, err
 	}
-	supi, _ := p["supi"].(string)
-	if supi == "" {
-		return fixture.SeedSpec{}, fmt.Errorf("seed supi required")
+	switch profile {
+	case config.SeedProfileFirstSliceRegisteredUE:
+		supi := p["supi"].(string)
+		return fixture.DefaultFirstSlice(supi), nil
+	case config.SeedProfileRegisteredActivePDUSessions:
+		values := p["supis"].([]any)
+		registrations := make([]fixture.RegistrationSeed, 0, len(values))
+		sessions := make([]fixture.SessionSeed, 0, len(values))
+		for _, raw := range values {
+			supi := raw.(string)
+			registrations = append(registrations, fixture.RegistrationSeed{SUPI: supi, State: world.RegistrationRegistered})
+			sessions = append(sessions, fixture.SessionSeed{
+				SUPI: supi, PDUSessionID: 10, Lifecycle: world.SessionEstablished,
+				DNN: "internet", SNSSAI: world.SNSSAI{SST: 1, SD: "000000"}, UPConnectionState: "ACTIVE",
+			})
+		}
+		return fixture.SeedSpec{Registrations: registrations, Sessions: sessions}, nil
+	default:
+		return fixture.SeedSpec{}, fmt.Errorf("unsupported seed profile %q", profile)
 	}
-	return fixture.DefaultFirstSlice(supi), nil
 }
 func newProcessRef() string {
 	var b [12]byte
@@ -189,9 +204,13 @@ func (a *App) Health() contract.ProcessHealth {
 		reason = "BINDING_UNAVAILABLE"
 	}
 	schedulerStatus := "BLOCKED"
-	if schedulerReady { schedulerStatus = "READY" }
+	if schedulerReady {
+		schedulerStatus = "READY"
+	}
 	fabricStatus := "BLOCKED"
-	if fabricReady { fabricStatus = "READY" }
+	if fabricReady {
+		fabricStatus = "READY"
+	}
 	return contract.ProcessHealth{APIVersion: contract.APIVersion, Kind: "FiveGCSimProcessHealth", ContractVersion: contract.ContractVersion, Spec: contract.ProcessHealthSpec{Service: "ca-5gc-sim", ProcessInstanceRef: a.processInstanceRef, Phase: string(projectedPhase), Ready: ready, ReasonCode: reason, ConfigDigest: a.configDigest, WorldRef: h.WorldRef, WorldGeneration: h.WorldGeneration, Bindings: map[string]contract.BindingStatus{"scheduler": {Status: schedulerStatus, ReasonCode: reason, BindingRef: h.SchedulerBindingRef}, "fabric": {Status: fabricStatus, ReasonCode: reason}}}}
 }
 func (a *App) ProcessError(code, summary string) contract.ProcessError {

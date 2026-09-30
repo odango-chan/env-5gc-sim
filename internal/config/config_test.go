@@ -55,3 +55,25 @@ func TestProcessConfigRejectsAdapterAndLockDrift(t *testing.T) {
 		t.Fatal("stale lock digest accepted")
 	}
 }
+
+func TestRegisteredActivePDUSessionSeedParametersFailClosed(t *testing.T) {
+	tests := []struct {
+		name    string
+		params  map[string]any
+		wantErr bool
+	}{
+		{name: "valid", params: map[string]any{"supis": []any{"001019876543210", "001019876543211"}}},
+		{name: "single", params: map[string]any{"supis": []any{"001019876543210"}}, wantErr: true},
+		{name: "duplicate", params: map[string]any{"supis": []any{"001019876543210", "001019876543210"}}, wantErr: true},
+		{name: "malformed", params: map[string]any{"supis": []any{"imsi-001010000000001", "001019876543211"}}, wantErr: true},
+		{name: "unknown", params: map[string]any{"supis": []any{"001019876543210", "001019876543211"}, "supi": "001019876543210"}, wantErr: true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			err := ValidateSeedParameters(SeedProfileRegisteredActivePDUSessions, tt.params)
+			if (err != nil) != tt.wantErr {
+				t.Fatalf("ValidateSeedParameters() err=%v wantErr=%v", err, tt.wantErr)
+			}
+		})
+	}
+}

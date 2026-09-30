@@ -21,11 +21,13 @@ Updated: 2026-09-29
 | S7 legacy removal | IMPLEMENTED | VERIFIED | — |
 | C8 N4/PFCP typed retention downstream slice | IMPLEMENTED | VERIFIED | — |
 | #4 simulated UE identity anchors | ALIGNED (duplicate alias directory removed) | OWNER-LOCAL PASS | #4 · SUPI-anchored C2 subjectRef-first + world-generation fence; alias/mappingRevision authority = ca-provider-common only; evidence `artifacts/acceptance/20260929-identity-anchor-owner-local/` |
+| Deterministic multi-UE active-session seed profile | IMPLEMENTED | PASS (owner-local) | #6 · `artifacts/acceptance/20261001-multi-ue-session-seed/run-manifest.json`; Lab consumer forwarding / launch readback remains ca-lab#10 |
 | N11 / N2 / N3 / QoS broader scope | NOT_STARTED | NOT_RUN | create owner Issue only when scope is opened |
 
 ## 3. Current workstream / blockers
 
 - #4 — duplicate alias→IMSI directory removed (owner: ca-provider-common); sim keeps SUPI-anchored C2 domain anchors + world-generation reset fence with focused anchor tests. Owner-local gate PASS; cross-repo Runtime ProviderBinding (ca-runtime#98) / Lab provisioning (ca-lab#4) / Common Provider acceptance (ca-provider-common#5) remain external tracking, not claimed here.
+- #6 — deterministic multi-UE registered/active-PDU-session seed profile passes owner-local config, seed, and HTTP fact-read acceptance. Cross-repo Lab forwarding/readback is tracked in ca-lab#10 and remains unverified.
 - Maintain C2/C3 producer/source identity regression; downstream Agent parity / Secondary Reviewability do not reopen this closure.
 - Current-head owner-local gate is PASS (`go mod tidy -diff`, `go test ./...`, `go vet ./...`, `git diff --check`); the current Lab S4 owner-stack run is recorded at `ca-lab:artifacts/acceptance/20260928-runtimehost-formal-ownerstack-current9/summary.json`.
 - Broader protocol/domain expansion is future scope and should start with a new owner Issue/acceptance contract, not by growing this WORK.

@@ -10,7 +10,9 @@ import (
 	"github.com/odango-chan/ca-5gc-sim/internal/config"
 	"github.com/odango-chan/ca-5gc-sim/internal/contract"
 	"github.com/odango-chan/ca-5gc-sim/internal/endpoint"
+	"github.com/odango-chan/ca-5gc-sim/internal/fixture"
 	"github.com/odango-chan/ca-5gc-sim/internal/scheduler"
+	"github.com/odango-chan/ca-5gc-sim/internal/world"
 )
 
 type digests struct{}
@@ -45,6 +47,7 @@ type dynamicReadyScheduler struct {
 	*readyScheduler
 	available bool
 }
+
 func (s *dynamicReadyScheduler) Ready() bool { return s.available }
 
 type readyFabric struct {
@@ -127,6 +130,29 @@ func TestProcessOneWorldIdentityAndReadyHealth(t *testing.T) {
 		t.Fatal("supported contract advertisement incomplete")
 	}
 }
+
+func TestRegisteredActivePDUSessionSeedCreatesOwnerFacts(t *testing.T) {
+	seed, err := seedFrom(config.SeedProfileRegisteredActivePDUSessions, map[string]any{"supis": []any{"001019876543210", "001019876543211"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := fixture.Build(seed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(state.Registrations) != 2 || len(state.Sessions) != 2 {
+		t.Fatalf("seeded state sizes registrations=%d sessions=%d", len(state.Registrations), len(state.Sessions))
+	}
+	for _, supi := range []string{"001019876543210", "001019876543211"} {
+		if state.Registrations[supi].State != world.RegistrationRegistered {
+			t.Fatalf("registration %s = %+v", supi, state.Registrations[supi])
+		}
+		session, ok := state.Sessions[world.SessionKey{SUPI: supi, PDUSessionID: 10}]
+		if !ok || session.Lifecycle != world.SessionEstablished || session.DNN != "internet" || session.SNSSAI.SST != 1 || session.SNSSAI.SD != "000000" || session.UPConnectionState != "ACTIVE" {
+			t.Fatalf("session for %s = %+v, exists=%v", supi, session, ok)
+		}
+	}
+}
 func TestProcessResetChangesGenerationAndRevisionFence(t *testing.T) {
 	a := newReady(t)
 	res, pe := a.Reset(context.Background(), contract.WorldResetRequest{APIVersion: contract.APIVersion, Kind: "FiveGCSimWorldResetRequest", ContractVersion: contract.ContractVersion, Spec: contract.WorldResetRequestSpec{ExpectedWorldRef: "w", ExpectedWorldGeneration: "g1", NewWorldGeneration: "g2", NewSchedulerBindingRef: "sched2", SeedProfile: "first-slice-registered-ue-v1", SeedParameters: map[string]any{"supi": "imsi-001"}}})
@@ -158,21 +184,30 @@ func TestProcessDrainRemovesReadiness(t *testing.T) {
 	}
 }
 
-
 func TestProcessReadinessTracksRuntimeSchedulerAvailability(t *testing.T) {
-	s:=&dynamicReadyScheduler{readyScheduler:&readyScheduler{binding:"sched1"},available:true}
-	f:=&readyFabric{}
-	a,err:=New(cfg(),"sha256:0000000000000000000000000000000000000000000000000000000000000000",s,f,digests{})
-	if err!=nil{t.Fatal(err)}
-	if err:=a.Establish(context.Background());err!=nil{t.Fatal(err)}
-	if !a.Ready()||!a.Health().Spec.Ready{t.Fatal("established dynamic scheduler not ready")}
-	s.available=false
-	if a.Ready(){t.Fatal("scheduler loss did not remove process readiness")}
-	h:=a.Health()
-	if h.Spec.Ready||h.Spec.Phase!="BINDING"||h.Spec.ReasonCode!="BINDING_UNAVAILABLE"{
-		t.Fatalf("bad degraded health %+v",h.Spec)
+	s := &dynamicReadyScheduler{readyScheduler: &readyScheduler{binding: "sched1"}, available: true}
+	f := &readyFabric{}
+	a, err := New(cfg(), "sha256:0000000000000000000000000000000000000000000000000000000000000000", s, f, digests{})
+	if err != nil {
+		t.Fatal(err)
 	}
-	s.available=true
-	h=a.Health()
-	if !h.Spec.Ready||h.Spec.Phase!="READY"{t.Fatalf("readiness did not recover %+v",h.Spec)}
+	if err := a.Establish(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	if !a.Ready() || !a.Health().Spec.Ready {
+		t.Fatal("established dynamic scheduler not ready")
+	}
+	s.available = false
+	if a.Ready() {
+		t.Fatal("scheduler loss did not remove process readiness")
+	}
+	h := a.Health()
+	if h.Spec.Ready || h.Spec.Phase != "BINDING" || h.Spec.ReasonCode != "BINDING_UNAVAILABLE" {
+		t.Fatalf("bad degraded health %+v", h.Spec)
+	}
+	s.available = true
+	h = a.Health()
+	if !h.Spec.Ready || h.Spec.Phase != "READY" {
+		t.Fatalf("readiness did not recover %+v", h.Spec)
+	}
 }
