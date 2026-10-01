@@ -9,6 +9,7 @@ import (
 	"io"
 	"net"
 	"os"
+	"strings"
 )
 
 type Config struct {
@@ -23,6 +24,14 @@ const (
 	SeedProfileRegisteredActivePDUSessions = "registered-active-pdu-sessions-v1"
 	maxSeedProfileSUPIs                    = 64
 )
+
+type SeedNetworkPolicy struct {
+	DNN          string
+	SST          int
+	SD           string
+	PDUSessionID int
+	FiveQI       int
+}
 
 type Spec struct {
 	Process   ProcessSpec   `json:"process"`
@@ -184,8 +193,8 @@ func ValidateSeedParameters(profile string, m map[string]any) error {
 		}
 		return nil
 	case SeedProfileRegisteredActivePDUSessions:
-		if len(m) != 1 {
-			return fmt.Errorf("seedParameters must contain exactly supis")
+		if len(m) != 2 {
+			return fmt.Errorf("seedParameters must contain exactly supis and networkPolicy")
 		}
 		values, ok := m["supis"].([]any)
 		if !ok || len(values) < 2 || len(values) > maxSeedProfileSUPIs {
@@ -202,10 +211,78 @@ func ValidateSeedParameters(profile string, m map[string]any) error {
 			}
 			seen[supi] = true
 		}
-		return nil
+		_, err := RegisteredActiveNetworkPolicy(m)
+		return err
 	default:
 		return fmt.Errorf("unknown seedProfile %q", profile)
 	}
+}
+
+// RegisteredActiveNetworkPolicy decodes the authoritative profile-local policy.
+func RegisteredActiveNetworkPolicy(seedParameters map[string]any) (SeedNetworkPolicy, error) {
+	raw, ok := seedParameters["networkPolicy"].(map[string]any)
+	if !ok {
+		return SeedNetworkPolicy{}, fmt.Errorf("seedParameters.networkPolicy required")
+	}
+	if len(raw) != 5 {
+		return SeedNetworkPolicy{}, fmt.Errorf("seedParameters.networkPolicy must contain exactly dnn, sst, sd, pduSessionId and fiveQi")
+	}
+	policy := SeedNetworkPolicy{}
+	var okString bool
+	policy.DNN, okString = raw["dnn"].(string)
+	policy.DNN = strings.TrimSpace(policy.DNN)
+	if !okString || policy.DNN == "" {
+		return SeedNetworkPolicy{}, fmt.Errorf("seedParameters.networkPolicy.dnn required")
+	}
+	var err error
+	if policy.SST, err = seedInteger(raw["sst"], "sst", 1, 255); err != nil {
+		return SeedNetworkPolicy{}, err
+	}
+	sd, ok := raw["sd"].(string)
+	sd = strings.ToUpper(strings.TrimSpace(sd))
+	if !ok || len(sd) != 6 || !isHex(sd) {
+		return SeedNetworkPolicy{}, fmt.Errorf("seedParameters.networkPolicy.sd must be six hexadecimal characters")
+	}
+	policy.SD = sd
+	if policy.PDUSessionID, err = seedInteger(raw["pduSessionId"], "pduSessionId", 1, 255); err != nil {
+		return SeedNetworkPolicy{}, err
+	}
+	if policy.FiveQI, err = seedInteger(raw["fiveQi"], "fiveQi", 1, 255); err != nil {
+		return SeedNetworkPolicy{}, err
+	}
+	return policy, nil
+}
+
+func seedInteger(raw any, field string, min, max int) (int, error) {
+	var value int
+	switch v := raw.(type) {
+	case int:
+		value = v
+	case int32:
+		value = int(v)
+	case int64:
+		value = int(v)
+	case float64:
+		value = int(v)
+		if float64(value) != v {
+			return 0, fmt.Errorf("seedParameters.networkPolicy.%s must be an integer", field)
+		}
+	default:
+		return 0, fmt.Errorf("seedParameters.networkPolicy.%s must be an integer", field)
+	}
+	if value < min || value > max {
+		return 0, fmt.Errorf("seedParameters.networkPolicy.%s must be in %d..%d", field, min, max)
+	}
+	return value, nil
+}
+
+func isHex(value string) bool {
+	for _, r := range value {
+		if (r < '0' || r > '9') && (r < 'A' || r > 'F') {
+			return false
+		}
+	}
+	return true
 }
 
 func validIMSI(value string) bool {
