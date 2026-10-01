@@ -166,6 +166,55 @@ func TestProcessResetChangesGenerationAndRevisionFence(t *testing.T) {
 		t.Fatalf("bad reset %+v", res.Spec)
 	}
 }
+func TestProcessResetRebuildsRegisteredActiveBaselineFromNetworkPolicy(t *testing.T) {
+	a := newReady(t)
+	params := map[string]any{
+		"supis": []any{"001019876543210", "001019876543211"},
+		"networkPolicy": testSeedNetworkPolicy("ims", 2, "00ABCD", 11, 9),
+	}
+	res, pe := a.Reset(context.Background(), contract.WorldResetRequest{
+		APIVersion: contract.APIVersion,
+		Kind: "FiveGCSimWorldResetRequest",
+		ContractVersion: contract.ContractVersion,
+		Spec: contract.WorldResetRequestSpec{
+			ExpectedWorldRef: "w",
+			ExpectedWorldGeneration: "g1",
+			NewWorldGeneration: "g2",
+			NewSchedulerBindingRef: "sched2",
+			SeedProfile: config.SeedProfileRegisteredActivePDUSessions,
+			SeedParameters: params,
+		},
+	})
+	if pe != nil {
+		t.Fatal(pe.Spec)
+	}
+	if res.Spec.World.Spec.WorldGeneration != "g2" || !res.Spec.Health.Spec.Ready {
+		t.Fatalf("reset did not converge: %+v", res.Spec)
+	}
+	snapshot := a.Store().Snapshot()
+	if snapshot.Handle.WorldGeneration != "g2" || snapshot.Handle.SchedulerBindingRef != "sched2" {
+		t.Fatalf("unexpected reset handle: %+v", snapshot.Handle)
+	}
+	if _, legacy := snapshot.State.Registrations["imsi-001"]; legacy {
+		t.Fatal("reset retained legacy single-UE registration")
+	}
+	for _, supi := range []string{"001019876543210", "001019876543211"} {
+		registration, ok := snapshot.State.Registrations[supi]
+		if !ok || registration.State != world.RegistrationRegistered || !registration.ContextPresent {
+			t.Fatalf("registration baseline for %s = %+v, exists=%v", supi, registration, ok)
+		}
+		session, ok := snapshot.State.Sessions[world.SessionKey{SUPI: supi, PDUSessionID: 11}]
+		if !ok {
+			t.Fatalf("missing reset session for %s", supi)
+		}
+		if session.DNN != "ims" || session.SNSSAI.SST != 2 || session.SNSSAI.SD != "00ABCD" ||
+			session.RequiredFiveQI != 9 || session.ResolvedFiveQI() != 9 || !session.QoSSatisfied() ||
+			session.UPConnectionState != world.UPConnectionActivated || session.Lifecycle != world.SessionEstablished {
+			t.Fatalf("reset policy drift for %s: %+v", supi, session)
+		}
+	}
+}
+
 func TestProcessResetBusyFailsBeforeMutation(t *testing.T) {
 	a := newReady(t)
 	a.active.Add(1)
