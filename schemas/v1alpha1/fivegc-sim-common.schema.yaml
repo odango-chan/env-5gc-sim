@@ -46,6 +46,78 @@ $defs:
       supi: {type: string, minLength: 1}
       pduSessionId: {type: integer, minimum: 1}
       pfcpResourceRef: {type: string, minLength: 1}
+  transferSubjectRef:
+    type: object
+    additionalProperties: false
+    required: [kind, transferId]
+    properties:
+      kind: {const: TRANSFER}
+      transferId: {type: string, minLength: 1}
+  virtualGroupSubjectRef:
+    type: object
+    additionalProperties: false
+    required: [kind, transferId, groupId]
+    properties:
+      kind: {const: VIRTUAL_GROUP}
+      transferId: {type: string, minLength: 1}
+      groupId: {type: string, minLength: 1}
+  transferParticipantsSubjectRef:
+    type: object
+    additionalProperties: false
+    required: [kind, senderSupi, receiverSupis]
+    properties:
+      kind: {const: TRANSFER_PARTICIPANTS}
+      senderSupi: {type: string, minLength: 1}
+      receiverSupis:
+        type: array
+        minItems: 1
+        maxItems: 16
+        uniqueItems: true
+        items: {type: string, minLength: 1}
+  memberEndpoint:
+    type: object
+    additionalProperties: false
+    required: [imsi, ip]
+    properties:
+      imsi: {type: string, minLength: 1}
+      ip: {type: string, minLength: 1}
+  operationOutput:
+    type: object
+    additionalProperties: false
+    properties:
+      groupId: {type: string, minLength: 1}
+      members:
+        type: array
+        items: {$ref: '#/$defs/memberEndpoint'}
+  transferParticipantsFactValue:
+    type: object
+    additionalProperties: false
+    required: [available]
+    properties:
+      available: {type: boolean}
+      members:
+        type: array
+        items: {$ref: '#/$defs/memberEndpoint'}
+  virtualGroupFactValue:
+    type: object
+    additionalProperties: false
+    required: [transferId, groupId, groupState, membersAssigned]
+    properties:
+      transferId: {type: string, minLength: 1}
+      groupId: {type: string, minLength: 1}
+      groupState: {enum: [CREATED, MEMBERS_ASSIGNED, RELEASED]}
+      membersAssigned: {type: boolean}
+      members:
+        type: array
+        items: {$ref: '#/$defs/memberEndpoint'}
+  transferQoSFactValue:
+    type: object
+    additionalProperties: false
+    required: [transferId, groupId, qosBoostState]
+    properties:
+      transferId: {type: string, minLength: 1}
+      groupId: {type: string, minLength: 1}
+      qosBoostState: {enum: [NOT_COMMITTED, COMMITTED]}
   snssai:
     type: object
     additionalProperties: false
