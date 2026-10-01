@@ -196,7 +196,7 @@ type OperationRequestSpec struct {
 
 type OperationParams struct {
 	DNN             string           `json:"dnn,omitempty"`
-	SNSSAI          SNSSAI           `json:"sNssai,omitempty"`
+	SNSSAI          *SNSSAI          `json:"sNssai,omitempty"`
 	FiveQI          int              `json:"fiveQi,omitempty"`
 	SenderSUPI      string           `json:"senderSupi,omitempty"`
 	ReceiverSUPIs   []string         `json:"receiverSupis,omitempty"`
