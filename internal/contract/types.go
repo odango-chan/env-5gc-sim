@@ -17,10 +17,14 @@ type SNSSAI struct {
 }
 
 type SubjectRef struct {
-	Kind            string `json:"kind"`
-	SUPI            string `json:"supi"`
-	PDUSessionID    int    `json:"pduSessionId,omitempty"`
-	PFCPResourceRef string `json:"pfcpResourceRef,omitempty"`
+	Kind            string   `json:"kind"`
+	SUPI            string   `json:"supi,omitempty"`
+	PDUSessionID    int      `json:"pduSessionId,omitempty"`
+	PFCPResourceRef string   `json:"pfcpResourceRef,omitempty"`
+	TransferID      string   `json:"transferId,omitempty"`
+	GroupID         string   `json:"groupId,omitempty"`
+	SenderSUPI      string   `json:"senderSupi,omitempty"`
+	ReceiverSUPIs   []string `json:"receiverSupis,omitempty"`
 }
 
 type SchedulerWaitBudget struct {
@@ -129,6 +133,11 @@ type SourceFactSpec struct {
 // FactValue is the owner-native typed value carried by a FiveGCSimSourceFact.
 // Optional boolean views are pointers so an authoritative false is emitted
 // on the wire instead of being dropped by omitempty.
+type MemberEndpoint struct {
+	IMSI string `json:"imsi"`
+	IP   string `json:"ip"`
+}
+
 type FactValue struct {
 	RegistrationManagementState string                `json:"registrationManagementState,omitempty"`
 	ContextState                string                `json:"contextState,omitempty"`
@@ -147,6 +156,13 @@ type FactValue struct {
 	Available                   *bool                 `json:"available,omitempty"`
 	ResourceCount               int                   `json:"resourceCount,omitempty"`
 	Resources                   []PFCPResourceSummary `json:"resources,omitempty"`
+	TransferID                  string                `json:"transferId,omitempty"`
+	GroupID                     string                `json:"groupId,omitempty"`
+	GroupState                  string                `json:"groupState,omitempty"`
+	Members                     []MemberEndpoint      `json:"members,omitempty"`
+	MembersAssigned             *bool                 `json:"membersAssigned,omitempty"`
+	QoSBoostState               string                `json:"qosBoostState,omitempty"`
+	EdgeCacheState              string                `json:"edgeCacheState,omitempty"`
 }
 
 // QoSFlowSummary is one installed QoS flow: a QFI plus the 5QI installed for it.
@@ -179,11 +195,18 @@ type OperationRequestSpec struct {
 }
 
 type OperationParams struct {
-	DNN    string `json:"dnn"`
-	SNSSAI SNSSAI `json:"sNssai"`
-	// FiveQI is the optional 5QI the session's QoS policy requires. When
-	// absent (0) no QoS requirement is modeled for the created session.
-	FiveQI int `json:"fiveQi,omitempty"`
+	DNN             string           `json:"dnn,omitempty"`
+	SNSSAI          SNSSAI           `json:"sNssai,omitempty"`
+	FiveQI          int              `json:"fiveQi,omitempty"`
+	SenderSUPI      string           `json:"senderSupi,omitempty"`
+	ReceiverSUPIs   []string         `json:"receiverSupis,omitempty"`
+	DurationSeconds int              `json:"durationSeconds,omitempty"`
+	Members         []MemberEndpoint `json:"members,omitempty"`
+}
+
+type OperationOutput struct {
+	GroupID string           `json:"groupId,omitempty"`
+	Members []MemberEndpoint `json:"members,omitempty"`
 }
 
 type OperationResult struct {
@@ -207,7 +230,8 @@ type OperationResultSpec struct {
 	Summary                 string        `json:"summary,omitempty"`
 	CallerCorrelationRefs   []ExplicitRef `json:"callerCorrelationRefs,omitempty"`
 	ProtocolTransactionRefs []string      `json:"protocolTransactionRefs,omitempty"`
-	SourceFactRefs          []string      `json:"sourceFactRefs,omitempty"`
+	SourceFactRefs          []string         `json:"sourceFactRefs,omitempty"`
+	Output                  *OperationOutput `json:"output,omitempty"`
 }
 
 type OperationAcceptanceError struct {
