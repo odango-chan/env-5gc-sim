@@ -106,8 +106,8 @@ func (s *Service) acceptanceError(req contract.OperationRequest, code, summary s
 }
 
 func (s *Service) create(ctx context.Context, req contract.OperationRequest, backend string, start uint64) (contract.OperationResult, *contract.OperationAcceptanceError) {
-	if req.Spec.Params == nil {
-		return contract.OperationResult{}, s.acceptanceError(req, "INVALID_PARAMETER", "create params required")
+	if req.Spec.Params == nil || req.Spec.Params.SNSSAI == nil {
+		return contract.OperationResult{}, s.acceptanceError(req, "INVALID_PARAMETER", "create params with sNssai required")
 	}
 	if req.Spec.Params.FiveQI < 0 {
 		return contract.OperationResult{}, s.acceptanceError(req, "INVALID_PARAMETER", "fiveQi must be a positive 5QI when supplied")
