@@ -33,7 +33,7 @@ func TestS2_01_ResetFencesOldGeneration(t *testing.T) {
 	}
 	before := s.Snapshot()
 	_, err = s.Commit(context.Background(), old, nil, func(st *world.State) error {
-		st.Registrations["imsi-x"] = world.RegistrationState{SUPI: "imsi-x", State: world.RegistrationRegistered}
+		st.Registrations["imsi-x"] = world.RegistrationState{SUPI: "imsi-x", State: world.RegistrationRegistered, EndpointIP: world.EndpointForSUPI("imsi-x")}
 		return nil
 	})
 	if !world.IsCode(err, world.ErrWorldGenerationMismatch) {
@@ -107,12 +107,12 @@ func TestS2_04_SeedIsDeterministicAndIsolated(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	a.Registrations["imsi-001"] = world.RegistrationState{SUPI: "imsi-001", State: world.RegistrationDeregistered}
+	a.Registrations["imsi-001"] = world.RegistrationState{SUPI: "imsi-001", State: world.RegistrationDeregistered, EndpointIP: world.EndpointForSUPI("imsi-001")}
 	snap := s.Snapshot()
 	if snap.State.Registrations["imsi-001"].State != world.RegistrationRegistered {
 		t.Fatal("seed mutation aliased into store")
 	}
-	snap.State.Registrations["imsi-001"] = world.RegistrationState{SUPI: "imsi-001", State: world.RegistrationDeregistered}
+	snap.State.Registrations["imsi-001"] = world.RegistrationState{SUPI: "imsi-001", State: world.RegistrationDeregistered, EndpointIP: world.EndpointForSUPI("imsi-001")}
 	if s.Snapshot().State.Registrations["imsi-001"].State != world.RegistrationRegistered {
 		t.Fatal("snapshot mutation aliased into store")
 	}
