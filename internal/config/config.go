@@ -26,11 +26,14 @@ const (
 )
 
 type SeedNetworkPolicy struct {
+	PolicyRef    string
+	Revision     int
 	DNN          string
 	SST          int
 	SD           string
 	PDUSessionID int
 	FiveQI       int
+	Digest       string
 }
 
 type Spec struct {
@@ -224,17 +227,25 @@ func RegisteredActiveNetworkPolicy(seedParameters map[string]any) (SeedNetworkPo
 	if !ok {
 		return SeedNetworkPolicy{}, fmt.Errorf("seedParameters.networkPolicy required")
 	}
-	if len(raw) != 5 {
-		return SeedNetworkPolicy{}, fmt.Errorf("seedParameters.networkPolicy must contain exactly dnn, sst, sd, pduSessionId and fiveQi")
+	if len(raw) != 8 {
+		return SeedNetworkPolicy{}, fmt.Errorf("seedParameters.networkPolicy must contain exactly policyRef, revision, dnn, sst, sd, pduSessionId, fiveQi and digest")
 	}
 	policy := SeedNetworkPolicy{}
 	var okString bool
+	policy.PolicyRef, okString = raw["policyRef"].(string)
+	policy.PolicyRef = strings.TrimSpace(policy.PolicyRef)
+	if !okString || policy.PolicyRef == "" || len(policy.PolicyRef) > 256 {
+		return SeedNetworkPolicy{}, fmt.Errorf("seedParameters.networkPolicy.policyRef must be a non-empty ref")
+	}
+	var err error
+	if policy.Revision, err = seedInteger(raw["revision"], "revision", 1, 2147483647); err != nil {
+		return SeedNetworkPolicy{}, err
+	}
 	policy.DNN, okString = raw["dnn"].(string)
 	policy.DNN = strings.TrimSpace(policy.DNN)
 	if !okString || policy.DNN == "" || len(policy.DNN) > 100 {
 		return SeedNetworkPolicy{}, fmt.Errorf("seedParameters.networkPolicy.dnn must be a non-empty Data Network Name of at most 100 characters")
 	}
-	var err error
 	if policy.SST, err = seedInteger(raw["sst"], "sst", 0, 255); err != nil {
 		return SeedNetworkPolicy{}, err
 	}
@@ -250,7 +261,43 @@ func RegisteredActiveNetworkPolicy(seedParameters map[string]any) (SeedNetworkPo
 	if policy.FiveQI, err = seedInteger(raw["fiveQi"], "fiveQi", 1, 255); err != nil {
 		return SeedNetworkPolicy{}, err
 	}
+	policy.Digest, okString = raw["digest"].(string)
+	policy.Digest = strings.TrimSpace(policy.Digest)
+	if !okString || !validSHA256(policy.Digest) {
+		return SeedNetworkPolicy{}, fmt.Errorf("seedParameters.networkPolicy.digest must be sha256:<64 hex>")
+	}
+	if want := NetworkPolicyDigest(policy); policy.Digest != want {
+		return SeedNetworkPolicy{}, fmt.Errorf("seedParameters.networkPolicy.digest mismatch: declared %s computed %s", policy.Digest, want)
+	}
 	return policy, nil
+}
+
+func NetworkPolicyDigest(policy SeedNetworkPolicy) string {
+	value := map[string]any{
+		"policyRef": policy.PolicyRef,
+		"revision": policy.Revision,
+		"dnn": policy.DNN,
+		"sst": policy.SST,
+		"sd": policy.SD,
+		"pduSessionId": policy.PDUSessionID,
+		"fiveQi": policy.FiveQI,
+	}
+	var buf bytes.Buffer
+	encoder := json.NewEncoder(&buf)
+	encoder.SetEscapeHTML(false)
+	if err := encoder.Encode(value); err != nil {
+		return ""
+	}
+	raw := bytes.TrimSuffix(buf.Bytes(), []byte{'\n'})
+	sum := sha256.Sum256(raw)
+	return "sha256:" + hex.EncodeToString(sum[:])
+}
+
+func validSHA256(value string) bool {
+	if !strings.HasPrefix(value, "sha256:") || len(value) != len("sha256:")+64 {
+		return false
+	}
+	return isHex(strings.ToUpper(strings.TrimPrefix(value, "sha256:")))
 }
 
 func seedInteger(raw any, field string, min, max int) (int, error) {
