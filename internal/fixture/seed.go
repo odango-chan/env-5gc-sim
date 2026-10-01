@@ -9,6 +9,7 @@ type RegistrationSeed struct {
 	SUPI           string
 	State          world.RegistrationManagementState
 	ContextPresent bool
+	EndpointIP     string
 }
 type SessionSeed struct {
 	SUPI              string
@@ -36,12 +37,22 @@ func DefaultFirstSlice(supi string) SeedSpec {
 }
 
 func Build(spec SeedSpec) (world.State, error) {
-	st := world.State{Registrations: map[string]world.RegistrationState{}, Sessions: map[world.SessionKey]world.PDUSessionState{}, PFCPResources: map[string]world.PFCPResourceState{}}
+	st := world.State{
+		Registrations: map[string]world.RegistrationState{},
+		Sessions: map[world.SessionKey]world.PDUSessionState{},
+		PFCPResources: map[string]world.PFCPResourceState{},
+		EdgeCaches: map[string]world.EdgeCacheState{},
+		VirtualGroups: map[string]world.VirtualGroupState{},
+	}
 	for _, r := range spec.Registrations {
 		if _, ok := st.Registrations[r.SUPI]; ok {
 			return world.State{}, fmt.Errorf("duplicate registration %s", r.SUPI)
 		}
-		st.Registrations[r.SUPI] = world.RegistrationState{SUPI: r.SUPI, State: r.State, ContextPresent: r.ContextPresent}
+		endpoint := r.EndpointIP
+		if endpoint == "" {
+			endpoint = world.EndpointForSUPI(r.SUPI)
+		}
+		st.Registrations[r.SUPI] = world.RegistrationState{SUPI: r.SUPI, State: r.State, ContextPresent: r.ContextPresent, EndpointIP: endpoint}
 	}
 	for _, s := range spec.Sessions {
 		k := world.SessionKey{SUPI: s.SUPI, PDUSessionID: s.PDUSessionID}
