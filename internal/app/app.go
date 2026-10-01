@@ -97,14 +97,20 @@ func seedFrom(profile string, p map[string]any) (fixture.SeedSpec, error) {
 		return fixture.DefaultFirstSlice(supi), nil
 	case config.SeedProfileRegisteredActivePDUSessions:
 		values := p["supis"].([]any)
+		policy, err := config.RegisteredActiveNetworkPolicy(p)
+		if err != nil {
+			return fixture.SeedSpec{}, err
+		}
 		registrations := make([]fixture.RegistrationSeed, 0, len(values))
 		sessions := make([]fixture.SessionSeed, 0, len(values))
 		for _, raw := range values {
 			supi := raw.(string)
 			registrations = append(registrations, fixture.RegistrationSeed{SUPI: supi, State: world.RegistrationRegistered, ContextPresent: true})
 			sessions = append(sessions, fixture.SessionSeed{
-				SUPI: supi, PDUSessionID: 10, Lifecycle: world.SessionEstablished,
-				DNN: "internet", SNSSAI: world.SNSSAI{SST: 1, SD: "000000"}, UPConnectionState: world.UPConnectionActivated,
+				SUPI: supi, PDUSessionID: policy.PDUSessionID, Lifecycle: world.SessionEstablished,
+				DNN: policy.DNN, SNSSAI: world.SNSSAI{SST: policy.SST, SD: policy.SD}, UPConnectionState: world.UPConnectionActivated,
+				RequiredFiveQI: policy.FiveQI,
+				QoSFlows: []world.QoSFlowState{{QFI: world.DefaultQoSFlowQFI, FiveQI: policy.FiveQI}},
 			})
 		}
 		return fixture.SeedSpec{Registrations: registrations, Sessions: sessions}, nil
