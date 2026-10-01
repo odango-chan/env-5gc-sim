@@ -4,7 +4,7 @@ Updated: 2026-10-01
 
 ## 1. Overall
 
-首个 N4/PFCP reference-simulation reliability slice 已完成 S0～S7，62/62 acceptance PASS，最终 committed post-removal VERIFIED。C8 N4/PFCP typed-evidence first slice也已在真实 owner stack完成 retained/offline qualification。当前 first-slice 无 active implementation blocker。
+首个 N4/PFCP reference-simulation reliability slice 已完成 S0～S7，62/62 acceptance PASS，最终 committed post-removal VERIFIED。C8 N4/PFCP typed-evidence first slice也已在真实 owner stack完成 retained/offline qualification。当前新增 active scope 是 #8：把 Environment-owned network/session policy 真正 materialize 到 registered-active 5GC world；实现已在 draft PR #11，owner gate 与 Lab live create/reset/readback 仍 NOT_RUN。
 
 ## 2. Current scope matrix
 
@@ -22,6 +22,7 @@ Updated: 2026-10-01
 | C8 N4/PFCP typed retention downstream slice | IMPLEMENTED | VERIFIED | — |
 | #4 simulated UE identity anchors | ALIGNED (duplicate alias directory removed) | OWNER-LOCAL PASS | #4 · SUPI-anchored C2 subjectRef-first + world-generation fence; alias/mappingRevision authority = ca-provider-common only; evidence `artifacts/acceptance/20260929-identity-anchor-owner-local/` |
 | Deterministic multi-UE active-session seed profile | IMPLEMENTED | PASS (owner-local) | #6 · `artifacts/acceptance/20261001-multi-ue-session-seed/run-manifest.json`; Lab consumer forwarding / launch readback remains ca-lab#10 |
+| Environment-owned network/session policy seed | IMPLEMENTED (draft PR #11) | NOT_RUN | #8 · explicit policy + owner provenance digest; paired consumer ca-lab#15 / PR #21; owner gate + live create/reset/readback pending |
 | Owner-native simulated-5GC prerequisite read surface | IMPLEMENTED | PASS (owner-local) | #9 · `UE_REGISTRATION_CONTEXT` + `USER_PLANE_CONNECTIVITY` + extended `PDU_SESSION` (established/QoS view) over existing C2 `subjectRef`/world fence; evidence `artifacts/acceptance/20261001-owner-native-read/run-manifest.json`; Runtime/Lab normalization-binding remains ca-runtime/ca-lab |
 | N11 / N2 / N3 / QoS broader scope | NOT_STARTED | NOT_RUN | create owner Issue only when scope is opened |
 
@@ -29,6 +30,7 @@ Updated: 2026-10-01
 
 - #4 — duplicate alias→IMSI directory removed (owner: ca-provider-common); sim keeps SUPI-anchored C2 domain anchors + world-generation reset fence with focused anchor tests. Owner-local gate PASS; cross-repo Runtime ProviderBinding (ca-runtime#98) / Lab provisioning (ca-lab#4) / Common Provider acceptance (ca-provider-common#5) remain external tracking, not claimed here.
 - #6 — deterministic multi-UE registered/active-PDU-session seed profile passes owner-local config, seed, and HTTP fact-read acceptance. Cross-repo Lab forwarding/readback is tracked in ca-lab#10 and remains unverified.
+- #8 — Environment-owned network/session policy seed is staged in draft PR #11. Registered-active seed now requires explicit `policyRef/revision/dnn/sst/sd/pduSessionId/fiveQi/digest`, owner admission recomputes the digest, and world/session/QoS state is created from that value with no local fallback. Required owner gate and Lab live create/reset/readback remain NOT_RUN; do not close #8 until those pass.
 - #9 — owner-native read surface for `5gc-file-transfer` prerequisite observations: `UE_REGISTRATION_CONTEXT`, `USER_PLANE_CONNECTIVITY`, and extended `PDU_SESSION` (derived `established`/`qosSatisfied`, `required5qi`/`resolved5qi`, installed `qosFlows`) publish over the existing C2 `subjectRef` + `worldRef`/`worldGeneration` fence. Boundary frozen: `ca-5gc-sim` is the sole simulated-5GC domain-state owner; `ca-sandbox` serves no 5GC-domain observation (`ca-sandbox#18`, ADR-0002). Owner-local gate PASS; Runtime/Lab normalization/binding is consumer work and not claimed here.
 - Maintain C2/C3 producer/source identity regression; downstream Agent parity / Secondary Reviewability do not reopen this closure.
 - Current-head owner-local gate is PASS (`go mod tidy -diff`, `go test ./...`, `go vet ./...`, `git diff --check`); the current Lab S4 owner-stack run is recorded at `ca-lab:artifacts/acceptance/20260928-runtimehost-formal-ownerstack-current9/summary.json`.
