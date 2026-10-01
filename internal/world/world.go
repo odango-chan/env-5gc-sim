@@ -2,6 +2,7 @@ package world
 
 import (
 	"context"
+	"crypto/sha256"
 	"errors"
 	"fmt"
 	"reflect"
@@ -73,8 +74,9 @@ const (
 const DefaultQoSFlowQFI = 1
 
 type RegistrationState struct {
-	SUPI  string
-	State RegistrationManagementState
+	SUPI       string
+	State      RegistrationManagementState
+	EndpointIP string
 	// ContextPresent reports whether a registration context is materialized
 	// for this UE. A REGISTERED UE without a context (and a deregistered UE
 	// retaining one) is an authoritative inconsistent domain state, not an
@@ -187,10 +189,33 @@ type PFCPResourceState struct {
 	Lifecycle       ResourceLifecycle
 }
 
+type MemberEndpoint struct {
+	SUPI string
+	IP   string
+}
+
+type EdgeCacheState struct {
+	TransferID string
+	State      string
+}
+
+type VirtualGroupState struct {
+	TransferID     string
+	GroupID        string
+	State          string
+	SenderSUPI     string
+	ReceiverSUPIs  []string
+	Members        []MemberEndpoint
+	BaselineFiveQI int
+	QoSBoostState  string
+}
+
 type State struct {
 	Registrations map[string]RegistrationState
 	Sessions      map[SessionKey]PDUSessionState
 	PFCPResources map[string]PFCPResourceState
+	EdgeCaches    map[string]EdgeCacheState
+	VirtualGroups map[string]VirtualGroupState
 }
 
 type Handle struct {
@@ -328,7 +353,13 @@ func (s *Store) Reset(ctx context.Context, current Fence, newGeneration, newSche
 func (s *Store) Close() { s.mu.Lock(); defer s.mu.Unlock(); s.closed = true }
 
 func cloneState(in State) State {
-	out := State{Registrations: map[string]RegistrationState{}, Sessions: map[SessionKey]PDUSessionState{}, PFCPResources: map[string]PFCPResourceState{}}
+	out := State{
+		Registrations: map[string]RegistrationState{},
+		Sessions: map[SessionKey]PDUSessionState{},
+		PFCPResources: map[string]PFCPResourceState{},
+		EdgeCaches: map[string]EdgeCacheState{},
+		VirtualGroups: map[string]VirtualGroupState{},
+	}
 	for k, v := range in.Registrations {
 		out.Registrations[k] = v
 	}
@@ -339,6 +370,15 @@ func cloneState(in State) State {
 	}
 	for k, v := range in.PFCPResources {
 		out.PFCPResources[k] = v
+	}
+	for k, v := range in.EdgeCaches {
+		out.EdgeCaches[k] = v
+	}
+	for k, v := range in.VirtualGroups {
+		cp := v
+		cp.ReceiverSUPIs = append([]string(nil), v.ReceiverSUPIs...)
+		cp.Members = append([]MemberEndpoint(nil), v.Members...)
+		out.VirtualGroups[k] = cp
 	}
 	return out
 }
@@ -351,6 +391,9 @@ func ValidateState(st State) error {
 		}
 		if r.State != RegistrationRegistered && r.State != RegistrationDeregistered {
 			return &StoreError{Code: ErrInvariant, Message: "invalid registration state"}
+		}
+		if r.EndpointIP == "" {
+			return &StoreError{Code: ErrInvariant, Message: "registration endpoint missing"}
 		}
 	}
 	for k, s := range st.Sessions {
@@ -391,6 +434,38 @@ func ValidateState(st State) error {
 			return &StoreError{Code: ErrInvariant, Message: "invalid PFCP resource lifecycle"}
 		}
 	}
+	for transferID, cache := range st.EdgeCaches {
+		if transferID == "" || cache.TransferID != transferID || cache.State != "READY" {
+			return &StoreError{Code: ErrInvariant, Message: "edge-cache identity/state mismatch"}
+		}
+	}
+	for transferID, group := range st.VirtualGroups {
+		if transferID == "" || group.TransferID != transferID || group.GroupID == "" || group.SenderSUPI == "" || group.BaselineFiveQI <= 0 {
+			return &StoreError{Code: ErrInvariant, Message: "virtual-group identity mismatch"}
+		}
+		switch group.State {
+		case "CREATED", "MEMBERS_ASSIGNED", "RELEASED":
+		default:
+			return &StoreError{Code: ErrInvariant, Message: "invalid virtual-group state"}
+		}
+		if _, ok := st.Registrations[group.SenderSUPI]; !ok {
+			return &StoreError{Code: ErrInvariant, Message: "virtual-group sender is not in world"}
+		}
+		for _, supi := range group.ReceiverSUPIs {
+			if _, ok := st.Registrations[supi]; !ok {
+				return &StoreError{Code: ErrInvariant, Message: "virtual-group receiver is not in world"}
+			}
+		}
+		for _, member := range group.Members {
+			registration, ok := st.Registrations[member.SUPI]
+			if !ok || registration.EndpointIP != member.IP {
+				return &StoreError{Code: ErrInvariant, Message: "virtual-group member endpoint drift"}
+			}
+		}
+		if group.QoSBoostState != "" && group.QoSBoostState != "COMMITTED" {
+			return &StoreError{Code: ErrInvariant, Message: "invalid transfer QoS boost state"}
+		}
+	}
 	return nil
 }
 
@@ -403,4 +478,15 @@ func ResourcesFor(st State, key SessionKey) []PFCPResourceState {
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].PFCPResourceRef < out[j].PFCPResourceRef })
 	return out
+}
+
+
+// EndpointForSUPI is an owner-local deterministic endpoint allocation for the
+// simulated 5GC world. The endpoint is stored in RegistrationState and is read
+// from that world by transfer participant resolution; callers never derive it.
+func EndpointForSUPI(supi string) string {
+	sum := sha256.Sum256([]byte(supi))
+	second := int(sum[0])%254 + 1
+	third := int(sum[1])%254 + 1
+	return fmt.Sprintf("10.0.%d.%d", second, third)
 }
