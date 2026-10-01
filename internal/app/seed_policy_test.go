@@ -8,16 +8,29 @@ import (
 	"github.com/odango-chan/ca-5gc-sim/internal/world"
 )
 
+func testSeedNetworkPolicy(dnn string, sst int, sd string, sessionID int, fiveQI int) map[string]any {
+	policy := config.SeedNetworkPolicy{
+		PolicyRef: "ca-lab/reference-5gc-network-policy@v1",
+		Revision: 1,
+		DNN: dnn, SST: sst, SD: sd, PDUSessionID: sessionID, FiveQI: fiveQI,
+	}
+	policy.Digest = config.NetworkPolicyDigest(policy)
+	return map[string]any{
+		"policyRef": policy.PolicyRef,
+		"revision": policy.Revision,
+		"dnn": policy.DNN,
+		"sst": policy.SST,
+		"sd": policy.SD,
+		"pduSessionId": policy.PDUSessionID,
+		"fiveQi": policy.FiveQI,
+		"digest": policy.Digest,
+	}
+}
+
 func TestRegisteredActiveSeedUsesDeclaredNetworkPolicy(t *testing.T) {
 	params := map[string]any{
 		"supis": []any{"001019876543210", "001019876543211"},
-		"networkPolicy": map[string]any{
-			"dnn": "ims",
-			"sst": 2,
-			"sd": "00abcd",
-			"pduSessionId": 11,
-			"fiveQi": 9,
-		},
+		"networkPolicy": testSeedNetworkPolicy("ims", 2, "00ABCD", 11, 9),
 	}
 	seed, err := seedFrom(config.SeedProfileRegisteredActivePDUSessions, params)
 	if err != nil {
@@ -47,13 +60,7 @@ func TestRegisteredActiveSeedUsesDeclaredNetworkPolicy(t *testing.T) {
 func TestRegisteredActiveSeedChangesWithPolicy(t *testing.T) {
 	base := map[string]any{
 		"supis": []any{"001019876543210", "001019876543211"},
-		"networkPolicy": map[string]any{
-			"dnn": "enterprise",
-			"sst": 3,
-			"sd": "ABCDEF",
-			"pduSessionId": 12,
-			"fiveQi": 5,
-		},
+		"networkPolicy": testSeedNetworkPolicy("enterprise", 3, "ABCDEF", 12, 5),
 	}
 	seed, err := seedFrom(config.SeedProfileRegisteredActivePDUSessions, base)
 	if err != nil {
