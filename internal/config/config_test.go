@@ -57,10 +57,19 @@ func TestProcessConfigRejectsAdapterAndLockDrift(t *testing.T) {
 }
 
 func registeredActiveParams() map[string]any {
+	policy := SeedNetworkPolicy{
+		PolicyRef: "ca-lab/reference-5gc-network-policy@v1",
+		Revision: 1,
+		DNN: "ims", SST: 2, SD: "00ABCD", PDUSessionID: 11, FiveQI: 9,
+	}
+	policy.Digest = NetworkPolicyDigest(policy)
 	return map[string]any{
 		"supis": []any{"001019876543210", "001019876543211"},
 		"networkPolicy": map[string]any{
-			"dnn": "ims", "sst": 2, "sd": "00abcd", "pduSessionId": 11, "fiveQi": 9,
+			"policyRef": policy.PolicyRef, "revision": policy.Revision,
+			"dnn": policy.DNN, "sst": policy.SST, "sd": "00abcd",
+			"pduSessionId": policy.PDUSessionID, "fiveQi": policy.FiveQI,
+			"digest": policy.Digest,
 		},
 	}
 }
@@ -80,6 +89,7 @@ func TestRegisteredActivePDUSessionSeedParametersFailClosed(t *testing.T) {
 		{name: "bad-sd", mutate: func(p map[string]any) { p["networkPolicy"].(map[string]any)["sd"] = "xyz" }, wantErr: true},
 		{name: "bad-session-id", mutate: func(p map[string]any) { p["networkPolicy"].(map[string]any)["pduSessionId"] = 0 }, wantErr: true},
 		{name: "bad-five-qi", mutate: func(p map[string]any) { p["networkPolicy"].(map[string]any)["fiveQi"] = 0 }, wantErr: true},
+		{name: "bad-digest", mutate: func(p map[string]any) { p["networkPolicy"].(map[string]any)["digest"] = "sha256:" + strings.Repeat("0", 64) }, wantErr: true},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -100,7 +110,9 @@ func TestRegisteredActiveNetworkPolicyNormalizesSD(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if policy.DNN != "ims" || policy.SST != 2 || policy.SD != "00ABCD" || policy.PDUSessionID != 11 || policy.FiveQI != 9 {
+	if policy.PolicyRef != "ca-lab/reference-5gc-network-policy@v1" || policy.Revision != 1 ||
+		policy.DNN != "ims" || policy.SST != 2 || policy.SD != "00ABCD" || policy.PDUSessionID != 11 || policy.FiveQI != 9 ||
+		policy.Digest != NetworkPolicyDigest(policy) {
 		t.Fatalf("unexpected policy: %+v", policy)
 	}
 }
