@@ -25,7 +25,7 @@ func setup(t *testing.T, spec fixture.SeedSpec, behavior upf.Behavior) *testkit.
 }
 func createReq() contract.OperationRequest {
 	q := contract.NewOperationRequest("world-1", "gen-1", "PDU_SESSION_CREATE", contract.SubjectRef{Kind: "PDU_SESSION", SUPI: "imsi-001", PDUSessionID: 10}, contract.SchedulerWaitBudget{SchedulerBindingRef: "sched-1", LogicalDuration: "5s"})
-	q.Spec.Params = &contract.OperationParams{DNN: "internet", SNSSAI: contract.SNSSAI{SST: 1, SD: "000001"}}
+	q.Spec.Params = &contract.OperationParams{DNN: "internet", SNSSAI: &contract.SNSSAI{SST: 1, SD: "000001"}}
 	q.Spec.CallerCorrelationRefs = []contract.ExplicitRef{{Authority: "ca-runtime", Type: "runId", Ref: "run-1"}}
 	return q
 }
