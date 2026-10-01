@@ -149,6 +149,42 @@ func (r *Reader) Read(ctx context.Context, access AccessContext, req contract.Fa
 			}
 			value = &contract.FactValue{ResourceCount: len(sums), Resources: sums}
 		}
+	case "TRANSFER_PARTICIPANTS":
+		family, recordType = "5gc.transfer_participants", "TransferParticipantsFact.v1"
+		members, ready := participantMembers(snap.State, req.Spec.SubjectRef)
+		available := ready
+		if ready {
+			resolution = "FOUND"
+		} else {
+			resolution = "KNOWN_NEGATIVE"
+		}
+		value = &contract.FactValue{Available: &available, Members: members}
+	case "VIRTUAL_GROUP":
+		family, recordType = "5gc.virtual_group", "VirtualGroupFact.v1"
+		group, ok := findVirtualGroup(snap.State, req.Spec.SubjectRef)
+		if ok {
+			resolution = "FOUND"
+			assigned := group.State == "MEMBERS_ASSIGNED"
+			members := make([]contract.MemberEndpoint, 0, len(group.Members))
+			for _, member := range group.Members {
+				members = append(members, contract.MemberEndpoint{IMSI: member.SUPI, IP: member.IP})
+			}
+			value = &contract.FactValue{
+				TransferID: group.TransferID, GroupID: group.GroupID, GroupState: group.State,
+				Members: members, MembersAssigned: &assigned,
+			}
+		}
+	case "TRANSFER_QOS":
+		family, recordType = "5gc.transfer_qos", "TransferQoSFact.v1"
+		group, ok := snap.State.VirtualGroups[req.Spec.SubjectRef.TransferID]
+		if ok {
+			resolution = "FOUND"
+			state := group.QoSBoostState
+			if state == "" {
+				state = "NOT_COMMITTED"
+			}
+			value = &contract.FactValue{TransferID: group.TransferID, GroupID: group.GroupID, QoSBoostState: state}
+		}
 	default:
 		return contract.FactReadResult{}, r.err(req, "UNSUPPORTED_FACT_SEMANTIC", "unsupported semantic")
 	}
@@ -166,6 +202,45 @@ func (r *Reader) Read(ctx context.Context, access AccessContext, req contract.Fa
 	base.Spec.SourceFact = &sf
 	return base, nil
 }
+
+func participantMembers(st world.State, subject contract.SubjectRef) ([]contract.MemberEndpoint, bool) {
+	if subject.Kind != "TRANSFER_PARTICIPANTS" || subject.SenderSUPI == "" || len(subject.ReceiverSUPIs) == 0 {
+		return nil, false
+	}
+	supis := append([]string{subject.SenderSUPI}, subject.ReceiverSUPIs...)
+	seen := map[string]struct{}{}
+	members := make([]contract.MemberEndpoint, 0, len(supis))
+	for _, supi := range supis {
+		if _, duplicate := seen[supi]; duplicate {
+			return nil, false
+		}
+		seen[supi] = struct{}{}
+		registration, ok := st.Registrations[supi]
+		if !ok || registration.State != world.RegistrationRegistered || registration.EndpointIP == "" {
+			return nil, false
+		}
+		members = append(members, contract.MemberEndpoint{IMSI: supi, IP: registration.EndpointIP})
+	}
+	return members, true
+}
+
+func findVirtualGroup(st world.State, subject contract.SubjectRef) (world.VirtualGroupState, bool) {
+	if subject.TransferID != "" {
+		group, ok := st.VirtualGroups[subject.TransferID]
+		if ok && (subject.GroupID == "" || subject.GroupID == group.GroupID) {
+			return group, true
+		}
+	}
+	if subject.GroupID != "" {
+		for _, group := range st.VirtualGroups {
+			if group.GroupID == subject.GroupID {
+				return group, true
+			}
+		}
+	}
+	return world.VirtualGroupState{}, false
+}
+
 func (r *Reader) err(req contract.FactReadRequest, code, summary string) *contract.FactReadAcceptanceError {
 	return &contract.FactReadAcceptanceError{APIVersion: contract.APIVersion, Kind: "FiveGCSimFactReadAcceptanceError", ContractVersion: contract.ContractVersion, Spec: contract.FactReadAcceptanceErrorSpec{Code: code, WorldRef: req.Spec.WorldRef, WorldGeneration: req.Spec.WorldGeneration, FactSemantic: req.Spec.FactSemantic, Summary: summary, CorrelationRefs: canonicalRefs(req.Spec.CorrelationRefs)}}
 }
