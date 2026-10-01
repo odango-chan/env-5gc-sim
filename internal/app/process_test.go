@@ -132,7 +132,10 @@ func TestProcessOneWorldIdentityAndReadyHealth(t *testing.T) {
 }
 
 func TestRegisteredActivePDUSessionSeedCreatesOwnerFacts(t *testing.T) {
-	seed, err := seedFrom(config.SeedProfileRegisteredActivePDUSessions, map[string]any{"supis": []any{"001019876543210", "001019876543211"}})
+	seed, err := seedFrom(config.SeedProfileRegisteredActivePDUSessions, map[string]any{
+		"supis":         []any{"001019876543210", "001019876543211"},
+		"networkPolicy": testSeedNetworkPolicy("internet", 1, "000000", 10, 7),
+	})
 	if err != nil {
 		t.Fatal(err)
 	}
