@@ -72,6 +72,28 @@ $defs:
     properties:
       registrationManagementState:
         enum: [REGISTERED, DEREGISTERED]
+  registrationContextFactValue:
+    type: object
+    additionalProperties: false
+    required: [contextState, consistency]
+    properties:
+      contextState:
+        enum: [READY, NOT_READY]
+      consistency:
+        enum: [CONSISTENT, INCONSISTENT]
+  qosFlowSummary:
+    type: object
+    additionalProperties: false
+    required: [qfi, fiveQi]
+    properties:
+      qfi:
+        type: integer
+        minimum: 1
+        description: QoS Flow Identifier of the installed flow.
+      fiveQi:
+        type: integer
+        minimum: 1
+        description: 5QI installed for this QoS flow.
   pduSessionFactValue:
     type: object
     additionalProperties: false
@@ -85,6 +107,32 @@ $defs:
       sNssai: {$ref: '#/$defs/snssai'}
       upConnectionState:
         enum: [ACTIVATED, DEACTIVATED, UNKNOWN]
+      established:
+        type: boolean
+        description: Derived active-lifecycle view; not a second mutable truth.
+      qosSatisfied:
+        type: boolean
+        description: Derived owner view of whether installed QoS flows satisfy the session's modeled requirement.
+      required5qi:
+        type: integer
+        minimum: 1
+        description: 5QI required by the session's QoS policy when modeled.
+      resolved5qi:
+        type: integer
+        minimum: 1
+        description: 5QI of the session's default (lowest-QFI) installed flow.
+      qosFlows:
+        type: array
+        minItems: 1
+        items: {$ref: '#/$defs/qosFlowSummary'}
+  userPlaneConnectivityFactValue:
+    type: object
+    additionalProperties: false
+    required: [available]
+    properties:
+      available:
+        type: boolean
+        description: Derived user-plane availability view over session lifecycle and UP connection state.
   pfcpResourceSummary:
     type: object
     additionalProperties: false

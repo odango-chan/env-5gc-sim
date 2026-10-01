@@ -6,8 +6,9 @@ import (
 )
 
 type RegistrationSeed struct {
-	SUPI  string
-	State world.RegistrationManagementState
+	SUPI           string
+	State          world.RegistrationManagementState
+	ContextPresent bool
 }
 type SessionSeed struct {
 	SUPI              string
@@ -15,7 +16,9 @@ type SessionSeed struct {
 	Lifecycle         world.SessionLifecycle
 	DNN               string
 	SNSSAI            world.SNSSAI
-	UPConnectionState string
+	UPConnectionState world.UserPlaneConnectionState
+	RequiredFiveQI    int
+	QoSFlows          []world.QoSFlowState
 }
 type PFCPResourceSeed struct {
 	PFCPResourceRef, SUPI string
@@ -29,7 +32,7 @@ type SeedSpec struct {
 }
 
 func DefaultFirstSlice(supi string) SeedSpec {
-	return SeedSpec{Registrations: []RegistrationSeed{{SUPI: supi, State: world.RegistrationRegistered}}}
+	return SeedSpec{Registrations: []RegistrationSeed{{SUPI: supi, State: world.RegistrationRegistered, ContextPresent: true}}}
 }
 
 func Build(spec SeedSpec) (world.State, error) {
@@ -38,14 +41,14 @@ func Build(spec SeedSpec) (world.State, error) {
 		if _, ok := st.Registrations[r.SUPI]; ok {
 			return world.State{}, fmt.Errorf("duplicate registration %s", r.SUPI)
 		}
-		st.Registrations[r.SUPI] = world.RegistrationState{SUPI: r.SUPI, State: r.State}
+		st.Registrations[r.SUPI] = world.RegistrationState{SUPI: r.SUPI, State: r.State, ContextPresent: r.ContextPresent}
 	}
 	for _, s := range spec.Sessions {
 		k := world.SessionKey{SUPI: s.SUPI, PDUSessionID: s.PDUSessionID}
 		if _, ok := st.Sessions[k]; ok {
 			return world.State{}, fmt.Errorf("duplicate session")
 		}
-		st.Sessions[k] = world.PDUSessionState{SUPI: s.SUPI, PDUSessionID: s.PDUSessionID, Lifecycle: s.Lifecycle, DNN: s.DNN, SNSSAI: s.SNSSAI, UPConnectionState: s.UPConnectionState}
+		st.Sessions[k] = world.PDUSessionState{SUPI: s.SUPI, PDUSessionID: s.PDUSessionID, Lifecycle: s.Lifecycle, DNN: s.DNN, SNSSAI: s.SNSSAI, UPConnectionState: s.UPConnectionState, RequiredFiveQI: s.RequiredFiveQI, QoSFlows: append([]world.QoSFlowState(nil), s.QoSFlows...)}
 	}
 	for _, r := range spec.PFCPResources {
 		if _, ok := st.PFCPResources[r.PFCPResourceRef]; ok {

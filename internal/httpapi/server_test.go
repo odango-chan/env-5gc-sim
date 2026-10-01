@@ -108,8 +108,20 @@ func TestHTTPFactReadConfirmsRegisteredActiveSessionSeed(t *testing.T) {
 		sessionBody := `{"apiVersion":"connectionagent.io/v1alpha1","kind":"FiveGCSimFactReadRequest","contractVersion":"v1","spec":{"worldRef":"w","worldGeneration":"g1","factSemantic":"PDU_SESSION","subjectRef":{"kind":"PDU_SESSION","supi":"` + supi + `","pduSessionId":10},"readMode":{"mode":"CURRENT"}}}`
 		sessionResponse := do(h, http.MethodPost, "/v1/facts/read", sessionBody)
 		var session contract.FactReadResult
-		if sessionResponse.Code != http.StatusOK || json.Unmarshal(sessionResponse.Body.Bytes(), &session) != nil || session.Spec.Resolution != "FOUND" || session.Spec.SourceFact == nil || session.Spec.SourceFact.Spec.Value == nil || session.Spec.SourceFact.Spec.Value.SMLifecycle != "ESTABLISHED" || session.Spec.SourceFact.Spec.Value.UPConnectionState != "ACTIVE" {
+		if sessionResponse.Code != http.StatusOK || json.Unmarshal(sessionResponse.Body.Bytes(), &session) != nil || session.Spec.Resolution != "FOUND" || session.Spec.SourceFact == nil || session.Spec.SourceFact.Spec.Value == nil || session.Spec.SourceFact.Spec.Value.SMLifecycle != "ESTABLISHED" || session.Spec.SourceFact.Spec.Value.UPConnectionState != "ACTIVATED" {
 			t.Fatalf("session fact for %s: status=%d body=%s", supi, sessionResponse.Code, sessionResponse.Body.String())
+		}
+		contextBody := `{"apiVersion":"connectionagent.io/v1alpha1","kind":"FiveGCSimFactReadRequest","contractVersion":"v1","spec":{"worldRef":"w","worldGeneration":"g1","factSemantic":"UE_REGISTRATION_CONTEXT","subjectRef":{"kind":"UE","supi":"` + supi + `"},"readMode":{"mode":"CURRENT"}}}`
+		contextResponse := do(h, http.MethodPost, "/v1/facts/read", contextBody)
+		var registrationContext contract.FactReadResult
+		if contextResponse.Code != http.StatusOK || json.Unmarshal(contextResponse.Body.Bytes(), &registrationContext) != nil || registrationContext.Spec.Resolution != "FOUND" || registrationContext.Spec.SourceFact == nil || registrationContext.Spec.SourceFact.Spec.Value == nil || registrationContext.Spec.SourceFact.Spec.Value.ContextState != "READY" || registrationContext.Spec.SourceFact.Spec.Value.Consistency != "CONSISTENT" {
+			t.Fatalf("registration-context fact for %s: status=%d body=%s", supi, contextResponse.Code, contextResponse.Body.String())
+		}
+		connectivityBody := `{"apiVersion":"connectionagent.io/v1alpha1","kind":"FiveGCSimFactReadRequest","contractVersion":"v1","spec":{"worldRef":"w","worldGeneration":"g1","factSemantic":"USER_PLANE_CONNECTIVITY","subjectRef":{"kind":"PDU_SESSION","supi":"` + supi + `","pduSessionId":10},"readMode":{"mode":"CURRENT"}}}`
+		connectivityResponse := do(h, http.MethodPost, "/v1/facts/read", connectivityBody)
+		var connectivity contract.FactReadResult
+		if connectivityResponse.Code != http.StatusOK || json.Unmarshal(connectivityResponse.Body.Bytes(), &connectivity) != nil || connectivity.Spec.Resolution != "FOUND" || connectivity.Spec.SourceFact == nil || connectivity.Spec.SourceFact.Spec.Value == nil || connectivity.Spec.SourceFact.Spec.Value.Available == nil || !*connectivity.Spec.SourceFact.Spec.Value.Available {
+			t.Fatalf("user-plane fact for %s: status=%d body=%s", supi, connectivityResponse.Code, connectivityResponse.Body.String())
 		}
 	}
 }

@@ -144,11 +144,11 @@ func TestRegisteredActivePDUSessionSeedCreatesOwnerFacts(t *testing.T) {
 		t.Fatalf("seeded state sizes registrations=%d sessions=%d", len(state.Registrations), len(state.Sessions))
 	}
 	for _, supi := range []string{"001019876543210", "001019876543211"} {
-		if state.Registrations[supi].State != world.RegistrationRegistered {
+		if state.Registrations[supi].State != world.RegistrationRegistered || !state.Registrations[supi].ContextPresent {
 			t.Fatalf("registration %s = %+v", supi, state.Registrations[supi])
 		}
 		session, ok := state.Sessions[world.SessionKey{SUPI: supi, PDUSessionID: 10}]
-		if !ok || session.Lifecycle != world.SessionEstablished || session.DNN != "internet" || session.SNSSAI.SST != 1 || session.SNSSAI.SD != "000000" || session.UPConnectionState != "ACTIVE" {
+		if !ok || session.Lifecycle != world.SessionEstablished || session.DNN != "internet" || session.SNSSAI.SST != 1 || session.SNSSAI.SD != "000000" || session.UPConnectionState != world.UPConnectionActivated {
 			t.Fatalf("session for %s = %+v, exists=%v", supi, session, ok)
 		}
 	}

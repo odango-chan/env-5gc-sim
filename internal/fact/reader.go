@@ -103,12 +103,39 @@ func (r *Reader) Read(ctx context.Context, access AccessContext, req contract.Fa
 			}
 			value = &contract.FactValue{RegistrationManagementState: string(st.State)}
 		}
+	case "UE_REGISTRATION_CONTEXT":
+		family, recordType = "5gc.registration_context", "RegistrationContextFact.v1"
+		st, ok := snap.State.Registrations[req.Spec.SubjectRef.SUPI]
+		if ok {
+			resolution = "FOUND"
+			value = &contract.FactValue{ContextState: string(st.ContextState()), Consistency: string(st.Consistency())}
+		}
 	case "PDU_SESSION":
 		family, recordType = "5gc.pdu_session", "PduSessionFact.v1"
 		key := world.SessionKey{SUPI: req.Spec.SubjectRef.SUPI, PDUSessionID: req.Spec.SubjectRef.PDUSessionID}
 		if st, ok := snap.State.Sessions[key]; ok {
 			resolution = "FOUND"
-			value = &contract.FactValue{SUPI: st.SUPI, PDUSessionID: st.PDUSessionID, SMLifecycle: string(st.Lifecycle), DNN: st.DNN, SNSSAI: &contract.SNSSAI{SST: st.SNSSAI.SST, SD: st.SNSSAI.SD}, UPConnectionState: st.UPConnectionState}
+			established, satisfied := st.Established(), st.QoSSatisfied()
+			v := &contract.FactValue{SUPI: st.SUPI, PDUSessionID: st.PDUSessionID, SMLifecycle: string(st.Lifecycle), DNN: st.DNN, SNSSAI: &contract.SNSSAI{SST: st.SNSSAI.SST, SD: st.SNSSAI.SD}, UPConnectionState: string(st.UPConnectionState), Established: &established, QoSSatisfied: &satisfied}
+			if st.RequiredFiveQI > 0 {
+				required := st.RequiredFiveQI
+				v.RequiredFiveQI = &required
+			}
+			if resolved := st.ResolvedFiveQI(); resolved > 0 {
+				v.ResolvedFiveQI = &resolved
+			}
+			for _, f := range st.SortedQoSFlows() {
+				v.QoSFlows = append(v.QoSFlows, contract.QoSFlowSummary{QFI: f.QFI, FiveQI: f.FiveQI})
+			}
+			value = v
+		}
+	case "USER_PLANE_CONNECTIVITY":
+		family, recordType = "5gc.user_plane_connectivity", "UserPlaneConnectivityFact.v1"
+		key := world.SessionKey{SUPI: req.Spec.SubjectRef.SUPI, PDUSessionID: req.Spec.SubjectRef.PDUSessionID}
+		if st, ok := snap.State.Sessions[key]; ok {
+			resolution = "FOUND"
+			available := st.UserPlaneAvailable()
+			value = &contract.FactValue{Available: &available}
 		}
 	case "PFCP_RESOURCE":
 		family, recordType = "5gc.pfcp_resource", "PfcpResourceFact.v1"

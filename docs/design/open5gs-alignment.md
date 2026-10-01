@@ -1,9 +1,12 @@
 # Open5GS Semantic Alignment
 
-Status: Accepted  
-Version: v0.2  
-Date: 2026-09-20  
-Scope status: first-slice semantic/observable-view baseline Accepted; broader real_nf parity remains deferred
+Status: Accepted
+
+Version: v0.3
+
+Date: 2026-10-01
+
+Scope status: first-slice semantic/observable-view baseline Accepted; QoS flow collection + UP connectivity owner-native read implemented; broader real_nf parity remains deferred
 
 ## 1. 目的
 
@@ -331,6 +334,10 @@ PDU Session
 
 不为“看起来完整”一次性复制所有 3GPP QoS 参数。
 
+当前实现（owner-native C2 read，见 `observations.md` §3.12.1）：session state 持有 installed `qosFlows[]`（QFI + 5QI）与 optional `required5qi`；C2 `PDU_SESSION` fact 发布 `qosFlows`、`required5qi`、derived `resolved5qi`（lowest-QFI default flow）与 derived `qosSatisfied`（requirement 与 installed flow 匹配）。`PDU_SESSION_CREATE` 可带 optional `fiveQi`，成功 establishment 时安装一个 deterministic default flow（QFI 1）。
+
+Intentional simplification（记录 divergence）：首片只建模一个 default QoS flow，不实现完整 QoS rule/QoS flow template set；QFI 1 只是 owner-local deterministic default，不是从 upstream 复制的 pool 分配策略。
+
 ## 10. Connectivity 不等于 Session Active
 
 Open5GS 的 session context、N3 resource 与真实 user-plane traffic 是不同事实。
@@ -344,6 +351,8 @@ SM session exists
 ```
 
 `ConnectivityView` 代表实际 reference environment 中的 traffic/reachability fact；它不能由 `session exists` 直接赋值推导。
+
+当前实现（owner-native C2 read）：`USER_PLANE_CONNECTIVITY` fact 从 session 的 authoritative `UPConnectionState`（ACTIVATED/DEACTIVATED/UNKNOWN）加 committed lifecycle 派生 `available`；成功 N4 establishment 把 UP connection 置为 ACTIVATED。它明确 `session exists != user-plane available`，且不读 Service Fabric 的 Network Observation。
 
 在真实 modified Open5GS 集成中，也应允许：
 

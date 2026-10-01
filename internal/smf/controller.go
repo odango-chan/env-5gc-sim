@@ -37,6 +37,15 @@ func NewController(store *world.Store, fabric endpoint.FabricPort, sink Terminal
 	return &Controller{store: store, fabric: fabric, sink: sink, endpointRef: endpointRef, upfRef: upfRef}
 }
 
+func hasQoSFlow(flows []world.QoSFlowState, fiveQI int) bool {
+	for _, f := range flows {
+		if f.FiveQI == fiveQI {
+			return true
+		}
+	}
+	return false
+}
+
 func (c *Controller) StartCreate(ctx context.Context, req pfcp.SessionEstablishmentRequest) error {
 	return c.fabric.Send(ctx, endpoint.MessageCandidate{SourceRef: c.endpointRef, DestinationRef: c.upfRef, Message: req})
 }
@@ -80,6 +89,14 @@ func (c *Controller) handleEstablishmentResponse(ctx context.Context, m pfcp.Ses
 		}
 		if m.Accepted {
 			s.Lifecycle = world.SessionEstablished
+			s.UPConnectionState = world.UPConnectionActivated
+			// A successful N4 establishment installs the session's default
+			// QoS flow when the session models a required 5QI. The simulator
+			// intentionally models one default flow (QFI 1); no full QoS rule
+			// set is reproduced.
+			if s.RequiredFiveQI > 0 && !hasQoSFlow(s.QoSFlows, s.RequiredFiveQI) {
+				s.QoSFlows = append(s.QoSFlows, world.QoSFlowState{QFI: world.DefaultQoSFlowQFI, FiveQI: s.RequiredFiveQI})
+			}
 		} else {
 			s.Lifecycle = world.SessionFailedOrRecovery
 		}

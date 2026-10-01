@@ -310,9 +310,16 @@ requires eligible UE/AMF seed/context
 requires target SM session absent
 requires no conflicting target PFCP resource
 creates SMF-side creating state
+params: dnn + sNssai (required); fiveQi (optional, >= 1)
+  fiveQi = the 5QI the created session's QoS policy requires
+  omitted -> no QoS requirement is modeled for the session
 emits PFCP establishment request through Fabric
 waits for delivered terminal PFCP response or deterministic deadline
+on accepted establishment: SM lifecycle ESTABLISHED, UP connection ACTIVATED,
+  and the deterministic default QoS flow (QFI 1, fiveQi) is installed when fiveQi is modeled
 ```
+
+`params.fiveQi` 是 owner-local C6 additive option（`EXACT_PROFILE_CHANGE`）；QoS flow collection 与 derived `qosSatisfied` 由 C2 `PDU_SESSION` fact 发布。
 
 因此 response-loss 后如果 PFCP resource 已存在，盲目再次 `PDU_SESSION_CREATE` 必须被 pre-state/fence 阻止，而不是静默制造第二份 resource。
 

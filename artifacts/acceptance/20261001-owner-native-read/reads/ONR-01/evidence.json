@@ -1,0 +1,125 @@
+{
+  "found": {
+    "apiVersion": "connectionagent.io/v1alpha1",
+    "kind": "FiveGCSimFactReadResult",
+    "contractVersion": "v1",
+    "spec": {
+      "worldRef": "world-1",
+      "worldGeneration": "gen-1",
+      "factSemantic": "UE_REGISTRATION",
+      "subjectRef": {
+        "kind": "UE",
+        "supi": "imsi-001"
+      },
+      "resolution": "FOUND",
+      "evaluatedWorldRevision": "0",
+      "sourceFact": {
+        "apiVersion": "connectionagent.io/v1alpha1",
+        "kind": "FiveGCSimSourceFact",
+        "contractVersion": "v1",
+        "spec": {
+          "sourceAuthority": "ca-5gc-sim",
+          "factRef": "fact-1a6411797f91bc4fa06d5cbd96a196ad",
+          "schemaRef": "fivegc-sim-source-fact.schema.yaml",
+          "schemaDigest": "sha256:f099954539c2cc54ccd1d2e8c155c19a9332562fa81afd924b74696c29132459",
+          "recordFamily": "5gc.registration",
+          "recordType": "RegistrationFact.v1",
+          "worldRef": "world-1",
+          "worldGeneration": "gen-1",
+          "worldRevision": "0",
+          "subjectRef": {
+            "kind": "UE",
+            "supi": "imsi-001"
+          },
+          "resolution": "FOUND",
+          "accessClass": "ORDINARY",
+          "value": {
+            "registrationManagementState": "REGISTERED"
+          },
+          "contentDigest": "sha256:7909a76d49b4fc32eb3d03885a0e09f3a66f087cebc0a51d073a073d41130ba4"
+        }
+      }
+    }
+  },
+  "knownAbsent": {
+    "apiVersion": "connectionagent.io/v1alpha1",
+    "kind": "FiveGCSimFactReadResult",
+    "contractVersion": "v1",
+    "spec": {
+      "worldRef": "world-1",
+      "worldGeneration": "gen-1",
+      "factSemantic": "UE_REGISTRATION",
+      "subjectRef": {
+        "kind": "UE",
+        "supi": "imsi-unknown"
+      },
+      "resolution": "KNOWN_ABSENT",
+      "evaluatedWorldRevision": "0",
+      "sourceFact": {
+        "apiVersion": "connectionagent.io/v1alpha1",
+        "kind": "FiveGCSimSourceFact",
+        "contractVersion": "v1",
+        "spec": {
+          "sourceAuthority": "ca-5gc-sim",
+          "factRef": "fact-b91a04c7e690b2f054420c1f02882912",
+          "schemaRef": "fivegc-sim-source-fact.schema.yaml",
+          "schemaDigest": "sha256:f099954539c2cc54ccd1d2e8c155c19a9332562fa81afd924b74696c29132459",
+          "recordFamily": "5gc.registration",
+          "recordType": "RegistrationFact.v1",
+          "worldRef": "world-1",
+          "worldGeneration": "gen-1",
+          "worldRevision": "0",
+          "subjectRef": {
+            "kind": "UE",
+            "supi": "imsi-unknown"
+          },
+          "resolution": "KNOWN_ABSENT",
+          "accessClass": "ORDINARY",
+          "contentDigest": "sha256:3a4381323f18fba7703398c185774bfac41c8dade3dd0b07ab36f00252dc2496"
+        }
+      }
+    }
+  },
+  "knownNegative": {
+    "apiVersion": "connectionagent.io/v1alpha1",
+    "kind": "FiveGCSimFactReadResult",
+    "contractVersion": "v1",
+    "spec": {
+      "worldRef": "world-1",
+      "worldGeneration": "gen-1",
+      "factSemantic": "UE_REGISTRATION",
+      "subjectRef": {
+        "kind": "UE",
+        "supi": "imsi-dereg"
+      },
+      "resolution": "KNOWN_NEGATIVE",
+      "evaluatedWorldRevision": "0",
+      "sourceFact": {
+        "apiVersion": "connectionagent.io/v1alpha1",
+        "kind": "FiveGCSimSourceFact",
+        "contractVersion": "v1",
+        "spec": {
+          "sourceAuthority": "ca-5gc-sim",
+          "factRef": "fact-f5bf5232ac5c52d2c1567ae72fd00a60",
+          "schemaRef": "fivegc-sim-source-fact.schema.yaml",
+          "schemaDigest": "sha256:f099954539c2cc54ccd1d2e8c155c19a9332562fa81afd924b74696c29132459",
+          "recordFamily": "5gc.registration",
+          "recordType": "RegistrationFact.v1",
+          "worldRef": "world-1",
+          "worldGeneration": "gen-1",
+          "worldRevision": "0",
+          "subjectRef": {
+            "kind": "UE",
+            "supi": "imsi-dereg"
+          },
+          "resolution": "KNOWN_NEGATIVE",
+          "accessClass": "ORDINARY",
+          "value": {
+            "registrationManagementState": "DEREGISTERED"
+          },
+          "contentDigest": "sha256:d40ba976b781550eb190cb5c4005cc286b7d581737d99a0046a0fb21f7ffb5ca"
+        }
+      }
+    }
+  }
+}

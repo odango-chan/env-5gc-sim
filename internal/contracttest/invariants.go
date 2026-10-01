@@ -230,8 +230,12 @@ func expectedRecord(semantic string) (string, string) {
 	switch semantic {
 	case "UE_REGISTRATION":
 		return "5gc.registration", "RegistrationFact.v1"
+	case "UE_REGISTRATION_CONTEXT":
+		return "5gc.registration_context", "RegistrationContextFact.v1"
 	case "PDU_SESSION":
 		return "5gc.pdu_session", "PduSessionFact.v1"
+	case "USER_PLANE_CONNECTIVITY":
+		return "5gc.user_plane_connectivity", "UserPlaneConnectivityFact.v1"
 	case "PFCP_RESOURCE":
 		return "5gc.pfcp_resource", "PfcpResourceFact.v1"
 	default:
