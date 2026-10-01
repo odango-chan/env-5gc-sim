@@ -762,8 +762,14 @@ UNAVAILABLE / INVALID_QUERY
 UE_REGISTRATION
   -> 5gc.registration / RegistrationFact.v1
 
+UE_REGISTRATION_CONTEXT
+  -> 5gc.registration_context / RegistrationContextFact.v1
+
 PDU_SESSION
   -> 5gc.pdu_session / PduSessionFact.v1
+
+USER_PLANE_CONNECTIVITY
+  -> 5gc.user_plane_connectivity / UserPlaneConnectivityFact.v1
 
 PFCP_RESOURCE
   -> 5gc.pfcp_resource / PfcpResourceFact.v1

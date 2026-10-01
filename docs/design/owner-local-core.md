@@ -753,16 +753,50 @@ no known UE record
 
 首个 default seed为 REGISTERED。
 
+#### UE_REGISTRATION_CONTEXT
+
+```text
+registration exists
+  -> FOUND
+  -> RegistrationContextFact.v1
+  -> {contextState, consistency}
+
+no known UE record
+  -> KNOWN_ABSENT
+```
+
+`contextState` / `consistency` 是从 RM state + registration context presence 派生的只读视图，不是第二份 mutable truth。
+
 #### PDU_SESSION
 
 ```text
 SessionKey exists
   -> FOUND
   -> PduSessionFact.v1
+  -> smLifecycle + DNN/S-NSSAI/UP summary
+  -> derived established / qosSatisfied / resolved5qi
+  -> installed qosFlows（按 QFI 升序）
 
 no SessionKey
   -> KNOWN_ABSENT
 ```
+
+`sessions` entry 可携带 `required5qi` 与 installed `qosFlows`；`PDU_SESSION_CREATE` 可带 optional `fiveQi`，成功 establishment 后安装 deterministic default QoS flow（QFI 1）。
+
+#### USER_PLANE_CONNECTIVITY
+
+```text
+SessionKey exists
+  -> FOUND
+  -> UserPlaneConnectivityFact.v1
+  -> {available}
+  -> available = ESTABLISHED && upConnectionState == ACTIVATED
+
+no SessionKey
+  -> KNOWN_ABSENT
+```
+
+Connectivity 是与 PDU_SESSION 独立的事实：`session exists != user-plane available`。
 
 #### PFCP_RESOURCE
 

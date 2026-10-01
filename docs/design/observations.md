@@ -1,9 +1,12 @@
 # Simulator Observation Semantics
 
-Status: Accepted  
-Version: v0.7  
-Date: 2026-09-18  
-Machine status: C2 CANONICAL SCHEMA PRESENT / PRODUCER-CONSUMER NOT IMPLEMENTED
+Status: Accepted
+
+Version: v0.8
+
+Date: 2026-10-01
+
+Machine status: C2 CANONICAL SCHEMA PRESENT / PRODUCER IMPLEMENTED (first-slice + owner-native Skill prerequisite reads); consumer integration remains downstream
 
 ## 1. 目的
 
@@ -476,12 +479,14 @@ canonicalization 时按 `(authority, type, ref)` 排序并去重。它只携带 
 
 ### 3.12 首片 factSemantic / SubjectRef profile
 
-首个 N4/PFCP slice 只冻结三个查询语义：
+首个 N4/PFCP slice 冻结三个查询语义；owner-native Skill prerequisite read 追加 `UE_REGISTRATION_CONTEXT` / `USER_PLANE_CONNECTIVITY` 并扩展 `PDU_SESSION` value：
 
 | `factSemantic` | `subjectRef` 最小键 | `FOUND` typed value | absence 语义 |
 |---|---|---|---|
 | `UE_REGISTRATION` | `supi` | RM state + first-slice必要 registration summary | 未知 UE -> `KNOWN_ABSENT` |
-| `PDU_SESSION` | `supi` + `pduSessionId` | SM lifecycle + minimal DNN/S-NSSAI/UP summary | 无目标 session -> `KNOWN_ABSENT` |
+| `UE_REGISTRATION_CONTEXT` | `supi` | registration-context readiness + consistency view | 未知 UE -> `KNOWN_ABSENT` |
+| `PDU_SESSION` | `supi` + `pduSessionId` | SM lifecycle + minimal DNN/S-NSSAI/UP summary + derived established/QoS view | 无目标 session -> `KNOWN_ABSENT` |
+| `USER_PLANE_CONNECTIVITY` | `supi` + `pduSessionId` | derived user-plane availability view | 无目标 session -> `KNOWN_ABSENT` |
 | `PFCP_RESOURCE` | `supi` + `pduSessionId` | `resourceCount >= 1` + stable `resourceRef[]` + lifecycle summary | 无目标 PFCP resource -> `KNOWN_ABSENT` |
 
 `PFCP_RESOURCE` 的 `FOUND` 必须允许表达 `resourceCount > 1`，因为 duplicate resource 是可靠性验收需要发现的异常，不能被 adapter 自动压成“取第一条”。返回的 `resourceRef[]` 必须按稳定 identity 排序。
@@ -498,6 +503,58 @@ KNOWN_NEGATIVE
 ```
 
 因此 session/PFCP 的“不存在”统一用 `KNOWN_ABSENT`，避免 `KNOWN_NEGATIVE` 和 absence 重叠。
+
+#### 3.12.1 Owner-native Skill prerequisite reads
+
+`ca-sandbox` 不再转发 5GC domain observation（`odango-chan/ca-sandbox#18`，ADR-0002）；`5gc-file-transfer` / `ue-registration` / `ensure-session-qos` 的 prerequisite predicates 需要 `ca-5gc-sim` 以 owner-native fact 表达下表内容。Owner value shape 是本节 authority：
+
+| Skill observation ref | owner `factSemantic` | scope | owner value（`SourceFact.spec.value`） |
+|---|---|---|---|
+| `ue.registration.snapshot` | `UE_REGISTRATION` | `{supi}` | `{registrationManagementState}` ∈ `REGISTERED` \| `DEREGISTERED` |
+| `ue.registration_context.snapshot` | `UE_REGISTRATION_CONTEXT` | `{supi}` | `{contextState, consistency}`；`contextState` ∈ `READY` \| `NOT_READY`；`consistency` ∈ `CONSISTENT` \| `INCONSISTENT` |
+| `pdu.session.snapshot` | `PDU_SESSION` | `{supi, pduSessionId}` | `{supi, pduSessionId, smLifecycle, dnn, sNssai, upConnectionState?, established, qosSatisfied, required5qi?, resolved5qi?, qosFlows?}` |
+| `user.plane.connectivity.snapshot` | `USER_PLANE_CONNECTIVITY` | `{supi, pduSessionId}` | `{available}` |
+
+派生字段语义（只读派生，不是第二份 mutable truth）：
+
+```text
+established
+  = smLifecycle == ESTABLISHED
+
+qosSatisfied
+  = QoSFlows 非空
+   且（required5qi 未建模 或 存在 fiveQi == required5qi 的 installed flow）
+  = false when no installed QoS flow
+
+resolved5qi
+  = 最低 QFI installed flow 的 5QI（default flow），无 flow 时不出现
+
+available
+  = smLifecycle == ESTABLISHED 且 upConnectionState == ACTIVATED
+  != "session object exists"
+```
+
+`qosFlows` 是 installed QoS flow collection（`{qfi, fiveQi}`，按 QFI 升序），对齐 Open5GS `/pdu-info` 的 `qos_flows` 形态；不允许把 QoS 压成单个 session-level `fiveQi`。
+
+Consumer（Runtime / Lab）normalization/binding 仍归 consumer：
+
+```text
+ue.registration.snapshot.registrationState
+  <- UE_REGISTRATION.registrationManagementState
+
+ue.registration_context.snapshot.contextState / consistency
+  <- UE_REGISTRATION_CONTEXT.contextState / consistency
+
+pdu.session.snapshot.established / qosSatisfied
+  <- PDU_SESSION.established / qosSatisfied
+
+user.plane.connectivity.snapshot.available
+  <- USER_PLANE_CONNECTIVITY.available
+```
+
+`USER_PLANE_CONNECTIVITY` 与 `PDU_SESSION` 的 scope 相同但 fact 独立：`PDU session exists != user-plane available`。`UE_REGISTRATION` 的 `registrationState` 名称差异属于 consumer normalization，owner 不复制第二份同义字段。
+
+Schema profile classification (`docs/design/versioning-and-compatibility.md`)：新增 `factSemantic`/recordType 与 optional value field 属于 `EXACT_PROFILE_CHANGE`；`contractVersion` 保持 `v1`，`schema.lock.json` profile digest 变化，旧 strict consumer 必须显式 admission，不得 fallback。
 
 ### 3.13 C2 request-acceptance error 与 resolution 分离
 

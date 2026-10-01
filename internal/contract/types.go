@@ -126,16 +126,33 @@ type SourceFactSpec struct {
 	ContentDigest   string        `json:"contentDigest,omitempty"`
 }
 
+// FactValue is the owner-native typed value carried by a FiveGCSimSourceFact.
+// Optional boolean views are pointers so an authoritative false is emitted
+// on the wire instead of being dropped by omitempty.
 type FactValue struct {
 	RegistrationManagementState string                `json:"registrationManagementState,omitempty"`
+	ContextState                string                `json:"contextState,omitempty"`
+	Consistency                 string                `json:"consistency,omitempty"`
 	SUPI                        string                `json:"supi,omitempty"`
 	PDUSessionID                int                   `json:"pduSessionId,omitempty"`
 	SMLifecycle                 string                `json:"smLifecycle,omitempty"`
 	DNN                         string                `json:"dnn,omitempty"`
 	SNSSAI                      *SNSSAI               `json:"sNssai,omitempty"`
 	UPConnectionState           string                `json:"upConnectionState,omitempty"`
+	Established                 *bool                 `json:"established,omitempty"`
+	QoSSatisfied                *bool                 `json:"qosSatisfied,omitempty"`
+	RequiredFiveQI              *int                  `json:"required5qi,omitempty"`
+	ResolvedFiveQI              *int                  `json:"resolved5qi,omitempty"`
+	QoSFlows                    []QoSFlowSummary      `json:"qosFlows,omitempty"`
+	Available                   *bool                 `json:"available,omitempty"`
 	ResourceCount               int                   `json:"resourceCount,omitempty"`
 	Resources                   []PFCPResourceSummary `json:"resources,omitempty"`
+}
+
+// QoSFlowSummary is one installed QoS flow: a QFI plus the 5QI installed for it.
+type QoSFlowSummary struct {
+	QFI    int `json:"qfi"`
+	FiveQI int `json:"fiveQi"`
 }
 
 type PFCPResourceSummary struct {
@@ -164,6 +181,9 @@ type OperationRequestSpec struct {
 type OperationParams struct {
 	DNN    string `json:"dnn"`
 	SNSSAI SNSSAI `json:"sNssai"`
+	// FiveQI is the optional 5QI the session's QoS policy requires. When
+	// absent (0) no QoS requirement is modeled for the created session.
+	FiveQI int `json:"fiveQi,omitempty"`
 }
 
 type OperationResult struct {

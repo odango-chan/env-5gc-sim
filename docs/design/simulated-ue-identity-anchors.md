@@ -65,7 +65,9 @@ string**, qualified by resource/session keys per object class:
 | Domain object | subjectRef shape | Stable key |
 |---|---|---|
 | `UE_REGISTRATION` | `{kind: UE, supi}` | `supi` |
+| `UE_REGISTRATION_CONTEXT` | `{kind: UE, supi}` | `supi` |
 | `PDU_SESSION` | `{kind: PDU_SESSION, supi, pduSessionId}` | `(supi, pduSessionId)` |
+| `USER_PLANE_CONNECTIVITY` | `{kind: PDU_SESSION, supi, pduSessionId}` | `(supi, pduSessionId)` |
 | `PFCP_RESOURCE` | `{kind: PFCP_RESOURCE, supi, pduSessionId, pfcpResourceRef}` | `(supi, pduSessionId, pfcpResourceRef)` |
 
 Machine shapes: `schemas/v1alpha1/fivegc-sim-common.schema.yaml`
@@ -175,17 +177,22 @@ worldRevision               = monotonic uint inside one generation
    promoted to fact material. Multi-resource multiplicity ->
    `FOUND` with explicit count, never first-pick.
 
-## 8. C2 expression (existing contract, no extension)
+## 8. C2 expression (subjectRef-first; additive semantics)
 
 | `factSemantic` | subject | `FOUND` value | absence |
 |---|---|---|---|
 | `UE_REGISTRATION` | `{UE, supi}` | RM state summary | unknown UE -> `KNOWN_ABSENT` |
-| `PDU_SESSION` | `{PDU_SESSION, supi, pduSessionId}` | SM lifecycle + DNN/S-NSSAI/UP summary | no session -> `KNOWN_ABSENT` |
+| `UE_REGISTRATION_CONTEXT` | `{UE, supi}` | contextState + consistency | unknown UE -> `KNOWN_ABSENT` |
+| `PDU_SESSION` | `{PDU_SESSION, supi, pduSessionId}` | SM lifecycle + DNN/S-NSSAI/UP summary + derived established/QoS view | no session -> `KNOWN_ABSENT` |
+| `USER_PLANE_CONNECTIVITY` | `{PDU_SESSION, supi, pduSessionId}` | derived availability | no session -> `KNOWN_ABSENT` |
 | `PFCP_RESOURCE` | `{PDU_SESSION, supi, pduSessionId}` | `resourceCount >= 1` + sorted `resourceRef[]` | no resource -> `KNOWN_ABSENT` |
 
 C2 v1 (`FiveGCSimWorld.v1`, `FiveGCSimFactRead.v1`,
 `FiveGCSimSourceFact.v1`) already expresses every anchor above, so no
-new public API was added for #4. The former alias directory was a
+new public API was added for #4. The owner-native Skill prerequisite
+read extension (`UE_REGISTRATION_CONTEXT`, `USER_PLANE_CONNECTIVITY`,
+extended `PDU_SESSION`) also reuses the same subjectRef-first anchors and
+adds no second identity scheme. The former alias directory was a
 parallel contract and is deleted, not extended.
 
 ## 9. Why no alias directory here (recorded divergence)

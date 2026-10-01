@@ -84,6 +84,9 @@ func (s *Service) create(ctx context.Context, req contract.OperationRequest, bac
 	if req.Spec.Params == nil {
 		return contract.OperationResult{}, s.acceptanceError(req, "INVALID_PARAMETER", "create params required")
 	}
+	if req.Spec.Params.FiveQI < 0 {
+		return contract.OperationResult{}, s.acceptanceError(req, "INVALID_PARAMETER", "fiveQi must be a positive 5QI when supplied")
+	}
 	key := world.SessionKey{SUPI: req.Spec.SubjectRef.SUPI, PDUSessionID: req.Spec.SubjectRef.PDUSessionID}
 	fence := world.Fence{WorldRef: req.Spec.WorldRef, WorldGeneration: req.Spec.WorldGeneration}
 	_, err := s.store.Commit(ctx, fence, nil, func(st *world.State) error {
@@ -99,7 +102,7 @@ func (s *Service) create(ctx context.Context, req contract.OperationRequest, bac
 		if len(world.ResourcesFor(*st, key)) > 0 {
 			return errInvalidPrestate
 		}
-		st.Sessions[key] = world.PDUSessionState{SUPI: key.SUPI, PDUSessionID: key.PDUSessionID, Lifecycle: world.SessionCreating, DNN: req.Spec.Params.DNN, SNSSAI: world.SNSSAI{SST: req.Spec.Params.SNSSAI.SST, SD: req.Spec.Params.SNSSAI.SD}}
+		st.Sessions[key] = world.PDUSessionState{SUPI: key.SUPI, PDUSessionID: key.PDUSessionID, Lifecycle: world.SessionCreating, DNN: req.Spec.Params.DNN, SNSSAI: world.SNSSAI{SST: req.Spec.Params.SNSSAI.SST, SD: req.Spec.Params.SNSSAI.SD}, RequiredFiveQI: req.Spec.Params.FiveQI}
 		return nil
 	})
 	if errors.Is(err, errInvalidPrestate) {

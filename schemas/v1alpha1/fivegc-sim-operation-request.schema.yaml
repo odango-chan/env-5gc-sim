@@ -44,6 +44,10 @@ properties:
               properties:
                 dnn: {type: string, minLength: 1}
                 sNssai: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/snssai'}
+                fiveQi:
+                  type: integer
+                  minimum: 1
+                  description: Optional 5QI the created session's QoS policy requires.
       - if:
           properties: {operationSemantic: {const: PDU_SESSION_RELEASE}}
         then:

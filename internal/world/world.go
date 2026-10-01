@@ -35,14 +35,81 @@ const (
 	ResourceDeleting     ResourceLifecycle = "DELETING"
 )
 
+// UserPlaneConnectionState is the SMF session's user-plane connection state.
+// It is a session dimension distinct from session existence and from
+// PFCP resource state. The empty value means "not modeled" for a session
+// that has no user-plane context yet.
+type UserPlaneConnectionState string
+
+const (
+	UPConnectionNotModeled  UserPlaneConnectionState = ""
+	UPConnectionActivated   UserPlaneConnectionState = "ACTIVATED"
+	UPConnectionDeactivated UserPlaneConnectionState = "DEACTIVATED"
+	UPConnectionUnknown     UserPlaneConnectionState = "UNKNOWN"
+)
+
+// RegistrationContextState / RegistrationContextConsistency are derived owner
+// views over the authoritative registration management state plus the
+// presence of a materialized registration context. They are not a second
+// mutable truth.
+type RegistrationContextState string
+
+const (
+	RegistrationContextReady    RegistrationContextState = "READY"
+	RegistrationContextNotReady RegistrationContextState = "NOT_READY"
+)
+
+type RegistrationContextConsistency string
+
+const (
+	RegistrationContextConsistent   RegistrationContextConsistency = "CONSISTENT"
+	RegistrationContextInconsistent RegistrationContextConsistency = "INCONSISTENT"
+)
+
+// DefaultQoSFlowQFI is the deterministic QoS Flow Identifier the simulator
+// assigns to the single default QoS flow of a session created with an
+// explicit required 5QI. This is an intentional owner-local simplification:
+// the first slice models one default flow, not a full QoS rule set.
+const DefaultQoSFlowQFI = 1
+
 type RegistrationState struct {
 	SUPI  string
 	State RegistrationManagementState
+	// ContextPresent reports whether a registration context is materialized
+	// for this UE. A REGISTERED UE without a context (and a deregistered UE
+	// retaining one) is an authoritative inconsistent domain state, not an
+	// error.
+	ContextPresent bool
+}
+
+// ContextState derives the registration-context readiness view.
+func (r RegistrationState) ContextState() RegistrationContextState {
+	if r.State == RegistrationRegistered && r.ContextPresent {
+		return RegistrationContextReady
+	}
+	return RegistrationContextNotReady
+}
+
+// Consistency derives whether the materialized registration context agrees
+// with the registration management state.
+func (r RegistrationState) Consistency() RegistrationContextConsistency {
+	if (r.State == RegistrationRegistered) == r.ContextPresent {
+		return RegistrationContextConsistent
+	}
+	return RegistrationContextInconsistent
 }
 
 type SessionKey struct {
 	SUPI         string
 	PDUSessionID int
+}
+
+// QoSFlowState is one installed QoS flow. 5QI is the QoS class actually
+// installed for the flow; the session may additionally carry the 5QI its
+// QoS policy requires (RequiredFiveQI).
+type QoSFlowState struct {
+	QFI    int
+	FiveQI int
 }
 
 type SNSSAI struct {
@@ -56,7 +123,61 @@ type PDUSessionState struct {
 	Lifecycle         SessionLifecycle
 	DNN               string
 	SNSSAI            SNSSAI
-	UPConnectionState string
+	UPConnectionState UserPlaneConnectionState
+	// RequiredFiveQI is the 5QI the session's QoS policy requires, or 0 when
+	// no requirement is modeled.
+	RequiredFiveQI int
+	// QoSFlows are the installed QoS flows.
+	QoSFlows []QoSFlowState
+}
+
+// Established reports the derived established/active lifecycle view. It is
+// derived from Lifecycle and is never a second mutable truth.
+func (s PDUSessionState) Established() bool { return s.Lifecycle == SessionEstablished }
+
+// QoSSatisfied reports whether the installed QoS flows satisfy the session's
+// modeled requirement. An unspecified requirement (0) is satisfied by any
+// installed flow; a session with no installed flow is never satisfied.
+func (s PDUSessionState) QoSSatisfied() bool {
+	if len(s.QoSFlows) == 0 {
+		return false
+	}
+	if s.RequiredFiveQI == 0 {
+		return true
+	}
+	for _, f := range s.QoSFlows {
+		if f.FiveQI == s.RequiredFiveQI {
+			return true
+		}
+	}
+	return false
+}
+
+// ResolvedFiveQI is the 5QI of the session's default (lowest-QFI) installed
+// flow, or 0 when no flow is installed.
+func (s PDUSessionState) ResolvedFiveQI() int {
+	resolved, ok := 0, false
+	bestQFI := 0
+	for _, f := range s.QoSFlows {
+		if !ok || f.QFI < bestQFI {
+			bestQFI, resolved, ok = f.QFI, f.FiveQI, true
+		}
+	}
+	return resolved
+}
+
+// UserPlaneAvailable derives the user-plane availability view. It requires a
+// committed established session with an activated user-plane connection; it
+// is deliberately not equivalent to "the session object exists".
+func (s PDUSessionState) UserPlaneAvailable() bool {
+	return s.Lifecycle == SessionEstablished && s.UPConnectionState == UPConnectionActivated
+}
+
+// SortedQoSFlows returns the flows in canonical ascending-QFI order.
+func (s PDUSessionState) SortedQoSFlows() []QoSFlowState {
+	out := append([]QoSFlowState(nil), s.QoSFlows...)
+	sort.Slice(out, func(i, j int) bool { return out[i].QFI < out[j].QFI })
+	return out
 }
 
 type PFCPResourceState struct {
@@ -212,7 +333,9 @@ func cloneState(in State) State {
 		out.Registrations[k] = v
 	}
 	for k, v := range in.Sessions {
-		out.Sessions[k] = v
+		cp := v
+		cp.QoSFlows = append([]QoSFlowState(nil), v.QoSFlows...)
+		out.Sessions[k] = cp
 	}
 	for k, v := range in.PFCPResources {
 		out.PFCPResources[k] = v
@@ -238,6 +361,24 @@ func ValidateState(st State) error {
 		case SessionCreating, SessionEstablished, SessionModifying, SessionReleasing, SessionFailedOrRecovery:
 		default:
 			return &StoreError{Code: ErrInvariant, Message: "invalid session lifecycle"}
+		}
+		switch s.UPConnectionState {
+		case UPConnectionNotModeled, UPConnectionActivated, UPConnectionDeactivated, UPConnectionUnknown:
+		default:
+			return &StoreError{Code: ErrInvariant, Message: "invalid user-plane connection state"}
+		}
+		if s.RequiredFiveQI < 0 {
+			return &StoreError{Code: ErrInvariant, Message: "invalid required 5QI"}
+		}
+		seenQFI := map[int]struct{}{}
+		for _, f := range s.QoSFlows {
+			if f.QFI <= 0 || f.FiveQI <= 0 {
+				return &StoreError{Code: ErrInvariant, Message: "invalid QoS flow"}
+			}
+			if _, dup := seenQFI[f.QFI]; dup {
+				return &StoreError{Code: ErrInvariant, Message: "duplicate QoS flow QFI"}
+			}
+			seenQFI[f.QFI] = struct{}{}
 		}
 	}
 	for ref, r := range st.PFCPResources {

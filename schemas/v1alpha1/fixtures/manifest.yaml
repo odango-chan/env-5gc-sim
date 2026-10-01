@@ -10,6 +10,36 @@ fixtures:
     schema: ../fivegc-sim-fact-read-result.schema.yaml
     expect: VALID
     cases: [S0-02, S0-03]
+  - id: c2-pdu-established-qos.result
+    file: c2-pdu-established-qos.result.json
+    schema: ../fivegc-sim-fact-read-result.schema.yaml
+    expect: VALID
+    cases: [S0-02, S0-03]
+  - id: c2-registration-context-found.result
+    file: c2-registration-context-found.result.json
+    schema: ../fivegc-sim-fact-read-result.schema.yaml
+    expect: VALID
+    cases: [S0-02, S0-03]
+  - id: c2-registration-context-inconsistent.result
+    file: c2-registration-context-inconsistent.result.json
+    schema: ../fivegc-sim-fact-read-result.schema.yaml
+    expect: VALID
+    cases: [S0-02, S0-03]
+  - id: c2-user-plane-absent.result
+    file: c2-user-plane-absent.result.json
+    schema: ../fivegc-sim-fact-read-result.schema.yaml
+    expect: VALID
+    cases: [S0-02, S0-03]
+  - id: c2-user-plane-available.result
+    file: c2-user-plane-available.result.json
+    schema: ../fivegc-sim-fact-read-result.schema.yaml
+    expect: VALID
+    cases: [S0-02, S0-03]
+  - id: c2-user-plane-unavailable.result
+    file: c2-user-plane-unavailable.result.json
+    schema: ../fivegc-sim-fact-read-result.schema.yaml
+    expect: VALID
+    cases: [S0-02, S0-03]
   - id: c2-pfcp-current.request
     file: c2-pfcp-current.request.json
     schema: ../fivegc-sim-fact-read-request.schema.yaml

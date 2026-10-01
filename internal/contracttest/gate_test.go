@@ -82,7 +82,7 @@ func TestS0_02StrictJSONFailClosed(t *testing.T) {
 
 func TestS0_03C2CrossRecordInvariants(t *testing.T) {
 	lock := loadLock(t)
-	good := []string{"c2-registration-found.result.json", "c2-registration-evaluator.result.json", "c2-pdu-absent.result.json", "c2-pfcp-one.result.json", "c2-pfcp-two.result.json", "c2-historical-unavailable.result.json"}
+	good := []string{"c2-registration-found.result.json", "c2-registration-evaluator.result.json", "c2-registration-context-found.result.json", "c2-registration-context-inconsistent.result.json", "c2-pdu-absent.result.json", "c2-pdu-established-qos.result.json", "c2-user-plane-available.result.json", "c2-user-plane-unavailable.result.json", "c2-user-plane-absent.result.json", "c2-pfcp-one.result.json", "c2-pfcp-two.result.json", "c2-historical-unavailable.result.json"}
 	for _, f := range good {
 		if err := ValidateC2(parseFixture(t, f), lock); err != nil {
 			t.Errorf("%s: %v", f, err)

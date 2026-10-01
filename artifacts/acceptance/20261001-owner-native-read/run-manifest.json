@@ -1,0 +1,112 @@
+{
+  "schemaVersion": "ca-5gc-sim.acceptance-run/v1",
+  "contractVersion": "connectionagent.ca-5gc-sim-owner-acceptance/v1",
+  "runId": "20261001-owner-native-read",
+  "phase": "owner-native-read-surface",
+  "issue": "ca-5gc-sim#9",
+  "references": [
+    "odango-chan/ca-5gc-sim#9",
+    "odango-chan/ca-5gc-sim#8",
+    "odango-chan/ca-sandbox#18",
+    "odango-chan/ca-benchmark-engine#38"
+  ],
+  "scope": "owner-native simulated-5GC read surface for ue-registration / ensure-session-qos / 5gc-file-transfer prerequisite observations",
+  "status": "OWNER_LOCAL_PASS",
+  "acceptanceTier": "OWNER_LOCAL",
+  "baseHead": "68b6176587d6ec1c57c31d7d587fbd6b2214565b",
+  "boundaryDecision": {
+    "owner": "ca-5gc-sim is the sole owner of simulated 5GC domain state (UE registration, registration context, PDU session / QoS, user-plane readiness)",
+    "sandbox": "ca-sandbox must not serve 5GC-domain observations (odango-chan/ca-sandbox#18 removed them; ADR-0002)",
+    "readApi": "extended existing FactSemantic vocabulary + FactValue shape over POST /v1/facts/read; no second read API and no second identity scheme",
+    "fence": "existing subjectRef + worldRef/worldGeneration equality fence; no benchmark/trial/context identity; no runtime/evaluator coupling"
+  },
+  "factReads": [
+    {
+      "observationRef": "ue.registration.snapshot",
+      "factSemantic": "UE_REGISTRATION",
+      "recordFamily": "5gc.registration",
+      "recordType": "RegistrationFact.v1",
+      "subjectRef": "{kind: UE, supi}",
+      "value": "{registrationManagementState: REGISTERED|DEREGISTERED}",
+      "resolution": "FOUND for REGISTERED; KNOWN_NEGATIVE for a known DEREGISTERED UE; KNOWN_ABSENT for unknown UE",
+      "predicates": ["ue.registered"]
+    },
+    {
+      "observationRef": "ue.registration_context.snapshot",
+      "factSemantic": "UE_REGISTRATION_CONTEXT",
+      "recordFamily": "5gc.registration_context",
+      "recordType": "RegistrationContextFact.v1",
+      "subjectRef": "{kind: UE, supi}",
+      "value": "{contextState: READY|NOT_READY, consistency: CONSISTENT|INCONSISTENT}",
+      "resolution": "FOUND for a known UE (typed readiness/consistency); KNOWN_ABSENT for unknown UE",
+      "predicates": ["ue.registration_context.ready", "ue.registration_context.consistent"]
+    },
+    {
+      "observationRef": "pdu.session.snapshot",
+      "factSemantic": "PDU_SESSION",
+      "recordFamily": "5gc.pdu_session",
+      "recordType": "PduSessionFact.v1",
+      "subjectRef": "{kind: PDU_SESSION, supi, pduSessionId}",
+      "value": "{supi, pduSessionId, smLifecycle, dnn, sNssai, upConnectionState?, established, qosSatisfied, required5qi?, resolved5qi?, qosFlows?}",
+      "resolution": "FOUND for an existing session (including CREATING/non-established); KNOWN_ABSENT for an absent session",
+      "predicates": ["pdu_session.established", "pdu_session.qos.satisfied"]
+    },
+    {
+      "observationRef": "user.plane.connectivity.snapshot",
+      "factSemantic": "USER_PLANE_CONNECTIVITY",
+      "recordFamily": "5gc.user_plane_connectivity",
+      "recordType": "UserPlaneConnectivityFact.v1",
+      "subjectRef": "{kind: PDU_SESSION, supi, pduSessionId}",
+      "value": "{available: boolean}",
+      "resolution": "FOUND for an existing session; KNOWN_ABSENT for an absent session",
+      "predicates": ["user_plane.connectivity.available"]
+    }
+  ],
+  "derivedViews": {
+    "established": "smLifecycle == ESTABLISHED",
+    "qosSatisfied": "installed QoS flows non-empty and (required5qi unspecified or an installed flow fiveQi == required5qi)",
+    "resolved5qi": "5QI of the lowest-QFI installed flow (default flow)",
+    "available": "smLifecycle == ESTABLISHED and upConnectionState == ACTIVATED (session existence alone is not connectivity)"
+  },
+  "contractClassification": "EXACT_PROFILE_CHANGE (new factSemantic/recordType enum values + optional additive value fields + optional C6 params.fiveQi); contractVersion stays v1; schema.lock.json regenerated; old strict consumers must explicitly admit the new profile",
+  "checks": [
+    {"command": "go build ./...", "status": "PASS", "exit": 0, "log": "gates/go-build.log"},
+    {"command": "go vet ./...", "status": "PASS", "exit": 0, "log": "gates/go-vet.log"},
+    {"command": "go test -count=1 ./...", "status": "PASS", "exit": 0, "log": "gates/go-test.log"},
+    {"command": "go test -race -count=1 ./internal/world/... ./internal/fact/... ./internal/operation/... ./internal/app/...", "status": "PASS", "exit": 0, "log": "gates/go-test-race.log"},
+    {"command": "python3 scripts/contract_gate.py", "status": "PASS", "exit": 0, "details": "S0 schema/openapi/fixture gate PASS: 15 schemas", "log": "gates/contract-gate.log"},
+    {"command": "git diff --check", "status": "PASS", "exit": 0, "log": "gates/git-diff-check.log"},
+    {"command": "CA_ACCEPTANCE_DIR=<run>/reads go test -count=1 ./internal/fact/... ./internal/httpapi/... ./internal/operation/... -run OwnerNative", "status": "PASS", "exit": 0, "details": "11 tests PASS; evidence under reads/"}
+  ],
+  "gatesEnvironment": {
+    "GOCACHE": "/Users/xiaotuanzi/ConnectionAgent/.agent-tmp/gocache",
+    "GOMODCACHE": "/Users/xiaotuanzi/ConnectionAgent/.agent-tmp/gomodcache",
+    "PATH_prefix": "task-local python venv providing PyYAML/jsonschema/referencing for scripts/contract_gate.py",
+    "goVersion": "go1.26.1 darwin/arm64",
+    "python": "3.14 (task-local venv; PyYAML + jsonschema 4.26.0 + referencing)"
+  },
+  "cases": [
+    {"caseId": "ONR-01", "evidence": "reads/ONR-01/evidence.json", "result": "PASS", "detail": "UE_REGISTRATION FOUND / KNOWN_NEGATIVE / KNOWN_ABSENT"},
+    {"caseId": "ONR-02", "evidence": "reads/ONR-02/evidence.json", "result": "PASS", "detail": "UE_REGISTRATION_CONTEXT READY+CONSISTENT / NOT_READY+INCONSISTENT / KNOWN_ABSENT"},
+    {"caseId": "ONR-03", "evidence": "reads/ONR-03/evidence.json", "result": "PASS", "detail": "PDU_SESSION established/qosSatisfied true and false, required/resolved 5QI, qosFlows, wire-false preserved"},
+    {"caseId": "ONR-04", "evidence": "reads/ONR-04/evidence.json", "result": "PASS", "detail": "USER_PLANE_CONNECTIVITY available true / false / KNOWN_ABSENT"},
+    {"caseId": "ONR-05", "evidence": "reads/ONR-05/evidence.json", "result": "PASS", "detail": "absent session is a definite KNOWN_ABSENT SourceFact (no error, no invented value)"},
+    {"caseId": "ONR-06", "evidence": "reads/ONR-06/evidence.json", "result": "PASS", "detail": "stale worldGeneration fails closed for every extended semantic"},
+    {"caseId": "ONR-07", "evidence": "reads/ONR-07/evidence.json", "result": "PASS", "detail": "owner wire value shape round-trip"},
+    {"caseId": "ONR-08", "evidence": "reads/ONR-08/evidence.json", "result": "PASS", "detail": "PDU_SESSION_CREATE with fiveQi installs default QoS flow on accepted establishment"},
+    {"caseId": "ONR-09", "evidence": "reads/ONR-09/evidence.json", "result": "PASS", "detail": "create without fiveQi stays honestly unsatisfied (no fabricated flow); invalid fiveQi is rejected without mutation (asserted in-test)"},
+    {"caseId": "ONR-L01", "evidence": "reads/ONR-L01/evidence.json", "result": "PASS", "detail": "httptest-backed live read of all four facts over POST /v1/facts/read plus create-with-QoS, absent/unknown negatives, stale-generation 409"}
+  ],
+  "notRun": [
+    "Runtime NormalizedObservation binding / predicate evaluation (ca-runtime owned)",
+    "Lab launch / parameter forwarding / readback (ca-lab owned)",
+    "Benchmark Engine trial / E00 execution (ca-benchmark-engine#38 owned)",
+    "5gc-file-transfer composed SYSTEM_E2E verdict"
+  ],
+  "notes": [
+    "This proves the ca-5gc-sim owner-native read surface, value shapes, definite negatives, and world-generation fencing only. It does not prove consumer normalization/binding or any cross-repo predicate verdict.",
+    "normalization/binding stays with the consumer: registrationState <- registrationManagementState; contextState/consistency, established/qosSatisfied, available map one-to-one.",
+    "UX/state-mutating convergence beyond PDU_SESSION_CREATE (e.g. QoS modify) and Lab seed-profile QoS parameters remain follow-up work (ca-5gc-sim#8 / ca-lab#10)."
+  ],
+  "finishedAt": "2026-10-01T19:00:00+08:00"
+}

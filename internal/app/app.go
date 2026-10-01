@@ -101,10 +101,10 @@ func seedFrom(profile string, p map[string]any) (fixture.SeedSpec, error) {
 		sessions := make([]fixture.SessionSeed, 0, len(values))
 		for _, raw := range values {
 			supi := raw.(string)
-			registrations = append(registrations, fixture.RegistrationSeed{SUPI: supi, State: world.RegistrationRegistered})
+			registrations = append(registrations, fixture.RegistrationSeed{SUPI: supi, State: world.RegistrationRegistered, ContextPresent: true})
 			sessions = append(sessions, fixture.SessionSeed{
 				SUPI: supi, PDUSessionID: 10, Lifecycle: world.SessionEstablished,
-				DNN: "internet", SNSSAI: world.SNSSAI{SST: 1, SD: "000000"}, UPConnectionState: "ACTIVE",
+				DNN: "internet", SNSSAI: world.SNSSAI{SST: 1, SD: "000000"}, UPConnectionState: world.UPConnectionActivated,
 			})
 		}
 		return fixture.SeedSpec{Registrations: registrations, Sessions: sessions}, nil
