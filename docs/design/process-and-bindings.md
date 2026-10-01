@@ -241,12 +241,19 @@ first-slice-registered-ue-v1
   = 保持既有单 UE REGISTERED baseline，不自动创建 PDU Session
 
 registered-active-pdu-sessions-v1
-  seedParameters = {supis: [15-digit IMSI, ...]}
-  = 2..64 个唯一 UE，每个 UE 有 REGISTERED fact 和 PDU Session 10
-    (ESTABLISHED, DNN internet, S-NSSAI 1/000000, UP state ACTIVE)
+  seedParameters = {
+    supis: [15-digit IMSI, ...],
+    networkPolicy: {
+      policyRef, revision,
+      dnn, sst, sd, pduSessionId, fiveQi,
+      digest
+    }
+  }
+  = 2..64 个唯一 UE，每个 UE 有 REGISTERED fact，并按 Environment owner 显式声明的
+    networkPolicy 建立 ESTABLISHED / UP ACTIVE PDU Session 与 baseline QoS
 ```
 
-第二个 profile 是确定性的模拟 5GC baseline。它由 Environment owner 配置；不会引入 Benchmark/Case/Trial 字段，也不代表真实网络注册。旧 profile 的行为不变。
+第二个 profile 是确定性的模拟 5GC baseline。它由 Environment owner 配置；`ca-5gc-sim` 在 owner admission 时校验 policy shape，并按 `policyRef/revision/digest` 重算校验 owner provenance，禁止回退到本地 DNN/S-NSSAI/PDU-session/5QI 默认值。seed、reset 与 owner-native read 使用同一个 effective policy；Benchmark/Case/Trial/Runtime identity 不进入该 owner control-plane contract。旧单 UE profile 行为不变。
 
 C1/C3 owner machine contract READY 后，adapter消费 owner typed contract；本 config 不复制它们的字段。
 
