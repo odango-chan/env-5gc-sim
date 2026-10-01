@@ -231,11 +231,11 @@ func RegisteredActiveNetworkPolicy(seedParameters map[string]any) (SeedNetworkPo
 	var okString bool
 	policy.DNN, okString = raw["dnn"].(string)
 	policy.DNN = strings.TrimSpace(policy.DNN)
-	if !okString || policy.DNN == "" {
-		return SeedNetworkPolicy{}, fmt.Errorf("seedParameters.networkPolicy.dnn required")
+	if !okString || policy.DNN == "" || len(policy.DNN) > 100 {
+		return SeedNetworkPolicy{}, fmt.Errorf("seedParameters.networkPolicy.dnn must be a non-empty Data Network Name of at most 100 characters")
 	}
 	var err error
-	if policy.SST, err = seedInteger(raw["sst"], "sst", 1, 255); err != nil {
+	if policy.SST, err = seedInteger(raw["sst"], "sst", 0, 255); err != nil {
 		return SeedNetworkPolicy{}, err
 	}
 	sd, ok := raw["sd"].(string)
@@ -244,7 +244,7 @@ func RegisteredActiveNetworkPolicy(seedParameters map[string]any) (SeedNetworkPo
 		return SeedNetworkPolicy{}, fmt.Errorf("seedParameters.networkPolicy.sd must be six hexadecimal characters")
 	}
 	policy.SD = sd
-	if policy.PDUSessionID, err = seedInteger(raw["pduSessionId"], "pduSessionId", 1, 255); err != nil {
+	if policy.PDUSessionID, err = seedInteger(raw["pduSessionId"], "pduSessionId", 1, 15); err != nil {
 		return SeedNetworkPolicy{}, err
 	}
 	if policy.FiveQI, err = seedInteger(raw["fiveQi"], "fiveQi", 1, 255); err != nil {
