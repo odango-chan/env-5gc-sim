@@ -24,17 +24,19 @@ properties:
     properties:
       backendOperationRef: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/opaqueRef'}
       operationSemantic:
-        enum: [PDU_SESSION_CREATE, PDU_SESSION_RELEASE, PFCP_RESOURCE_CLEANUP]
+        enum: [PDU_SESSION_CREATE, PDU_SESSION_RELEASE, PFCP_RESOURCE_CLEANUP, EDGE_CACHE_ENSURE, EDGE_CACHE_RECONCILE, VIRTUAL_GROUP_CREATE, VIRTUAL_GROUP_RECONCILE_CREATE, VIRTUAL_GROUP_ASSIGN_MEMBERS, VIRTUAL_GROUP_RECONCILE_MEMBERS, VIRTUAL_GROUP_RELEASE, VIRTUAL_GROUP_RECONCILE_RELEASE, TRANSFER_QOS_BOOST, TRANSFER_QOS_RECONCILE]
       subjectRef:
         oneOf:
           - {$ref: 'fivegc-sim-common.schema.yaml#/$defs/pduSessionSubjectRef'}
           - {$ref: 'fivegc-sim-common.schema.yaml#/$defs/pfcpResourceSubjectRef'}
+          - {$ref: 'fivegc-sim-common.schema.yaml#/$defs/transferSubjectRef'}
+          - {$ref: 'fivegc-sim-common.schema.yaml#/$defs/virtualGroupSubjectRef'}
       worldRef: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/opaqueRef'}
       worldGeneration: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/opaqueRef'}
       startWorldRevision: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/worldRevision'}
       endWorldRevision: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/worldRevision'}
       resultCode:
-        enum: [COMPLETED, REJECTED, WAIT_EXPIRED, INVALID_PRESTATE]
+        enum: [COMPLETED, REJECTED, WAIT_EXPIRED, INVALID_PRESTATE, NOT_COMMITTED]
       backendEffectDispatch:
         enum: [NOT_DISPATCHED, DISPATCHED]
       reasonCode: {type: string, minLength: 1}
@@ -49,6 +51,7 @@ properties:
         type: array
         uniqueItems: true
         items: {type: string, minLength: 1}
+      output: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/operationOutput'}
     allOf:
       - if:
           properties: {operationSemantic: {const: PFCP_RESOURCE_CLEANUP}}
@@ -81,12 +84,31 @@ properties:
           properties:
             backendEffectDispatch: {const: NOT_DISPATCHED}
       - if:
-          required: [resultCode, backendEffectDispatch]
+          required: [resultCode, backendEffectDispatch, operationSemantic]
           properties:
             resultCode: {const: COMPLETED}
             backendEffectDispatch: {const: NOT_DISPATCHED}
+            operationSemantic: {const: PFCP_RESOURCE_CLEANUP}
         then:
           required: [reasonCode]
           properties:
-            operationSemantic: {const: PFCP_RESOURCE_CLEANUP}
             reasonCode: {const: ALREADY_ABSENT}
+      - if:
+          properties: {resultCode: {const: NOT_COMMITTED}}
+        then:
+          properties:
+            backendEffectDispatch: {const: NOT_DISPATCHED}
+      - if:
+          properties:
+            operationSemantic: {enum: [EDGE_CACHE_ENSURE, EDGE_CACHE_RECONCILE, VIRTUAL_GROUP_CREATE, VIRTUAL_GROUP_RECONCILE_CREATE, TRANSFER_QOS_BOOST, TRANSFER_QOS_RECONCILE]}
+        then:
+          properties:
+            subjectRef: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/transferSubjectRef'}
+            backendEffectDispatch: {const: NOT_DISPATCHED}
+      - if:
+          properties:
+            operationSemantic: {enum: [VIRTUAL_GROUP_ASSIGN_MEMBERS, VIRTUAL_GROUP_RECONCILE_MEMBERS, VIRTUAL_GROUP_RELEASE, VIRTUAL_GROUP_RECONCILE_RELEASE]}
+        then:
+          properties:
+            subjectRef: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/virtualGroupSubjectRef'}
+            backendEffectDispatch: {const: NOT_DISPATCHED}
