@@ -66,6 +66,24 @@ func testAppWithSeed(t *testing.T, ready bool, profile string, seedParameters ma
 	}
 	return a
 }
+func registeredActiveSeedParametersForHTTPTest() map[string]any {
+	policy := config.SeedNetworkPolicy{
+		PolicyRef: "ca-lab/reference-5gc-network-policy@v1",
+		Revision:  1,
+		DNN: "internet", SST: 1, SD: "000000", PDUSessionID: 10, FiveQI: 7,
+	}
+	policy.Digest = config.NetworkPolicyDigest(policy)
+	return map[string]any{
+		"supis": []any{"001019876543210", "001019876543211"},
+		"networkPolicy": map[string]any{
+			"policyRef": policy.PolicyRef, "revision": policy.Revision,
+			"dnn": policy.DNN, "sst": policy.SST, "sd": policy.SD,
+			"pduSessionId": policy.PDUSessionID, "fiveQi": policy.FiveQI,
+			"digest": policy.Digest,
+		},
+	}
+}
+
 func do(h http.Handler, method, path, body string) *httptest.ResponseRecorder {
 	r := httptest.NewRequest(method, path, strings.NewReader(body))
 	w := httptest.NewRecorder()
@@ -96,7 +114,7 @@ func TestHTTPIdentityWorldAndFactRead(t *testing.T) {
 }
 
 func TestHTTPFactReadConfirmsRegisteredActiveSessionSeed(t *testing.T) {
-	a := testAppWithSeed(t, true, config.SeedProfileRegisteredActivePDUSessions, map[string]any{"supis": []any{"001019876543210", "001019876543211"}})
+	a := testAppWithSeed(t, true, config.SeedProfileRegisteredActivePDUSessions, registeredActiveSeedParametersForHTTPTest())
 	h := New(a).Handler()
 	for _, supi := range []string{"001019876543210", "001019876543211"} {
 		regBody := `{"apiVersion":"connectionagent.io/v1alpha1","kind":"FiveGCSimFactReadRequest","contractVersion":"v1","spec":{"worldRef":"w","worldGeneration":"g1","factSemantic":"UE_REGISTRATION","subjectRef":{"kind":"UE","supi":"` + supi + `"},"readMode":{"mode":"CURRENT"}}}`
