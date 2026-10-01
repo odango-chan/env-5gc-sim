@@ -56,24 +56,51 @@ func TestProcessConfigRejectsAdapterAndLockDrift(t *testing.T) {
 	}
 }
 
+func registeredActiveParams() map[string]any {
+	return map[string]any{
+		"supis": []any{"001019876543210", "001019876543211"},
+		"networkPolicy": map[string]any{
+			"dnn": "ims", "sst": 2, "sd": "00abcd", "pduSessionId": 11, "fiveQi": 9,
+		},
+	}
+}
+
 func TestRegisteredActivePDUSessionSeedParametersFailClosed(t *testing.T) {
 	tests := []struct {
 		name    string
-		params  map[string]any
+		mutate  func(map[string]any)
 		wantErr bool
 	}{
-		{name: "valid", params: map[string]any{"supis": []any{"001019876543210", "001019876543211"}}},
-		{name: "single", params: map[string]any{"supis": []any{"001019876543210"}}, wantErr: true},
-		{name: "duplicate", params: map[string]any{"supis": []any{"001019876543210", "001019876543210"}}, wantErr: true},
-		{name: "malformed", params: map[string]any{"supis": []any{"imsi-001010000000001", "001019876543211"}}, wantErr: true},
-		{name: "unknown", params: map[string]any{"supis": []any{"001019876543210", "001019876543211"}, "supi": "001019876543210"}, wantErr: true},
+		{name: "valid"},
+		{name: "single", mutate: func(p map[string]any) { p["supis"] = []any{"001019876543210"} }, wantErr: true},
+		{name: "duplicate", mutate: func(p map[string]any) { p["supis"] = []any{"001019876543210", "001019876543210"} }, wantErr: true},
+		{name: "malformed", mutate: func(p map[string]any) { p["supis"] = []any{"imsi-001010000000001", "001019876543211"} }, wantErr: true},
+		{name: "missing-policy", mutate: func(p map[string]any) { delete(p, "networkPolicy") }, wantErr: true},
+		{name: "unknown-top-level", mutate: func(p map[string]any) { p["supi"] = "001019876543210" }, wantErr: true},
+		{name: "bad-sd", mutate: func(p map[string]any) { p["networkPolicy"].(map[string]any)["sd"] = "xyz" }, wantErr: true},
+		{name: "bad-session-id", mutate: func(p map[string]any) { p["networkPolicy"].(map[string]any)["pduSessionId"] = 0 }, wantErr: true},
+		{name: "bad-five-qi", mutate: func(p map[string]any) { p["networkPolicy"].(map[string]any)["fiveQi"] = 0 }, wantErr: true},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			err := ValidateSeedParameters(SeedProfileRegisteredActivePDUSessions, tt.params)
+			params := registeredActiveParams()
+			if tt.mutate != nil {
+				tt.mutate(params)
+			}
+			err := ValidateSeedParameters(SeedProfileRegisteredActivePDUSessions, params)
 			if (err != nil) != tt.wantErr {
 				t.Fatalf("ValidateSeedParameters() err=%v wantErr=%v", err, tt.wantErr)
 			}
 		})
+	}
+}
+
+func TestRegisteredActiveNetworkPolicyNormalizesSD(t *testing.T) {
+	policy, err := RegisteredActiveNetworkPolicy(registeredActiveParams())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if policy.DNN != "ims" || policy.SST != 2 || policy.SD != "00ABCD" || policy.PDUSessionID != 11 || policy.FiveQI != 9 {
+		t.Fatalf("unexpected policy: %+v", policy)
 	}
 }
