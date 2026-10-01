@@ -44,6 +44,26 @@ func (s *Service) Execute(ctx context.Context, req contract.OperationRequest) (c
 		return s.release(ctx, req, backend, start)
 	case "PFCP_RESOURCE_CLEANUP":
 		return s.cleanup(ctx, req, backend, start)
+	case "EDGE_CACHE_ENSURE":
+		return s.edgeCacheEnsure(ctx, req, backend, start)
+	case "EDGE_CACHE_RECONCILE":
+		return s.edgeCacheReconcile(req, backend, start)
+	case "VIRTUAL_GROUP_CREATE":
+		return s.virtualGroupCreate(ctx, req, backend, start)
+	case "VIRTUAL_GROUP_RECONCILE_CREATE":
+		return s.virtualGroupReconcileCreate(req, backend, start)
+	case "VIRTUAL_GROUP_ASSIGN_MEMBERS":
+		return s.virtualGroupAssignMembers(ctx, req, backend, start)
+	case "VIRTUAL_GROUP_RECONCILE_MEMBERS":
+		return s.virtualGroupReconcileMembers(req, backend, start)
+	case "VIRTUAL_GROUP_RELEASE":
+		return s.virtualGroupRelease(ctx, req, backend, start)
+	case "VIRTUAL_GROUP_RECONCILE_RELEASE":
+		return s.virtualGroupReconcileRelease(req, backend, start)
+	case "TRANSFER_QOS_BOOST":
+		return s.transferQoSBoost(ctx, req, backend, start)
+	case "TRANSFER_QOS_RECONCILE":
+		return s.transferQoSReconcile(req, backend, start)
 	default:
 		panic("accept allowed unsupported operation")
 	}
@@ -70,7 +90,12 @@ func (s *Service) accept(req contract.OperationRequest) *contract.OperationAccep
 		return s.acceptanceError(req, "INVALID_PARAMETER", "scheduler binding mismatch")
 	}
 	switch req.Spec.OperationSemantic {
-	case "PDU_SESSION_CREATE", "PDU_SESSION_RELEASE", "PFCP_RESOURCE_CLEANUP":
+	case "PDU_SESSION_CREATE", "PDU_SESSION_RELEASE", "PFCP_RESOURCE_CLEANUP",
+		"EDGE_CACHE_ENSURE", "EDGE_CACHE_RECONCILE",
+		"VIRTUAL_GROUP_CREATE", "VIRTUAL_GROUP_RECONCILE_CREATE",
+		"VIRTUAL_GROUP_ASSIGN_MEMBERS", "VIRTUAL_GROUP_RECONCILE_MEMBERS",
+		"VIRTUAL_GROUP_RELEASE", "VIRTUAL_GROUP_RECONCILE_RELEASE",
+		"TRANSFER_QOS_BOOST", "TRANSFER_QOS_RECONCILE":
 	default:
 		return s.acceptanceError(req, "UNSUPPORTED_OPERATION", "operation semantic not implemented in first slice")
 	}
