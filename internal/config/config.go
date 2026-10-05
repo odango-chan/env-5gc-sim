@@ -226,7 +226,22 @@ type SeedNetworkPolicy struct {
 	SD           string
 	PDUSessionID int
 	FiveQI       int
+	// Provenance is the Environment owner's declared policy identity. The Lab
+	// is the value/digest authority: the simulator records the provenance it
+	// was handed and never re-derives or authors it. These fields are optional
+	// so a pre-provenance caller keeps working.
+	PolicyRef  string
+	Revision   int
+	Generation string
+	Digest     string
 }
+
+// seedNetworkPolicyValueKeys are the five owner-local policy values the
+// simulator materializes. Provenance keys are optional and never interpreted
+// as values.
+var seedNetworkPolicyValueKeys = []string{"dnn", "sst", "sd", "pduSessionId", "fiveQi"}
+
+var seedNetworkPolicyProvenanceKeys = []string{"policyRef", "revision", "generation", "digest"}
 
 // ValidateSeedNetworkPolicy applies the strict optional policy contract. A nil
 // value keeps the profile's historical defaults; a present value must be
@@ -239,10 +254,19 @@ func ValidateSeedNetworkPolicy(raw any) error {
 	if !ok {
 		return fmt.Errorf("seedParameters.networkPolicy must be an object")
 	}
-	if len(value) != 5 {
-		return fmt.Errorf("seedParameters.networkPolicy must contain exactly dnn,sst,sd,pduSessionId,fiveQi")
+	allowed := map[string]bool{}
+	for _, key := range seedNetworkPolicyValueKeys {
+		allowed[key] = true
 	}
-	for _, key := range []string{"dnn", "sst", "sd", "pduSessionId", "fiveQi"} {
+	for _, key := range seedNetworkPolicyProvenanceKeys {
+		allowed[key] = true
+	}
+	for key := range value {
+		if !allowed[key] {
+			return fmt.Errorf("seedParameters.networkPolicy.%s is not a canonical policy field", key)
+		}
+	}
+	for _, key := range seedNetworkPolicyValueKeys {
 		if _, ok := value[key]; !ok {
 			return fmt.Errorf("seedParameters.networkPolicy.%s required", key)
 		}
@@ -263,7 +287,46 @@ func ValidateSeedNetworkPolicy(raw any) error {
 	if fiveQI, err := seedInt(value["fiveQi"]); err != nil || fiveQI < 1 || fiveQI > 255 {
 		return fmt.Errorf("seedParameters.networkPolicy.fiveQi must be an integer in 1..255")
 	}
+	// Optional Environment provenance: recorded, never re-derived. The Lab owns
+	// the value/digest fence; the simulator only refuses malformed provenance.
+	if raw, present := value["policyRef"]; present {
+		ref, ok := raw.(string)
+		if !ok || strings.TrimSpace(ref) == "" || strings.TrimSpace(ref) != ref || len(ref) > 256 {
+			return fmt.Errorf("seedParameters.networkPolicy.policyRef must be a non-empty ref")
+		}
+	}
+	if raw, present := value["revision"]; present {
+		revision, err := seedInt(raw)
+		if err != nil || revision < 1 {
+			return fmt.Errorf("seedParameters.networkPolicy.revision must be an integer >= 1")
+		}
+	}
+	if raw, present := value["generation"]; present {
+		generation, ok := raw.(string)
+		if !ok || strings.TrimSpace(generation) == "" {
+			return fmt.Errorf("seedParameters.networkPolicy.generation must be a non-empty string")
+		}
+	}
+	if raw, present := value["digest"]; present {
+		digest, ok := raw.(string)
+		if !ok || !validSeedPolicyDigest(digest) {
+			return fmt.Errorf("seedParameters.networkPolicy.digest must be a sha256:<64 lowercase hex> digest")
+		}
+	}
 	return nil
+}
+
+// validSeedPolicyDigest reports whether value is a canonical sha256 digest.
+func validSeedPolicyDigest(value string) bool {
+	if len(value) != 71 || !strings.HasPrefix(value, "sha256:") {
+		return false
+	}
+	for _, r := range value[len("sha256:"):] {
+		if !((r >= '0' && r <= '9') || (r >= 'a' && r <= 'f')) {
+			return false
+		}
+	}
+	return true
 }
 
 // SeedNetworkPolicyFrom parses a validated seedParameters.networkPolicy. The
@@ -279,10 +342,23 @@ func SeedNetworkPolicyFrom(raw any) (SeedNetworkPolicy, bool, error) {
 	sst, _ := seedInt(value["sst"])
 	pduSessionID, _ := seedInt(value["pduSessionId"])
 	fiveQI, _ := seedInt(value["fiveQi"])
-	return SeedNetworkPolicy{
+	policy := SeedNetworkPolicy{
 		DNN: value["dnn"].(string), SST: sst, SD: strings.ToUpper(value["sd"].(string)),
 		PDUSessionID: pduSessionID, FiveQI: fiveQI,
-	}, true, nil
+	}
+	if ref, ok := value["policyRef"].(string); ok {
+		policy.PolicyRef = ref
+	}
+	if raw, ok := value["revision"]; ok {
+		policy.Revision, _ = seedInt(raw)
+	}
+	if generation, ok := value["generation"].(string); ok {
+		policy.Generation = generation
+	}
+	if digest, ok := value["digest"].(string); ok {
+		policy.Digest = digest
+	}
+	return policy, true, nil
 }
 
 func seedInt(raw any) (int, error) {

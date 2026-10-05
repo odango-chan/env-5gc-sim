@@ -88,6 +88,37 @@ func TestRegisteredActivePDUSessionSeedParametersFailClosed(t *testing.T) {
 			"supis":         []any{"001019876543210", "001019876543211"},
 			"networkPolicy": map[string]any{"dnn": "internet", "sst": 1, "sd": "GGGGGG", "pduSessionId": 10, "fiveQi": 7},
 		}, wantErr: true},
+		// The Environment owner's declared provenance is accepted and recorded;
+		// malformed provenance fails closed.
+		{name: "policy-with-provenance", params: map[string]any{
+			"supis": []any{"001019876543210", "001019876543211"},
+			"networkPolicy": map[string]any{
+				"policyRef": "ca-lab/reference-5gc-network-policy@v1", "revision": 1,
+				"digest": "sha256:" + strings.Repeat("a", 64),
+				"dnn":    "internet", "sst": 1, "sd": "000000", "pduSessionId": 10, "fiveQi": 7,
+			},
+		}},
+		{name: "policy-bad-provenance-digest", params: map[string]any{
+			"supis": []any{"001019876543210", "001019876543211"},
+			"networkPolicy": map[string]any{
+				"policyRef": "ca-lab/reference-5gc-network-policy@v1", "revision": 1, "digest": "sha256:XYZ",
+				"dnn": "internet", "sst": 1, "sd": "000000", "pduSessionId": 10, "fiveQi": 7,
+			},
+		}, wantErr: true},
+		{name: "policy-bad-provenance-revision", params: map[string]any{
+			"supis": []any{"001019876543210", "001019876543211"},
+			"networkPolicy": map[string]any{
+				"policyRef": "ca-lab/reference-5gc-network-policy@v1", "revision": 0,
+				"dnn": "internet", "sst": 1, "sd": "000000", "pduSessionId": 10, "fiveQi": 7,
+			},
+		}, wantErr: true},
+		{name: "policy-unknown-provenance-key", params: map[string]any{
+			"supis": []any{"001019876543210", "001019876543211"},
+			"networkPolicy": map[string]any{
+				"authorityAlt": "ca-lab",
+				"dnn":          "internet", "sst": 1, "sd": "000000", "pduSessionId": 10, "fiveQi": 7,
+			},
+		}, wantErr: true},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
