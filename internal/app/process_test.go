@@ -153,6 +153,42 @@ func TestRegisteredActivePDUSessionSeedCreatesOwnerFacts(t *testing.T) {
 		}
 	}
 }
+
+// TestRegisteredActivePDUSessionSeedMaterializesDeclaredNetworkPolicy proves the
+// optional declared policy (Environment-owned) is materialized into the prepared
+// baseline: the owner session carries the declared dnn/sst/sd/pduSessionId and
+// an installed flow with the declared 5QI, so the owner read reports
+// qosSatisfied for a freshly prepared Environment.
+func TestRegisteredActivePDUSessionSeedMaterializesDeclaredNetworkPolicy(t *testing.T) {
+	seed, err := seedFrom(config.SeedProfileRegisteredActivePDUSessions, map[string]any{
+		"supis": []any{"001019876543210", "001019876543211"},
+		"networkPolicy": map[string]any{
+			"dnn": "internet", "sst": 1, "sd": "000000", "pduSessionId": 10, "fiveQi": 7,
+		},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := fixture.Build(seed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, supi := range []string{"001019876543210", "001019876543211"} {
+		session, ok := state.Sessions[world.SessionKey{SUPI: supi, PDUSessionID: 10}]
+		if !ok {
+			t.Fatalf("session for %s missing", supi)
+		}
+		if session.DNN != "internet" || session.SNSSAI.SST != 1 || session.SNSSAI.SD != "000000" {
+			t.Fatalf("session policy for %s = %+v", supi, session)
+		}
+		if session.RequiredFiveQI != 7 || len(session.QoSFlows) != 1 || session.QoSFlows[0].FiveQI != 7 {
+			t.Fatalf("session QoS for %s = %+v", supi, session)
+		}
+		if !session.QoSSatisfied() {
+			t.Fatalf("session QoS not satisfied for %s: %+v", supi, session)
+		}
+	}
+}
 func TestProcessResetChangesGenerationAndRevisionFence(t *testing.T) {
 	a := newReady(t)
 	res, pe := a.Reset(context.Background(), contract.WorldResetRequest{APIVersion: contract.APIVersion, Kind: "FiveGCSimWorldResetRequest", ContractVersion: contract.ContractVersion, Spec: contract.WorldResetRequestSpec{ExpectedWorldRef: "w", ExpectedWorldGeneration: "g1", NewWorldGeneration: "g2", NewSchedulerBindingRef: "sched2", SeedProfile: "first-slice-registered-ue-v1", SeedParameters: map[string]any{"supi": "imsi-001"}}})

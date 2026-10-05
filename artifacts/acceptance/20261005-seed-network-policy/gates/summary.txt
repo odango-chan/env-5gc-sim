@@ -1,0 +1,5 @@
+go build ./... exit 0
+go vet ./... exit 0
+go test -count=1 ./... exit 0 (11 packages ok)
+python3 scripts/contract_gate.py: S0 schema/openapi/fixture gate PASS: 15 schemas
+git diff --check exit 0
