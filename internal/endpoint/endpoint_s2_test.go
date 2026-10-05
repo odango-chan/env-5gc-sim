@@ -27,7 +27,7 @@ func comp(t *testing.T, b upf.Behavior) *testkit.Composition {
 }
 func opReq() contract.OperationRequest {
 	q := contract.NewOperationRequest("world-1", "gen-1", "PDU_SESSION_CREATE", contract.SubjectRef{Kind: "PDU_SESSION", SUPI: "imsi-001", PDUSessionID: 10}, contract.SchedulerWaitBudget{SchedulerBindingRef: "sched-1", LogicalDuration: "5s"})
-	q.Spec.Params = &contract.OperationParams{DNN: "internet", SNSSAI: contract.SNSSAI{SST: 1, SD: "000001"}}
+	q.Spec.Params = &contract.OperationParams{DNN: "internet", SNSSAI: &contract.SNSSAI{SST: 1, SD: "000001"}}
 	return q
 }
 

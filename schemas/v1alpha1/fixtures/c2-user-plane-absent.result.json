@@ -17,7 +17,7 @@
         "sourceAuthority": "ca-5gc-sim",
         "factRef": "fact-upconn-abs-001",
         "schemaRef": "fivegc-sim-source-fact.schema.yaml",
-        "schemaDigest": "sha256:f099954539c2cc54ccd1d2e8c155c19a9332562fa81afd924b74696c29132459",
+        "schemaDigest": "sha256:685b5d8a51d9327f19f8227b71a1bf0531deb28976e86549a4d9832f26fee303",
         "recordFamily": "5gc.user_plane_connectivity",
         "recordType": "UserPlaneConnectivityFact.v1",
         "worldRef": "world-demo-001",
@@ -26,7 +26,7 @@
         "subjectRef": {"kind": "PDU_SESSION", "supi": "imsi-001010000000001", "pduSessionId": 10},
         "resolution": "KNOWN_ABSENT",
         "accessClass": "ORDINARY",
-        "contentDigest": "sha256:c5ecce505fddf4f7a400d717e41ba0ec1e1acb62a875d8e9e3add533f5e0b417"
+        "contentDigest": "sha256:101453edc4f255578bae5b4c6ec7e84ae4ecdd8c128c658869ad1f36d7edcabe"
       }
     }
   }

@@ -17,7 +17,7 @@
         "sourceAuthority": "ca-5gc-sim",
         "factRef": "fact-regctx-002",
         "schemaRef": "fivegc-sim-source-fact.schema.yaml",
-        "schemaDigest": "sha256:f099954539c2cc54ccd1d2e8c155c19a9332562fa81afd924b74696c29132459",
+        "schemaDigest": "sha256:685b5d8a51d9327f19f8227b71a1bf0531deb28976e86549a4d9832f26fee303",
         "recordFamily": "5gc.registration_context",
         "recordType": "RegistrationContextFact.v1",
         "worldRef": "world-demo-001",
@@ -27,7 +27,7 @@
         "resolution": "FOUND",
         "accessClass": "ORDINARY",
         "value": {"contextState": "NOT_READY", "consistency": "INCONSISTENT"},
-        "contentDigest": "sha256:f0289f831557a26344d927c6460a971895f3b997beedf112a652cf97a4ae224a"
+        "contentDigest": "sha256:b20f8ac89f7f607bbbd946e142cafa9777c4d0f3f12bd30ce062d80fa89bc183"
       }
     }
   }
