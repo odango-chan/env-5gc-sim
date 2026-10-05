@@ -38,6 +38,8 @@ func (s *Service) Execute(ctx context.Context, req contract.OperationRequest) (c
 	s.journal.Start(backend)
 	start := s.store.Handle().WorldRevision
 	switch req.Spec.OperationSemantic {
+	case "UE_REGISTRATION_ENSURE":
+		return s.ueRegistrationEnsure(ctx, req, backend, start)
 	case "PDU_SESSION_CREATE":
 		return s.create(ctx, req, backend, start)
 	case "PDU_SESSION_RELEASE":
@@ -90,7 +92,8 @@ func (s *Service) accept(req contract.OperationRequest) *contract.OperationAccep
 		return s.acceptanceError(req, "INVALID_PARAMETER", "scheduler binding mismatch")
 	}
 	switch req.Spec.OperationSemantic {
-	case "PDU_SESSION_CREATE", "PDU_SESSION_RELEASE", "PFCP_RESOURCE_CLEANUP",
+	case "UE_REGISTRATION_ENSURE",
+		"PDU_SESSION_CREATE", "PDU_SESSION_RELEASE", "PFCP_RESOURCE_CLEANUP",
 		"EDGE_CACHE_ENSURE", "EDGE_CACHE_RECONCILE",
 		"VIRTUAL_GROUP_CREATE", "VIRTUAL_GROUP_RECONCILE_CREATE",
 		"VIRTUAL_GROUP_ASSIGN_MEMBERS", "VIRTUAL_GROUP_RECONCILE_MEMBERS",

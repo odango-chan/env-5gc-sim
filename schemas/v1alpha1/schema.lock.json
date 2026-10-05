@@ -30,12 +30,12 @@
     {
       "id": "https://connectionagent.io/schemas/v1alpha1/fivegc-sim-operation-request.schema.yaml",
       "path": "fivegc-sim-operation-request.schema.yaml",
-      "digest": "sha256:8c8d6e0c25875db5ea35252c6a8dfc190cbf1c100fbfc80937139449d21ee6d7"
+      "digest": "sha256:7d9d5274c0c01a4f153133ee5510e6d9eab41098a21344bad221db2f4fe82525"
     },
     {
       "id": "https://connectionagent.io/schemas/v1alpha1/fivegc-sim-operation-result.schema.yaml",
       "path": "fivegc-sim-operation-result.schema.yaml",
-      "digest": "sha256:e168d89b62289c6768b52230c4c610b66584c4cd21a927611fd9a3f843b2f140"
+      "digest": "sha256:2e93bcd365a1af83f9acbbeb13500e05bcd7aaaf401b9848a6366c5d1979b8e3"
     },
     {
       "id": "https://connectionagent.io/schemas/v1alpha1/fivegc-sim-process-config.schema.yaml",
