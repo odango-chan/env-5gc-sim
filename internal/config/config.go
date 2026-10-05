@@ -7,8 +7,11 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"math"
 	"net"
 	"os"
+	"strconv"
+	"strings"
 )
 
 type Config struct {
@@ -184,8 +187,13 @@ func ValidateSeedParameters(profile string, m map[string]any) error {
 		}
 		return nil
 	case SeedProfileRegisteredActivePDUSessions:
-		if len(m) != 1 {
-			return fmt.Errorf("seedParameters must contain exactly supis")
+		if len(m) < 1 || len(m) > 2 {
+			return fmt.Errorf("seedParameters must contain supis and an optional networkPolicy")
+		}
+		for key := range m {
+			if key != "supis" && key != "networkPolicy" {
+				return fmt.Errorf("seedParameters.%s is not part of the registered-active-pdu-sessions-v1 profile", key)
+			}
 		}
 		values, ok := m["supis"].([]any)
 		if !ok || len(values) < 2 || len(values) > maxSeedProfileSUPIs {
@@ -202,10 +210,117 @@ func ValidateSeedParameters(profile string, m map[string]any) error {
 			}
 			seen[supi] = true
 		}
-		return nil
+		return ValidateSeedNetworkPolicy(m["networkPolicy"])
 	default:
 		return fmt.Errorf("unknown seedProfile %q", profile)
 	}
+}
+
+// SeedNetworkPolicy is the declared 5GC network policy a seed profile may
+// materialize. It is the simulator's owner-local projection of the canonical
+// Environment-owned policy (dnn/sst/sd/pduSessionId/fiveQi); the simulator
+// never authors the value.
+type SeedNetworkPolicy struct {
+	DNN          string
+	SST          int
+	SD           string
+	PDUSessionID int
+	FiveQI       int
+}
+
+// ValidateSeedNetworkPolicy applies the strict optional policy contract. A nil
+// value keeps the profile's historical defaults; a present value must be
+// complete and within the 5GC owner's ranges.
+func ValidateSeedNetworkPolicy(raw any) error {
+	if raw == nil {
+		return nil
+	}
+	value, ok := raw.(map[string]any)
+	if !ok {
+		return fmt.Errorf("seedParameters.networkPolicy must be an object")
+	}
+	if len(value) != 5 {
+		return fmt.Errorf("seedParameters.networkPolicy must contain exactly dnn,sst,sd,pduSessionId,fiveQi")
+	}
+	for _, key := range []string{"dnn", "sst", "sd", "pduSessionId", "fiveQi"} {
+		if _, ok := value[key]; !ok {
+			return fmt.Errorf("seedParameters.networkPolicy.%s required", key)
+		}
+	}
+	if dnn, ok := value["dnn"].(string); !ok || strings.TrimSpace(dnn) == "" {
+		return fmt.Errorf("seedParameters.networkPolicy.dnn must be a non-empty string")
+	}
+	if sst, err := seedInt(value["sst"]); err != nil || sst < 0 || sst > 255 {
+		return fmt.Errorf("seedParameters.networkPolicy.sst must be an integer in 0..255")
+	}
+	sd, ok := value["sd"].(string)
+	if !ok || !validSD(sd) {
+		return fmt.Errorf("seedParameters.networkPolicy.sd must be a 6-hex-digit string")
+	}
+	if pduSessionID, err := seedInt(value["pduSessionId"]); err != nil || pduSessionID < 1 || pduSessionID > 255 {
+		return fmt.Errorf("seedParameters.networkPolicy.pduSessionId must be an integer in 1..255")
+	}
+	if fiveQI, err := seedInt(value["fiveQi"]); err != nil || fiveQI < 1 || fiveQI > 255 {
+		return fmt.Errorf("seedParameters.networkPolicy.fiveQi must be an integer in 1..255")
+	}
+	return nil
+}
+
+// SeedNetworkPolicyFrom parses a validated seedParameters.networkPolicy. The
+// boolean reports whether a policy was declared.
+func SeedNetworkPolicyFrom(raw any) (SeedNetworkPolicy, bool, error) {
+	if raw == nil {
+		return SeedNetworkPolicy{}, false, nil
+	}
+	if err := ValidateSeedNetworkPolicy(raw); err != nil {
+		return SeedNetworkPolicy{}, false, err
+	}
+	value := raw.(map[string]any)
+	sst, _ := seedInt(value["sst"])
+	pduSessionID, _ := seedInt(value["pduSessionId"])
+	fiveQI, _ := seedInt(value["fiveQi"])
+	return SeedNetworkPolicy{
+		DNN: value["dnn"].(string), SST: sst, SD: strings.ToUpper(value["sd"].(string)),
+		PDUSessionID: pduSessionID, FiveQI: fiveQI,
+	}, true, nil
+}
+
+func seedInt(raw any) (int, error) {
+	switch v := raw.(type) {
+	case float64:
+		if v != math.Trunc(v) {
+			return 0, fmt.Errorf("not an integer")
+		}
+		return int(v), nil
+	case int:
+		return v, nil
+	case json.Number:
+		i, err := v.Int64()
+		if err != nil {
+			return 0, err
+		}
+		return int(i), nil
+	case string:
+		i, err := strconv.Atoi(strings.TrimSpace(v))
+		if err != nil {
+			return 0, err
+		}
+		return i, nil
+	default:
+		return 0, fmt.Errorf("not an integer")
+	}
+}
+
+func validSD(value string) bool {
+	if len(value) != 6 {
+		return false
+	}
+	for _, r := range value {
+		if !((r >= '0' && r <= '9') || (r >= 'a' && r <= 'f') || (r >= 'A' && r <= 'F')) {
+			return false
+		}
+	}
+	return true
 }
 
 func validIMSI(value string) bool {

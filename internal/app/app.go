@@ -97,15 +97,31 @@ func seedFrom(profile string, p map[string]any) (fixture.SeedSpec, error) {
 		return fixture.DefaultFirstSlice(supi), nil
 	case config.SeedProfileRegisteredActivePDUSessions:
 		values := p["supis"].([]any)
+		policy, declared, err := config.SeedNetworkPolicyFrom(p["networkPolicy"])
+		if err != nil {
+			return fixture.SeedSpec{}, err
+		}
+		if !declared {
+			// Historical defaults preserve the pre-policy profile shape.
+			policy = config.SeedNetworkPolicy{DNN: "internet", SST: 1, SD: "000000", PDUSessionID: 10, FiveQI: 0}
+		}
 		registrations := make([]fixture.RegistrationSeed, 0, len(values))
 		sessions := make([]fixture.SessionSeed, 0, len(values))
 		for _, raw := range values {
 			supi := raw.(string)
 			registrations = append(registrations, fixture.RegistrationSeed{SUPI: supi, State: world.RegistrationRegistered, ContextPresent: true})
-			sessions = append(sessions, fixture.SessionSeed{
-				SUPI: supi, PDUSessionID: 10, Lifecycle: world.SessionEstablished,
-				DNN: "internet", SNSSAI: world.SNSSAI{SST: 1, SD: "000000"}, UPConnectionState: world.UPConnectionActivated,
-			})
+			session := fixture.SessionSeed{
+				SUPI: supi, PDUSessionID: policy.PDUSessionID, Lifecycle: world.SessionEstablished,
+				DNN: policy.DNN, SNSSAI: world.SNSSAI{SST: policy.SST, SD: policy.SD}, UPConnectionState: world.UPConnectionActivated,
+			}
+			if policy.FiveQI > 0 {
+				// The declared Environment policy materializes the session's
+				// required 5QI and its installed flow, so the owner readback
+				// reports qosSatisfied for the prepared baseline.
+				session.RequiredFiveQI = policy.FiveQI
+				session.QoSFlows = []world.QoSFlowState{{QFI: 1, FiveQI: policy.FiveQI}}
+			}
+			sessions = append(sessions, session)
 		}
 		return fixture.SeedSpec{Registrations: registrations, Sessions: sessions}, nil
 	default:

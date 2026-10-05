@@ -67,6 +67,27 @@ func TestRegisteredActivePDUSessionSeedParametersFailClosed(t *testing.T) {
 		{name: "duplicate", params: map[string]any{"supis": []any{"001019876543210", "001019876543210"}}, wantErr: true},
 		{name: "malformed", params: map[string]any{"supis": []any{"imsi-001010000000001", "001019876543211"}}, wantErr: true},
 		{name: "unknown", params: map[string]any{"supis": []any{"001019876543210", "001019876543211"}, "supi": "001019876543210"}, wantErr: true},
+		// Declared canonical network policy materializes the prepared baseline.
+		{name: "valid-policy", params: map[string]any{
+			"supis":         []any{"001019876543210", "001019876543211"},
+			"networkPolicy": map[string]any{"dnn": "internet", "sst": 1, "sd": "000000", "pduSessionId": 10, "fiveQi": 7},
+		}},
+		{name: "policy-partial", params: map[string]any{
+			"supis":         []any{"001019876543210", "001019876543211"},
+			"networkPolicy": map[string]any{"dnn": "internet", "sst": 1},
+		}, wantErr: true},
+		{name: "policy-extra", params: map[string]any{
+			"supis":         []any{"001019876543210", "001019876543211"},
+			"networkPolicy": map[string]any{"dnn": "internet", "sst": 1, "sd": "000000", "pduSessionId": 10, "fiveQi": 7, "slice": "x"},
+		}, wantErr: true},
+		{name: "policy-bad-fiveqi", params: map[string]any{
+			"supis":         []any{"001019876543210", "001019876543211"},
+			"networkPolicy": map[string]any{"dnn": "internet", "sst": 1, "sd": "000000", "pduSessionId": 10, "fiveQi": 0},
+		}, wantErr: true},
+		{name: "policy-bad-sd", params: map[string]any{
+			"supis":         []any{"001019876543210", "001019876543211"},
+			"networkPolicy": map[string]any{"dnn": "internet", "sst": 1, "sd": "GGGGGG", "pduSessionId": 10, "fiveQi": 7},
+		}, wantErr: true},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

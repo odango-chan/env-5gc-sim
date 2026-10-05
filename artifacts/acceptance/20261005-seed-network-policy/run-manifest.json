@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "ca-5gc-sim.acceptance/v1",
+  "runId": "20261005-seed-network-policy",
+  "issues": ["odango-chan/ca-5gc-sim#8", "odango-chan/ca-lab#15", "odango-chan/ca-skills#7"],
+  "result": "OWNER_LOCAL_PASS",
+  "scope": "registered-active-pdu-sessions-v1 seedParameters accept the optional declared canonical 5GC network policy (dnn/sst/sd/pduSessionId/fiveQi) and materialize it: each seeded session carries the declared slice identity and an installed QoS flow with the declared 5QI, so the owner readback reports qosSatisfied for a freshly prepared Environment.",
+  "contract": {
+    "input": "spec.world.seedParameters.networkPolicy (optional object, exactly dnn,sst,sd,pduSessionId,fiveQi)",
+    "backwardCompatible": "absent policy keeps the historical defaults (internet/1/000000/pduSessionId 10, no installed flow)",
+    "failClosed": "present-but-partial, extra-key, out-of-range sst/pduSessionId/fiveQi, malformed sd"
+  },
+  "code": [
+    "internal/config/config.go: ValidateSeedParameters + ValidateSeedNetworkPolicy + SeedNetworkPolicyFrom",
+    "internal/app/app.go: seedFrom materializes the declared policy and QoS flow"
+  ],
+  "tests": [
+    "internal/config/config_test.go: TestRegisteredActivePDUSessionSeedParametersFailClosed (policy cases)",
+    "internal/app/process_test.go: TestRegisteredActivePDUSessionSeedMaterializesDeclaredNetworkPolicy"
+  ],
+  "evidence": ["gates/go-test.log", "gates/focused-seed-tests.log", "gates/contract-gate.log", "gates/summary.txt"],
+  "crossRepo": {
+    "ca-lab": "ca-lab forwards calab.environment-inventory.networkPolicy into the owner seed (odango-chan/ca-lab#15).",
+    "runtime": "Runtime 5GC observation binding reads PDU_SESSION.qosSatisfied (odango-chan/ca-runtime#123); live E00 RUNTIME_ONLY acceptance is NOT_RUN here."
+  }
+}
