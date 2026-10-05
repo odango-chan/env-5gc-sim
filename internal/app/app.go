@@ -83,10 +83,20 @@ func New(cfg config.Config, configDigest string, sched binding.Scheduler, fabric
 		return nil, err
 	}
 	ops := operation.NewService(store, sched, controller, refs, journal)
-	a := &App{cfg: cfg, configDigest: configDigest, processInstanceRef: newProcessRef(), startedAt: time.Now().UTC(), phase: PhaseBooting, store: store, facts: fact.NewReader(store, digests), ops: ops, registry: registry, scheduler: sched, fabric: fabric, refs: refs}
+	a := &App{cfg: cfg, configDigest: configDigest, processInstanceRef: newProcessRef(), startedAt: time.Now().UTC(), phase: PhaseBooting, store: store, facts: fact.NewReader(store, digests, indeterminateFacts(cfg)...), ops: ops, registry: registry, scheduler: sched, fabric: fabric, refs: refs}
 	a.contracts = advertisedContracts(digests)
 	return a, nil
 }
+
+// indeterminateFacts returns the deployment-private behavior fixture's fact
+// semantics, if the world declares one.
+func indeterminateFacts(cfg config.Config) []string {
+	if cfg.Spec.World.Behavior == nil {
+		return nil
+	}
+	return append([]string(nil), cfg.Spec.World.Behavior.IndeterminateFacts...)
+}
+
 func seedFrom(profile string, p map[string]any) (fixture.SeedSpec, error) {
 	if err := config.ValidateSeedParameters(profile, p); err != nil {
 		return fixture.SeedSpec{}, err

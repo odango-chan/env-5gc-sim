@@ -31,7 +31,7 @@ properties:
           - {$ref: 'fivegc-sim-common.schema.yaml#/$defs/transferSubjectRef'}
           - {$ref: 'fivegc-sim-common.schema.yaml#/$defs/virtualGroupSubjectRef'}
       resolution:
-        enum: [FOUND, KNOWN_ABSENT, KNOWN_NEGATIVE, UNAVAILABLE, INVALID_QUERY]
+        enum: [FOUND, KNOWN_ABSENT, KNOWN_NEGATIVE, UNAVAILABLE, INVALID_QUERY, INDETERMINATE]
       evaluatedWorldRevision: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/worldRevision'}
       reasonCode: {type: string, minLength: 1}
       summary: {type: string}
@@ -45,7 +45,7 @@ properties:
           required: [sourceFact]
       - if:
           properties:
-            resolution: {enum: [UNAVAILABLE, INVALID_QUERY]}
+            resolution: {enum: [UNAVAILABLE, INVALID_QUERY, INDETERMINATE]}
         then:
           required: [reasonCode]
           properties:

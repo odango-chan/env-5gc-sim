@@ -43,7 +43,39 @@ type WorldSpec struct {
 	SchedulerBindingRef string         `json:"schedulerBindingRef"`
 	SeedProfile         string         `json:"seedProfile"`
 	SeedParameters      map[string]any `json:"seedParameters,omitempty"`
+	Behavior            *BehaviorSpec  `json:"behavior,omitempty"`
 }
+
+// BehaviorSpec is the deployment-private owner behavior fixture. It selects
+// fact semantics the owner reports as INDETERMINATE (a present, fenced,
+// authoritative "cannot be decided" result) instead of authoring a value.
+type BehaviorSpec struct {
+	IndeterminateFacts []string `json:"indeterminateFacts,omitempty"`
+}
+
+var knownFactSemantics = map[string]bool{
+	"UE_REGISTRATION": true, "UE_REGISTRATION_CONTEXT": true, "PDU_SESSION": true,
+	"USER_PLANE_CONNECTIVITY": true, "PFCP_RESOURCE": true, "TRANSFER_PARTICIPANTS": true,
+	"VIRTUAL_GROUP": true, "TRANSFER_QOS": true,
+}
+
+func (b *BehaviorSpec) validate() error {
+	if b == nil {
+		return nil
+	}
+	seen := map[string]bool{}
+	for i, semantic := range b.IndeterminateFacts {
+		if !knownFactSemantics[semantic] {
+			return fmt.Errorf("behavior.indeterminateFacts[%d] %q is not a known fact semantic", i, semantic)
+		}
+		if seen[semantic] {
+			return fmt.Errorf("behavior.indeterminateFacts contains duplicate %q", semantic)
+		}
+		seen[semantic] = true
+	}
+	return nil
+}
+
 type AdapterSpec struct {
 	Adapter       string `json:"adapter"`
 	BindingRef    string `json:"bindingRef,omitempty"`
@@ -133,6 +165,9 @@ func Validate(c Config, catalog AdapterCatalog, schemaLock []byte) error {
 		return fmt.Errorf("unknown seedProfile %q", w.SeedProfile)
 	}
 	if err := ValidateSeedParameters(w.SeedProfile, w.SeedParameters); err != nil {
+		return err
+	}
+	if err := w.Behavior.validate(); err != nil {
 		return err
 	}
 	if c.Spec.Bindings.Scheduler.Adapter == "" || c.Spec.Bindings.Scheduler.BindingRef == "" ||

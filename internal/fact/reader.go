@@ -55,10 +55,21 @@ func (l *SchemaLock) DigestForPath(path string) (string, bool) {
 type Reader struct {
 	store   *world.Store
 	digests SchemaDigestSource
+	// indeterminate lists fact semantics the deployment-private behavior
+	// fixture reports as INDETERMINATE: a present, fenced, authoritative
+	// "cannot be decided" result with a reason code. It never authors a value.
+	indeterminate map[string]bool
 }
 
-func NewReader(store *world.Store, digests SchemaDigestSource) *Reader {
-	return &Reader{store: store, digests: digests}
+func NewReader(store *world.Store, digests SchemaDigestSource, indeterminate ...string) *Reader {
+	reader := &Reader{store: store, digests: digests}
+	if len(indeterminate) > 0 {
+		reader.indeterminate = make(map[string]bool, len(indeterminate))
+		for _, semantic := range indeterminate {
+			reader.indeterminate[semantic] = true
+		}
+	}
+	return reader
 }
 
 func (r *Reader) Read(ctx context.Context, access AccessContext, req contract.FactReadRequest) (contract.FactReadResult, *contract.FactReadAcceptanceError) {
@@ -74,6 +85,19 @@ func (r *Reader) Read(ctx context.Context, access AccessContext, req contract.Fa
 	}
 	snap := r.store.Snapshot()
 	rev := strconv.FormatUint(snap.Handle.WorldRevision, 10)
+	if r.indeterminate[req.Spec.FactSemantic] {
+		// Owner behavior fixture: the fact is genuinely present but cannot be
+		// decided. The result carries the world fence and a reason code, and no
+		// source fact, so consumers must keep the uncertainty instead of reading
+		// a definite value.
+		base := contract.FactReadResult{APIVersion: contract.APIVersion, Kind: "FiveGCSimFactReadResult", ContractVersion: contract.ContractVersion, Spec: contract.FactReadResultSpec{
+			WorldRef: req.Spec.WorldRef, WorldGeneration: req.Spec.WorldGeneration, FactSemantic: req.Spec.FactSemantic,
+			SubjectRef: req.Spec.SubjectRef, Resolution: "INDETERMINATE", ReasonCode: "OWNER_BEHAVIOR_INDETERMINATE",
+			Summary:                "owner behavior fixture: the fact semantic is declared indeterminate for this world",
+			EvaluatedWorldRevision: rev, CorrelationRefs: canonicalRefs(req.Spec.CorrelationRefs),
+		}}
+		return base, nil
+	}
 	base := contract.FactReadResult{APIVersion: contract.APIVersion, Kind: "FiveGCSimFactReadResult", ContractVersion: contract.ContractVersion, Spec: contract.FactReadResultSpec{WorldRef: req.Spec.WorldRef, WorldGeneration: req.Spec.WorldGeneration, FactSemantic: req.Spec.FactSemantic, SubjectRef: req.Spec.SubjectRef, EvaluatedWorldRevision: rev, CorrelationRefs: canonicalRefs(req.Spec.CorrelationRefs)}}
 	if req.Spec.ReadMode.Mode == "AT_REVISION" && req.Spec.ReadMode.Revision != rev {
 		base.Spec.Resolution = "UNAVAILABLE"
