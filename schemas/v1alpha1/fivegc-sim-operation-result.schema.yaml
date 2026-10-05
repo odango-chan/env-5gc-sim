@@ -88,10 +88,19 @@ properties:
           properties:
             resultCode: {const: COMPLETED}
             backendEffectDispatch: {const: NOT_DISPATCHED}
-            operationSemantic: {const: PFCP_RESOURCE_CLEANUP}
+          # The legacy backend-effect invariant: a COMPLETED result that did not
+          # dispatch its simulated backend effect is only valid for the
+          # already-absent PFCP cleanup. Owner-local 5GC transfer resource
+          # operations mutate the simulator's own world and never dispatch the
+          # legacy backend effect, so they are excluded from this invariant and
+          # governed by their own rules below.
+          not:
+            properties:
+              operationSemantic: {$ref: '#/$defs/ownerLocalTransferSemantics'}
         then:
           required: [reasonCode]
           properties:
+            operationSemantic: {const: PFCP_RESOURCE_CLEANUP}
             reasonCode: {const: ALREADY_ABSENT}
       - if:
           properties: {resultCode: {const: NOT_COMMITTED}}
@@ -100,15 +109,22 @@ properties:
             backendEffectDispatch: {const: NOT_DISPATCHED}
       - if:
           properties:
-            operationSemantic: {enum: [EDGE_CACHE_ENSURE, EDGE_CACHE_RECONCILE, VIRTUAL_GROUP_CREATE, VIRTUAL_GROUP_RECONCILE_CREATE, TRANSFER_QOS_BOOST, TRANSFER_QOS_RECONCILE]}
+            operationSemantic: {$ref: '#/$defs/transferResourceSemantics'}
         then:
           properties:
             subjectRef: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/transferSubjectRef'}
             backendEffectDispatch: {const: NOT_DISPATCHED}
       - if:
           properties:
-            operationSemantic: {enum: [VIRTUAL_GROUP_ASSIGN_MEMBERS, VIRTUAL_GROUP_RECONCILE_MEMBERS, VIRTUAL_GROUP_RELEASE, VIRTUAL_GROUP_RECONCILE_RELEASE]}
+            operationSemantic: {$ref: '#/$defs/virtualGroupResourceSemantics'}
         then:
           properties:
             subjectRef: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/virtualGroupSubjectRef'}
             backendEffectDispatch: {const: NOT_DISPATCHED}
+$defs:
+  transferResourceSemantics:
+    enum: [EDGE_CACHE_ENSURE, EDGE_CACHE_RECONCILE, VIRTUAL_GROUP_CREATE, VIRTUAL_GROUP_RECONCILE_CREATE, TRANSFER_QOS_BOOST, TRANSFER_QOS_RECONCILE]
+  virtualGroupResourceSemantics:
+    enum: [VIRTUAL_GROUP_ASSIGN_MEMBERS, VIRTUAL_GROUP_RECONCILE_MEMBERS, VIRTUAL_GROUP_RELEASE, VIRTUAL_GROUP_RECONCILE_RELEASE]
+  ownerLocalTransferSemantics:
+    enum: [EDGE_CACHE_ENSURE, EDGE_CACHE_RECONCILE, VIRTUAL_GROUP_CREATE, VIRTUAL_GROUP_RECONCILE_CREATE, VIRTUAL_GROUP_ASSIGN_MEMBERS, VIRTUAL_GROUP_RECONCILE_MEMBERS, VIRTUAL_GROUP_RELEASE, VIRTUAL_GROUP_RECONCILE_RELEASE, TRANSFER_QOS_BOOST, TRANSFER_QOS_RECONCILE]

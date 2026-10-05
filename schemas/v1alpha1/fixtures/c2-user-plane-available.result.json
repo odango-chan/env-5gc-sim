@@ -17,7 +17,7 @@
         "sourceAuthority": "ca-5gc-sim",
         "factRef": "fact-upconn-001",
         "schemaRef": "fivegc-sim-source-fact.schema.yaml",
-        "schemaDigest": "sha256:f099954539c2cc54ccd1d2e8c155c19a9332562fa81afd924b74696c29132459",
+        "schemaDigest": "sha256:685b5d8a51d9327f19f8227b71a1bf0531deb28976e86549a4d9832f26fee303",
         "recordFamily": "5gc.user_plane_connectivity",
         "recordType": "UserPlaneConnectivityFact.v1",
         "worldRef": "world-demo-001",
@@ -27,7 +27,7 @@
         "resolution": "FOUND",
         "accessClass": "ORDINARY",
         "value": {"available": true},
-        "contentDigest": "sha256:3e1a36ca2083009dc52b2ff1daa9caa1ae90ae2838d9f96ab4d44204b772136c"
+        "contentDigest": "sha256:2786f7d2f2ea5456b357edc147877b5c7888de3494f1597ad8253dd6b8ae02e7"
       }
     }
   }
