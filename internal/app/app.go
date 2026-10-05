@@ -5,6 +5,7 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"fmt"
+	"log/slog"
 	"os"
 	"strconv"
 	"sync"
@@ -97,6 +98,13 @@ func indeterminateFacts(cfg config.Config) []string {
 	return append([]string(nil), cfg.Spec.World.Behavior.IndeterminateFacts...)
 }
 
+// legacyPrePolicyPolicyRef identifies the deprecated, frozen pre-policy default.
+const legacyPrePolicyPolicyRef = "ca-5gc-sim/legacy-pre-policy-default@v0"
+
+// legacyPrePolicyNetworkPolicy is the pinned pre-policy value set. It exists only
+// for a caller that omits `networkPolicy`; it is never a canonical policy.
+var legacyPrePolicyNetworkPolicy = config.SeedNetworkPolicy{DNN: "internet", SST: 1, SD: "000000", PDUSessionID: 10, FiveQI: 0}
+
 func seedFrom(profile string, p map[string]any) (fixture.SeedSpec, error) {
 	if err := config.ValidateSeedParameters(profile, p); err != nil {
 		return fixture.SeedSpec{}, err
@@ -112,8 +120,17 @@ func seedFrom(profile string, p map[string]any) (fixture.SeedSpec, error) {
 			return fixture.SeedSpec{}, err
 		}
 		if !declared {
-			// Historical defaults preserve the pre-policy profile shape.
-			policy = config.SeedNetworkPolicy{DNN: "internet", SST: 1, SD: "000000", PDUSessionID: 10, FiveQI: 0}
+			// Frozen legacy default. `registered-active-pdu-sessions-v1` predates
+			// the canonical network/session policy surface (ca-lab#15), and this
+			// value set is pinned by TestSimulated5GCSeedPreservesConfiguredMultiUESet.
+			// It is NOT a policy value: when the deployment declares
+			// `networkPolicy`, the declared value always wins, and the Environment
+			// owner fences the owner readback against it. Removing this fallback
+			// would silently change the legacy profile shape, so it is kept and
+			// named as the explicitly deprecated pre-policy default.
+			slog.Warn("seeding the deprecated pre-policy network default; declare networkPolicy instead",
+				"seedProfile", profile, "policyRef", legacyPrePolicyPolicyRef)
+			policy = legacyPrePolicyNetworkPolicy
 		}
 		registrations := make([]fixture.RegistrationSeed, 0, len(values))
 		sessions := make([]fixture.SessionSeed, 0, len(values))
