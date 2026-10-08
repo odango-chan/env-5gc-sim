@@ -488,6 +488,8 @@ canonicalization 时按 `(authority, type, ref)` 排序并去重。它只携带 
 | `PDU_SESSION` | `supi` + `pduSessionId` | SM lifecycle + minimal DNN/S-NSSAI/UP summary + derived established/QoS view | 无目标 session -> `KNOWN_ABSENT` |
 | `USER_PLANE_CONNECTIVITY` | `supi` + `pduSessionId` | derived user-plane availability view | 无目标 session -> `KNOWN_ABSENT` |
 | `PFCP_RESOURCE` | `supi` + `pduSessionId` | `resourceCount >= 1` + stable `resourceRef[]` + lifecycle summary | 无目标 PFCP resource -> `KNOWN_ABSENT` |
+| `VIRTUAL_GROUP` | `transferId`，可选 `groupId` 进一步限定 | transfer-owned VG identity/state/member summary | 无匹配 group -> `KNOWN_ABSENT` |
+| `TRANSFER_QOS` | `transferId` | transfer-owned QoS boost state | 无目标 transfer/group -> `KNOWN_ABSENT` |
 
 `PFCP_RESOURCE` 的 `FOUND` 必须允许表达 `resourceCount > 1`，因为 duplicate resource 是可靠性验收需要发现的异常，不能被 adapter 自动压成“取第一条”。返回的 `resourceRef[]` 必须按稳定 identity 排序。
 
@@ -556,6 +558,69 @@ user.plane.connectivity.snapshot.available
 
 Schema profile classification (`docs/design/versioning-and-compatibility.md`)：新增 `factSemantic`/recordType 与 optional value field 属于 `EXACT_PROFILE_CHANGE`；`contractVersion` 保持 `v1`，`schema.lock.json` profile digest 变化，旧 strict consumer 必须显式 admission，不得 fallback。
 
+#### 3.12.2 Owner-native transfer / virtual-group reads
+
+`ca-5gc-sim#12` 已把 5GC file-transfer 所需的 transfer / virtual-group / transfer-QoS 资源迁入本 owner。以下 owner shape 是 `virtual_group.snapshot` / `transfer.qos.boost_state` consumer normalization 的 source authority；Runtime 仍拥有 Observation binding 与 Predicate verdict。
+
+| Skill observation ref | owner `factSemantic` | scope | owner value（`SourceFact.spec.value`） |
+|---|---|---|---|
+| `virtual_group.snapshot` | `VIRTUAL_GROUP` | `{transferId, groupId?}` | `{transferId, groupId, groupState, members?, membersAssigned}` |
+| `transfer.qos.boost_state` | `TRANSFER_QOS` | `{transferId}` | `{transferId, groupId?, qosBoostState}` |
+
+`VIRTUAL_GROUP` 的 owner 语义：
+
+~~~text
+transferId
+  = gateway/business owner 提供的 transfer identity
+  = ca-5gc-sim 原样保留，不重新分配或别名化
+
+groupId
+  = ca-5gc-sim 在 create/reconcile-create 后产生并保持稳定的 owner resource identity
+
+groupState
+  = owner 当前 VirtualGroup lifecycle state
+
+members
+  = 当前 owner state 中已绑定的 member endpoint collection
+
+membersAssigned
+  = groupState == MEMBERS_ASSIGNED 的只读派生 Bool
+~~~
+
+查询规则：
+
+~~~text
+subject.transferId 命中 group
+  -> FOUND
+
+subject.transferId + subject.groupId 同时给出
+  -> 必须指向同一个 group 才 FOUND
+
+只给 subject.groupId
+  -> owner 可按 stable groupId 查找
+
+无匹配 resource
+  -> KNOWN_ABSENT
+~~~
+
+当前 Runtime reference-simulation normalization 已采用：
+
+~~~text
+virtual_group.snapshot.transferId
+  <- VIRTUAL_GROUP.transferId
+
+virtual_group.snapshot.groupId
+  <- VIRTUAL_GROUP.groupId
+
+virtual_group.snapshot.state
+  <- VIRTUAL_GROUP.groupState
+
+virtual_group.snapshot.membersAssigned
+  <- VIRTUAL_GROUP.membersAssigned
+~~~
+
+因此 consumer predicate 应基于 `state / membersAssigned / groupId` 等 canonical normalized fields；不得在 consumer 侧发明 `exists` / `membershipSatisfied` 之类未冻结的 owner value field。是否把这些 normalized fields 组合成某个 Runtime Predicate，仍由 Runtime + frozen Skill PredicateDefinition 决定，不属于 ca-5gc-sim owner truth。
+
 ### 3.13 C2 request-acceptance error 与 resolution 分离
 
 在产生 `FactReadResult` 前，contract/binding request 可以失败。首片至少区分：
@@ -594,6 +659,8 @@ KNOWN_ABSENT
 |---|---|
 | registered UE current read | `FOUND`，revision 不变化 |
 | absent PDU session | `KNOWN_ABSENT`，有 authoritative SourceFactMaterial |
+| virtual group found by `transferId` | `FOUND`，返回稳定 `groupId/groupState/membersAssigned` |
+| virtual group absent / mismatched `groupId` | `KNOWN_ABSENT`；不得伪造 consumer-only existence field |
 | one PFCP resource | `FOUND`，`resourceCount=1` |
 | duplicate PFCP resources | `FOUND`，`resourceCount>1`，不得自动去重 |
 | stale generation read | request error `WORLD_GENERATION_MISMATCH` |
