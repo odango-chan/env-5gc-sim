@@ -266,7 +266,13 @@ func findVirtualGroup(st world.State, subject contract.SubjectRef) (world.Virtua
 }
 
 func (r *Reader) err(req contract.FactReadRequest, code, summary string) *contract.FactReadAcceptanceError {
-	return &contract.FactReadAcceptanceError{APIVersion: contract.APIVersion, Kind: "FiveGCSimFactReadAcceptanceError", ContractVersion: contract.ContractVersion, Spec: contract.FactReadAcceptanceErrorSpec{Code: code, WorldRef: req.Spec.WorldRef, WorldGeneration: req.Spec.WorldGeneration, FactSemantic: req.Spec.FactSemantic, Summary: summary, CorrelationRefs: canonicalRefs(req.Spec.CorrelationRefs)}}
+	semantic := req.Spec.FactSemantic
+	switch semantic {
+	case "UE_REGISTRATION", "UE_REGISTRATION_CONTEXT", "PDU_SESSION", "USER_PLANE_CONNECTIVITY", "PFCP_RESOURCE", "TRANSFER_PARTICIPANTS", "VIRTUAL_GROUP", "TRANSFER_QOS":
+	default:
+		semantic = ""
+	}
+	return &contract.FactReadAcceptanceError{APIVersion: contract.APIVersion, Kind: "FiveGCSimFactReadAcceptanceError", ContractVersion: contract.ContractVersion, Spec: contract.FactReadAcceptanceErrorSpec{Code: code, WorldRef: req.Spec.WorldRef, WorldGeneration: req.Spec.WorldGeneration, FactSemantic: semantic, Summary: summary, CorrelationRefs: canonicalRefs(req.Spec.CorrelationRefs)}}
 }
 func stableFactRef(h world.Handle, recordType string, subject contract.SubjectRef, resolution string, access AccessContext, refs []contract.ExplicitRef) string {
 	payload := struct {

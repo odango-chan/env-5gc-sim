@@ -10,7 +10,7 @@
     {
       "id": "https://connectionagent.io/schemas/v1alpha1/fivegc-sim-fact-read-error.schema.yaml",
       "path": "fivegc-sim-fact-read-error.schema.yaml",
-      "digest": "sha256:d051e7675cb2dd85378d84c1704cbe57a978da9e5cee5eef0aef4961ef98c5fe"
+      "digest": "sha256:f47ebc089cc550443d2670c22d11e2dc6c687357fe8a10e6ff5cc70b382eaa92"
     },
     {
       "id": "https://connectionagent.io/schemas/v1alpha1/fivegc-sim-fact-read-request.schema.yaml",
@@ -25,17 +25,17 @@
     {
       "id": "https://connectionagent.io/schemas/v1alpha1/fivegc-sim-operation-error.schema.yaml",
       "path": "fivegc-sim-operation-error.schema.yaml",
-      "digest": "sha256:33c0613dd8c45b39c0f91b8ecfe76ab4ea8533e4525ff461f55835a91888e0d4"
+      "digest": "sha256:a2279150bfd0b553833bd45b66067629ece6a82de1dd556339b4b29e88ccec43"
     },
     {
       "id": "https://connectionagent.io/schemas/v1alpha1/fivegc-sim-operation-request.schema.yaml",
       "path": "fivegc-sim-operation-request.schema.yaml",
-      "digest": "sha256:7d9d5274c0c01a4f153133ee5510e6d9eab41098a21344bad221db2f4fe82525"
+      "digest": "sha256:b89a4442e91015d8568a8acf09e17a0e1a46687d6d637f3f2d3dbf7dfad58c2d"
     },
     {
       "id": "https://connectionagent.io/schemas/v1alpha1/fivegc-sim-operation-result.schema.yaml",
       "path": "fivegc-sim-operation-result.schema.yaml",
-      "digest": "sha256:2e93bcd365a1af83f9acbbeb13500e05bcd7aaaf401b9848a6366c5d1979b8e3"
+      "digest": "sha256:4bdd0098858202086bf93f0a170e6e532ef454b9425906b6e699349ceff2bdea"
     },
     {
       "id": "https://connectionagent.io/schemas/v1alpha1/fivegc-sim-process-config.schema.yaml",
@@ -55,12 +55,17 @@
     {
       "id": "https://connectionagent.io/schemas/v1alpha1/fivegc-sim-process-identity.schema.yaml",
       "path": "fivegc-sim-process-identity.schema.yaml",
-      "digest": "sha256:379324d491e641047d99ad9a2c837aba137f971e23fb2b0558d232ef2f7104dc"
+      "digest": "sha256:79b371dddd2241636be36aabc296188914c8f4003a8a46b60aeecf7bd9e49ee9"
     },
     {
       "id": "https://connectionagent.io/schemas/v1alpha1/fivegc-sim-source-fact.schema.yaml",
       "path": "fivegc-sim-source-fact.schema.yaml",
       "digest": "sha256:685b5d8a51d9327f19f8227b71a1bf0531deb28976e86549a4d9832f26fee303"
+    },
+    {
+      "id": "https://connectionagent.io/schemas/v1alpha1/fivegc-sim-standalone-config.schema.yaml",
+      "path": "fivegc-sim-standalone-config.schema.yaml",
+      "digest": "sha256:ecf9ac12446651450774daba709ee340e7edf8014c6f3f2b57e3b4f73f0e4132"
     },
     {
       "id": "https://connectionagent.io/schemas/v1alpha1/fivegc-sim-world-reset-request.schema.yaml",

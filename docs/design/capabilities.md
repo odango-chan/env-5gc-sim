@@ -3,7 +3,7 @@
 Status: Accepted  
 Version: v0.7  
 Date: 2026-09-18  
-Machine status: C6 CANONICAL SCHEMA PRESENT / PRODUCER-CONSUMER NOT IMPLEMENTED
+Machine status: C6 CANONICAL SCHEMA PRESENT / OWNER-LOCAL PRODUCER IMPLEMENTED / Runtime consumer remains external
 
 ## 1. 目的
 
@@ -330,6 +330,18 @@ normal business release primitive
 uses explicit current session/resource state
 does not silently become ensure-absent
 ```
+
+**PDU_SESSION_MODIFY_QOS** (`ca-5gc-sim#19`)
+
+This first slice is an owner-local QoS convergence and is not PFCP Session
+Modification. It requires an existing `ESTABLISHED` PDU Session and a positive
+`fiveQi`. It changes only `RequiredFiveQI` and QFI 1's 5QI, creating QFI 1 if
+absent; all other flows and session/network/PFCP identity remain unchanged.
+The mutation returns `COMPLETED+NOT_DISPATCHED`. Repeating the same required
+5QI and QFI 1 value does not advance `worldRevision`. Invalid prestate returns
+`INVALID_PRESTATE+NOT_DISPATCHED` without mutation. C2 `PDU_SESSION` readback
+continues to derive `established`, `required5qi`, `resolved5qi`, and
+`qosSatisfied` from that same world state.
 
 **PFCP_RESOURCE_CLEANUP**
 
@@ -1065,17 +1077,17 @@ Skill selection state
 [DESIGN_FROZEN] provider-visible knowledge boundary
 [DESIGN_FROZEN] deterministic deadline / idempotency / concurrency rules
 [SCHEMA_PRESENT] canonical schema/profile files under schemas/v1alpha1
-[FIXTURE_PARTIAL] first request/error/response-loss/no-op fixtures present
-[OPEN] transport binding
-[OPEN] producer implementation
+[FIXTURE_PRESENT] request/result/error fixtures include owner-local QoS modification
+[OWNER_LOCAL_IMPLEMENTED] C6 operation producer and deterministic local operations
 [OPEN] Runtime Provider adapter consumer
 ```
 
-在 schema + producer/consumer + tests 完成前：
+Owner-local implementation does not qualify external Runtime consumer,
+Service Fabric delivery, Network Observation, or reliability integration.
 
 ```text
-C6 DESIGN FROZEN
-C6 MACHINE CONTRACT NOT IMPLEMENTED
+Runtime consumer integration remains OPEN
+cross-repo acceptance remains NOT_RUN
 ```
 
 ## 20. 不变量

@@ -1317,6 +1317,11 @@ capture
 
 因此 S2 evidence 绝不能把 LocalFabric 输出称为 Fabric evidence。
 
+The standalone production transport is a separate adapter in
+`internal/binding/standalone_local_fabric.go`; it synchronously resolves the
+current endpoint registry. It shares no delivery-fault or Network Observation
+authority with Service Fabric.
+
 S3 必须替换成真实 `ca-service-fabric` owner adapter。
 
 ## 25. SchedulerPort — consumer-side seam only
@@ -1364,6 +1369,16 @@ TestScheduler：
 - reset 后旧 generation callback即使执行，也会被 WorldStore fence拒绝。
 
 S3/S4 再替换为 C1 owner adapter。
+
+### 25.2 Standalone production local scheduler
+
+The independent `serve-standalone` profile uses `internal/scheduler.Local`,
+the production deterministic logical queue. `internal/testkit.TestScheduler`
+delegates to this core so the algorithm has one implementation. The standalone
+binding wrapper is generation-bound and rotates its binding only through the
+explicit World reset/Rebind path. This adapter does not implement C1 and does
+not change integrated `serve`, which continues to require the external C1
+owner.
 
 ## 26. WAIT_EXPIRED 的 S2 本地模型
 

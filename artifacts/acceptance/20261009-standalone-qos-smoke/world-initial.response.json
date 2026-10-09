@@ -1,0 +1,12 @@
+{
+  "apiVersion": "connectionagent.io/v1alpha1",
+  "contractVersion": "v1",
+  "kind": "FiveGCSimWorld",
+  "spec": {
+    "schedulerBindingRef": "standalone-local-scheduler:g1",
+    "sourceAuthority": "ca-5gc-sim",
+    "worldGeneration": "g1",
+    "worldRef": "standalone-smoke-world",
+    "worldRevision": "0"
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "schemaVersion": "ca-5gc-sim-owner-local-acceptance/v1",
+  "date": "2026-10-09",
+  "issues": ["ca-5gc-sim#18", "ca-5gc-sim#19"],
+  "scope": "standalone deterministic process profile and owner-local PDU_SESSION_MODIFY_QOS",
+  "acceptanceTier": "OWNER_LOCAL",
+  "result": "PASS",
+  "cases": {
+    "P1-01..P1-05": "PASS: strict standalone config, deterministic production scheduler and local fabric, standalone CLI/profile identity, reset generation rebinding, integrated serve regression",
+    "S0-06": "PASS: operation/fact error enum alignment and owner-local semantic contract checks",
+    "S2-18..S2-19": "PASS: QoS change, mutation isolation, invalid prestate, repeat idempotency, HTTP operation and C2 readback"
+  },
+  "commands": [
+    {"command": "GOWORK=off go build ./...", "result": "PASS"},
+    {"command": "GOWORK=off go vet ./...", "result": "PASS"},
+    {"command": "GOWORK=off go test -count=1 ./...", "result": "PASS"},
+    {"command": "GOWORK=off go test -race ./internal/...", "result": "PASS"},
+    {"command": "GOWORK=off go mod tidy -diff", "result": "PASS"},
+    {"command": "python3 scripts/contract_gate.py", "result": "PASS; 16 schemas"},
+    {"command": "python3 ../connectionagent/scripts/validate_go_layout.py --require-all", "result": "PASS; GO_LAYOUT_OK"},
+    {"command": "git diff --check", "result": "PASS"}
+  ],
+  "liveProcessSmoke": {
+    "result": "PASS",
+    "independentLoopbackProcess": true,
+    "otherCAProcessesStartedByHarness": false,
+    "requests": 13,
+    "profile": "standalone-deterministic-simulator",
+    "seed": "registered-active-pdu-sessions-v1",
+    "qosTransition": "5QI 9 -> 7; C2 readback confirmed UE A changed and UE B remained unchanged",
+    "idempotentRepeat": "PASS; worldRevision remained 4",
+    "reset": "PASS; generation g2, deterministic scheduler binding, revision 0, READY",
+    "rawEvidenceDirectory": "artifacts/acceptance/20261009-standalone-qos-smoke/",
+    "summary": "artifacts/acceptance/20261009-standalone-qos-smoke/smoke-summary.json"
+  },
+  "limitations": [
+    "Owner-local qualification only; no Runtime consumer adoption, Service Fabric observation, protocol fault, or cross-repository/system E2E claim."
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "apiVersion": "connectionagent.io/v1alpha1",
+  "kind": "FiveGCSimOperationResult",
+  "contractVersion": "v1",
+  "spec": {
+    "backendOperationRef": "sim-op-modify-qos-001",
+    "operationSemantic": "PDU_SESSION_MODIFY_QOS",
+    "subjectRef": {
+      "kind": "PDU_SESSION",
+      "supi": "001010000000001",
+      "pduSessionId": 10
+    },
+    "worldRef": "world-demo-001",
+    "worldGeneration": "gen-001",
+    "startWorldRevision": "10",
+    "endWorldRevision": "11",
+    "resultCode": "COMPLETED",
+    "backendEffectDispatch": "NOT_DISPATCHED"
+  }
+}

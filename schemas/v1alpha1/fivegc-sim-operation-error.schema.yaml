@@ -25,6 +25,6 @@ properties:
       worldRef: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/opaqueRef'}
       worldGeneration: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/opaqueRef'}
       operationSemantic:
-        enum: [PDU_SESSION_CREATE, PDU_SESSION_RELEASE, PFCP_RESOURCE_CLEANUP]
+        enum: [UE_REGISTRATION_ENSURE, PDU_SESSION_CREATE, PDU_SESSION_MODIFY_QOS, PDU_SESSION_RELEASE, PFCP_RESOURCE_CLEANUP, EDGE_CACHE_ENSURE, EDGE_CACHE_RECONCILE, VIRTUAL_GROUP_CREATE, VIRTUAL_GROUP_RECONCILE_CREATE, VIRTUAL_GROUP_ASSIGN_MEMBERS, VIRTUAL_GROUP_RECONCILE_MEMBERS, VIRTUAL_GROUP_RELEASE, VIRTUAL_GROUP_RECONCILE_RELEASE, TRANSFER_QOS_BOOST, TRANSFER_QOS_RECONCILE]
       summary: {type: string}
       callerCorrelationRefs: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/explicitRefs'}

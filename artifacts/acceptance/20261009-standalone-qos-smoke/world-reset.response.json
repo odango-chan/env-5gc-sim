@@ -1,0 +1,43 @@
+{
+  "apiVersion": "connectionagent.io/v1alpha1",
+  "contractVersion": "v1",
+  "kind": "FiveGCSimWorldResetResult",
+  "spec": {
+    "health": {
+      "apiVersion": "connectionagent.io/v1alpha1",
+      "contractVersion": "v1",
+      "kind": "FiveGCSimProcessHealth",
+      "spec": {
+        "bindings": {
+          "fabric": {
+            "status": "READY"
+          },
+          "scheduler": {
+            "bindingRef": "standalone-local-scheduler:g2",
+            "status": "READY"
+          }
+        },
+        "configDigest": "sha256:ea90738e783129229826b9d9aea99ad3e15499f7ee5a288011724f94019d3b40",
+        "phase": "READY",
+        "processInstanceRef": "process-05cd50851df1299e5b2fd697",
+        "ready": true,
+        "service": "ca-5gc-sim",
+        "worldGeneration": "g2",
+        "worldRef": "standalone-smoke-world"
+      }
+    },
+    "previousWorldGeneration": "g1",
+    "world": {
+      "apiVersion": "connectionagent.io/v1alpha1",
+      "contractVersion": "v1",
+      "kind": "FiveGCSimWorld",
+      "spec": {
+        "schedulerBindingRef": "standalone-local-scheduler:g2",
+        "sourceAuthority": "ca-5gc-sim",
+        "worldGeneration": "g2",
+        "worldRef": "standalone-smoke-world",
+        "worldRevision": "0"
+      }
+    }
+  }
+}

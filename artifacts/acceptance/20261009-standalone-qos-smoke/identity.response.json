@@ -1,0 +1,52 @@
+{
+  "apiVersion": "connectionagent.io/v1alpha1",
+  "contractVersion": "v1",
+  "kind": "FiveGCSimProcessIdentity",
+  "spec": {
+    "configDigest": "sha256:ea90738e783129229826b9d9aea99ad3e15499f7ee5a288011724f94019d3b40",
+    "pid": 506714,
+    "processInstanceRef": "process-05cd50851df1299e5b2fd697",
+    "processProfile": "standalone-deterministic-simulator",
+    "processStartedAt": "2026-10-09T08:13:25.443751292Z",
+    "service": "ca-5gc-sim",
+    "supportedContracts": [
+      {
+        "apiVersion": "connectionagent.io/v1alpha1",
+        "contractVersion": "v1",
+        "kind": "FiveGCSimWorld",
+        "schemaDigest": "sha256:379b082b13694441e86a2c2622f1c6145c7efcd389c7163a543c4dc31c5ccf49",
+        "schemaRef": "fivegc-sim-world.schema.yaml"
+      },
+      {
+        "apiVersion": "connectionagent.io/v1alpha1",
+        "contractVersion": "v1",
+        "kind": "FiveGCSimFactReadRequest",
+        "schemaDigest": "sha256:946d50bdc68545dadb2a4644508fdb058f1f3243262c8a58dae9d7b21d2accb9",
+        "schemaRef": "fivegc-sim-fact-read-request.schema.yaml"
+      },
+      {
+        "apiVersion": "connectionagent.io/v1alpha1",
+        "contractVersion": "v1",
+        "kind": "FiveGCSimFactReadResult",
+        "schemaDigest": "sha256:8162d717a69eafb6343675ed76f5b5e5a78f68af9fba109fb50392ff7755c701",
+        "schemaRef": "fivegc-sim-fact-read-result.schema.yaml"
+      },
+      {
+        "apiVersion": "connectionagent.io/v1alpha1",
+        "contractVersion": "v1",
+        "kind": "FiveGCSimOperationRequest",
+        "schemaDigest": "sha256:b89a4442e91015d8568a8acf09e17a0e1a46687d6d637f3f2d3dbf7dfad58c2d",
+        "schemaRef": "fivegc-sim-operation-request.schema.yaml"
+      },
+      {
+        "apiVersion": "connectionagent.io/v1alpha1",
+        "contractVersion": "v1",
+        "kind": "FiveGCSimOperationResult",
+        "schemaDigest": "sha256:4bdd0098858202086bf93f0a170e6e532ef454b9425906b6e699349ceff2bdea",
+        "schemaRef": "fivegc-sim-operation-result.schema.yaml"
+      }
+    ],
+    "worldGeneration": "g1",
+    "worldRef": "standalone-smoke-world"
+  }
+}

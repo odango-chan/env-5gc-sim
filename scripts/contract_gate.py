@@ -197,6 +197,31 @@ def validate_openapi(schemas):
         if list(schema.keys()) != ["$ref"] or Path(urldefrag(schema["$ref"])[0]).name != expected_name:
             raise ValueError(f"{route} request payload must reference canonical {expected_name} without inline redefinition")
 
+def validate_semantic_enum_alignment(schemas):
+    pairs = [
+        ("fivegc-sim-operation-request.schema.yaml", "fivegc-sim-operation-result.schema.yaml", "fivegc-sim-operation-error.schema.yaml", "operationSemantic"),
+        ("fivegc-sim-fact-read-request.schema.yaml", "fivegc-sim-fact-read-result.schema.yaml", "fivegc-sim-fact-read-error.schema.yaml", "factSemantic"),
+    ]
+    for request_name, result_name, error_name, field in pairs:
+        enum_sets = []
+        for name in (request_name, result_name, error_name):
+            try:
+                enum = schemas[name]["properties"]["spec"]["properties"][field]["enum"]
+            except (KeyError, TypeError) as exc:
+                raise ValueError(f"{name}: missing canonical {field} enum") from exc
+            if not isinstance(enum, list) or not enum or len(enum) != len(set(enum)):
+                raise ValueError(f"{name}: invalid or duplicate {field} enum")
+            enum_sets.append(set(enum))
+        if enum_sets[0] != enum_sets[1] or enum_sets[0] != enum_sets[2]:
+            raise ValueError(f"{field} enums are not aligned across request/result/error schemas")
+        if field == "operationSemantic":
+            for name in (result_name,):
+                local = schemas[name].get("$defs", {}).get("ownerLocalSemantics", {}).get("enum", [])
+                if not isinstance(local, list) or not local or len(local) != len(set(local)):
+                    raise ValueError(f"{name}: invalid ownerLocalSemantics enum")
+                if not set(local) <= enum_sets[0]:
+                    raise ValueError(f"{name}: ownerLocalSemantics contains an unknown operation semantic")
+
 def collect_closure(name, schemas, by_id, out):
     if name in out:
         return
@@ -281,6 +306,7 @@ def run(write_lock=False):
     schemas, by_id = load_schemas()
     reg = validate_schema_set(schemas, by_id)
     validate_openapi(schemas)
+    validate_semantic_enum_alignment(schemas)
     lock = generate_lock(schemas, by_id)
     if write_lock:
         LOCK_PATH.write_text(lock_text(lock), encoding="utf-8")

@@ -19,6 +19,7 @@ type ProcessIdentitySpec struct {
 	ProcessInstanceRef string              `json:"processInstanceRef"`
 	PID                int                 `json:"pid,omitempty"`
 	ProcessStartedAt   string              `json:"processStartedAt,omitempty"`
+	ProcessProfile     string              `json:"processProfile"`
 	ConfigDigest       string              `json:"configDigest"`
 	WorldRef           string              `json:"worldRef"`
 	WorldGeneration    string              `json:"worldGeneration"`

@@ -15,6 +15,7 @@ properties:
     required:
       - service
       - processInstanceRef
+      - processProfile
       - configDigest
       - worldRef
       - worldGeneration
@@ -24,6 +25,8 @@ properties:
       processInstanceRef: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/opaqueRef'}
       pid: {type: integer, minimum: 1}
       processStartedAt: {type: string, format: date-time}
+      processProfile:
+        enum: [integrated-reference-simulation, standalone-deterministic-simulator]
       configDigest:
         type: string
         pattern: '^sha256:[0-9a-f]{64}$'

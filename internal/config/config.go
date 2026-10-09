@@ -22,6 +22,8 @@ type Config struct {
 }
 
 const (
+	ProcessProfileIntegratedReference      = "integrated-reference-simulation"
+	ProcessProfileStandalone               = "standalone-deterministic-simulator"
 	SeedProfileFirstSliceRegisteredUE      = "first-slice-registered-ue-v1"
 	SeedProfileRegisteredActivePDUSessions = "registered-active-pdu-sessions-v1"
 	maxSeedProfileSUPIs                    = 64
@@ -36,6 +38,7 @@ type Spec struct {
 type ProcessSpec struct {
 	Listen   string `json:"listen"`
 	StateDir string `json:"stateDir,omitempty"`
+	Profile  string `json:"-"`
 }
 type WorldSpec struct {
 	WorldRef            string         `json:"worldRef"`

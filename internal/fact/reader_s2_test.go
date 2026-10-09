@@ -67,6 +67,14 @@ func TestS2_06_PduSessionKnownAbsent(t *testing.T) {
 	testkit.RecordEvidence(t, "S2-06", res)
 }
 
+func TestUnsupportedFactSemanticErrorOmitsUnknownEnum(t *testing.T) {
+	_, reader := setup(t)
+	_, acceptance := reader.Read(context.Background(), fact.AccessContext{AccessClass: fact.Ordinary}, req("UNKNOWN_FACT", contract.SubjectRef{Kind: "UE", SUPI: "imsi-001"}))
+	if acceptance == nil || acceptance.Spec.Code != "UNSUPPORTED_FACT_SEMANTIC" || acceptance.Spec.FactSemantic != "" {
+		t.Fatalf("unsupported fact response is not schema-admissible: %+v", acceptance)
+	}
+}
+
 func TestS2_07_HistoricalRevisionUnavailable(t *testing.T) {
 	_, r := setup(t)
 	q := req("PDU_SESSION", contract.SubjectRef{Kind: "PDU_SESSION", SUPI: "imsi-001", PDUSessionID: 10})

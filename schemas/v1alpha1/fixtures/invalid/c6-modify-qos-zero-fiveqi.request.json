@@ -1,0 +1,13 @@
+{
+  "apiVersion": "connectionagent.io/v1alpha1",
+  "kind": "FiveGCSimOperationRequest",
+  "contractVersion": "v1",
+  "spec": {
+    "worldRef": "world-demo-001",
+    "worldGeneration": "gen-001",
+    "operationSemantic": "PDU_SESSION_MODIFY_QOS",
+    "subjectRef": {"kind": "PDU_SESSION", "supi": "001010000000001", "pduSessionId": 10},
+    "params": {"fiveQi": 0},
+    "responseWaitBudget": {"schedulerBindingRef": "scheduler-demo-001", "logicalDuration": "5s"}
+  }
+}
