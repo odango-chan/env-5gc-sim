@@ -77,7 +77,9 @@ def main():
         lines.extend(initial)
         listen = next(part.split("=", 1)[1] for part in ready_line.split() if part.startswith("listen="))
         base = "http://" + listen
-        evidence["health"] = request(base, "GET", "/healthz")
+        evidence["healthPollCount"] = 5
+        for _ in range(evidence["healthPollCount"]):
+            evidence["health"] = request(base, "GET", "/healthz")
         evidence["world"] = request(base, "GET", "/v1/world")
         created = request(base, "POST", "/v1/operations", op("PDU_SESSION_CREATE", 10))
         evidence["create"] = created

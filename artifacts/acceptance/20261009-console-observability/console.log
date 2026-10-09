@@ -1,0 +1,10 @@
+16:41:11.871 SYSTEM SIM ✓ READY mode=standalone listen=127.0.0.1:46315 world=console-observability-smoke generation=g1
+16:41:11.965 001010000000021 API <- PDU_SESSION_CREATE pdu=10 dnn=internet sst=1 sd=000000
+16:41:11.965 001010000000021 N4 -> PFCP SessionEstablishmentRequest route=smf->upf pdu=10 tx=pfcp-transaction-000002 pfcp=pfcp-resource-000003
+16:41:11.965 001010000000021 N4 <- PFCP SessionEstablishmentResponse route=upf->smf pdu=10 tx=pfcp-transaction-000002 pfcp=pfcp-resource-000003 accepted=true
+16:41:11.966 001010000000021 API -> PDU_SESSION_CREATE result=COMPLETED rev=0->3
+16:41:11.986 001010000000021 API <- PDU_SESSION_RELEASE pdu=10
+16:41:11.986 001010000000021 N4 -> PFCP SessionDeletionRequest route=smf->upf pdu=10 tx=pfcp-transaction-000005 pfcp=pfcp-resource-000003
+16:41:11.986 001010000000021 N4 <- PFCP SessionDeletionResponse route=upf->smf pdu=10 tx=pfcp-transaction-000005 pfcp=pfcp-resource-000003 accepted=true
+16:41:11.986 001010000000021 API -> PDU_SESSION_RELEASE result=COMPLETED rev=3->6
+16:41:11.989 SYSTEM SIM ! STOPPING reason=SIGNAL

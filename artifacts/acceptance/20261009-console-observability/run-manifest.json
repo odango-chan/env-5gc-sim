@@ -1,0 +1,47 @@
+{
+  "schemaVersion": "ca-5gc-sim-console-observability-acceptance/v1",
+  "date": "2026-10-09",
+  "issue": "ca-5gc-sim#21",
+  "sourceCommit": "333e3ed3ec750dc6675c14a59e2b6ebab8ab4ea1",
+  "scope": "stable one-line console events for integrated serve and serve-standalone",
+  "acceptanceTier": "OWNER_LOCAL_AND_STANDALONE_PROCESS_SMOKE",
+  "result": "PASS",
+  "cases": {
+    "A1": "PASS: INFO emission is one line per event; formatter sanitizes embedded newlines and HTTP flow asserts exactly four rows for protocol-backed PDU create.",
+    "A2": "PASS: formatter and captured process output put subject immediately after HH:mm:ss.SSS.",
+    "A3": "PASS: no resolver/alias falls back to SUPI.",
+    "A4": "PASS: explicit resolver alias is presentation-only; SUPI remains the operation and PFCP identity.",
+    "A5": "PASS: standalone PDU_SESSION_CREATE emits API ingress, PFCP establishment request, matching PFCP response, API terminal result, in order.",
+    "A6": "PASS: release flow emits PFCP SessionDeletionRequest and SessionDeletionResponse with the same transaction ref.",
+    "A7": "PASS: UE_REGISTRATION_ENSURE emits execution=OWNER_STATE and no NAS/N11/N4 message.",
+    "A8": "PASS: explicit multi-UE participant subjects preserve request order and compact bracketed receiver rendering.",
+    "A9": "PASS: reset/lifecycle rows use SYSTEM subject.",
+    "A10": "PASS: repeated GET /healthz is suppressed at INFO; unit flow polls 15 times and live process smoke polls five times with no health rows.",
+    "A11": "PASS: integrated binding retry reports the first unavailable state once and one READY row after recovery.",
+    "A12": "PASS: both CLI profiles use the same Console formatter and identify mode; integrated serve remains dependent on external owners, standalone stays local.",
+    "A13": "PASS: formatter/subject/PFCP/no-fake-protocol tests plus real standalone HTTP/process output integration smoke."
+  },
+  "commands": [
+    {"command": "GOWORK=off go build ./...", "result": "PASS"},
+    {"command": "GOWORK=off go vet ./...", "result": "PASS"},
+    {"command": "GOWORK=off go test -count=1 ./...", "result": "PASS on final run; one earlier run hit a scheduler timing assertion and immediate reruns passed"},
+    {"command": "GOWORK=off go test -race ./internal/...", "result": "PASS"},
+    {"command": "GOWORK=off go mod tidy -diff", "result": "PASS"},
+    {"command": "python3 scripts/contract_gate.py", "result": "PASS; 16 schemas"},
+    {"command": "python3 ../connectionagent/scripts/validate_go_layout.py --require-all", "result": "PASS; GO_LAYOUT_OK (reports pre-existing transitional roots in ca-benchmark-engine and ca-skill-toolchain)"},
+    {"command": "git diff --check", "result": "PASS"}
+  ],
+  "standaloneProcessSmoke": {
+    "command": "python3 artifacts/acceptance/20261009-console-observability/standalone-smoke.py",
+    "result": "PASS",
+    "processProfile": "serve-standalone",
+    "otherCAProcessesStarted": false,
+    "requests": ["GET /healthz x5", "GET /v1/world", "POST /v1/operations PDU_SESSION_CREATE", "POST /v1/facts/read PDU_SESSION", "POST /v1/operations PDU_SESSION_RELEASE"],
+    "createTransactionRef": "pfcp-transaction-000002",
+    "releaseTransactionRef": "pfcp-transaction-000005",
+    "rawConsole": "artifacts/acceptance/20261009-console-observability/console.log",
+    "rawHttpEvidence": "artifacts/acceptance/20261009-console-observability/http-smoke.json"
+  },
+  "protocolHonesty": "Only PFCP messages present in the simulator execution are logged. Owner-state-only operations emit OP execution=OWNER_STATE. No NAS, N11, N2, or N3 message is fabricated.",
+  "limitations": ["Owner-local and standalone process qualification only; integrated external-owner live stack was not launched. Its binding retry path is covered by a focused process test."]
+}

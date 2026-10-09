@@ -1,0 +1,163 @@
+{
+  "processCommand": [
+    "/home/z00587616/ca-5gc-sim/.agent-tmp/ca-5gc-sim",
+    "serve-standalone",
+    "--config",
+    "/home/z00587616/ca-5gc-sim/artifacts/acceptance/20261009-console-observability/standalone-config.json",
+    "--log-level",
+    "info"
+  ],
+  "healthPollCount": 5,
+  "health": {
+    "status": 200,
+    "body": {
+      "apiVersion": "connectionagent.io/v1alpha1",
+      "kind": "FiveGCSimProcessHealth",
+      "contractVersion": "v1",
+      "spec": {
+        "service": "ca-5gc-sim",
+        "processInstanceRef": "process-a7a5a167275329186be36595",
+        "phase": "READY",
+        "ready": true,
+        "configDigest": "sha256:225bfb4d5edeaa2fa8edab9d29494d22419413a4059f0eeb56551539c490f67a",
+        "worldRef": "console-observability-smoke",
+        "worldGeneration": "g1",
+        "bindings": {
+          "fabric": {
+            "status": "READY"
+          },
+          "scheduler": {
+            "status": "READY",
+            "bindingRef": "standalone-local-scheduler:g1"
+          }
+        }
+      }
+    }
+  },
+  "world": {
+    "status": 200,
+    "body": {
+      "apiVersion": "connectionagent.io/v1alpha1",
+      "kind": "FiveGCSimWorld",
+      "contractVersion": "v1",
+      "spec": {
+        "sourceAuthority": "ca-5gc-sim",
+        "worldRef": "console-observability-smoke",
+        "worldGeneration": "g1",
+        "worldRevision": "0",
+        "schedulerBindingRef": "standalone-local-scheduler:g1"
+      }
+    }
+  },
+  "create": {
+    "status": 200,
+    "body": {
+      "apiVersion": "connectionagent.io/v1alpha1",
+      "kind": "FiveGCSimOperationResult",
+      "contractVersion": "v1",
+      "spec": {
+        "backendOperationRef": "backend-operation-000001",
+        "operationSemantic": "PDU_SESSION_CREATE",
+        "subjectRef": {
+          "kind": "PDU_SESSION",
+          "supi": "001010000000021",
+          "pduSessionId": 10
+        },
+        "worldRef": "console-observability-smoke",
+        "worldGeneration": "g1",
+        "startWorldRevision": "0",
+        "endWorldRevision": "3",
+        "resultCode": "COMPLETED",
+        "backendEffectDispatch": "DISPATCHED",
+        "protocolTransactionRefs": [
+          "pfcp-transaction-000002"
+        ]
+      }
+    }
+  },
+  "c2Readback": {
+    "status": 200,
+    "body": {
+      "apiVersion": "connectionagent.io/v1alpha1",
+      "kind": "FiveGCSimFactReadResult",
+      "contractVersion": "v1",
+      "spec": {
+        "worldRef": "console-observability-smoke",
+        "worldGeneration": "g1",
+        "factSemantic": "PDU_SESSION",
+        "subjectRef": {
+          "kind": "PDU_SESSION",
+          "supi": "001010000000021",
+          "pduSessionId": 10
+        },
+        "resolution": "FOUND",
+        "evaluatedWorldRevision": "3",
+        "sourceFact": {
+          "apiVersion": "connectionagent.io/v1alpha1",
+          "kind": "FiveGCSimSourceFact",
+          "contractVersion": "v1",
+          "spec": {
+            "sourceAuthority": "ca-5gc-sim",
+            "factRef": "fact-b2bc5996ba6d5803fdb8caf5d4b1d336",
+            "schemaRef": "fivegc-sim-source-fact.schema.yaml",
+            "schemaDigest": "sha256:685b5d8a51d9327f19f8227b71a1bf0531deb28976e86549a4d9832f26fee303",
+            "recordFamily": "5gc.pdu_session",
+            "recordType": "PduSessionFact.v1",
+            "worldRef": "console-observability-smoke",
+            "worldGeneration": "g1",
+            "worldRevision": "3",
+            "subjectRef": {
+              "kind": "PDU_SESSION",
+              "supi": "001010000000021",
+              "pduSessionId": 10
+            },
+            "resolution": "FOUND",
+            "accessClass": "ORDINARY",
+            "value": {
+              "supi": "001010000000021",
+              "pduSessionId": 10,
+              "smLifecycle": "ESTABLISHED",
+              "dnn": "internet",
+              "sNssai": {
+                "sst": 1,
+                "sd": "000000"
+              },
+              "upConnectionState": "ACTIVATED",
+              "established": true,
+              "qosSatisfied": false
+            },
+            "contentDigest": "sha256:18a2cc226c12134f0369e487d5fdb709f5469db03bbdd36222e586f55b01783a"
+          }
+        }
+      }
+    }
+  },
+  "release": {
+    "status": 200,
+    "body": {
+      "apiVersion": "connectionagent.io/v1alpha1",
+      "kind": "FiveGCSimOperationResult",
+      "contractVersion": "v1",
+      "spec": {
+        "backendOperationRef": "backend-operation-000004",
+        "operationSemantic": "PDU_SESSION_RELEASE",
+        "subjectRef": {
+          "kind": "PDU_SESSION",
+          "supi": "001010000000021",
+          "pduSessionId": 10
+        },
+        "worldRef": "console-observability-smoke",
+        "worldGeneration": "g1",
+        "startWorldRevision": "3",
+        "endWorldRevision": "6",
+        "resultCode": "COMPLETED",
+        "backendEffectDispatch": "DISPATCHED",
+        "protocolTransactionRefs": [
+          "pfcp-transaction-000005"
+        ]
+      }
+    }
+  },
+  "listen": "127.0.0.1:46315",
+  "result": "PASS"
+}
