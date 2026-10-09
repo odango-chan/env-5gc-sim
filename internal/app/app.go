@@ -5,7 +5,6 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"fmt"
-	"log/slog"
 	"os"
 	"strconv"
 	"sync"
@@ -18,6 +17,7 @@ import (
 	"github.com/odango-chan/ca-5gc-sim/internal/endpoint"
 	"github.com/odango-chan/ca-5gc-sim/internal/fact"
 	"github.com/odango-chan/ca-5gc-sim/internal/fixture"
+	"github.com/odango-chan/ca-5gc-sim/internal/observability"
 	"github.com/odango-chan/ca-5gc-sim/internal/operation"
 	"github.com/odango-chan/ca-5gc-sim/internal/smf"
 	"github.com/odango-chan/ca-5gc-sim/internal/upf"
@@ -57,10 +57,15 @@ type App struct {
 	active                 atomic.Int64
 	contracts              []contract.SupportedContract
 	fabricCallbackEndpoint string
+	logger                 observability.Logger
 }
 
-func New(cfg config.Config, configDigest string, sched binding.Scheduler, fabric binding.Fabric, digests fact.SchemaDigestSource) (*App, error) {
-	seed, err := seedFrom(cfg.Spec.World.SeedProfile, cfg.Spec.World.SeedParameters)
+func New(cfg config.Config, configDigest string, sched binding.Scheduler, fabric binding.Fabric, digests fact.SchemaDigestSource, loggers ...observability.Logger) (*App, error) {
+	var logger observability.Logger = observability.NopLogger{}
+	if len(loggers) > 0 && loggers[0] != nil {
+		logger = loggers[0]
+	}
+	seed, err := seedFrom(cfg.Spec.World.SeedProfile, cfg.Spec.World.SeedParameters, logger)
 	if err != nil {
 		return nil, err
 	}
@@ -75,16 +80,16 @@ func New(cfg config.Config, configDigest string, sched binding.Scheduler, fabric
 	registry := endpoint.NewRegistry()
 	refs := &RefFactory{}
 	journal := operation.NewJournal()
-	controller := smf.NewController(store, fabric, journal, "smf", "upf")
-	upfEndpoint := upf.NewEndpoint(store, fabric, sched, upf.Behavior{}, "upf", "smf")
+	controller := smf.NewController(store, fabric, journal, "smf", "upf", logger)
+	upfEndpoint := upf.NewEndpoint(store, fabric, sched, upf.Behavior{}, "upf", "smf", logger)
 	if err := registry.Register("smf", controller); err != nil {
 		return nil, err
 	}
 	if err := registry.Register("upf", upfEndpoint); err != nil {
 		return nil, err
 	}
-	ops := operation.NewService(store, sched, controller, refs, journal)
-	a := &App{cfg: cfg, configDigest: configDigest, processInstanceRef: newProcessRef(), startedAt: time.Now().UTC(), phase: PhaseBooting, store: store, facts: fact.NewReader(store, digests, indeterminateFacts(cfg)...), ops: ops, registry: registry, scheduler: sched, fabric: fabric, refs: refs}
+	ops := operation.NewService(store, sched, controller, refs, journal, logger)
+	a := &App{cfg: cfg, configDigest: configDigest, processInstanceRef: newProcessRef(), startedAt: time.Now().UTC(), phase: PhaseBooting, store: store, facts: fact.NewReader(store, digests, indeterminateFacts(cfg)...), ops: ops, registry: registry, scheduler: sched, fabric: fabric, refs: refs, logger: logger}
 	a.contracts = advertisedContracts(digests)
 	return a, nil
 }
@@ -105,7 +110,7 @@ const legacyPrePolicyPolicyRef = "ca-5gc-sim/legacy-pre-policy-default@v0"
 // for a caller that omits `networkPolicy`; it is never a canonical policy.
 var legacyPrePolicyNetworkPolicy = config.SeedNetworkPolicy{DNN: "internet", SST: 1, SD: "000000", PDUSessionID: 10, FiveQI: 0}
 
-func seedFrom(profile string, p map[string]any) (fixture.SeedSpec, error) {
+func seedFrom(profile string, p map[string]any, loggers ...observability.Logger) (fixture.SeedSpec, error) {
 	if err := config.ValidateSeedParameters(profile, p); err != nil {
 		return fixture.SeedSpec{}, err
 	}
@@ -128,8 +133,11 @@ func seedFrom(profile string, p map[string]any) (fixture.SeedSpec, error) {
 			// owner fences the owner readback against it. Removing this fallback
 			// would silently change the legacy profile shape, so it is kept and
 			// named as the explicitly deprecated pre-policy default.
-			slog.Warn("seeding the deprecated pre-policy network default; declare networkPolicy instead",
-				"seedProfile", profile, "policyRef", legacyPrePolicyPolicyRef)
+			var logger observability.Logger = observability.NopLogger{}
+			if len(loggers) > 0 && loggers[0] != nil {
+				logger = loggers[0]
+			}
+			logger.Emit(observability.Event{Level: observability.Info, Subject: observability.Subject{System: true}, Layer: observability.LayerSIM, Direction: observability.Notice, Name: "LEGACY_SEED_DEFAULT", Fields: observability.Fields("profile", profile, "policyRef", legacyPrePolicyPolicyRef)})
 			policy = legacyPrePolicyNetworkPolicy
 		}
 		registrations := make([]fixture.RegistrationSeed, 0, len(values))
@@ -220,7 +228,8 @@ func (a *App) Ready() bool {
 	}
 	return true
 }
-func (a *App) Store() *world.Store { return a.store }
+func (a *App) Store() *world.Store          { return a.store }
+func (a *App) Logger() observability.Logger { return a.logger }
 func (a *App) World() contract.World {
 	h := a.store.Handle()
 	return contract.World{APIVersion: contract.APIVersion, Kind: "FiveGCSimWorld", ContractVersion: contract.ContractVersion, Spec: contract.WorldSpec{SourceAuthority: "ca-5gc-sim", WorldRef: h.WorldRef, WorldGeneration: h.WorldGeneration, WorldRevision: strconv.FormatUint(h.WorldRevision, 10), SchedulerBindingRef: h.SchedulerBindingRef}}
@@ -297,7 +306,7 @@ func (a *App) Reset(ctx context.Context, req contract.WorldResetRequest) (contra
 		e := a.ProcessError("CONFIGURATION_INVALID", "standalone scheduler bindingRef must match the new world generation")
 		return contract.WorldResetResult{}, &e
 	}
-	seed, err := seedFrom(req.Spec.SeedProfile, req.Spec.SeedParameters)
+	seed, err := seedFrom(req.Spec.SeedProfile, req.Spec.SeedParameters, a.logger)
 	if err != nil {
 		e := a.ProcessError("CONFIGURATION_INVALID", err.Error())
 		return contract.WorldResetResult{}, &e
@@ -344,6 +353,7 @@ func (a *App) Reset(ctx context.Context, req contract.WorldResetRequest) (contra
 		return contract.WorldResetResult{}, &e
 	}
 	a.setPhase(PhaseReady, "")
+	a.logger.Emit(observability.Event{Level: observability.Info, Subject: observability.Subject{System: true}, Layer: observability.LayerSIM, Direction: observability.Ready, Name: "WORLD_RESET", Fields: observability.Fields("generation", h.WorldGeneration+"->"+newHandle.WorldGeneration)})
 	return contract.WorldResetResult{APIVersion: contract.APIVersion, Kind: "FiveGCSimWorldResetResult", ContractVersion: contract.ContractVersion, Spec: contract.WorldResetResultSpec{PreviousWorldGeneration: h.WorldGeneration, World: a.World(), Health: a.Health()}}, nil
 }
 func (a *App) HandleFabricDelivery(ctx context.Context, raw []byte) ([]byte, error) {

@@ -7,6 +7,7 @@ import (
 	"strconv"
 
 	"github.com/odango-chan/ca-5gc-sim/internal/contract"
+	"github.com/odango-chan/ca-5gc-sim/internal/observability"
 	"github.com/odango-chan/ca-5gc-sim/internal/pfcp"
 	"github.com/odango-chan/ca-5gc-sim/internal/scheduler"
 	"github.com/odango-chan/ca-5gc-sim/internal/smf"
@@ -21,10 +22,15 @@ type Service struct {
 	smf       *smf.Controller
 	refs      RefFactory
 	journal   *Journal
+	logger    observability.Logger
 }
 
-func NewService(store *world.Store, sched scheduler.Port, controller *smf.Controller, refs RefFactory, journal *Journal) *Service {
-	return &Service{store: store, scheduler: sched, smf: controller, refs: refs, journal: journal}
+func NewService(store *world.Store, sched scheduler.Port, controller *smf.Controller, refs RefFactory, journal *Journal, loggers ...observability.Logger) *Service {
+	var logger observability.Logger = observability.NopLogger{}
+	if len(loggers) > 0 && loggers[0] != nil {
+		logger = loggers[0]
+	}
+	return &Service{store: store, scheduler: sched, smf: controller, refs: refs, journal: journal, logger: logger}
 }
 func (s *Service) Journal() *Journal { return s.journal }
 
@@ -37,40 +43,62 @@ func (s *Service) Execute(ctx context.Context, req contract.OperationRequest) (c
 	backend := s.refs.Next("backend-operation")
 	s.journal.Start(backend)
 	start := s.store.Handle().WorldRevision
+	var result contract.OperationResult
+	var acceptance *contract.OperationAcceptanceError
 	switch req.Spec.OperationSemantic {
 	case "UE_REGISTRATION_ENSURE":
-		return s.ueRegistrationEnsure(ctx, req, backend, start)
+		result, acceptance = s.ueRegistrationEnsure(ctx, req, backend, start)
 	case "PDU_SESSION_CREATE":
-		return s.create(ctx, req, backend, start)
+		result, acceptance = s.create(ctx, req, backend, start)
 	case "PDU_SESSION_MODIFY_QOS":
-		return s.modifyQoS(ctx, req, backend, start)
+		result, acceptance = s.modifyQoS(ctx, req, backend, start)
 	case "PDU_SESSION_RELEASE":
-		return s.release(ctx, req, backend, start)
+		result, acceptance = s.release(ctx, req, backend, start)
 	case "PFCP_RESOURCE_CLEANUP":
-		return s.cleanup(ctx, req, backend, start)
+		result, acceptance = s.cleanup(ctx, req, backend, start)
 	case "EDGE_CACHE_ENSURE":
-		return s.edgeCacheEnsure(ctx, req, backend, start)
+		result, acceptance = s.edgeCacheEnsure(ctx, req, backend, start)
 	case "EDGE_CACHE_RECONCILE":
-		return s.edgeCacheReconcile(req, backend, start)
+		result, acceptance = s.edgeCacheReconcile(req, backend, start)
 	case "VIRTUAL_GROUP_CREATE":
-		return s.virtualGroupCreate(ctx, req, backend, start)
+		result, acceptance = s.virtualGroupCreate(ctx, req, backend, start)
 	case "VIRTUAL_GROUP_RECONCILE_CREATE":
-		return s.virtualGroupReconcileCreate(req, backend, start)
+		result, acceptance = s.virtualGroupReconcileCreate(req, backend, start)
 	case "VIRTUAL_GROUP_ASSIGN_MEMBERS":
-		return s.virtualGroupAssignMembers(ctx, req, backend, start)
+		result, acceptance = s.virtualGroupAssignMembers(ctx, req, backend, start)
 	case "VIRTUAL_GROUP_RECONCILE_MEMBERS":
-		return s.virtualGroupReconcileMembers(req, backend, start)
+		result, acceptance = s.virtualGroupReconcileMembers(req, backend, start)
 	case "VIRTUAL_GROUP_RELEASE":
-		return s.virtualGroupRelease(ctx, req, backend, start)
+		result, acceptance = s.virtualGroupRelease(ctx, req, backend, start)
 	case "VIRTUAL_GROUP_RECONCILE_RELEASE":
-		return s.virtualGroupReconcileRelease(req, backend, start)
+		result, acceptance = s.virtualGroupReconcileRelease(req, backend, start)
 	case "TRANSFER_QOS_BOOST":
-		return s.transferQoSBoost(ctx, req, backend, start)
+		result, acceptance = s.transferQoSBoost(ctx, req, backend, start)
 	case "TRANSFER_QOS_RECONCILE":
-		return s.transferQoSReconcile(req, backend, start)
+		result, acceptance = s.transferQoSReconcile(req, backend, start)
 	default:
 		panic("accept allowed unsupported operation")
 	}
+	if !operationUsesPFCP(req.Spec.OperationSemantic) && acceptance == nil {
+		direction := observability.Notice
+		if result.Spec.ResultCode == "COMPLETED" {
+			direction = observability.Ready
+		}
+		observabilityEvent := observability.Event{Level: observability.Info, Subject: observability.ForOperation(req), Layer: observability.LayerOP, Direction: direction, Name: req.Spec.OperationSemantic, Fields: observability.Fields("execution", "OWNER_STATE", "result", result.Spec.ResultCode)}
+		if result.Spec.ReasonCode != "" {
+			observabilityEvent.Fields = append(observabilityEvent.Fields, observability.Field{Key: "reason", Value: result.Spec.ReasonCode})
+		}
+		s.logger.Emit(observabilityEvent)
+	}
+	return result, acceptance
+}
+
+func operationUsesPFCP(semantic string) bool {
+	switch semantic {
+	case "PDU_SESSION_CREATE", "PDU_SESSION_RELEASE", "PFCP_RESOURCE_CLEANUP":
+		return true
+	}
+	return false
 }
 
 func (s *Service) accept(req contract.OperationRequest) *contract.OperationAcceptanceError {

@@ -5,6 +5,7 @@ import (
 	"fmt"
 
 	"github.com/odango-chan/ca-5gc-sim/internal/endpoint"
+	"github.com/odango-chan/ca-5gc-sim/internal/observability"
 	"github.com/odango-chan/ca-5gc-sim/internal/pfcp"
 	"github.com/odango-chan/ca-5gc-sim/internal/world"
 )
@@ -31,10 +32,15 @@ type Controller struct {
 	sink        TerminalSink
 	endpointRef string
 	upfRef      string
+	logger      observability.Logger
 }
 
-func NewController(store *world.Store, fabric endpoint.FabricPort, sink TerminalSink, endpointRef, upfRef string) *Controller {
-	return &Controller{store: store, fabric: fabric, sink: sink, endpointRef: endpointRef, upfRef: upfRef}
+func NewController(store *world.Store, fabric endpoint.FabricPort, sink TerminalSink, endpointRef, upfRef string, loggers ...observability.Logger) *Controller {
+	var logger observability.Logger = observability.NopLogger{}
+	if len(loggers) > 0 && loggers[0] != nil {
+		logger = loggers[0]
+	}
+	return &Controller{store: store, fabric: fabric, sink: sink, endpointRef: endpointRef, upfRef: upfRef, logger: logger}
 }
 
 func hasQoSFlow(flows []world.QoSFlowState, fiveQI int) bool {
@@ -47,9 +53,11 @@ func hasQoSFlow(flows []world.QoSFlowState, fiveQI int) bool {
 }
 
 func (c *Controller) StartCreate(ctx context.Context, req pfcp.SessionEstablishmentRequest) error {
+	observability.PFCPEvent(c.logger, req, observability.Egress, c.endpointRef+"->"+c.upfRef)
 	return c.fabric.Send(ctx, endpoint.MessageCandidate{SourceRef: c.endpointRef, DestinationRef: c.upfRef, Message: req})
 }
 func (c *Controller) StartDelete(ctx context.Context, req pfcp.SessionDeletionRequest) error {
+	observability.PFCPEvent(c.logger, req, observability.Egress, c.endpointRef+"->"+c.upfRef)
 	return c.fabric.Send(ctx, endpoint.MessageCandidate{SourceRef: c.endpointRef, DestinationRef: c.upfRef, Message: req})
 }
 

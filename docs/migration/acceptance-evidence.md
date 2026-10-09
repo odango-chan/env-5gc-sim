@@ -1,8 +1,8 @@
 # ca-5gc-sim Acceptance Evidence 落盘与报告规范
 
 Status: Accepted  
-Version: v0.1  
-Date: 2026-09-18
+Version: v0.2
+Date: 2026-10-09
 
 ## 1. 目的
 
@@ -238,6 +238,27 @@ C6 WAIT_EXPIRED OperationResult
 Runtime OUTCOME_UNKNOWN record
 world/generation/revision lineage
 ```
+
+## 16. Issue #21 console observability evidence
+
+Issue #21 is an owner-local console/logging acceptance, separate from the S0-S7
+cross-repository lifecycle cases. Its run directory must preserve:
+
+```text
+standalone-config.json       exact standalone process input
+standalone-smoke.py          reproducible loopback process/HTTP harness
+http-smoke.json              health, world, operation, C2 readback and release responses
+console.log                  captured process stdout/stderr
+run-manifest.json            commit, commands, A1-A13 results and evidence locators
+```
+
+The smoke must run the built `serve-standalone` process and prove health, world
+read, successful PDU create, C2 readback, and successful release. The console
+must show one API ingress, one PFCP request, one PFCP response, and one API
+terminal row for each protocol-backed operation, in order with matching
+transaction refs. Owner-state-only operations must show the owner-state
+execution label and no invented protocol row. These rows are simulator-local
+dispatch evidence and never stand in for a Service Fabric Network Observation.
 
 这些记录必须来自各自 owner。不得合成一个 `responseLoss=true` JSON 代替。
 

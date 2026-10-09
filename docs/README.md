@@ -18,6 +18,7 @@
 ## 2. Core design
 
 - [design/capabilities.md](design/capabilities.md) — C6 operation semantics。
+- [design/console-observability.md](design/console-observability.md) — stable one-line console event format and honest protocol logging boundary.
 - [design/simulated-ue-identity-anchors.md](design/simulated-ue-identity-anchors.md) — simulated UE identity anchors / Common Provider boundary (#4)。
 - [design/observations.md](design/observations.md) — C2 domain fact/read semantics。
 - [design/network-observation-and-service-fabric.md](design/network-observation-and-service-fabric.md) — simulated protocol / Service Fabric boundary。

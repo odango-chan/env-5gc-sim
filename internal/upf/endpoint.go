@@ -5,6 +5,7 @@ import (
 	"fmt"
 
 	"github.com/odango-chan/ca-5gc-sim/internal/endpoint"
+	"github.com/odango-chan/ca-5gc-sim/internal/observability"
 	"github.com/odango-chan/ca-5gc-sim/internal/pfcp"
 	"github.com/odango-chan/ca-5gc-sim/internal/scheduler"
 	"github.com/odango-chan/ca-5gc-sim/internal/world"
@@ -30,13 +31,18 @@ type Endpoint struct {
 	behavior    Behavior
 	endpointRef string
 	smfRef      string
+	logger      observability.Logger
 }
 
-func NewEndpoint(store *world.Store, fabric endpoint.FabricPort, sched scheduler.Port, behavior Behavior, endpointRef, smfRef string) *Endpoint {
+func NewEndpoint(store *world.Store, fabric endpoint.FabricPort, sched scheduler.Port, behavior Behavior, endpointRef, smfRef string, loggers ...observability.Logger) *Endpoint {
 	if behavior.Establish == "" {
 		behavior.Establish = EstablishAccept
 	}
-	return &Endpoint{store: store, fabric: fabric, scheduler: sched, behavior: behavior, endpointRef: endpointRef, smfRef: smfRef}
+	var logger observability.Logger = observability.NopLogger{}
+	if len(loggers) > 0 && loggers[0] != nil {
+		logger = loggers[0]
+	}
+	return &Endpoint{store: store, fabric: fabric, scheduler: sched, behavior: behavior, endpointRef: endpointRef, smfRef: smfRef, logger: logger}
 }
 
 func (u *Endpoint) Handle(ctx context.Context, msg pfcp.Message) error {
@@ -92,10 +98,12 @@ func (u *Endpoint) handleDelete(ctx context.Context, m pfcp.SessionDeletionReque
 
 func (u *Endpoint) respond(ctx context.Context, generation string, msg pfcp.Message) error {
 	if u.behavior.ResponseDelayToken == "" {
+		observability.PFCPEvent(u.logger, msg, observability.Ingress, u.endpointRef+"->"+u.smfRef)
 		return u.fabric.Send(ctx, endpoint.MessageCandidate{SourceRef: u.endpointRef, DestinationRef: u.smfRef, Message: msg})
 	}
 	workRef, causalRef := responseWorkIdentity(msg)
 	return u.scheduler.Schedule(scheduler.Work{WorkRef: workRef, CausalRef: causalRef, WorldGeneration: generation, DelayToken: u.behavior.ResponseDelayToken, Run: func() {
+		observability.PFCPEvent(u.logger, msg, observability.Ingress, u.endpointRef+"->"+u.smfRef)
 		_ = u.fabric.Send(context.Background(), endpoint.MessageCandidate{SourceRef: u.endpointRef, DestinationRef: u.smfRef, Message: msg})
 	}})
 }
