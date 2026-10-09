@@ -1,0 +1,95 @@
+{
+  "initialWorld": {
+    "schedulerBindingRef": "standalone-local-scheduler:g1",
+    "sourceAuthority": "ca-5gc-sim",
+    "worldGeneration": "g1",
+    "worldRef": "standalone-smoke-world",
+    "worldRevision": "0"
+  },
+  "processProfile": "standalone-deterministic-simulator",
+  "qosChangedRevision": "4",
+  "qosRepeatRevision": "4",
+  "requests": [
+    {
+      "method": "GET",
+      "name": "identity",
+      "path": "/identity",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "name": "health-ready",
+      "path": "/healthz",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "name": "world-initial",
+      "path": "/v1/world",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "name": "seed-session-1",
+      "path": "/v1/facts/read",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "name": "seed-session-2",
+      "path": "/v1/facts/read",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "name": "existing-c6-create",
+      "path": "/v1/operations",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "name": "create-c2-readback",
+      "path": "/v1/facts/read",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "name": "qos-modify-9-to-7",
+      "path": "/v1/operations",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "name": "qos-c2-readback-a",
+      "path": "/v1/facts/read",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "name": "qos-c2-readback-b",
+      "path": "/v1/facts/read",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "name": "qos-modify-idempotent",
+      "path": "/v1/operations",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "name": "world-reset",
+      "path": "/internal/v1/world/reset",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "name": "health-after-reset",
+      "path": "/healthz",
+      "status": 200
+    }
+  ],
+  "resetGeneration": "g2",
+  "resetRevision": "0",
+  "result": "PASS"
+}

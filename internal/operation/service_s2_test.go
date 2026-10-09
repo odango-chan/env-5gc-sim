@@ -162,7 +162,7 @@ func TestUnsupportedOperationFailsBeforeBackendAllocation(t *testing.T) {
 	c := setup(t, fixture.DefaultFirstSlice("imsi-001"), upf.Behavior{})
 	q := contract.NewOperationRequest("world-1", "gen-1", "SOMETHING_NEW", contract.SubjectRef{Kind: "PDU_SESSION", SUPI: "imsi-001", PDUSessionID: 10}, contract.SchedulerWaitBudget{SchedulerBindingRef: "sched-1", LogicalDuration: "5s"})
 	_, ae := c.Operations.Execute(context.Background(), q)
-	if ae == nil || ae.Spec.Code != "UNSUPPORTED_OPERATION" {
+	if ae == nil || ae.Spec.Code != "UNSUPPORTED_OPERATION" || ae.Spec.OperationSemantic != "" {
 		t.Fatalf("expected unsupported operation acceptance error, got %+v", ae)
 	}
 	if c.Fabric.Count() != 0 {

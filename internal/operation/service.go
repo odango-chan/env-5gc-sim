@@ -42,6 +42,8 @@ func (s *Service) Execute(ctx context.Context, req contract.OperationRequest) (c
 		return s.ueRegistrationEnsure(ctx, req, backend, start)
 	case "PDU_SESSION_CREATE":
 		return s.create(ctx, req, backend, start)
+	case "PDU_SESSION_MODIFY_QOS":
+		return s.modifyQoS(ctx, req, backend, start)
 	case "PDU_SESSION_RELEASE":
 		return s.release(ctx, req, backend, start)
 	case "PFCP_RESOURCE_CLEANUP":
@@ -93,7 +95,7 @@ func (s *Service) accept(req contract.OperationRequest) *contract.OperationAccep
 	}
 	switch req.Spec.OperationSemantic {
 	case "UE_REGISTRATION_ENSURE",
-		"PDU_SESSION_CREATE", "PDU_SESSION_RELEASE", "PFCP_RESOURCE_CLEANUP",
+		"PDU_SESSION_CREATE", "PDU_SESSION_MODIFY_QOS", "PDU_SESSION_RELEASE", "PFCP_RESOURCE_CLEANUP",
 		"EDGE_CACHE_ENSURE", "EDGE_CACHE_RECONCILE",
 		"VIRTUAL_GROUP_CREATE", "VIRTUAL_GROUP_RECONCILE_CREATE",
 		"VIRTUAL_GROUP_ASSIGN_MEMBERS", "VIRTUAL_GROUP_RECONCILE_MEMBERS",
@@ -105,7 +107,16 @@ func (s *Service) accept(req contract.OperationRequest) *contract.OperationAccep
 	return nil
 }
 func (s *Service) acceptanceError(req contract.OperationRequest, code, summary string) *contract.OperationAcceptanceError {
-	return &contract.OperationAcceptanceError{APIVersion: contract.APIVersion, Kind: "FiveGCSimOperationAcceptanceError", ContractVersion: contract.ContractVersion, Spec: contract.OperationAcceptanceErrorSpec{Code: code, WorldRef: req.Spec.WorldRef, WorldGeneration: req.Spec.WorldGeneration, OperationSemantic: req.Spec.OperationSemantic, Summary: summary, CallerCorrelationRefs: canonicalRefs(req.Spec.CallerCorrelationRefs)}}
+	semantic := req.Spec.OperationSemantic
+	switch semantic {
+	case "UE_REGISTRATION_ENSURE", "PDU_SESSION_CREATE", "PDU_SESSION_MODIFY_QOS", "PDU_SESSION_RELEASE", "PFCP_RESOURCE_CLEANUP",
+		"EDGE_CACHE_ENSURE", "EDGE_CACHE_RECONCILE", "VIRTUAL_GROUP_CREATE", "VIRTUAL_GROUP_RECONCILE_CREATE",
+		"VIRTUAL_GROUP_ASSIGN_MEMBERS", "VIRTUAL_GROUP_RECONCILE_MEMBERS", "VIRTUAL_GROUP_RELEASE",
+		"VIRTUAL_GROUP_RECONCILE_RELEASE", "TRANSFER_QOS_BOOST", "TRANSFER_QOS_RECONCILE":
+	default:
+		semantic = ""
+	}
+	return &contract.OperationAcceptanceError{APIVersion: contract.APIVersion, Kind: "FiveGCSimOperationAcceptanceError", ContractVersion: contract.ContractVersion, Spec: contract.OperationAcceptanceErrorSpec{Code: code, WorldRef: req.Spec.WorldRef, WorldGeneration: req.Spec.WorldGeneration, OperationSemantic: semantic, Summary: summary, CallerCorrelationRefs: canonicalRefs(req.Spec.CallerCorrelationRefs)}}
 }
 
 func (s *Service) create(ctx context.Context, req contract.OperationRequest, backend string, start uint64) (contract.OperationResult, *contract.OperationAcceptanceError) {

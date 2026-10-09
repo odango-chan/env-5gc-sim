@@ -63,8 +63,9 @@ cleanup result
 |S0-01|CONTRACT|对 `schemas/v1alpha1/*.schema.yaml` 执行 Draft 2020-12 校验；对 `fivegc-sim.openapi.yaml` 执行 OpenAPI 3.1 structural/ref Gate|JSON Schema `$id` 唯一、local ref 全部可解析、合法 schema 全部通过；OpenAPI route/operationId/local schema refs 闭合且不复制 C2/C6 payload shape；未知/损坏 contract artifact 明确失败|
 |S0-02|CONTRACT|运行全部正反 fixture；加入 unknown enum、缺 required field、错误 contractVersion/profile|合法 fixture PASS；未知/畸形输入 fail closed，不按字符串相似度或默认值继续|
 |S0-03|CONTRACT|执行 C2 cross-record invariants：world/subject/resolution/resourceCount/order/digest|FactReadResult 与 SourceFactMaterial 的 world fence/subject/resolution 一致；resourceCount 精确，资源 stable ordered|
-|S0-04|CONTRACT|执行 C6 cross-record invariants：revision、dispatch、idempotent no-op、WAIT_EXPIRED|endRevision 不倒退；`COMPLETED+NOT_DISPATCHED` 仅出现在已声明 no-op；WAIT_EXPIRED 不暴露 generic commit truth|
+|S0-04|CONTRACT|执行 C6 cross-record invariants：revision、dispatch、owner-local mutation/no-op、WAIT_EXPIRED|endRevision 不倒退；`COMPLETED+NOT_DISPATCHED` 仅出现在已声明 owner-local operation 或 no-op；WAIT_EXPIRED 不暴露 generic commit truth|
 |S0-05|CONTRACT|对 canonical digest/canonicalization 重放 map/set/refs 顺序不同但语义相同的输入|digest/semantic equality 稳定；human summary/reasonText 不参与 machine identity|
+|S0-06|CONTRACT|比较 C2 factSemantic 与 C6 operationSemantic 的 request/result/error enum|每个 family 的三个 machine surfaces 完全对齐；transfer/VG/QoS semantics 不丢失|
 
 S0 全部 PASS 后才能开始由 schema 驱动的业务实现。
 
@@ -103,6 +104,21 @@ S1 characterization 是迁移证据，不升级 legacy 行为为新 contract。
 |S2-17|COMPONENT|Host/caller wait 先超时，但 backend local work继续/完成|caller lifecycle 不改写 C6 backend result/state；两层状态可分别查询|
 
 S2 的测试不需要 C3/C4 wire contract；它证明本仓 owner-local semantic core 正确。
+
+|编号|最低层级|场景与操作|必须观察到|
+|---|---|---|---|
+|S2-18|COMPONENT|对已建立 Session 执行 `PDU_SESSION_MODIFY_QOS`，并重复相同请求|只修改目标 Session 的 `RequiredFiveQI` 与 QFI 1；其他 flows、Sessions、PFCP resources 不变；重复请求 `COMPLETED` 且 revision 不变|
+|S2-19|COMPONENT|对 absent、非 `ESTABLISHED` Session 执行 QoS modify，并读取成功后的 C2 fact|无效前置条件 `INVALID_PRESTATE+NOT_DISPATCHED` 且无 mutation；C2 返回 established=true、required/resolved 5QI 相同、qosSatisfied=true|
+
+## P1 — Independent standalone process profile
+
+|编号|最低层级|场景与操作|必须观察到|
+|---|---|---|---|
+|P1-01|COMPONENT|严格加载 standalone config，拒绝 unknown fields 与非 loopback listen|配置只接受 standalone contract 字段；reuse 现有 seed validator；外部 binding refs 不要求 caller 提供|
+|P1-02|COMPONENT|启动 `serve-standalone` 并访问现有 HTTP API|同一个进程 READY；C2 read 与既有 C6 operation 操作同一 WorldStore|
+|P1-03|COMPONENT|未启动外部 owner 时建立 integrated `serve` bindings|C1/C3 adapter 缺失保持 BINDING/NOT_READY；不切换 local adapters|
+|P1-04|COMPONENT|standalone reset 从 generation g1 转到 g2|revision 归零；scheduler ref 确定性旋转；local scheduler/fabric 重绑定且 health READY|
+|P1-05|COMPONENT|检查 production source imports|`cmd/**` 与 `internal/**` 非测试源码不 import `internal/testkit`|
 
 # S3 — Shared Scheduler / Service Fabric Simulated Lane / Intervention
 

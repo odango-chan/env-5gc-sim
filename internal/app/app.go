@@ -227,7 +227,11 @@ func (a *App) World() contract.World {
 }
 func (a *App) Identity() contract.ProcessIdentity {
 	h := a.store.Handle()
-	return contract.ProcessIdentity{APIVersion: contract.APIVersion, Kind: "FiveGCSimProcessIdentity", ContractVersion: contract.ContractVersion, Spec: contract.ProcessIdentitySpec{Service: "ca-5gc-sim", ProcessInstanceRef: a.processInstanceRef, PID: os.Getpid(), ProcessStartedAt: a.startedAt.Format(time.RFC3339Nano), ConfigDigest: a.configDigest, WorldRef: h.WorldRef, WorldGeneration: h.WorldGeneration, SupportedContracts: append([]contract.SupportedContract(nil), a.contracts...)}}
+	profile := a.cfg.Spec.Process.Profile
+	if profile == "" {
+		profile = config.ProcessProfileIntegratedReference
+	}
+	return contract.ProcessIdentity{APIVersion: contract.APIVersion, Kind: "FiveGCSimProcessIdentity", ContractVersion: contract.ContractVersion, Spec: contract.ProcessIdentitySpec{Service: "ca-5gc-sim", ProcessInstanceRef: a.processInstanceRef, PID: os.Getpid(), ProcessStartedAt: a.startedAt.Format(time.RFC3339Nano), ProcessProfile: profile, ConfigDigest: a.configDigest, WorldRef: h.WorldRef, WorldGeneration: h.WorldGeneration, SupportedContracts: append([]contract.SupportedContract(nil), a.contracts...)}}
 }
 func (a *App) Health() contract.ProcessHealth {
 	h := a.store.Handle()
@@ -286,6 +290,11 @@ func (a *App) Reset(ctx context.Context, req contract.WorldResetRequest) (contra
 	}
 	if req.Spec.ExpectedWorldGeneration != h.WorldGeneration {
 		e := a.ProcessError("WORLD_GENERATION_MISMATCH", "world generation mismatch")
+		return contract.WorldResetResult{}, &e
+	}
+	if a.cfg.Spec.Process.Profile == config.ProcessProfileStandalone &&
+		req.Spec.NewSchedulerBindingRef != "standalone-local-scheduler:"+req.Spec.NewWorldGeneration {
+		e := a.ProcessError("CONFIGURATION_INVALID", "standalone scheduler bindingRef must match the new world generation")
 		return contract.WorldResetResult{}, &e
 	}
 	seed, err := seedFrom(req.Spec.SeedProfile, req.Spec.SeedParameters)

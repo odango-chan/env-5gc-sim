@@ -1,0 +1,9 @@
+{
+  "apiVersion": "connectionagent.io/v1alpha1",
+  "kind": "FiveGCSimFactReadAcceptanceError",
+  "contractVersion": "v1",
+  "spec": {
+    "code": "UNSUPPORTED_FACT_SEMANTIC",
+    "factSemantic": "TRANSFER_QOS"
+  }
+}

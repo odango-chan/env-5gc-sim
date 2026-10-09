@@ -163,7 +163,12 @@ func ValidateC6(value any) error {
 		return fmt.Errorf("%s must be DISPATCHED", result)
 	}
 	if result == "COMPLETED" && dispatch == "NOT_DISPATCHED" {
-		if spec["operationSemantic"] != "PFCP_RESOURCE_CLEANUP" || spec["reasonCode"] != "ALREADY_ABSENT" || start.Cmp(end) != 0 {
+		semantic := fmt.Sprint(spec["operationSemantic"])
+		valid := ownerLocalOperationSemantic(semantic)
+		if semantic == "PFCP_RESOURCE_CLEANUP" {
+			valid = spec["reasonCode"] == "ALREADY_ABSENT" && start.Cmp(end) == 0
+		}
+		if !valid {
 			return fmt.Errorf("unsupported COMPLETED+NOT_DISPATCHED result")
 		}
 	}
@@ -196,6 +201,18 @@ func ValidateC6(value any) error {
 		}
 	}
 	return nil
+}
+
+func ownerLocalOperationSemantic(semantic string) bool {
+	switch semantic {
+	case "UE_REGISTRATION_ENSURE", "PDU_SESSION_MODIFY_QOS", "EDGE_CACHE_ENSURE", "EDGE_CACHE_RECONCILE",
+		"VIRTUAL_GROUP_CREATE", "VIRTUAL_GROUP_RECONCILE_CREATE", "VIRTUAL_GROUP_ASSIGN_MEMBERS",
+		"VIRTUAL_GROUP_RECONCILE_MEMBERS", "VIRTUAL_GROUP_RELEASE", "VIRTUAL_GROUP_RECONCILE_RELEASE",
+		"TRANSFER_QOS_BOOST", "TRANSFER_QOS_RECONCILE":
+		return true
+	default:
+		return false
+	}
 }
 
 func validateExplicitRefOrder(v any) error {

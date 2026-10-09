@@ -1,0 +1,17 @@
+{
+  "apiVersion": "connectionagent.io/v1alpha1",
+  "kind": "FiveGCSimStandaloneConfig",
+  "contractVersion": "v1",
+  "spec": {
+    "process": {"listen": "127.0.0.1:0"},
+    "world": {
+      "worldRef": "world-standalone",
+      "worldGeneration": "g1",
+      "seedProfile": "registered-active-pdu-sessions-v1",
+      "seedParameters": {
+        "supis": ["001010000000001", "001010000000002"],
+        "networkPolicy": {"dnn": "internet", "sst": 1, "sd": "000000", "pduSessionId": 10, "fiveQi": 9}
+      }
+    }
+  }
+}

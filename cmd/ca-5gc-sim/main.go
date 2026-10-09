@@ -28,19 +28,80 @@ func main() {
 }
 func run(args []string) error {
 	if len(args) == 0 {
-		return fmt.Errorf("usage: ca-5gc-sim <serve|check-config|contract-info>")
+		return fmt.Errorf("usage: ca-5gc-sim <serve|serve-standalone|check-config|contract-info>")
 	}
 	switch args[0] {
 	case "check-config":
 		return checkConfig(args[1:])
 	case "serve":
 		return serve(args[1:])
+	case "serve-standalone":
+		return serveStandalone(args[1:])
 	case "contract-info":
 		return contractInfo(args[1:])
 	default:
 		return fmt.Errorf("unknown command %q", args[0])
 	}
 }
+
+func newStandaloneApp(cfg config.Config, digest string, schemaLock []byte) (*app.App, error) {
+	lock, err := config.ParseSchemaLock(schemaLock)
+	if err != nil {
+		return nil, err
+	}
+	sched := binding.NewStandaloneLocalScheduler(cfg.Spec.World.SchedulerBindingRef)
+	fabric := binding.NewStandaloneLocalFabric()
+	return app.New(cfg, digest, sched, fabric, lock)
+}
+
+func serveStandalone(args []string) error {
+	path, err := parseConfigFlag("serve-standalone", args)
+	if err != nil {
+		return err
+	}
+	cfg, digest, err := config.LoadStandalone(path, schema.SchemaLock)
+	if err != nil {
+		return err
+	}
+	a, err := newStandaloneApp(cfg, digest, schema.SchemaLock)
+	if err != nil {
+		return err
+	}
+	ln, err := net.Listen("tcp", cfg.Spec.Process.Listen)
+	if err != nil {
+		return fmt.Errorf("LISTEN_IN_USE: %w", err)
+	}
+	if err := a.Establish(context.Background()); err != nil {
+		_ = ln.Close()
+		return fmt.Errorf("standalone local binding startup failed: %w", err)
+	}
+	if !a.Ready() {
+		_ = ln.Close()
+		return fmt.Errorf("standalone local bindings did not reach READY")
+	}
+	server := &http.Server{Handler: httpapi.New(a).Handler()}
+	serveErr := make(chan error, 1)
+	go func() {
+		err := server.Serve(ln)
+		if err == http.ErrServerClosed {
+			err = nil
+		}
+		serveErr <- err
+	}()
+	sigCtx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
+	defer stop()
+	select {
+	case err := <-serveErr:
+		return err
+	case <-sigCtx.Done():
+		a.Drain(context.Background())
+		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		defer cancel()
+		_ = server.Shutdown(ctx)
+		return <-serveErr
+	}
+}
+
 func catalog() *binding.Catalog {
 	c := binding.NewCatalog()
 	binding.RegisterOwnerAdapters(c)

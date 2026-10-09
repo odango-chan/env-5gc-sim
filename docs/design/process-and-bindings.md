@@ -148,6 +148,7 @@ parse config
 
 ```bash
 ca-5gc-sim serve --config <file>
+ca-5gc-sim serve-standalone --config <file>
 ca-5gc-sim check-config --config <file>
 ```
 
@@ -1357,6 +1358,60 @@ process machine artifacts             PRESENT
 process implementation                IMPLEMENTED LOCAL / fresh full-repo rerun pending
 cross-repo integration                NOT READY / live composition pending
 ```
+
+## 38. Explicit standalone process profile
+
+`serve` and `serve-standalone` are distinct first-class process profiles:
+
+```text
+serve
+  = integrated reference-simulation profile
+  = requires the external C1 scheduler and C3 Service Fabric
+  = retains the strict external-binding readiness and retry behavior
+  = never falls back to local adapters
+
+serve-standalone
+  = independent deterministic simulator profile
+  = production local logical scheduler + synchronous local endpoint transport
+  = same WorldStore, FactReader, OperationService, endpoint registry, and HTTP API
+  = no Sandbox, Service Fabric, Lab, or Runtime dependency
+```
+
+The canonical input is `FiveGCSimStandaloneConfig.v1` in
+`fivegc-sim-standalone-config.schema.yaml`. Its caller-owned fields are only
+`process.listen` and the existing world seed identity/profile/parameters plus
+the optional owner behavior fixture. It does not request deployment bindings
+or schema-lock provenance. The loader strictly decodes the input, enforces a
+loopback listen address, reuses `ValidateSeedParameters`, and materializes the
+existing internal process config consumed by `app.New`.
+
+Internal identities are deterministic:
+
+```text
+schedulerBindingRef = standalone-local-scheduler:<worldGeneration>
+environmentRef     = standalone-local-environment:<worldRef>
+consumerRef         = ca-5gc-sim/serve-standalone
+scheduler connectionRef = inproc://standalone-local-scheduler
+fabric connectionRef    = inproc://standalone-local-fabric
+```
+
+The production local scheduler advances integer logical time only and orders
+work by due logical time then insertion sequence. The local transport resolves
+the current endpoint registry and calls the registered handler synchronously.
+Neither adapter models delay/drop/reorder faults or creates Network
+Observation. Reset rotates the world generation and scheduler binding using
+the deterministic identity above, then rebinds the same local registry before
+returning READY.
+
+Both profiles expose the same `/identity`, `/healthz`, `/v1/world`,
+`/v1/facts/read`, `/v1/operations`, and host-only
+`/internal/v1/world/reset` routes. `/identity.spec.processProfile` declares
+`integrated-reference-simulation` or `standalone-deterministic-simulator`.
+Standalone cannot qualify Service Fabric delivery, Network Observation,
+fault, response-loss, or integrated reliability paths.
+
+`serve-standalone` is an explicit product capability. It is not a test fallback
+and does not change `serve` readiness or qualification semantics.
 
 所以新人现在可以实现：
 

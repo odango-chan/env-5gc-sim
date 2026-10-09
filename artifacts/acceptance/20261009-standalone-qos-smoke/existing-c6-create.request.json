@@ -1,0 +1,26 @@
+{
+  "apiVersion": "connectionagent.io/v1alpha1",
+  "kind": "FiveGCSimOperationRequest",
+  "contractVersion": "v1",
+  "spec": {
+    "worldRef": "standalone-smoke-world",
+    "worldGeneration": "g1",
+    "operationSemantic": "PDU_SESSION_CREATE",
+    "subjectRef": {
+      "kind": "PDU_SESSION",
+      "supi": "001010000000001",
+      "pduSessionId": 11
+    },
+    "params": {
+      "dnn": "internet",
+      "sNssai": {
+        "sst": 1,
+        "sd": "000000"
+      }
+    },
+    "responseWaitBudget": {
+      "schedulerBindingRef": "standalone-local-scheduler:g1",
+      "logicalDuration": "5s"
+    }
+  }
+}

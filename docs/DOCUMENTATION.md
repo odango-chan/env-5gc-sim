@@ -348,13 +348,13 @@ protocol-event mapping where relevant
 | 5GC domain model | `docs/architecture/domain-model.md` | Accepted / first-slice baseline; broader scope Proposed |
 | Open5GS alignment | `docs/design/open5gs-alignment.md` | Accepted / source-reviewed first-slice baseline; broader parity deferred |
 | state machine | `docs/design/state-machine.md` | Accepted / first-slice baseline; broader scope Proposed |
-| C6 operation semantics | `docs/design/capabilities.md` | Accepted / canonical schema present; implementation open |
+| C6 operation semantics | `docs/design/capabilities.md` | Accepted / canonical schema and owner-local producer implemented; Runtime consumer remains external |
 | C2 domain fact/read semantics | `docs/design/observations.md` | Accepted / canonical schema present; implementation open |
 | simulated protocol / Service Fabric | `docs/design/network-observation-and-service-fabric.md` | Accepted / semantic baseline |
 | Versioning / Compatibility | `docs/design/versioning-and-compatibility.md` | Accepted |
 | S0 Contract Gate | `docs/design/contract-gate.md` | Accepted / implementation not started |
 | S2 Owner-local Core | `docs/design/owner-local-core.md` | Accepted / starts after S0 PASS |
-| Process / Bindings | `docs/design/process-and-bindings.md` | Accepted / canonical process schemas + OpenAPI present; implementation open; cross-repo adapters gated |
+| Process / Bindings | `docs/design/process-and-bindings.md` | Accepted / integrated and standalone process profiles implemented; cross-repo qualification remains separately gated |
 | S3～S5 Cross-repo Integration | `docs/design/cross-repo-integration.md` | Accepted design / owner contract gated |
 | S6 Reliability E2E | `docs/design/reliability-e2e.md` | Accepted design / execution blocked by owner chain |
 | S7 Legacy Removal | `docs/design/legacy-removal.md` | Accepted design / destructive phase gated |

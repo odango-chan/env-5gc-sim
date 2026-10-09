@@ -1,0 +1,20 @@
+{
+  "apiVersion": "connectionagent.io/v1alpha1",
+  "contractVersion": "v1",
+  "kind": "FiveGCSimOperationResult",
+  "spec": {
+    "backendEffectDispatch": "NOT_DISPATCHED",
+    "backendOperationRef": "backend-operation-000004",
+    "endWorldRevision": "4",
+    "operationSemantic": "PDU_SESSION_MODIFY_QOS",
+    "resultCode": "COMPLETED",
+    "startWorldRevision": "3",
+    "subjectRef": {
+      "kind": "PDU_SESSION",
+      "pduSessionId": 10,
+      "supi": "001010000000001"
+    },
+    "worldGeneration": "g1",
+    "worldRef": "standalone-smoke-world"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "apiVersion": "connectionagent.io/v1alpha1",
+  "kind": "FiveGCSimOperationAcceptanceError",
+  "contractVersion": "v1",
+  "spec": {
+    "code": "INVALID_PARAMETER",
+    "worldRef": "world-demo-001",
+    "worldGeneration": "gen-001",
+    "operationSemantic": "PDU_SESSION_MODIFY_QOS",
+    "summary": "PDU_SESSION subject required"
+  }
+}

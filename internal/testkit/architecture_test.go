@@ -35,3 +35,30 @@ func TestProductionCoreHasNoWallClockAuthority(t *testing.T) {
 		}
 	}
 }
+
+func TestProductionCodeDoesNotImportTestkit(t *testing.T) {
+	_, file, _, _ := runtime.Caller(0)
+	repoRoot := filepath.Clean(filepath.Join(filepath.Dir(file), "..", ".."))
+	for _, root := range []string{"internal", "cmd"} {
+		base := filepath.Join(repoRoot, root)
+		err := filepath.WalkDir(base, func(path string, entry os.DirEntry, walkErr error) error {
+			if walkErr != nil {
+				return walkErr
+			}
+			if entry.IsDir() || !strings.HasSuffix(entry.Name(), ".go") || strings.HasSuffix(entry.Name(), "_test.go") {
+				return nil
+			}
+			contents, err := os.ReadFile(path)
+			if err != nil {
+				return err
+			}
+			if strings.Contains(string(contents), "github.com/odango-chan/ca-5gc-sim/internal/testkit") {
+				t.Errorf("production source imports internal/testkit: %s", path)
+			}
+			return nil
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+}

@@ -1,0 +1,25 @@
+{
+  "apiVersion": "connectionagent.io/v1alpha1",
+  "kind": "FiveGCSimWorldResetRequest",
+  "contractVersion": "v1",
+  "spec": {
+    "expectedWorldRef": "standalone-smoke-world",
+    "expectedWorldGeneration": "g1",
+    "newWorldGeneration": "g2",
+    "newSchedulerBindingRef": "standalone-local-scheduler:g2",
+    "seedProfile": "registered-active-pdu-sessions-v1",
+    "seedParameters": {
+      "supis": [
+        "001010000000001",
+        "001010000000002"
+      ],
+      "networkPolicy": {
+        "dnn": "internet",
+        "sst": 1,
+        "sd": "000000",
+        "pduSessionId": 10,
+        "fiveQi": 9
+      }
+    }
+  }
+}

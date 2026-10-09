@@ -1,5 +1,30 @@
 version: 1
 fixtures:
+  - id: process-identity-integrated
+    file: process-identity-integrated.result.json
+    schema: ../fivegc-sim-process-identity.schema.yaml
+    expect: VALID
+    cases: [S0-02]
+  - id: process-identity-standalone
+    file: process-identity-standalone.result.json
+    schema: ../fivegc-sim-process-identity.schema.yaml
+    expect: VALID
+    cases: [S0-02]
+  - id: standalone-config-valid
+    file: standalone-config.valid.json
+    schema: ../fivegc-sim-standalone-config.schema.yaml
+    expect: VALID
+    cases: [S0-02]
+  - id: standalone-config-invalid-extra-field
+    file: standalone-config.invalid-extra-field.json
+    schema: ../fivegc-sim-standalone-config.schema.yaml
+    expect: INVALID_SCHEMA
+    cases: [S0-02]
+  - id: c2-transfer-fact-acceptance-error
+    file: c2-transfer-fact-acceptance-error.error.json
+    schema: ../fivegc-sim-fact-read-error.schema.yaml
+    expect: VALID
+    cases: [S0-02]
   - id: c2-historical-unavailable.result
     file: c2-historical-unavailable.result.json
     schema: ../fivegc-sim-fact-read-result.schema.yaml
@@ -80,6 +105,11 @@ fixtures:
     schema: ../fivegc-sim-operation-result.schema.yaml
     expect: VALID
     cases: [S0-02, S0-04]
+  - id: c6-transfer-operation-acceptance-error
+    file: c6-transfer-operation-acceptance-error.error.json
+    schema: ../fivegc-sim-operation-error.schema.yaml
+    expect: VALID
+    cases: [S0-02]
   - id: c6-create-completed.result
     file: c6-create-completed.result.json
     schema: ../fivegc-sim-operation-result.schema.yaml
@@ -88,6 +118,21 @@ fixtures:
   - id: c6-create.request
     file: c6-create.request.json
     schema: ../fivegc-sim-operation-request.schema.yaml
+    expect: VALID
+    cases: [S0-02]
+  - id: c6-modify-qos.request
+    file: c6-modify-qos.request.json
+    schema: ../fivegc-sim-operation-request.schema.yaml
+    expect: VALID
+    cases: [S0-02]
+  - id: c6-modify-qos-completed.result
+    file: c6-modify-qos-completed.result.json
+    schema: ../fivegc-sim-operation-result.schema.yaml
+    expect: VALID
+    cases: [S0-02, S0-04]
+  - id: c6-modify-qos-acceptance-error
+    file: c6-modify-qos-acceptance-error.error.json
+    schema: ../fivegc-sim-operation-error.schema.yaml
     expect: VALID
     cases: [S0-02]
   - id: c6-endpoint-rejected.result
@@ -203,6 +248,11 @@ fixtures:
   - id: invalid-current-with-revision.request
     file: invalid/current-with-revision.request.json
     schema: ../fivegc-sim-fact-read-request.schema.yaml
+    expect: INVALID_SCHEMA
+    cases: [S0-02]
+  - id: invalid-c6-modify-qos-zero-fiveqi
+    file: invalid/c6-modify-qos-zero-fiveqi.request.json
+    schema: ../fivegc-sim-operation-request.schema.yaml
     expect: INVALID_SCHEMA
     cases: [S0-02]
   - id: invalid-dispatched-without-transactions.result
