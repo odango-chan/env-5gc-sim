@@ -1,0 +1,92 @@
+apiVersion: connectionagent.io/v1alpha1
+kind: PublicDocsManifest
+component: ca-5gc-sim
+title:
+  zh: 5GC 模拟器
+  en: 5GC simulator
+
+sources:
+  - kind: openapi
+    path: schemas/v1alpha1/fivegc-sim.openapi.yaml
+    role: owner-http-api
+    publish: [metadata, operations]
+
+  - kind: json-schema
+    path: schemas/v1alpha1/fivegc-sim-process-identity.schema.yaml
+    role: api-response-process-identity
+    publish: [metadata, fields, enums]
+
+  - kind: json-schema
+    path: schemas/v1alpha1/fivegc-sim-process-health.schema.yaml
+    role: api-response-process-health
+    publish: [metadata, fields, enums]
+
+  - kind: json-schema
+    path: schemas/v1alpha1/fivegc-sim-process-error.schema.yaml
+    role: api-response-process-error
+    publish: [metadata, fields, enums]
+
+  - kind: json-schema
+    path: schemas/v1alpha1/fivegc-sim-world.schema.yaml
+    role: api-response-world
+    publish: [metadata, fields, enums]
+
+  - kind: json-schema
+    path: schemas/v1alpha1/fivegc-sim-fact-read-request.schema.yaml
+    role: fact-inventory
+    publish: [metadata, fields, enums]
+
+  - kind: json-schema
+    path: schemas/v1alpha1/fivegc-sim-fact-read-result.schema.yaml
+    role: api-response-fact-read
+    publish: [metadata, fields, enums]
+
+  - kind: json-schema
+    path: schemas/v1alpha1/fivegc-sim-fact-read-error.schema.yaml
+    role: api-response-fact-read-error
+    publish: [metadata, fields, enums]
+
+  - kind: json-schema
+    path: schemas/v1alpha1/fivegc-sim-operation-request.schema.yaml
+    role: operation-inventory
+    publish: [metadata, fields, enums]
+
+  - kind: json-schema
+    path: schemas/v1alpha1/fivegc-sim-operation-result.schema.yaml
+    role: api-response-operation
+    publish: [metadata, fields, enums]
+
+  - kind: json-schema
+    path: schemas/v1alpha1/fivegc-sim-operation-error.schema.yaml
+    role: api-response-operation-error
+    publish: [metadata, fields, enums]
+
+  - kind: json-schema
+    path: schemas/v1alpha1/fivegc-sim-world-reset-request.schema.yaml
+    role: api-request-world-reset
+    publish: [metadata, fields, enums]
+
+  - kind: json-schema
+    path: schemas/v1alpha1/fivegc-sim-world-reset-result.schema.yaml
+    role: api-response-world-reset
+    publish: [metadata, fields, enums]
+
+  - kind: json-schema
+    path: schemas/v1alpha1/fivegc-sim-standalone-config.schema.yaml
+    role: standalone-config
+    publish: [metadata, fields, enums]
+
+  - kind: json-schema
+    path: schemas/v1alpha1/fivegc-sim-common.schema.yaml
+    role: shared-api-types
+    publish: [metadata, fields, enums]
+
+  - kind: json-schema
+    path: schemas/v1alpha1/fivegc-sim-source-fact.schema.yaml
+    role: source-fact
+    publish: [metadata, fields, enums]
+
+  - kind: implementation-check
+    path: internal/httpapi/server.go
+    role: http-route-registration
+    publish: [metadata, implementation-summary]
