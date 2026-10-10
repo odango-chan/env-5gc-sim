@@ -2,7 +2,7 @@
 
 `ca-5gc-sim` 是 deterministic reference 5GC simulator owner。本文只负责阅读顺序与文档地图；domain model、state machine、Open5GS mapping、contract gate、跨仓集成与验收规则只在对应 canonical 文档维护。
 
-当前状态见 [WORK.md](WORK.md)，完整治理与 Canonical Source Map 见 [DOCUMENTATION.md](DOCUMENTATION.md)。
+当前状态见 [WORK.md](WORK.md)，完整治理与 Canonical Source Map 见 [DOCUMENTATION.md](DOCUMENTATION.md)。对外公开文档来源由 [public-docs.yaml](public-docs.yaml) 显式声明。
 
 ## 1. 第一次进入仓库
 
@@ -72,7 +72,13 @@ ca-provider-5gc     = real 5GC operation/fact adapter
 - legacy 删除必须先完成 consumer switch、acceptance 与 removal gate。
 - 不创建 `v2/final/latest/new` 平行正文。
 
-## 7. 本地检查
+## 7. 公共文档导出
+
+- [public-docs.yaml](public-docs.yaml) — 声明 CA Docs 可以读取哪些 OpenAPI / JSON Schema / implementation summary，以及允许发布哪些派生内容。
+- 该 manifest 不改变本仓 machine contract authority；Schema / OpenAPI 仍以 `schemas/v1alpha1/` 为准。
+- `scripts/contract_gate.py` 会检查 manifest 路径、角色、publish 白名单以及公开 Schema 的本地 `$ref` 闭包。
+
+## 8. 本地检查
 
 默认本地运行：
 
