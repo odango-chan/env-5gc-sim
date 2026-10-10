@@ -34,6 +34,9 @@ docs/DOCUMENTATION.md
 docs/WORK.md
   = 当前真实状态 / readiness / blocker / next step
 
+docs/public-docs.yaml
+  = 本仓对 CA Docs 的公开文档来源与 publish 白名单；不改变 machine contract authority
+
 docs/architecture/
   = 稳定 ownership / authority / domain high-level relationship
 
@@ -54,6 +57,19 @@ docs/work/<workstream>/
 ```
 
 不创建空目录占位。
+
+## 2.1 Public docs export
+
+`docs/public-docs.yaml` 只声明本仓**明确允许** CA Docs 读取和公开派生的信息。
+
+规则：
+
+- OpenAPI / JSON Schema 本身仍由 `schemas/v1alpha1/` owning；
+- manifest 必须逐个声明 source path、role 与 `publish` 白名单；
+- `implementation-check` 只允许发布实现摘要，不允许复制 private 源码正文；
+- 字段级公开文档引用的本地 Schema 必须完整出现在 manifest 中，不能由 consumer 沿 `$ref` 自行扩大公开范围；
+- manifest 由 `scripts/contract_gate.py` 做 owner-local 校验；
+- CA Docs 可以消费派生结果，但不得成为第二份契约 authority。
 
 ## 3. 唯一正文
 
