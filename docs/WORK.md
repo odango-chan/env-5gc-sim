@@ -11,6 +11,7 @@ Updated: 2026-10-09
 | Scope | Implementation | Acceptance | Tracking |
 | --- | --- | --- | --- |
 | Repository / documentation / contract gate | IMPLEMENTED | PASS | — |
+| #24 Public docs manifest / CA Docs export boundary | IMPLEMENTED | PASS (owner-local contract gate) | `docs/public-docs.yaml`; explicit publish allowlist; local ref closure checked by `scripts/contract_gate.py` |
 | 5GC domain model / Open5GS alignment first slice | IMPLEMENTED | PASS | — |
 | World / typed SourceFact read | IMPLEMENTED | PASS | — |
 | Operation backend | IMPLEMENTED | PASS | — |
@@ -44,6 +45,8 @@ Updated: 2026-10-09
 - #19 — owner-local PDU QoS convergence passes changed, repeat/idempotency, absent and non-established prestate, mutation-isolation, HTTP, and C2 readback checks. It adds no PFCP modification path.
 - #21 — stable one-line INFO console output applies to integrated `serve` and independent `serve-standalone`. Owner-local tests cover formatter ordering/single-line sanitization, SUPI fallback and explicit alias resolver, multi-UE/SYSTEM subjects, actual PFCP create/delete message names and correlation, owner-state-only operations without fabricated protocol, quiet repeated health polling, and integrated binding retry suppression. A real standalone process smoke covers health, world, PDU create, C2 readback, release, and captured stdout; evidence is `artifacts/acceptance/20261009-console-observability/`. This owner-local result does not imply the remote Issue is closed.
 - Broader protocol/domain expansion is future scope and should start with a new owner Issue/acceptance contract, not by growing this WORK.
+
+- #24 — `docs/public-docs.yaml` now explicitly declares which Owner API/OpenAPI/JSON Schema/implementation-summary inputs CA Docs may consume. Public field summaries are closed by declared local `$ref` coverage; private source text is not itself a public artifact. Owner-local validation is part of `scripts/contract_gate.py`; CA Docs consumer migration is tracked in `odango-chan/ca-docs#1`.
 
 ## 4. Authority / evidence links
 
