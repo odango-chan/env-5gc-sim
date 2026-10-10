@@ -14,9 +14,11 @@ except Exception as exc:
 
 PROFILE = "connectionagent.io/v1alpha1"
 ALGORITHM = "ca-schema-profile-sha256/v1"
-SCHEMA_DIR = Path(__file__).resolve().parents[1] / "schemas" / "v1alpha1"
+REPO_ROOT = Path(__file__).resolve().parents[1]
+SCHEMA_DIR = REPO_ROOT / "schemas" / "v1alpha1"
 LOCK_PATH = SCHEMA_DIR / "schema.lock.json"
 FIXTURE_DIR = SCHEMA_DIR / "fixtures"
+PUBLIC_DOCS_PATH = REPO_ROOT / "docs" / "public-docs.yaml"
 
 class StrictLoader(yaml.SafeLoader):
     pass
@@ -302,11 +304,154 @@ def validate_fixtures(schemas, reg):
         if expect == "INVALID_INVARIANT" and errors:
             raise ValueError(f"{entry['id']}: invariant fixture must remain schema-valid: {errors[0].message}")
 
+def validate_public_docs_manifest(schemas):
+    doc = strict_yaml(PUBLIC_DOCS_PATH)
+    if not isinstance(doc, dict):
+        raise ValueError("public-docs manifest root must be object")
+    required_root = {"apiVersion", "kind", "component", "sources"}
+    missing = required_root - set(doc)
+    if missing:
+        raise ValueError(f"public-docs manifest missing keys: {sorted(missing)}")
+    allowed_root = required_root | {"title"}
+    extra = set(doc) - allowed_root
+    if extra:
+        raise ValueError(f"public-docs manifest has unknown keys: {sorted(extra)}")
+    if doc["apiVersion"] != "connectionagent.io/v1alpha1":
+        raise ValueError("public-docs manifest apiVersion must be connectionagent.io/v1alpha1")
+    if doc["kind"] != "PublicDocsManifest":
+        raise ValueError("public-docs manifest kind must be PublicDocsManifest")
+    if doc["component"] != "ca-5gc-sim":
+        raise ValueError("public-docs manifest component must be ca-5gc-sim")
+
+    title = doc.get("title")
+    if title is not None:
+        if not isinstance(title, dict) or set(title) - {"zh", "en"}:
+            raise ValueError("public-docs manifest title must contain only zh/en")
+        for lang, value in title.items():
+            if not isinstance(value, str) or not value.strip():
+                raise ValueError(f"public-docs manifest title.{lang} must be non-empty")
+
+    sources = doc["sources"]
+    if not isinstance(sources, list) or not sources:
+        raise ValueError("public-docs manifest sources must be a non-empty list")
+
+    allowed_kinds = {"openapi", "json-schema", "markdown", "implementation-check"}
+    allowed_publish = {
+        "metadata", "operations", "fields", "enums", "examples",
+        "body", "implementation-summary",
+    }
+    declared_paths = set()
+    roles = {}
+    schema_sources = set()
+
+    for index, source in enumerate(sources):
+        if not isinstance(source, dict):
+            raise ValueError(f"public-docs source[{index}] must be object")
+        required = {"kind", "path", "publish"}
+        missing = required - set(source)
+        if missing:
+            raise ValueError(f"public-docs source[{index}] missing keys: {sorted(missing)}")
+        allowed = required | {"role", "language"}
+        extra = set(source) - allowed
+        if extra:
+            raise ValueError(f"public-docs source[{index}] has unknown keys: {sorted(extra)}")
+
+        kind = source["kind"]
+        rel = source["path"]
+        publish = source["publish"]
+        role = source.get("role")
+
+        if kind not in allowed_kinds:
+            raise ValueError(f"public-docs source[{index}] has unknown kind {kind!r}")
+        if not isinstance(rel, str) or not rel:
+            raise ValueError(f"public-docs source[{index}] path must be non-empty string")
+        rel_path = Path(rel)
+        if rel_path.is_absolute() or ".." in rel_path.parts:
+            raise ValueError(f"public-docs source[{index}] path escapes repository: {rel}")
+        if rel in declared_paths:
+            raise ValueError(f"public-docs duplicate source path: {rel}")
+        declared_paths.add(rel)
+
+        full = REPO_ROOT / rel_path
+        if not full.is_file():
+            raise ValueError(f"public-docs source path missing: {rel}")
+
+        if not isinstance(publish, list) or not publish or len(publish) != len(set(publish)):
+            raise ValueError(f"public-docs source[{index}] publish must be non-empty and unique")
+        unknown_publish = set(publish) - allowed_publish
+        if unknown_publish:
+            raise ValueError(
+                f"public-docs source[{index}] has unknown publish values: {sorted(unknown_publish)}"
+            )
+
+        if kind == "implementation-check" and not set(publish) <= {"metadata", "implementation-summary"}:
+            raise ValueError("implementation-check may publish only metadata/implementation-summary")
+        if kind == "markdown" and not set(publish) <= {"metadata", "body"}:
+            raise ValueError("markdown may publish only metadata/body")
+        if kind == "openapi" and not set(publish) <= {"metadata", "operations", "fields", "enums", "examples"}:
+            raise ValueError("openapi has unsupported publish value")
+        if kind == "json-schema" and not set(publish) <= {"metadata", "fields", "enums", "examples"}:
+            raise ValueError("json-schema has unsupported publish value")
+
+        if role is not None:
+            if not isinstance(role, str) or not role:
+                raise ValueError(f"public-docs source[{index}] role must be non-empty string")
+            if role in roles:
+                raise ValueError(f"public-docs duplicate role {role!r}")
+            roles[role] = rel
+
+        if kind == "json-schema":
+            if rel_path.name not in schemas:
+                raise ValueError(f"public-docs json-schema source is not canonical schema: {rel}")
+            schema_sources.add(rel_path.name)
+        elif kind == "openapi":
+            openapi = strict_yaml(full)
+            if not isinstance(openapi, dict) or openapi.get("openapi") != "3.1.0":
+                raise ValueError(f"public-docs openapi source is not OpenAPI 3.1: {rel}")
+
+    required_roles = {
+        "owner-http-api": "schemas/v1alpha1/fivegc-sim.openapi.yaml",
+        "fact-inventory": "schemas/v1alpha1/fivegc-sim-fact-read-request.schema.yaml",
+        "operation-inventory": "schemas/v1alpha1/fivegc-sim-operation-request.schema.yaml",
+        "http-route-registration": "internal/httpapi/server.go",
+    }
+    for role, expected_path in required_roles.items():
+        if roles.get(role) != expected_path:
+            raise ValueError(
+                f"public-docs role {role!r} must point to {expected_path!r}, got {roles.get(role)!r}"
+            )
+
+    # Public field summaries may only follow schema refs that the owner explicitly
+    # listed in this manifest. This keeps private -> public disclosure closed by default.
+    for name in sorted(schema_sources):
+        for ref in walk_refs(schemas[name]):
+            base, _ = urldefrag(ref)
+            if not base or re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*://", base):
+                continue
+            target = Path(base).name
+            if target not in schema_sources:
+                raise ValueError(
+                    f"public-docs schema {name} references undeclared public schema {target}"
+                )
+
+    openapi_path = REPO_ROOT / roles["owner-http-api"]
+    openapi = strict_yaml(openapi_path)
+    for ref in walk_refs(openapi):
+        if ref.startswith("#"):
+            continue
+        base, _ = urldefrag(ref)
+        target = Path(base).name
+        if target not in schema_sources:
+            raise ValueError(
+                f"public-docs OpenAPI references undeclared public schema {target}"
+            )
+
 def run(write_lock=False):
     schemas, by_id = load_schemas()
     reg = validate_schema_set(schemas, by_id)
     validate_openapi(schemas)
     validate_semantic_enum_alignment(schemas)
+    validate_public_docs_manifest(schemas)
     lock = generate_lock(schemas, by_id)
     if write_lock:
         LOCK_PATH.write_text(lock_text(lock), encoding="utf-8")
@@ -317,7 +462,7 @@ def run(write_lock=False):
         if current != lock_text(lock):
             raise ValueError("schema.lock.json is stale; run scripts/contract_gate.py --write-lock")
     validate_fixtures(schemas, reg)
-    print(f"S0 schema/openapi/fixture gate PASS: {len(schemas)} schemas")
+    print(f"S0 schema/openapi/fixture/public-docs gate PASS: {len(schemas)} schemas")
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
