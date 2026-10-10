@@ -58,6 +58,22 @@ Implementation                        FIRST-SLICE CLOSED / no active implementat
 
 C2/C6/process canonical machine schema 与 owner HTTP OpenAPI 入口：[`schemas/README.md`](schemas/README.md)。
 
+### API 名称说明：`GET /identity` 不是 UE 身份查询
+
+`GET /identity` 是 **ca-5gc-sim 进程 / 服务握手接口**：用于说明当前模拟器实例、World 以及它支持的 owner contracts。可以把它理解为“这个模拟器进程是谁、能提供什么”。
+
+它**不负责**把 `UE-A`、`UE-B`、姓名或别名解析成 SUPI/IMSI。用户可见 subject identity 的权威归 `ca-provider-common`：
+
+```text
+UE-B
+  -> ca-provider-common
+  -> POST /v1/subject-identities/lookup
+  -> subjectRef + identities["5gc.supi"]
+  -> ca-5gc-sim fact / operation
+```
+
+因此两个仓都可以有 `GET /identity` 作为 owner-process handshake，但真正的 subject/alias lookup 只在 `ca-provider-common`。
+
 零背景实施入口：[`docs/migration/implementation-plan.md`](docs/migration/implementation-plan.md)；版本兼容规则：[`docs/design/versioning-and-compatibility.md`](docs/design/versioning-and-compatibility.md)；S0 详细设计：[`docs/design/contract-gate.md`](docs/design/contract-gate.md)；S2 详细设计：[`docs/design/owner-local-core.md`](docs/design/owner-local-core.md)；进程与绑定：[`docs/design/process-and-bindings.md`](docs/design/process-and-bindings.md)；S3～S5：[`docs/design/cross-repo-integration.md`](docs/design/cross-repo-integration.md)；S6：[`docs/design/reliability-e2e.md`](docs/design/reliability-e2e.md)；S7：[`docs/design/legacy-removal.md`](docs/design/legacy-removal.md)；行为验收入口：[`docs/migration/phase-acceptance.md`](docs/migration/phase-acceptance.md)；跨仓阻塞以 [`docs/migration/machine-contract-ledger.md`](docs/migration/machine-contract-ledger.md) 为准。
 
 ## 最短心智模型
