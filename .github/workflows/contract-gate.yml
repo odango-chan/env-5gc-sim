@@ -1,0 +1,41 @@
+name: Contract Gate
+
+on:
+  pull_request:
+    paths:
+      - 'docs/public-docs.yaml'
+      - 'schemas/**'
+      - 'scripts/contract_gate.py'
+      - '.github/workflows/contract-gate.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'docs/public-docs.yaml'
+      - 'schemas/**'
+      - 'scripts/contract_gate.py'
+      - '.github/workflows/contract-gate.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  contract-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install contract-gate dependencies
+        run: python -m pip install --disable-pip-version-check PyYAML jsonschema referencing
+
+      - name: Validate schemas OpenAPI fixtures and public docs manifest
+        run: python scripts/contract_gate.py
+
+      - name: Check whitespace
+        run: git diff --check
