@@ -6,6 +6,25 @@
 
 首个 N4/PFCP reference-simulation reliability slice 已完成 S0～S7：owner-local core、真实 C1/C3/C4/C5/C7 跨仓链、Lab composition/reset、Runtime mutation/Observation、response-loss→OUTCOME_UNKNOWN→Reconcile→recovery/replay 与 legacy cutover 均已有 committed acceptance evidence，62/62 cases PASS。C8 N4/PFCP typed-evidence first slice 也已完成真实 owner stack retained/offline qualification。#4 已确认现有 SUPI-anchored C2 identity anchors 足够，并移除重复 alias→IMSI directory；用户可见 identity mapping authority 仅属于 `ca-provider-common`。broader 5GC 与 real_nf/Open5GS parity 仍按后续 scope 推进。
 
+## 快速启动：独立模拟器
+
+只想本地单独启动 `ca-5gc-sim` 时，不需要 Sandbox、Service Fabric、Lab 或 Runtime：
+
+```bash
+go run ./cmd/ca-5gc-sim serve-standalone \
+  --config examples/standalone.json
+```
+
+默认示例监听 `127.0.0.1:8787`，预置两个 SUPI 的 PDU Session 10；第二个 SUPI 额外标记为 `active=true`、`serviceClass=video`，便于当前文件传输 / 视频保护场景直接联调。
+
+启动后可先确认 readiness：
+
+```bash
+curl http://127.0.0.1:8787/healthz
+```
+
+配置示例只用于本地启动，不是第二份 machine-contract authority；字段定义仍以 [`FiveGCSimStandaloneConfig.v1`](schemas/v1alpha1/fivegc-sim-standalone-config.schema.yaml) 和 [process/binding design](docs/design/process-and-bindings.md) 为准。
+
 ## 文档入口
 
 开发或评审前：
