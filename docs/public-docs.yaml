@@ -72,8 +72,8 @@ sources:
     publish: [metadata, fields, enums]
 
   - kind: json-schema
-    path: schemas/v1alpha1/fivegc-sim-standalone-config.schema.yaml
-    role: standalone-config
+    path: schemas/v1alpha1/fivegc-sim-process-config.schema.yaml
+    role: process-config
     publish: [metadata, fields, enums, examples]
 
   - kind: json-schema

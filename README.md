@@ -56,9 +56,11 @@ Implementation                        FIRST-SLICE CLOSED / no active implementat
 
 具体状态以 [`docs/WORK.md`](docs/WORK.md) 为准。
 
-### Local topology v1 quick start (Issue #26 / P2)
+### Local topology v1 quick start (Issue #26 / P2.5)
 
-独立进程的配置示例是 [`examples/local-topology-v1.json`](examples/local-topology-v1.json)：
+`ca-5gc-sim` 只有一种正常启动方式：`serve`。唯一 runtime 配置是
+[`examples/local-topology-v1.json`](examples/local-topology-v1.json)，kind 为
+`FiveGCSimProcessConfig`；其中只声明 `process`、`world` 和 `n4`。
 
 ```text
 owner HTTP   10.30.20.1:8080
@@ -71,12 +73,12 @@ UPF N4 local 10.30.20.7:8805
 
 ```bash
 GOWORK=off go run ./cmd/ca-5gc-sim check-config --config examples/local-topology-v1.json
-GOWORK=off go run ./cmd/ca-5gc-sim serve-standalone --config examples/local-topology-v1.json
+GOWORK=off go run ./cmd/ca-5gc-sim serve --config examples/local-topology-v1.json --log-level info
 ```
 
-`READY` 表示 owner HTTP、local domain state、SMF UDP socket 和 UPF UDP socket 已就绪。它不表示两端之间的网络路径或 Service Fabric 已就绪。Fabric 未启动时进程仍可 READY；N4 操作经真实 PFCP/UDP 等待响应，deadline 到期返回 `WAIT_EXPIRED`，不会回退到进程内 transport。可从 `/healthz` 的 `bindings.n4=READY` 和 `bindings.fabric=UNAVAILABLE` 查明该边界。
+进程使用的地址为 owner HTTP `10.30.20.1:8080`、SMF N4 `10.30.20.4:8805`、SMF peer/UPF N4 `10.30.20.7:8805`。启动无需先启动 Service Fabric 或 Sandbox。`READY` 表示配置有效、World 与 operation service 已初始化、owner HTTP listener 和 SMF/UPF PFCP UDP sockets 已绑定。它不证明 N4 network path 已验证，也不证明流量透明经过 Fabric；P3 才会验证 Fabric interception。无响应时 operation 按配置期限返回 `WAIT_EXPIRED`，不会重试或切换进程内 transport。`/healthz` 只报告 simulator 自己拥有的本地 readiness。
 
-`StandaloneLocalFabric` 仅供 component tests 使用。它不是 `serve-standalone` 的生产 transport。
+P2 的 PDU Session Establishment/Deletion 使用标准 PFCP/UDP。协议 pending correlation 与超时在 simulator 本地维护；Service Fabric 的网络观测和 fault authority 不在本仓。
 
 C2/C6/process canonical machine schema 与 owner HTTP OpenAPI 入口：[`schemas/README.md`](schemas/README.md)。
 

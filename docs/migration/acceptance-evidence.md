@@ -245,14 +245,14 @@ Issue #21 is an owner-local console/logging acceptance, separate from the S0-S7
 cross-repository lifecycle cases. Its run directory must preserve:
 
 ```text
-standalone-config.json       exact standalone process input
-standalone-smoke.py          reproducible loopback process/HTTP harness
+process-config.json          exact canonical process input
+serve-smoke.py               reproducible loopback process/HTTP harness
 http-smoke.json              health, world, operation, C2 readback and release responses
 console.log                  captured process stdout/stderr
 run-manifest.json            commit, commands, A1-A13 results and evidence locators
 ```
 
-The smoke must run the built `serve-standalone` process and prove health, world
+The smoke must run the built `serve` process and prove health, world
 read, successful PDU create, C2 readback, and successful release. The console
 must show one API ingress, one PFCP request, one PFCP response, and one API
 terminal row for each protocol-backed operation, in order with matching

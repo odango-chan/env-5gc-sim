@@ -6,8 +6,7 @@ Date: 2026-10-09
 
 ## 1. Purpose and boundary
 
-This design defines the stable human-readable console event format for `serve`
-and `serve-standalone`. It does not change C2/C6 semantics, process ownership,
+This design defines the stable human-readable console event format for the canonical `serve` process. It does not change C2/C6 semantics, process ownership,
 SUPI identity, or the Service Fabric Network Observation contract.
 
 ```text

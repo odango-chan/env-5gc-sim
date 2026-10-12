@@ -26,11 +26,6 @@ type ProcessIdentitySpec struct {
 	SupportedContracts []SupportedContract `json:"supportedContracts"`
 }
 
-type BindingStatus struct {
-	Status     string `json:"status"`
-	ReasonCode string `json:"reasonCode,omitempty"`
-	BindingRef string `json:"bindingRef,omitempty"`
-}
 type ProcessHealth struct {
 	APIVersion      string            `json:"apiVersion"`
 	Kind            string            `json:"kind"`
@@ -38,15 +33,22 @@ type ProcessHealth struct {
 	Spec            ProcessHealthSpec `json:"spec"`
 }
 type ProcessHealthSpec struct {
-	Service            string                   `json:"service"`
-	ProcessInstanceRef string                   `json:"processInstanceRef"`
-	Phase              string                   `json:"phase"`
-	Ready              bool                     `json:"ready"`
-	ReasonCode         string                   `json:"reasonCode,omitempty"`
-	ConfigDigest       string                   `json:"configDigest"`
-	WorldRef           string                   `json:"worldRef"`
-	WorldGeneration    string                   `json:"worldGeneration"`
-	Bindings           map[string]BindingStatus `json:"bindings"`
+	Service            string           `json:"service"`
+	ProcessInstanceRef string           `json:"processInstanceRef"`
+	Phase              string           `json:"phase"`
+	Ready              bool             `json:"ready"`
+	ReasonCode         string           `json:"reasonCode,omitempty"`
+	ConfigDigest       string           `json:"configDigest"`
+	WorldRef           string           `json:"worldRef"`
+	WorldGeneration    string           `json:"worldGeneration"`
+	Readiness          ProcessReadiness `json:"readiness"`
+}
+type ProcessReadiness struct {
+	World            bool `json:"world"`
+	OwnerHTTP        bool `json:"ownerHTTP"`
+	SMFN4            bool `json:"smfN4"`
+	UPFN4            bool `json:"upfN4"`
+	OperationService bool `json:"operationService"`
 }
 
 type ProcessError struct {

@@ -1,0 +1,4 @@
+$ python3 scripts/contract_gate.py
+S0 schema/openapi/fixture/public-docs gate PASS: 15 schemas
+
+exit=0

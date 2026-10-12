@@ -1,23 +1,23 @@
 version: 1
 fixtures:
-  - id: process-identity-integrated
-    file: process-identity-integrated.result.json
+  - id: process-identity-local
+    file: process-identity-local.result.json
     schema: ../fivegc-sim-process-identity.schema.yaml
     expect: VALID
     cases: [S0-02]
-  - id: process-identity-standalone
-    file: process-identity-standalone.result.json
-    schema: ../fivegc-sim-process-identity.schema.yaml
+  - id: process-health-ready
+    file: process-health-ready.result.json
+    schema: ../fivegc-sim-process-health.schema.yaml
+    expect: VALID
+    cases: [S0-02, P2.5-02]
+  - id: process-config-valid
+    file: process-config.valid.json
+    schema: ../fivegc-sim-process-config.schema.yaml
     expect: VALID
     cases: [S0-02]
-  - id: standalone-config-valid
-    file: standalone-config.valid.json
-    schema: ../fivegc-sim-standalone-config.schema.yaml
-    expect: VALID
-    cases: [S0-02]
-  - id: standalone-config-invalid-extra-field
-    file: standalone-config.invalid-extra-field.json
-    schema: ../fivegc-sim-standalone-config.schema.yaml
+  - id: process-config-invalid-legacy-binding
+    file: process-config.invalid-legacy-binding.json
+    schema: ../fivegc-sim-process-config.schema.yaml
     expect: INVALID_SCHEMA
     cases: [S0-02]
   - id: c2-transfer-fact-acceptance-error

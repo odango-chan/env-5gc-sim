@@ -26,7 +26,7 @@ type Behavior struct {
 
 type Endpoint struct {
 	store       *world.Store
-	fabric      endpoint.FabricPort
+	fabric      endpoint.MessageTransport
 	scheduler   scheduler.Port
 	behavior    Behavior
 	endpointRef string
@@ -34,7 +34,7 @@ type Endpoint struct {
 	logger      observability.Logger
 }
 
-func NewEndpoint(store *world.Store, fabric endpoint.FabricPort, sched scheduler.Port, behavior Behavior, endpointRef, smfRef string, loggers ...observability.Logger) *Endpoint {
+func NewEndpoint(store *world.Store, fabric endpoint.MessageTransport, sched scheduler.Port, behavior Behavior, endpointRef, smfRef string, loggers ...observability.Logger) *Endpoint {
 	if behavior.Establish == "" {
 		behavior.Establish = EstablishAccept
 	}

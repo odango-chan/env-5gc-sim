@@ -29,9 +29,9 @@ consumer integration = NOT IMPLEMENTED
 | C6 | `FiveGCSimOperation.v1` request | `v1alpha1/fivegc-sim-operation-request.schema.yaml` | `docs/design/capabilities.md` |
 | C6 | `FiveGCSimOperation.v1` result | `v1alpha1/fivegc-sim-operation-result.schema.yaml` | `docs/design/capabilities.md` |
 | C6 | `FiveGCSimOperation.v1` acceptance error | `v1alpha1/fivegc-sim-operation-error.schema.yaml` | `docs/design/capabilities.md` |
-| process | `FiveGCSimProcessConfig.v1` | `v1alpha1/fivegc-sim-process-config.schema.yaml` | `docs/design/process-and-bindings.md` |
-| process | `FiveGCSimProcessIdentity.v1` | `v1alpha1/fivegc-sim-process-identity.schema.yaml` | `docs/design/process-and-bindings.md` |
-| process | `FiveGCSimProcessHealth.v1` | `v1alpha1/fivegc-sim-process-health.schema.yaml` | `docs/design/process-and-bindings.md` |
+| process | `FiveGCSimProcessConfig.v2` | `v1alpha1/fivegc-sim-process-config.schema.yaml` | `docs/design/process-and-bindings.md` |
+| process | `FiveGCSimProcessIdentity.v2` | `v1alpha1/fivegc-sim-process-identity.schema.yaml` | `docs/design/process-and-bindings.md` |
+| process | `FiveGCSimProcessHealth.v2` | `v1alpha1/fivegc-sim-process-health.schema.yaml` | `docs/design/process-and-bindings.md` |
 | process | `FiveGCSimWorldResetRequest.v1` | `v1alpha1/fivegc-sim-world-reset-request.schema.yaml` | `docs/design/process-and-bindings.md` |
 | process | `FiveGCSimWorldResetResult.v1` | `v1alpha1/fivegc-sim-world-reset-result.schema.yaml` | `docs/design/process-and-bindings.md` |
 | process | `FiveGCSimProcessError.v1` | `v1alpha1/fivegc-sim-process-error.schema.yaml` | `docs/design/process-and-bindings.md` |
@@ -39,7 +39,7 @@ consumer integration = NOT IMPLEMENTED
 
 ## Process extension points
 
-`FiveGCSimProcessConfig.v1.spec.world.seedParameters` 是**显式 profile-scoped extension point**：generic process schema只保证它是 JSON object，具体 key/value 必须由所选 `seedProfile` 的本地 validator fail closed 校验。它不是允许任意未知顶层配置字段的后门。
+`FiveGCSimProcessConfig.v2.spec.world.seedParameters` 是显式 seed-profile extension point：schema 要求 JSON object，具体 key/value 由所选 `seedProfile` 的 owner-local validator fail closed 校验。进程配置不接受外部 scheduler、Environment 或 Fabric binding。
 
 Process HTTP payload shape由上述 canonical schemas + `fivegc-sim.openapi.yaml`共同锁定；OpenAPI 只负责 route/status/body binding，不重新定义 C2/C6 schema。
 

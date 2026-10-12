@@ -110,7 +110,7 @@ S2 的测试不需要 C3/C4 wire contract；它证明本仓 owner-local semantic
 |S2-18|COMPONENT|对已建立 Session 执行 `PDU_SESSION_MODIFY_QOS`，并重复相同请求|只修改目标 Session 的 `RequiredFiveQI` 与 QFI 1；其他 flows、Sessions、PFCP resources 不变；重复请求 `COMPLETED` 且 revision 不变|
 |S2-19|COMPONENT|对 absent、非 `ESTABLISHED` Session 执行 QoS modify，并读取成功后的 C2 fact|无效前置条件 `INVALID_PRESTATE+NOT_DISPATCHED` 且无 mutation；C2 返回 established=true、required/resolved 5QI 相同、qosSatisfied=true|
 
-## P1 — Independent standalone process profile
+## P1 — Historical standalone process profile (superseded by P2.5)
 
 |编号|最低层级|场景与操作|必须观察到|
 |---|---|---|---|
@@ -120,7 +120,17 @@ S2 的测试不需要 C3/C4 wire contract；它证明本仓 owner-local semantic
 |P1-04|COMPONENT|standalone reset 从 generation g1 转到 g2|revision 归零；scheduler ref 确定性旋转；local scheduler 与 SMF/UPF N4 sockets 重绑定且 health READY|
 |P1-05|COMPONENT|检查 production source imports|`cmd/**` 与 `internal/**` 非测试源码不 import `internal/testkit`|
 
-## P2 — Local topology v1 PFCP/UDP endpoints
+## P2.5 — Canonical serve process profile cleanup
+
+|编号|最低层级|场景与操作|必须观察到|
+|---|---|---|---|
+|P2.5-01|COMPONENT|CLI/config contract scan and retired command rejection|only `serve`, `check-config`, and `contract-info` are accepted; config v2 strictly accepts process/world/n4 and rejects legacy kind/version and external binding fields|
+|P2.5-02|OWNER_LOCAL|run built `serve` binary without Sandbox/Fabric owners|HTTP identity declares `local-topology-v1`; health is READY with only local readiness fields; no callback route or external binding is required|
+|P2.5-03|OWNER_LOCAL|create, read, delete, and read a PDU session through the real process and opaque UDP relay|PFCP establishment/deletion cross independent sockets; fact is present after create and `KNOWN_ABSENT` after release; SIGTERM shuts down the process|
+|P2.5-04|COMPONENT|preserve P2 PFCP regression cases|reordered responses, bounded timeout, malformed/unknown/duplicate rejection, and no private correlation on wire still pass|
+|P2.5-05|COMPONENT|search production/docs surfaces for retired config/profile names|remaining hits are limited to explicit rejection tests, P1 history marked superseded, and P2.5 removal evidence|
+
+## P2 — Local topology v1 PFCP/UDP endpoints (historical base retained)
 
 |编号|最低层级|场景与操作|必须观察到|
 |---|---|---|---|

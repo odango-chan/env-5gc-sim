@@ -34,9 +34,9 @@ type responseKey struct {
 	seid        uint64
 }
 
-// StandalonePFCPUdp provides independent SMF and UPF UDP sockets. Its in-memory
+// PFCPUdp provides independent SMF and UPF UDP sockets. Its in-memory
 // table carries simulator-only context; only protocol-native PFCP is serialized.
-type StandalonePFCPUdp struct {
+type PFCPUdp struct {
 	smfLocal, smfPeer, upfLocal string
 	peerAddr                    *net.UDPAddr
 	responseTimeout             time.Duration
@@ -57,7 +57,7 @@ type StandalonePFCPUdp struct {
 	completed                   map[string]bool
 }
 
-func NewStandalonePFCPUdp(smfLocal, smfPeer, upfLocal, responseTimeout string, loggers ...observability.Logger) (*StandalonePFCPUdp, error) {
+func NewPFCPUdp(smfLocal, smfPeer, upfLocal, responseTimeout string, loggers ...observability.Logger) (*PFCPUdp, error) {
 	timeout, err := time.ParseDuration(responseTimeout)
 	if err != nil || timeout <= 0 {
 		return nil, fmt.Errorf("invalid N4 response timeout")
@@ -77,11 +77,11 @@ func NewStandalonePFCPUdp(smfLocal, smfPeer, upfLocal, responseTimeout string, l
 	if len(loggers) > 0 && loggers[0] != nil {
 		logger = loggers[0]
 	}
-	return &StandalonePFCPUdp{smfLocal: smfLocal, smfPeer: smfPeer, upfLocal: upfLocal, peerAddr: resolved["SMF peer"], responseTimeout: timeout, logger: logger,
+	return &PFCPUdp{smfLocal: smfLocal, smfPeer: smfPeer, upfLocal: upfLocal, peerAddr: resolved["SMF peer"], responseTimeout: timeout, logger: logger,
 		pending: map[uint32]*localPFCPTransaction{}, pendingResponses: map[responseKey]*localPFCPTransaction{}, byTransaction: map[string]*localPFCPTransaction{}, sessions: map[string]localPFCPSession{}, completed: map[string]bool{}}, nil
 }
 
-func (f *StandalonePFCPUdp) Bind(ctx context.Context, b Context, registry *endpoint.Registry) error {
+func (f *PFCPUdp) Bind(ctx context.Context, b Context, registry *endpoint.Registry) error {
 	if err := ctx.Err(); err != nil {
 		return err
 	}
@@ -129,7 +129,7 @@ func (f *StandalonePFCPUdp) Bind(ctx context.Context, b Context, registry *endpo
 	return nil
 }
 
-func (f *StandalonePFCPUdp) Unbind(ctx context.Context) error {
+func (f *PFCPUdp) Unbind(ctx context.Context) error {
 	f.mu.Lock()
 	if !f.bound {
 		f.mu.Unlock()
@@ -162,13 +162,13 @@ func (f *StandalonePFCPUdp) Unbind(ctx context.Context) error {
 		return ctx.Err()
 	}
 }
-func (f *StandalonePFCPUdp) Ready() bool {
+func (f *PFCPUdp) Ready() bool {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	return f.bound && f.smfConn != nil && f.upfConn != nil && f.ctx != nil && f.ctx.Err() == nil
 }
 
-func (f *StandalonePFCPUdp) Send(ctx context.Context, candidate endpoint.MessageCandidate) error {
+func (f *PFCPUdp) Send(ctx context.Context, candidate endpoint.MessageCandidate) error {
 	if err := ctx.Err(); err != nil {
 		return err
 	}
@@ -191,7 +191,7 @@ func (f *StandalonePFCPUdp) Send(ctx context.Context, candidate endpoint.Message
 		return fmt.Errorf("unsupported simulator PFCP message %T", candidate.Message)
 	}
 }
-func (f *StandalonePFCPUdp) nextSequenceLocked() (uint32, error) {
+func (f *PFCPUdp) nextSequenceLocked() (uint32, error) {
 	for i := uint32(0); i < pfcp.MaxSequence; i++ {
 		f.sequence = f.sequence%pfcp.MaxSequence + 1
 		if _, exists := f.pending[f.sequence]; !exists {
@@ -200,14 +200,14 @@ func (f *StandalonePFCPUdp) nextSequenceLocked() (uint32, error) {
 	}
 	return 0, fmt.Errorf("PFCP sequence space exhausted")
 }
-func (f *StandalonePFCPUdp) nextSEIDLocked() uint64 {
+func (f *PFCPUdp) nextSEIDLocked() uint64 {
 	f.seid++
 	if f.seid == 0 {
 		f.seid++
 	}
 	return f.seid
 }
-func (f *StandalonePFCPUdp) reserve(c endpoint.MessageCandidate, cp, up uint64) (*localPFCPTransaction, *net.UDPConn, *net.UDPAddr, error) {
+func (f *PFCPUdp) reserve(c endpoint.MessageCandidate, cp, up uint64) (*localPFCPTransaction, *net.UDPConn, *net.UDPAddr, error) {
 	peer, err := net.ResolveUDPAddr("udp", f.smfPeer)
 	if err != nil {
 		return nil, nil, nil, err
@@ -247,7 +247,7 @@ func expectedResponse(tx *localPFCPTransaction) responseKey {
 	}
 	return responseKey{sequence: tx.sequence, messageType: typ, seid: tx.cpSEID}
 }
-func (f *StandalonePFCPUdp) sendEstablishment(ctx context.Context, c endpoint.MessageCandidate, m pfcp.SessionEstablishmentRequest) error {
+func (f *PFCPUdp) sendEstablishment(ctx context.Context, c endpoint.MessageCandidate, m pfcp.SessionEstablishmentRequest) error {
 	f.mu.Lock()
 	cp := f.nextSEIDLocked()
 	f.mu.Unlock()
@@ -275,7 +275,7 @@ func (f *StandalonePFCPUdp) sendEstablishment(ctx context.Context, c endpoint.Me
 	f.emitPFCP(c.Message, observability.Egress, tx.sequence, 0, 0, "smf->upf")
 	return nil
 }
-func (f *StandalonePFCPUdp) sendDeletion(ctx context.Context, c endpoint.MessageCandidate, m pfcp.SessionDeletionRequest) error {
+func (f *PFCPUdp) sendDeletion(ctx context.Context, c endpoint.MessageCandidate, m pfcp.SessionDeletionRequest) error {
 	f.mu.Lock()
 	session, ok := f.sessions[m.PFCPResourceRef]
 	f.mu.Unlock()
@@ -297,7 +297,7 @@ func (f *StandalonePFCPUdp) sendDeletion(ctx context.Context, c endpoint.Message
 	f.emitPFCP(c.Message, observability.Egress, tx.sequence, session.upSEID, 0, "smf->upf")
 	return nil
 }
-func (f *StandalonePFCPUdp) drop(tx *localPFCPTransaction) {
+func (f *PFCPUdp) drop(tx *localPFCPTransaction) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	if f.pending[tx.sequence] == tx {
@@ -307,7 +307,7 @@ func (f *StandalonePFCPUdp) drop(tx *localPFCPTransaction) {
 		tx.doneOnce.Do(func() { close(tx.done) })
 	}
 }
-func (f *StandalonePFCPUdp) sendEstablishmentResponse(ctx context.Context, c endpoint.MessageCandidate, m pfcp.SessionEstablishmentResponse) error {
+func (f *PFCPUdp) sendEstablishmentResponse(ctx context.Context, c endpoint.MessageCandidate, m pfcp.SessionEstablishmentResponse) error {
 	f.mu.Lock()
 	tx := f.byTransaction[m.TransactionRef]
 	conn := f.upfConn
@@ -337,7 +337,7 @@ func (f *StandalonePFCPUdp) sendEstablishmentResponse(ctx context.Context, c end
 	_, err = conn.WriteToUDP(wire, route)
 	return err
 }
-func (f *StandalonePFCPUdp) sendDeletionResponse(ctx context.Context, c endpoint.MessageCandidate, m pfcp.SessionDeletionResponse) error {
+func (f *PFCPUdp) sendDeletionResponse(ctx context.Context, c endpoint.MessageCandidate, m pfcp.SessionDeletionResponse) error {
 	f.mu.Lock()
 	tx := f.byTransaction[m.TransactionRef]
 	conn := f.upfConn
@@ -359,7 +359,7 @@ func (f *StandalonePFCPUdp) sendDeletionResponse(ctx context.Context, c endpoint
 	return err
 }
 
-func (f *StandalonePFCPUdp) readLoop(conn *net.UDPConn, smfSide bool) {
+func (f *PFCPUdp) readLoop(conn *net.UDPConn, smfSide bool) {
 	defer f.wg.Done()
 	buf := make([]byte, 65535)
 	for {
@@ -387,7 +387,7 @@ func (f *StandalonePFCPUdp) readLoop(conn *net.UDPConn, smfSide bool) {
 		}
 	}
 }
-func (f *StandalonePFCPUdp) handleRequest(msg protocol.Message, addr *net.UDPAddr) {
+func (f *PFCPUdp) handleRequest(msg protocol.Message, addr *net.UDPAddr) {
 	if msg.Header.MessageType != protocol.PFCP_SESSION_ESTABLISHMENT_REQUEST && msg.Header.MessageType != protocol.PFCP_SESSION_DELETION_REQUEST {
 		f.emit("PFCP_UNSUPPORTED_MESSAGE", "error", msg.Header.SequenceNumber, msg.Header.SEID, "unexpected request type")
 		return
@@ -439,7 +439,7 @@ func (f *StandalonePFCPUdp) handleRequest(msg protocol.Message, addr *net.UDPAdd
 		_ = handler.Handle(f.ctx, pfcp.SessionDeletionRequest{TransactionRef: request.TransactionRef, BackendOperationRef: request.BackendOperationRef, RuntimeInvocationRef: request.RuntimeInvocationRef, Fence: request.Fence, SUPI: request.SUPI, PDUSessionID: request.PDUSessionID, PFCPResourceRef: request.PFCPResourceRef, RemoveSessionOnSuccess: request.RemoveSessionOnSuccess})
 	}
 }
-func (f *StandalonePFCPUdp) handleResponse(msg protocol.Message, source *net.UDPAddr) {
+func (f *PFCPUdp) handleResponse(msg protocol.Message, source *net.UDPAddr) {
 	if source == nil || source.Port != f.peerAddr.Port || !source.IP.Equal(f.peerAddr.IP) {
 		f.emit("PFCP_UNEXPECTED_PEER", "error", msg.Header.SequenceNumber, msg.Header.SEID, fmt.Sprintf("response source %v does not match configured UPF peer", source))
 		return
@@ -531,7 +531,7 @@ func (f *StandalonePFCPUdp) handleResponse(msg protocol.Message, source *net.UDP
 	f.mu.Unlock()
 	tx.doneOnce.Do(func() { close(tx.done) })
 }
-func (f *StandalonePFCPUdp) WaitOperation(ctx context.Context, backend, duration string) (bool, error) {
+func (f *PFCPUdp) WaitOperation(ctx context.Context, backend, duration string) (bool, error) {
 	limit, err := time.ParseDuration(duration)
 	if err != nil || limit <= 0 {
 		return false, fmt.Errorf("invalid response wait duration")
@@ -577,7 +577,7 @@ func operationBackend(m pfcp.Message) string {
 	}
 	return ""
 }
-func (f *StandalonePFCPUdp) expire(tx *localPFCPTransaction) {
+func (f *PFCPUdp) expire(tx *localPFCPTransaction) {
 	f.mu.Lock()
 	expired := false
 	if f.pending[tx.sequence] == tx {
@@ -592,11 +592,11 @@ func (f *StandalonePFCPUdp) expire(tx *localPFCPTransaction) {
 		f.emit("PFCP_TRANSACTION_TIMEOUT", "notice", tx.sequence, tx.cpSEID, "response deadline expired")
 	}
 }
-func (f *StandalonePFCPUdp) emit(name, direction string, sequence uint32, seid uint64, detail string) {
+func (f *PFCPUdp) emit(name, direction string, sequence uint32, seid uint64, detail string) {
 	f.logger.Emit(observability.Event{Level: observability.Info, Subject: observability.Subject{System: true}, Layer: observability.LayerN4, Direction: observability.Direction(direction), Name: name, Fields: observability.Fields("sequence", strconv.FormatUint(uint64(sequence), 10), "seid", strconv.FormatUint(seid, 10), "detail", detail)})
 }
 
-func (f *StandalonePFCPUdp) emitPFCP(message pfcp.Message, direction observability.Direction, sequence uint32, seid uint64, cause uint8, route string) {
+func (f *PFCPUdp) emitPFCP(message pfcp.Message, direction observability.Direction, sequence uint32, seid uint64, cause uint8, route string) {
 	name, supi, pdu, tx, resource, accepted, reason := observability.PFCPDetails(message)
 	fields := []observability.Field{{Key: "route", Value: route}, {Key: "sequence", Value: strconv.FormatUint(uint64(sequence), 10)}, {Key: "seid", Value: strconv.FormatUint(seid, 10)}}
 	if pdu > 0 {
@@ -621,5 +621,5 @@ func (f *StandalonePFCPUdp) emitPFCP(message pfcp.Message, direction observabili
 	f.logger.Emit(observability.Event{Level: observability.Info, Subject: observability.Subject{SUPI: supi}, Layer: observability.LayerN4, Direction: direction, Name: "PFCP " + name, Fields: fields})
 }
 
-var _ endpoint.FabricPort = (*StandalonePFCPUdp)(nil)
-var _ endpoint.OperationWaiter = (*StandalonePFCPUdp)(nil)
+var _ endpoint.MessageTransport = (*PFCPUdp)(nil)
+var _ endpoint.OperationWaiter = (*PFCPUdp)(nil)

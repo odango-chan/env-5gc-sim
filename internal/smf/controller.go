@@ -28,14 +28,14 @@ type TerminalSink interface{ ObserveTerminal(TerminalEvent) }
 
 type Controller struct {
 	store       *world.Store
-	fabric      endpoint.FabricPort
+	fabric      endpoint.MessageTransport
 	sink        TerminalSink
 	endpointRef string
 	upfRef      string
 	logger      observability.Logger
 }
 
-func NewController(store *world.Store, fabric endpoint.FabricPort, sink TerminalSink, endpointRef, upfRef string, loggers ...observability.Logger) *Controller {
+func NewController(store *world.Store, fabric endpoint.MessageTransport, sink TerminalSink, endpointRef, upfRef string, loggers ...observability.Logger) *Controller {
 	var logger observability.Logger = observability.NopLogger{}
 	if len(loggers) > 0 && loggers[0] != nil {
 		logger = loggers[0]

@@ -1,0 +1,2 @@
+unknown command "serve-standalone"
+expected rejection exit=1

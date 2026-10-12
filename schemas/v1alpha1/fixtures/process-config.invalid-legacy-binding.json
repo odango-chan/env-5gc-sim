@@ -1,0 +1,20 @@
+{
+  "apiVersion": "connectionagent.io/v1alpha1",
+  "kind": "FiveGCSimProcessConfig",
+  "contractVersion": "v2",
+  "spec": {
+    "process": {"listen": "127.0.0.1:8080"},
+    "bindings": {"fabric": {"connectionRef": "http://127.0.0.1:9999"}},
+    "world": {
+      "worldRef": "local-topology-v1",
+      "worldGeneration": "g1",
+      "seedProfile": "registered-active-pdu-sessions-v1",
+      "seedParameters": {"supis": ["001010000000001", "001010000000002"]}
+    },
+    "n4": {
+      "smf": {"local": "127.0.0.1:28805", "peer": "127.0.0.1:38805"},
+      "upf": {"local": "127.0.0.1:38805"},
+      "responseTimeout": "5s"
+    }
+  }
+}

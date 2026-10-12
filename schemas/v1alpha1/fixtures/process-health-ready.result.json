@@ -1,0 +1,21 @@
+{
+  "apiVersion": "connectionagent.io/v1alpha1",
+  "kind": "FiveGCSimProcessHealth",
+  "contractVersion": "v2",
+  "spec": {
+    "service": "ca-5gc-sim",
+    "processInstanceRef": "process-local-1",
+    "phase": "READY",
+    "ready": true,
+    "configDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "worldRef": "world-1",
+    "worldGeneration": "g1",
+    "readiness": {
+      "world": true,
+      "ownerHTTP": true,
+      "smfN4": true,
+      "upfN4": true,
+      "operationService": true
+    }
+  }
+}

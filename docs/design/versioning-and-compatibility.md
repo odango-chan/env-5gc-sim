@@ -317,7 +317,7 @@ POST /v1/operations
 
 ## 9. Process config compatibility
 
-`FiveGCSimProcessConfig.v1` 是 deployment input。
+`FiveGCSimProcessConfig.v2` 是当前唯一 deployment input。P2.5 从 v1 删除 caller-supplied scheduler/Fabric binding 与 contract metadata，并加入显式 N4 socket/timeout 配置；该 shape 变化是 breaking change，v1 不再被当前 binary 接受。
 
 原则：
 

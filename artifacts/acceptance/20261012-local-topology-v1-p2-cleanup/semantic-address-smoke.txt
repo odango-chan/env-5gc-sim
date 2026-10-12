@@ -1,0 +1,1 @@
+BLOCKED_BY_HOST_NETWORK_PERMISSION: P2 semantic addresses 10.30.20.1, 10.30.20.4, and 10.30.20.7 are not assigned to this host. The host-network smoke was not run and no network configuration was changed. The loopback real-process UDP smoke passed. Transparent Service Fabric P3 qualification remains NOT_RUN under ca-service-fabric#11.

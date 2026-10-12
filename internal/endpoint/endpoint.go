@@ -52,7 +52,7 @@ type MessageCandidate struct {
 	SourceRef, DestinationRef string
 	Message                   pfcp.Message
 }
-type FabricPort interface {
+type MessageTransport interface {
 	Send(context.Context, MessageCandidate) error
 }
 

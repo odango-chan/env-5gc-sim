@@ -84,7 +84,7 @@ func (f *readyFabric) Send(ctx context.Context, c endpoint.MessageCandidate) err
 	return h.Handle(ctx, c.Message)
 }
 func cfg() config.Config {
-	return config.Config{APIVersion: contract.APIVersion, Kind: "FiveGCSimProcessConfig", ContractVersion: contract.ContractVersion, Spec: config.Spec{Process: config.ProcessSpec{Listen: "127.0.0.1:0"}, World: config.WorldSpec{WorldRef: "w", WorldGeneration: "g1", SchedulerBindingRef: "sched1", SeedProfile: "first-slice-registered-ue-v1", SeedParameters: map[string]any{"supi": "imsi-001"}}, Bindings: config.BindingsSpec{Scheduler: config.SchedulerAdapterSpec{Adapter: "test", BindingRef: "sched1", ConnectionRef: "http://127.0.0.1:8788", EnvironmentRef: "env-1", ConsumerRef: "ca-5gc-sim/test"}, Fabric: config.FabricAdapterSpec{Adapter: "test", ConnectionRef: "c3", EnvironmentRef: "env-1"}}, Contracts: config.ContractsSpec{APIProfile: contract.APIVersion, SchemaLockDigest: "sha256:0000000000000000000000000000000000000000000000000000000000000000"}}}
+	return config.Config{APIVersion: contract.APIVersion, Kind: "FiveGCSimProcessConfig", ContractVersion: config.ProcessConfigContractVersion, Spec: config.Spec{Process: config.ProcessSpec{Listen: "127.0.0.1:0"}, World: config.WorldSpec{WorldRef: "w", WorldGeneration: "g1", SchedulerBindingRef: "sched1", SeedProfile: "first-slice-registered-ue-v1", SeedParameters: map[string]any{"supi": "imsi-001"}}, Contracts: config.ContractsSpec{APIProfile: contract.APIVersion, SchemaLockDigest: "sha256:0000000000000000000000000000000000000000000000000000000000000000"}}}
 }
 func newReady(t *testing.T) *App {
 	t.Helper()
@@ -97,23 +97,8 @@ func newReady(t *testing.T) *App {
 	if err := a.Establish(context.Background()); err != nil {
 		t.Fatal(err)
 	}
+	a.MarkOwnerHTTPReady()
 	return a
-}
-func TestProcessReadinessRequiresBothBindings(t *testing.T) {
-	cat := binding.NewCatalog()
-	binding.RegisterOwnerSkeletons(cat)
-	s, _ := cat.Scheduler("c1-owner", "sched1", "c1")
-	f, _ := cat.Fabric("c3-owner", "c3")
-	a, err := New(cfg(), "sha256:0000000000000000000000000000000000000000000000000000000000000000", s, f, digests{})
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := a.Establish(context.Background()); err == nil {
-		t.Fatal("blocked owner adapters reported ready")
-	}
-	if a.Health().Spec.Ready {
-		t.Fatal("health ready with blocked bindings")
-	}
 }
 func TestProcessOneWorldIdentityAndReadyHealth(t *testing.T) {
 	a := newReady(t)
@@ -230,6 +215,7 @@ func TestProcessReadinessTracksRuntimeSchedulerAvailability(t *testing.T) {
 	if err := a.Establish(context.Background()); err != nil {
 		t.Fatal(err)
 	}
+	a.MarkOwnerHTTPReady()
 	if !a.Ready() || !a.Health().Spec.Ready {
 		t.Fatal("established dynamic scheduler not ready")
 	}
@@ -238,7 +224,7 @@ func TestProcessReadinessTracksRuntimeSchedulerAvailability(t *testing.T) {
 		t.Fatal("scheduler loss did not remove process readiness")
 	}
 	h := a.Health()
-	if h.Spec.Ready || h.Spec.Phase != "BINDING" || h.Spec.ReasonCode != "BINDING_UNAVAILABLE" {
+	if h.Spec.Ready || h.Spec.Phase != "BINDING" || h.Spec.ReasonCode != "LOCAL_RUNTIME_NOT_READY" {
 		t.Fatalf("bad degraded health %+v", h.Spec)
 	}
 	s.available = true

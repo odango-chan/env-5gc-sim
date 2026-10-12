@@ -7,52 +7,60 @@ import (
 	"testing"
 )
 
-type catalog struct{}
-
-func (catalog) HasScheduler(s string) bool { return s == "c1-owner" }
-func (catalog) HasFabric(s string) bool    { return s == "c3-owner" }
-func validConfig(t *testing.T) (string, []byte) {
+func processFile(t *testing.T, raw string) string {
 	t.Helper()
-	d := t.TempDir()
-	lock := []byte(`{"roots":[{"path":"x","digest":"sha256:0000000000000000000000000000000000000000000000000000000000000000"}]}\n`)
-	dg := SchemaLockDigest(lock)
-	raw := `{"apiVersion":"connectionagent.io/v1alpha1","kind":"FiveGCSimProcessConfig","contractVersion":"v1","spec":{"process":{"listen":"127.0.0.1:0"},"world":{"worldRef":"w","worldGeneration":"g1","schedulerBindingRef":"sched","seedProfile":"first-slice-registered-ue-v1","seedParameters":{"supi":"imsi-001"}},"bindings":{"scheduler":{"adapter":"c1-owner","bindingRef":"sched","connectionRef":"http://127.0.0.1:8788","environmentRef":"env-1","consumerRef":"ca-5gc-sim/test"},"fabric":{"adapter":"c3-owner","connectionRef":"c3","environmentRef":"env-1"}},"contracts":{"apiProfile":"connectionagent.io/v1alpha1","schemaLockDigest":"` + dg + `"}}}`
-	p := filepath.Join(d, "config.json")
-	if err := os.WriteFile(p, []byte(raw), 0600); err != nil {
+	path := filepath.Join(t.TempDir(), "process.json")
+	if err := os.WriteFile(path, []byte(raw), 0600); err != nil {
 		t.Fatal(err)
 	}
-	return p, lock
+	return path
 }
-func TestProcessConfigStrictAndCurrentLock(t *testing.T) {
-	p, l := validConfig(t)
-	cfg, dg, err := Load(p, catalog{}, l)
+
+func validProcessJSON() string {
+	return "{\"apiVersion\":\"connectionagent.io/v1alpha1\",\"kind\":\"FiveGCSimProcessConfig\",\"contractVersion\":\"v2\",\"spec\":{\"process\":{\"listen\":\"127.0.0.1:0\"},\"world\":{\"worldRef\":\"world-1\",\"worldGeneration\":\"generation-1\",\"seedProfile\":\"registered-active-pdu-sessions-v1\",\"seedParameters\":{\"supis\":[\"001010000000001\",\"001010000000002\"]}},\"n4\":{\"smf\":{\"local\":\"127.0.0.1:28805\",\"peer\":\"127.0.0.1:38805\"},\"upf\":{\"local\":\"127.0.0.1:38805\"},\"responseTimeout\":\"5s\"}}}"
+}
+
+func TestProcessConfigStrictDecodeAndMaterialization(t *testing.T) {
+	cfg, digest, err := LoadProcess(processFile(t, validProcessJSON()), []byte("schema-lock"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if cfg.Spec.World.WorldRef != "w" || !strings.HasPrefix(dg, "sha256:") {
-		t.Fatalf("bad load %+v %s", cfg, dg)
+	if !strings.HasPrefix(digest, "sha256:") || cfg.Spec.World.SchedulerBindingRef != "simulator-local:generation-1" {
+		t.Fatalf("unexpected canonical process materialization: %+v %q", cfg.Spec.World, digest)
+	}
+	if cfg.Spec.N4.SMF.Peer != "127.0.0.1:38805" {
+		t.Fatalf("unexpected process N4 config: %+v", cfg.Spec.N4)
 	}
 }
-func TestProcessConfigRejectsUnknownField(t *testing.T) {
-	raw := []byte(`{"apiVersion":"connectionagent.io/v1alpha1","kind":"FiveGCSimProcessConfig","contractVersion":"v1","spec":{"bogus":true}}`)
-	if _, err := Parse(raw); err == nil {
-		t.Fatal("unknown field accepted")
+
+func TestProcessConfigRejectsUnknownFieldsAndLegacyKind(t *testing.T) {
+	unknown := strings.Replace(validProcessJSON(), "\"n4\":", "\"fabric\":{},\"n4\":", 1)
+	if _, _, err := LoadProcess(processFile(t, unknown), []byte("lock")); err == nil {
+		t.Fatal("unknown external binding field accepted")
+	}
+	legacy := strings.Replace(validProcessJSON(), "FiveGCSimProcessConfig", "FiveGCSimStandaloneConfig", 1)
+	if _, _, err := LoadProcess(processFile(t, legacy), []byte("lock")); err == nil {
+		t.Fatal("retired standalone kind accepted")
+	}
+	wrongVersion := strings.Replace(validProcessJSON(), "\"contractVersion\":\"v2\"", "\"contractVersion\":\"v1\"", 1)
+	if _, _, err := LoadProcess(processFile(t, wrongVersion), []byte("lock")); err == nil {
+		t.Fatal("legacy config version accepted")
 	}
 }
-func TestProcessConfigRejectsAdapterAndLockDrift(t *testing.T) {
-	p, l := validConfig(t)
-	raw, _ := os.ReadFile(p)
-	raw = []byte(strings.Replace(string(raw), `"c1-owner"`, `"other"`, 1))
-	_ = os.WriteFile(p, raw, 0600)
-	if _, _, err := Load(p, catalog{}, l); err == nil {
-		t.Fatal("unknown adapter accepted")
+
+func TestProcessConfigRejectsDuplicateKeysAndInvalidN4(t *testing.T) {
+	duplicate := strings.Replace(validProcessJSON(), "\"worldRef\":\"world-1\"", "\"worldRef\":\"world-1\",\"worldRef\":\"world-2\"", 1)
+	if _, _, err := LoadProcess(processFile(t, duplicate), []byte("lock")); err == nil {
+		t.Fatal("duplicate process config key accepted")
 	}
-	p, l = validConfig(t)
-	raw, _ = os.ReadFile(p)
-	raw = []byte(strings.Replace(string(raw), `"schemaLockDigest":"sha256:`, `"schemaLockDigest":"sha256:ffffffff`, 1))
-	_ = os.WriteFile(p, raw, 0600)
-	if _, _, err := Load(p, catalog{}, l); err == nil {
-		t.Fatal("stale lock digest accepted")
+	for _, invalid := range []string{
+		strings.Replace(validProcessJSON(), "\"local\":\"127.0.0.1:28805\"", "\"local\":\"localhost:28805\"", 1),
+		strings.Replace(validProcessJSON(), "\"peer\":\"127.0.0.1:38805\"", "\"peer\":\"0.0.0.0:38805\"", 1),
+		strings.Replace(validProcessJSON(), "\"responseTimeout\":\"5s\"", "\"responseTimeout\":\"0s\"", 1),
+	} {
+		if _, _, err := LoadProcess(processFile(t, invalid), []byte("lock")); err == nil {
+			t.Fatalf("invalid process config accepted: %s", invalid)
+		}
 	}
 }
 

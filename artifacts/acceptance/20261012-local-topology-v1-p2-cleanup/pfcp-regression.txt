@@ -1,0 +1,2 @@
+Focused regression command and result are retained in gates/p2-regression.txt.
+PASS: reverse-order PFCP responses complete the matching operations; timeout returns WAIT_EXPIRED; the full P2 UDP relay and PFCP codec artifacts remain unchanged in artifacts/acceptance/20261012-local-topology-v1-p2/.

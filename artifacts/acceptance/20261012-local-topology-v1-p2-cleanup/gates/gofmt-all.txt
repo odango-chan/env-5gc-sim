@@ -1,0 +1,3 @@
+$ bash -lc files=$(rg --files -g "*.go"); test -z "$(gofmt -l $files)"
+
+exit=1

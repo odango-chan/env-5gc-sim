@@ -39,7 +39,7 @@ func TestPFCPUdpWireContainsNoSimulatorPrivateCorrelation(t *testing.T) {
 	}
 	defer peer.Close()
 	smfLocal, upfLocal := local(), local()
-	f, err := NewStandalonePFCPUdp(smfLocal, peer.LocalAddr().String(), upfLocal, "100ms")
+	f, err := NewPFCPUdp(smfLocal, peer.LocalAddr().String(), upfLocal, "100ms")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -76,7 +76,7 @@ func TestPFCPUdpWireContainsNoSimulatorPrivateCorrelation(t *testing.T) {
 	}
 }
 
-func TestStandalonePFCPUdpCancellationClosesBothSockets(t *testing.T) {
+func TestPFCPUdpCancellationClosesBothSockets(t *testing.T) {
 	free := func() string {
 		c, err := net.ListenUDP("udp", &net.UDPAddr{IP: net.ParseIP("127.0.0.1")})
 		if err != nil {
@@ -86,7 +86,7 @@ func TestStandalonePFCPUdpCancellationClosesBothSockets(t *testing.T) {
 		return c.LocalAddr().String()
 	}
 	smf, upf, peer := free(), free(), free()
-	f, err := NewStandalonePFCPUdp(smf, peer, upf, "1s")
+	f, err := NewPFCPUdp(smf, peer, upf, "1s")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -158,7 +158,7 @@ func TestPFCPUdpEndpointRejectsMalformedUnsupportedUnknownAndDuplicateResponse(t
 	defer sender.Close()
 	upf := free()
 	logger := &eventLogger{events: make(chan observability.Event, 16)}
-	f, err := NewStandalonePFCPUdp(smf, sender.LocalAddr().String(), upf, "100ms", logger)
+	f, err := NewPFCPUdp(smf, sender.LocalAddr().String(), upf, "100ms", logger)
 	if err != nil {
 		t.Fatal(err)
 	}

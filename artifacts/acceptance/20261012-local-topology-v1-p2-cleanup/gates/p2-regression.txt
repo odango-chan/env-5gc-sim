@@ -1,0 +1,3 @@
+$ GOWORK=off GOCACHE=$PWD/.agent-tmp/gocache GOMODCACHE=$PWD/.agent-tmp/gomodcache go test ./cmd/ca-5gc-sim -run 'TestPFCPResponsesMayArriveOutOfOrderWithoutCrossCompletingOperations|TestPFCPResponseDeadlineReturnsWaitExpired' -count=1
+ok  	github.com/odango-chan/ca-5gc-sim/cmd/ca-5gc-sim	0.195s
+exit=0

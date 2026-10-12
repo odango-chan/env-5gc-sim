@@ -1,0 +1,23 @@
+$ go test -race ./...
+ok  	github.com/odango-chan/ca-5gc-sim/cmd/ca-5gc-sim	(cached)
+ok  	github.com/odango-chan/ca-5gc-sim/internal/app	(cached)
+ok  	github.com/odango-chan/ca-5gc-sim/internal/binding	(cached)
+ok  	github.com/odango-chan/ca-5gc-sim/internal/config	1.016s
+?   	github.com/odango-chan/ca-5gc-sim/internal/contract	[no test files]
+?   	github.com/odango-chan/ca-5gc-sim/internal/contractcodec	[no test files]
+ok  	github.com/odango-chan/ca-5gc-sim/internal/contracttest	1.773s
+ok  	github.com/odango-chan/ca-5gc-sim/internal/endpoint	(cached)
+ok  	github.com/odango-chan/ca-5gc-sim/internal/fact	(cached)
+?   	github.com/odango-chan/ca-5gc-sim/internal/fixture	[no test files]
+ok  	github.com/odango-chan/ca-5gc-sim/internal/httpapi	(cached)
+ok  	github.com/odango-chan/ca-5gc-sim/internal/observability	(cached)
+ok  	github.com/odango-chan/ca-5gc-sim/internal/operation	(cached)
+ok  	github.com/odango-chan/ca-5gc-sim/internal/pfcp	(cached)
+ok  	github.com/odango-chan/ca-5gc-sim/internal/scheduler	(cached)
+?   	github.com/odango-chan/ca-5gc-sim/internal/smf	[no test files]
+ok  	github.com/odango-chan/ca-5gc-sim/internal/testkit	1.014s
+?   	github.com/odango-chan/ca-5gc-sim/internal/upf	[no test files]
+ok  	github.com/odango-chan/ca-5gc-sim/internal/world	(cached)
+?   	github.com/odango-chan/ca-5gc-sim/schemas/v1alpha1	[no test files]
+
+exit=0

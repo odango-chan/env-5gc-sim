@@ -1,0 +1,70 @@
+{
+  "repository": "odango-chan/ca-5gc-sim",
+  "branch": "migration/local-topology-v1",
+  "startingSha": "1a7539d91d265edb7108a7d41ca6516a242edf02",
+  "issue": "ca-5gc-sim#26",
+  "scope": "P2.5 only; no P3 or other repository changes",
+  "contract": {
+    "processConfig": "FiveGCSimProcessConfig.v2",
+    "processIdentity": "FiveGCSimProcessIdentity.v2",
+    "processHealth": "FiveGCSimProcessHealth.v2",
+    "identityProfile": "local-topology-v1"
+  },
+  "removed": {
+    "command": "serve-standalone",
+    "configKind": "FiveGCSimStandaloneConfig",
+    "productionLocalFabric": true,
+    "fabricDeliveryCallback": true
+  },
+  "gates": {
+    "goModTidyDiff": "PASS",
+    "goBuildAll": "PASS",
+    "goVetAll": "PASS",
+    "goTestAll": "PASS",
+    "goTestRaceAll": "PASS",
+    "contractGate": "PASS (15 schemas)",
+    "cleanupGate": "PASS",
+    "gofmtChangedGo": "PASS",
+    "gitDiffCheck": "PASS",
+    "p2ReorderAndTimeout": "PASS"
+  },
+  "realBinaryServeSmoke": {
+    "status": "PASS",
+    "artifact": "serve-smoke.json",
+    "console": "console.log",
+    "config": "loopback-process-config.json",
+    "identity": "local-topology-v1",
+    "healthReady": true,
+    "healthReadiness": [
+      "world",
+      "ownerHTTP",
+      "smfN4",
+      "upfN4",
+      "operationService"
+    ],
+    "sessionCreate": "COMPLETED",
+    "factAfterCreate": "FOUND",
+    "sessionRelease": "COMPLETED",
+    "factAfterRelease": "KNOWN_ABSENT",
+    "sigtermExit": 0,
+    "udpDatagrams": 4,
+    "pfcpMessageTypes": [
+      50,
+      51,
+      54,
+      55
+    ],
+    "harness": "process-smoke.py",
+    "fabricCallbackRouteStatus": 404,
+    "noExternalOwnersStarted": true
+  },
+  "cliContract": {
+    "configCheck": "PASS",
+    "contractInfo": "PASS",
+    "retiredCommandRejected": "PASS",
+    "evidence": "cli-contract.txt"
+  },
+  "semanticAddressHostSmoke": "BLOCKED_BY_HOST_NETWORK_PERMISSION; addresses 10.30.20.1/4/7 are absent; no host changes",
+  "transparentServiceFabric": "NOT_RUN; P3 owner ca-service-fabric#11",
+  "evidence": "artifacts/acceptance/20261012-local-topology-v1-p2-cleanup/"
+}

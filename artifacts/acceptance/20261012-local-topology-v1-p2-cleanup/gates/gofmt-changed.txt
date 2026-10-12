@@ -1,0 +1,3 @@
+$ gofmt -l <modified Go files>
+PASS: all modified Go files formatted
+exit=0

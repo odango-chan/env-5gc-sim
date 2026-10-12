@@ -1,7 +1,7 @@
 # ca-5gc-sim Process and Bindings Design
 
 Status: Accepted  
-Version: v0.3
+Version: v0.4
 Date: 2026-10-12
 Scope: first N4/PFCP reference-simulation slice and local-topology-v1 UDP endpoints
 
@@ -47,7 +47,7 @@ one ca-5gc-sim process
   = one WorldStore
   = one worldRef
   = one current worldGeneration
-  = one scheduler binding
+  = one process-local logical scheduler
   = one set of SMF/UPF simulated endpoints
 ```
 
@@ -129,13 +129,12 @@ parse config
 -> load S0 schema lock/profile
 -> construct world Store from seed
 -> construct FactReader
--> construct Scheduler adapter
+-> construct process-local scheduler
 -> construct endpoint Registry + SMF/UPF
--> construct Fabric adapter
+-> bind PFCP/UDP transport
 -> construct OperationService
 -> start owner HTTP API
--> establish required external bindings
--> publish ready only after all gates pass
+-> publish local readiness after owner HTTP, scheduler, and N4 sockets are ready
 -> serve
 -> drain/shutdown
 ```
@@ -148,8 +147,8 @@ parse config
 
 ```bash
 ca-5gc-sim serve --config <file>
-ca-5gc-sim serve-standalone --config <file>
 ca-5gc-sim check-config --config <file>
+ca-5gc-sim contract-info
 ```
 
 不提供：
@@ -189,7 +188,7 @@ Canonical machine contract：
 ```text
 schemas/v1alpha1/fivegc-sim-process-config.schema.yaml
 kind = FiveGCSimProcessConfig
-contractVersion = v1
+contractVersion = v2
 ```
 
 当前 shape 摘要：
@@ -202,34 +201,21 @@ process
 world
   worldRef
   worldGeneration
-  schedulerBindingRef
   seedProfile
   seedParameters
 
-bindings.scheduler
-  adapter
-  bindingRef
-  connectionRef
-
-bindings.fabric
-  adapter
-  connectionRef
-
-contracts
-  apiProfile
-  schemaLockDigest
+n4
+  smf.local
+  smf.peer
+  upf.local
+  responseTimeout
 ```
 
 其中：
 
 ```text
-bindingRef / connectionRef
-  = opaque deployment references
-  = not duplicated C1/C3 schema
-
-adapter
-  = locally registered implementation id
-  = not owner protocol identity
+Scheduler binding identity is generated internally from `worldGeneration`;
+callers do not configure Sandbox or Service Fabric bindings here.
 ```
 
 `seedParameters` 是显式 `seedProfile` 扩展对象；generic process schema不定义内部 key，具体参数由 seed profile validator fail closed 校验。它不是允许未知顶层配置字段的后门。
@@ -366,7 +352,7 @@ HTTP/1.1 或 HTTP/2 都可承载；HTTP版本不是 semantic contract。
 GET /identity
 ```
 
-返回 `FiveGCSimProcessIdentity.v1`（`fivegc-sim-process-identity.schema.yaml`），包括 process identity、current world fence 与 exact supported-contract advertisement；不返回 hidden domain state。
+返回 `FiveGCSimProcessIdentity.v2`（`fivegc-sim-process-identity.schema.yaml`），包括 process identity、`local-topology-v1` profile、current world fence 与 exact supported-contract advertisement；不返回 hidden domain state。
 
 ### 11.2 Health / readiness
 
@@ -378,10 +364,10 @@ GET /healthz
 
 ```text
 200 -> ready=true
-503 -> alive but not ready / binding blocked / draining
+503 -> alive but not ready / local process resource blocked / draining
 ```
 
-Body 为 `FiveGCSimProcessHealth.v1`（`fivegc-sim-process-health.schema.yaml`）。不要返回“HTTP 200 + ready=false”。
+Body 为 `FiveGCSimProcessHealth.v2`（`fivegc-sim-process-health.schema.yaml`），readiness 只报告 owner HTTP、world、operation service 与两个本地 N4 sockets。不要返回“HTTP 200 + ready=false”。
 
 ### 11.3 WorldHandle
 
@@ -1312,7 +1298,7 @@ generation match
 
 ```text
 cmd/ca-5gc-sim exists
-strict process config exists and validates `FiveGCSimProcessConfig.v1`
+strict process config exists and validates `FiveGCSimProcessConfig.v2`
 OpenAPI/JSON Schema contract tests pass
 check-config works
 one-process-one-world enforced
@@ -1321,8 +1307,8 @@ typed HTTP error mapping contract-tested
 readiness state machine implemented
 graceful drain implemented
 transport cancellation separated from dispatched backend lifecycle
-Scheduler/Fabric adapters have explicit readiness seams
-no TestScheduler/LocalFabric production fallback
+process-local scheduler and N4 transport readiness are explicit
+no TestScheduler production fallback
 process tests PASS
 go test ./... PASS
 go vet ./... PASS
@@ -1355,84 +1341,21 @@ C4 Network Observation                OWNER CONTRACT PRESENT / consumer integrat
 C7 Runtime concrete binding           PARTIAL / OPEN
 
 process machine artifacts             PRESENT
-process implementation                IMPLEMENTED LOCAL / fresh full-repo rerun pending
-cross-repo integration                NOT READY / live composition pending
+process implementation                P2.5 owner-local implementation / acceptance evidence in progress
+cross-repo integration                not claimed by local process readiness
 ```
 
-## 38. Explicit standalone process profile
+## 38. Canonical local-topology-v1 process
 
-`serve` and `serve-standalone` are distinct first-class process profiles:
+`serve` is the only production process startup. It loads `FiveGCSimProcessConfig.v2`, creates one WorldStore and one process-local logical scheduler, binds the owner HTTP API and the configured SMF/UPF PFCP-over-UDP sockets, then reports local readiness. It has no Sandbox scheduler or Service Fabric binding dependency and no delivery callback route.
 
-```text
-serve
-  = integrated reference-simulation profile
-  = requires the external C1 scheduler and C3 Service Fabric
-  = retains the strict external-binding readiness and retry behavior
-  = never falls back to local adapters
+The config schema is `schemas/v1alpha1/fivegc-sim-process-config.schema.yaml`; its only caller supplied sections are `process`, `world`, and `n4`. The strict loader rejects unknown fields, duplicate JSON keys, non-literal/wildcard addresses, invalid IPv4 N4 endpoints, and non-positive response timeouts. Scheduler identity is derived internally as `simulator-local:<worldGeneration>`.
 
-serve-standalone
-  = independent deterministic simulator profile
-  = production local logical scheduler + independent SMF/UPF PFCP-over-UDP endpoints
-  = same WorldStore, FactReader, OperationService, endpoint registry, and HTTP API
-  = no Sandbox, Service Fabric, Lab, or Runtime dependency
-```
+`serve` composes `ProcessScheduler` with the real `PFCPUdp` transport. The SMF peer is the configured UPF N4 address. Session establishment/deletion use the maintained PFCP v1.1.2 protocol codec; CA operation refs, world fences, SUPI, PDU session id, and local PFCP resource refs remain in the pending table. Sequence, message type, and response SEID are checked before completion. Missing responses expire at the configured bounded deadline without retry or fallback.
 
-The canonical input is `FiveGCSimStandaloneConfig.v2` in
-`fivegc-sim-standalone-config.schema.yaml`. Version 2 adds required N4 socket
-addresses and a positive response timeout; this is a contract bump because
-version 1 could select an in-process N4 transport. `process.listen` and N4
-addresses must be explicit IP literals (N4 currently requires IPv4). The
-loader strictly decodes the input, reuses `ValidateSeedParameters`, and
-materializes the internal process config consumed by `app.New`.
+Identity declares `local-topology-v1`. Health reports only local component readiness (`world`, `ownerHTTP`, `smfN4`, `upfN4`, and `operationService`). READY means those owner-local components are ready; it does not claim UDP peer reachability, Service Fabric delivery, Network Observation, or fault qualification. Transparent Service Fabric qualification remains P3 and `NOT_RUN` until its owner path is available.
 
-Internal identities are deterministic:
-
-```text
-schedulerBindingRef = standalone-local-scheduler:<worldGeneration>
-environmentRef     = standalone-local-environment:<worldRef>
-consumerRef         = ca-5gc-sim/serve-standalone
-scheduler connectionRef = inproc://standalone-local-scheduler
-N4 transport             = pfcp-udp
-```
-
-For v2, the transport identity is `pfcp-udp` and the `n4` block configures
-SMF local, SMF peer, UPF local, and `responseTimeout`. The peer is always the
-UPF N4 address. The simulator does not configure a Fabric endpoint. P2 sends
-standard PFCP Session Establishment and Session Deletion messages over the two
-bound UDP sockets; only the free5gc PFCP library's protocol-native message
-structures are encoded. CA operation refs, world fences, SUPI, PDU session id,
-and local PFCP resource refs remain in the SMF pending table. Sequence, message
-type, and response SEID must match before a response can complete a transaction.
-An external path is not part of process readiness; a missing response expires
-at the configured bounded deadline and does not trigger a retry or fallback.
-
-The codec dependency is [`github.com/free5gc/pfcp`](https://github.com/free5gc/pfcp)
-v1.1.2. `internal/pfcp/dependency_spike_test.go` qualifies all four supported
-session messages, sequence/SEID, Cause, and minimum establishment IEs before
-the endpoint adapter uses the library. The adapter maps local semantic messages
-to typed protocol structures; it never serializes the simulator structs.
-
-Health exposes `bindings.n4=READY` and `bindings.fabric=UNAVAILABLE` for this
-profile. `READY` means the owner API/domain and both N4 sockets are ready, not
-that a UDP peer or transparent Fabric path is reachable.
-
-The production local scheduler advances integer logical time only and orders
-work by due logical time then insertion sequence. `StandaloneLocalFabric` is
-`COMPONENT_TEST_ONLY`; it resolves the endpoint registry synchronously and is
-not wired into `serve-standalone`. Neither P2 transport implements fault
-injection or creates Network Observation. Reset rotates the world generation
-and scheduler binding using the deterministic identity above, then rebinds
-the local scheduler and both PFCP sockets before returning READY.
-
-Both profiles expose the same `/identity`, `/healthz`, `/v1/world`,
-`/v1/facts/read`, `/v1/operations`, and host-only
-`/internal/v1/world/reset` routes. `/identity.spec.processProfile` declares
-`integrated-reference-simulation` or `standalone-deterministic-simulator`.
-Standalone cannot qualify Service Fabric delivery, Network Observation,
-fault, response-loss, or integrated reliability paths.
-
-`serve-standalone` is an explicit product capability. It is not a test fallback
-and does not change `serve` readiness or qualification semantics.
+Reset rotates the world generation and derived scheduler identity, then rebinds the local scheduler and PFCP sockets before returning READY. Historical P1 standalone-profile records describe the superseded interface and do not define current CLI or config authority.
 
 所以新人现在可以实现：
 

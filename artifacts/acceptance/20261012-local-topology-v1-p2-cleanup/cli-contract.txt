@@ -1,0 +1,7 @@
+$ ca-5gc-sim contract-info
+PASS: reports FiveGCSimProcessConfig v2 and the current schema lock digest
+$ ca-5gc-sim check-config --config examples/local-topology-v1.json
+PASS: canonical v2 process/world/n4 config accepted
+$ ca-5gc-sim serve-standalone
+PASS: rejected with unknown command
+No Sandbox or Service Fabric process was started by the smoke harness.

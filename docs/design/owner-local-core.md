@@ -1370,15 +1370,13 @@ TestScheduler：
 
 S3/S4 再替换为 C1 owner adapter。
 
-### 25.2 Standalone production local scheduler
+### 25.2 Process-local production scheduler
 
-The independent `serve-standalone` profile uses `internal/scheduler.Local`,
-the production deterministic logical queue. `internal/testkit.TestScheduler`
-delegates to this core so the algorithm has one implementation. The standalone
-binding wrapper is generation-bound and rotates its binding only through the
-explicit World reset/Rebind path. This adapter does not implement C1 and does
-not change integrated `serve`, which continues to require the external C1
-owner.
+The canonical `serve` process uses `internal/scheduler.Local` through
+`ProcessScheduler`. The deterministic logical queue is generation-bound and
+rotates only through the explicit World reset/Rebind path. It is process-local
+and does not implement the Sandbox-owned C1 contract. `internal/testkit.TestScheduler`
+continues to use the same core for tests.
 
 ## 26. WAIT_EXPIRED 的 S2 本地模型
 

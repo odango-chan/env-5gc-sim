@@ -1,0 +1,11 @@
+A repository-wide `gofmt -l` scan was attempted and found pre-existing formatting in these untouched files:
+internal/contracttest/fixture_manifest_test.go
+internal/contract/types.go
+internal/operation/transfer_owner_test.go
+internal/fixture/seed.go
+internal/world/world.go
+internal/binding/http_scheduler.go
+internal/binding/http_fabric_test.go
+internal/binding/http_scheduler_test.go
+internal/binding/fabric_contract_test.go
+Acceptance uses the required narrower check: every modified Go file is formatted (gates/gofmt-changed.txt). No unrelated files were reformatted.

@@ -40,27 +40,27 @@ type RefFactory struct{ n atomic.Uint64 }
 func (r *RefFactory) Next(kind string) string { return fmt.Sprintf("%s-%06d", kind, r.n.Add(1)) }
 
 type App struct {
-	mu                     sync.RWMutex
-	cfg                    config.Config
-	configDigest           string
-	processInstanceRef     string
-	startedAt              time.Time
-	phase                  Phase
-	reason                 string
-	store                  *world.Store
-	facts                  *fact.Reader
-	ops                    *operation.Service
-	registry               *endpoint.Registry
-	scheduler              binding.Scheduler
-	fabric                 binding.Fabric
-	refs                   *RefFactory
-	active                 atomic.Int64
-	contracts              []contract.SupportedContract
-	fabricCallbackEndpoint string
-	logger                 observability.Logger
+	mu                 sync.RWMutex
+	cfg                config.Config
+	configDigest       string
+	processInstanceRef string
+	startedAt          time.Time
+	phase              Phase
+	reason             string
+	store              *world.Store
+	facts              *fact.Reader
+	ops                *operation.Service
+	registry           *endpoint.Registry
+	scheduler          binding.Scheduler
+	transport          binding.ProcessTransport
+	refs               *RefFactory
+	active             atomic.Int64
+	contracts          []contract.SupportedContract
+	ownerHTTPReady     bool
+	logger             observability.Logger
 }
 
-func New(cfg config.Config, configDigest string, sched binding.Scheduler, fabric binding.Fabric, digests fact.SchemaDigestSource, loggers ...observability.Logger) (*App, error) {
+func New(cfg config.Config, configDigest string, sched binding.Scheduler, transport binding.ProcessTransport, digests fact.SchemaDigestSource, loggers ...observability.Logger) (*App, error) {
 	var logger observability.Logger = observability.NopLogger{}
 	if len(loggers) > 0 && loggers[0] != nil {
 		logger = loggers[0]
@@ -80,8 +80,8 @@ func New(cfg config.Config, configDigest string, sched binding.Scheduler, fabric
 	registry := endpoint.NewRegistry()
 	refs := &RefFactory{}
 	journal := operation.NewJournal()
-	controller := smf.NewController(store, fabric, journal, "smf", "upf", logger)
-	upfEndpoint := upf.NewEndpoint(store, fabric, sched, upf.Behavior{}, "upf", "smf", logger)
+	controller := smf.NewController(store, transport, journal, "smf", "upf", logger)
+	upfEndpoint := upf.NewEndpoint(store, transport, sched, upf.Behavior{}, "upf", "smf", logger)
 	if err := registry.Register("smf", controller); err != nil {
 		return nil, err
 	}
@@ -89,7 +89,7 @@ func New(cfg config.Config, configDigest string, sched binding.Scheduler, fabric
 		return nil, err
 	}
 	ops := operation.NewService(store, sched, controller, refs, journal, logger)
-	a := &App{cfg: cfg, configDigest: configDigest, processInstanceRef: newProcessRef(), startedAt: time.Now().UTC(), phase: PhaseBooting, store: store, facts: fact.NewReader(store, digests, indeterminateFacts(cfg)...), ops: ops, registry: registry, scheduler: sched, fabric: fabric, refs: refs, logger: logger}
+	a := &App{cfg: cfg, configDigest: configDigest, processInstanceRef: newProcessRef(), startedAt: time.Now().UTC(), phase: PhaseBooting, store: store, facts: fact.NewReader(store, digests, indeterminateFacts(cfg)...), ops: ops, registry: registry, scheduler: sched, transport: transport, refs: refs, logger: logger}
 	a.contracts = advertisedContracts(digests)
 	return a, nil
 }
@@ -181,33 +181,32 @@ func advertisedContracts(d fact.SchemaDigestSource) []contract.SupportedContract
 }
 
 func (a *App) Establish(ctx context.Context) error {
-	callback := ""
-	if a.cfg.Spec.Process.Listen != "" {
-		callback = "http://" + a.cfg.Spec.Process.Listen + "/internal/fabric/delivery"
-	}
-	return a.EstablishWithCallback(ctx, callback)
-}
-
-func (a *App) EstablishWithCallback(ctx context.Context, callbackEndpoint string) error {
 	a.setPhase(PhaseBinding, "")
 	h := a.store.Handle()
-	bc := binding.BindingContext(h, a.cfg.Spec.Bindings.Scheduler.EnvironmentRef, a.cfg.Spec.Bindings.Scheduler.ConsumerRef, a.cfg.Spec.Bindings.Scheduler.ConnectionRef)
+	bc := processBindingContext(h)
 	if err := a.scheduler.Bind(ctx, bc); err != nil {
 		a.setPhase(PhaseBinding, "BINDING_UNAVAILABLE")
 		return err
 	}
-	fc := binding.FabricBindingContext(h, a.cfg.Spec.Bindings.Fabric.EnvironmentRef, h.WorldGeneration, a.cfg.Spec.Bindings.Fabric.ConnectionRef, callbackEndpoint)
-	if err := a.fabric.Bind(ctx, fc, a.registry); err != nil {
+	if err := a.transport.Bind(ctx, bc, a.registry); err != nil {
 		_ = a.scheduler.Unbind(ctx)
 		a.setPhase(PhaseBinding, "BINDING_UNAVAILABLE")
 		return err
 	}
-	a.mu.Lock()
-	a.fabricCallbackEndpoint = callbackEndpoint
-	a.mu.Unlock()
 	a.setPhase(PhaseReady, "")
 	return nil
 }
+
+func processBindingContext(h world.Handle) binding.Context {
+	return binding.Context{WorldRef: h.WorldRef, WorldGeneration: h.WorldGeneration, SchedulerBindingRef: h.SchedulerBindingRef}
+}
+
+func (a *App) MarkOwnerHTTPReady() {
+	a.mu.Lock()
+	a.ownerHTTPReady = true
+	a.mu.Unlock()
+}
+
 func (a *App) setPhase(p Phase, reason string) {
 	a.mu.Lock()
 	defer a.mu.Unlock()
@@ -217,13 +216,16 @@ func (a *App) setPhase(p Phase, reason string) {
 func (a *App) Phase() (Phase, string) { a.mu.RLock(); defer a.mu.RUnlock(); return a.phase, a.reason }
 func (a *App) Ready() bool {
 	p, _ := a.Phase()
-	if p != PhaseReady {
+	a.mu.RLock()
+	httpReady := a.ownerHTTPReady
+	a.mu.RUnlock()
+	if p != PhaseReady || !httpReady {
 		return false
 	}
 	if r, ok := a.scheduler.(binding.BindingReadiness); ok && !r.Ready() {
 		return false
 	}
-	if r, ok := a.fabric.(binding.BindingReadiness); ok && !r.Ready() {
+	if r, ok := a.transport.(binding.BindingReadiness); ok && !r.Ready() {
 		return false
 	}
 	return true
@@ -236,47 +238,33 @@ func (a *App) World() contract.World {
 }
 func (a *App) Identity() contract.ProcessIdentity {
 	h := a.store.Handle()
-	profile := a.cfg.Spec.Process.Profile
-	if profile == "" {
-		profile = config.ProcessProfileIntegratedReference
-	}
-	return contract.ProcessIdentity{APIVersion: contract.APIVersion, Kind: "FiveGCSimProcessIdentity", ContractVersion: contract.ContractVersion, Spec: contract.ProcessIdentitySpec{Service: "ca-5gc-sim", ProcessInstanceRef: a.processInstanceRef, PID: os.Getpid(), ProcessStartedAt: a.startedAt.Format(time.RFC3339Nano), ProcessProfile: profile, ConfigDigest: a.configDigest, WorldRef: h.WorldRef, WorldGeneration: h.WorldGeneration, SupportedContracts: append([]contract.SupportedContract(nil), a.contracts...)}}
+	return contract.ProcessIdentity{APIVersion: contract.APIVersion, Kind: "FiveGCSimProcessIdentity", ContractVersion: config.ProcessIdentityContractVersion, Spec: contract.ProcessIdentitySpec{Service: "ca-5gc-sim", ProcessInstanceRef: a.processInstanceRef, PID: os.Getpid(), ProcessStartedAt: a.startedAt.Format(time.RFC3339Nano), ProcessProfile: config.ProcessIdentityKind, ConfigDigest: a.configDigest, WorldRef: h.WorldRef, WorldGeneration: h.WorldGeneration, SupportedContracts: append([]contract.SupportedContract(nil), a.contracts...)}}
 }
 func (a *App) Health() contract.ProcessHealth {
 	h := a.store.Handle()
 	p, reason := a.Phase()
+	a.mu.RLock()
+	httpReady := a.ownerHTTPReady
+	a.mu.RUnlock()
 	schedulerReady := p == PhaseReady
-	fabricReady := p == PhaseReady
+	transportReady := p == PhaseReady
 	if r, ok := a.scheduler.(binding.BindingReadiness); ok {
 		schedulerReady = schedulerReady && r.Ready()
 	}
-	if r, ok := a.fabric.(binding.BindingReadiness); ok {
-		fabricReady = fabricReady && r.Ready()
+	if r, ok := a.transport.(binding.BindingReadiness); ok {
+		transportReady = transportReady && r.Ready()
 	}
-	ready := p == PhaseReady && schedulerReady && fabricReady
+	ready := p == PhaseReady && schedulerReady && transportReady && httpReady
 	projectedPhase := p
 	if p == PhaseReady && !ready {
 		projectedPhase = PhaseBinding
-		reason = "BINDING_UNAVAILABLE"
-	}
-	schedulerStatus := "BLOCKED"
-	if schedulerReady {
-		schedulerStatus = "READY"
-	}
-	fabricStatus := "BLOCKED"
-	if fabricReady {
-		fabricStatus = "READY"
-	}
-	bindings := map[string]contract.BindingStatus{"scheduler": {Status: schedulerStatus, ReasonCode: reason, BindingRef: h.SchedulerBindingRef}, "fabric": {Status: fabricStatus, ReasonCode: reason}}
-	if a.cfg.Spec.Process.Profile == config.ProcessProfileStandalone {
-		bindings["fabric"] = contract.BindingStatus{Status: "UNAVAILABLE", ReasonCode: "FABRIC_NOT_CONFIGURED"}
-		n4Status := "BLOCKED"
-		if fabricReady {
-			n4Status = "READY"
+		if !httpReady {
+			reason = "OWNER_HTTP_NOT_READY"
+		} else {
+			reason = "LOCAL_RUNTIME_NOT_READY"
 		}
-		bindings["n4"] = contract.BindingStatus{Status: n4Status, ReasonCode: reason}
 	}
-	return contract.ProcessHealth{APIVersion: contract.APIVersion, Kind: "FiveGCSimProcessHealth", ContractVersion: contract.ContractVersion, Spec: contract.ProcessHealthSpec{Service: "ca-5gc-sim", ProcessInstanceRef: a.processInstanceRef, Phase: string(projectedPhase), Ready: ready, ReasonCode: reason, ConfigDigest: a.configDigest, WorldRef: h.WorldRef, WorldGeneration: h.WorldGeneration, Bindings: bindings}}
+	return contract.ProcessHealth{APIVersion: contract.APIVersion, Kind: "FiveGCSimProcessHealth", ContractVersion: config.ProcessHealthContractVersion, Spec: contract.ProcessHealthSpec{Service: "ca-5gc-sim", ProcessInstanceRef: a.processInstanceRef, Phase: string(projectedPhase), Ready: ready, ReasonCode: reason, ConfigDigest: a.configDigest, WorldRef: h.WorldRef, WorldGeneration: h.WorldGeneration, Readiness: contract.ProcessReadiness{World: a.store != nil, OwnerHTTP: httpReady, SMFN4: transportReady, UPFN4: transportReady, OperationService: ready}}}
 }
 func (a *App) ProcessError(code, summary string) contract.ProcessError {
 	h := a.store.Handle()
@@ -288,7 +276,7 @@ func (a *App) Read(ctx context.Context, req contract.FactReadRequest) (contract.
 }
 func (a *App) Execute(ctx context.Context, req contract.OperationRequest) (contract.OperationResult, *contract.OperationAcceptanceError, *contract.ProcessError) {
 	if !a.Ready() {
-		e := a.ProcessError("SERVICE_NOT_READY", "required owner bindings are not ready")
+		e := a.ProcessError("SERVICE_NOT_READY", "local process resources are not ready")
 		return contract.OperationResult{}, nil, &e
 	}
 	a.active.Add(1)
@@ -310,9 +298,9 @@ func (a *App) Reset(ctx context.Context, req contract.WorldResetRequest) (contra
 		e := a.ProcessError("WORLD_GENERATION_MISMATCH", "world generation mismatch")
 		return contract.WorldResetResult{}, &e
 	}
-	if a.cfg.Spec.Process.Profile == config.ProcessProfileStandalone &&
-		req.Spec.NewSchedulerBindingRef != "standalone-local-scheduler:"+req.Spec.NewWorldGeneration {
-		e := a.ProcessError("CONFIGURATION_INVALID", "standalone scheduler bindingRef must match the new world generation")
+	if _, local := a.scheduler.(*binding.ProcessScheduler); local &&
+		req.Spec.NewSchedulerBindingRef != config.ProcessSchedulerBindingRef(req.Spec.NewWorldGeneration) {
+		e := a.ProcessError("CONFIGURATION_INVALID", "scheduler identity must match the new world generation")
 		return contract.WorldResetResult{}, &e
 	}
 	seed, err := seedFrom(req.Spec.SeedProfile, req.Spec.SeedParameters, a.logger)
@@ -326,7 +314,7 @@ func (a *App) Reset(ctx context.Context, req contract.WorldResetRequest) (contra
 		return contract.WorldResetResult{}, &e
 	}
 	a.setPhase(PhaseBinding, "")
-	_ = a.fabric.Unbind(ctx)
+	_ = a.transport.Unbind(ctx)
 	_ = a.scheduler.Unbind(ctx)
 	if _, err := a.store.Reset(ctx, world.Fence{WorldRef: h.WorldRef, WorldGeneration: h.WorldGeneration}, req.Spec.NewWorldGeneration, req.Spec.NewSchedulerBindingRef, st); err != nil {
 		a.setPhase(PhaseFailed, "INTERNAL_ERROR")
@@ -334,11 +322,7 @@ func (a *App) Reset(ctx context.Context, req contract.WorldResetRequest) (contra
 		return contract.WorldResetResult{}, &e
 	}
 	newHandle := a.store.Handle()
-	schedCtx := binding.BindingContext(newHandle, a.cfg.Spec.Bindings.Scheduler.EnvironmentRef, a.cfg.Spec.Bindings.Scheduler.ConsumerRef, a.cfg.Spec.Bindings.Scheduler.ConnectionRef)
-	// Cross-generation rotation re-pins the C1 binding through the explicit
-	// reset point. Rebind verifies the new ref against the authoritative
-	// owner before accepting it; adapters without rotation support keep the
-	// strict Bind path and fail closed on drift.
+	schedCtx := processBindingContext(newHandle)
 	schedErr := a.scheduler.Bind(ctx, schedCtx)
 	if schedErr != nil {
 		if rebinder, ok := a.scheduler.(interface {
@@ -352,10 +336,7 @@ func (a *App) Reset(ctx context.Context, req contract.WorldResetRequest) (contra
 		e := a.ProcessError("BINDING_UNAVAILABLE", schedErr.Error())
 		return contract.WorldResetResult{}, &e
 	}
-	a.mu.RLock()
-	callbackEndpoint := a.fabricCallbackEndpoint
-	a.mu.RUnlock()
-	if err := a.fabric.Bind(ctx, binding.FabricBindingContext(newHandle, a.cfg.Spec.Bindings.Fabric.EnvironmentRef, newHandle.WorldGeneration, a.cfg.Spec.Bindings.Fabric.ConnectionRef, callbackEndpoint), a.registry); err != nil {
+	if err := a.transport.Bind(ctx, schedCtx, a.registry); err != nil {
 		_ = a.scheduler.Unbind(ctx)
 		a.setPhase(PhaseBinding, "BINDING_UNAVAILABLE")
 		e := a.ProcessError("BINDING_UNAVAILABLE", err.Error())
@@ -365,19 +346,9 @@ func (a *App) Reset(ctx context.Context, req contract.WorldResetRequest) (contra
 	a.logger.Emit(observability.Event{Level: observability.Info, Subject: observability.Subject{System: true}, Layer: observability.LayerSIM, Direction: observability.Ready, Name: "WORLD_RESET", Fields: observability.Fields("generation", h.WorldGeneration+"->"+newHandle.WorldGeneration)})
 	return contract.WorldResetResult{APIVersion: contract.APIVersion, Kind: "FiveGCSimWorldResetResult", ContractVersion: contract.ContractVersion, Spec: contract.WorldResetResultSpec{PreviousWorldGeneration: h.WorldGeneration, World: a.World(), Health: a.Health()}}, nil
 }
-func (a *App) HandleFabricDelivery(ctx context.Context, raw []byte) ([]byte, error) {
-	consumer, ok := a.fabric.(interface {
-		HandleDelivery(context.Context, []byte) ([]byte, error)
-	})
-	if !ok {
-		return nil, fmt.Errorf("configured Fabric adapter does not expose C3 delivery callback")
-	}
-	return consumer.HandleDelivery(ctx, raw)
-}
-
 func (a *App) Drain(ctx context.Context) {
 	a.setPhase(PhaseDraining, "")
-	_ = a.fabric.Unbind(ctx)
+	_ = a.transport.Unbind(ctx)
 	_ = a.scheduler.Unbind(ctx)
 	a.setPhase(PhaseStopped, "")
 }

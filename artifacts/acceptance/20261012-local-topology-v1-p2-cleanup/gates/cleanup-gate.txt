@@ -1,0 +1,2 @@
+process profile cleanup gate PASS: retired names occur only in rejection assertions and superseded P1 history
+exit=0

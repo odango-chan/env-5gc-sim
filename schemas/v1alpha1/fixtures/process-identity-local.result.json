@@ -1,13 +1,13 @@
 {
   "apiVersion": "connectionagent.io/v1alpha1",
   "kind": "FiveGCSimProcessIdentity",
-  "contractVersion": "v1",
+  "contractVersion": "v2",
   "spec": {
     "service": "ca-5gc-sim",
-    "processInstanceRef": "process-standalone-1",
-    "processProfile": "standalone-deterministic-simulator",
-    "configDigest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
-    "worldRef": "world-standalone",
+    "processInstanceRef": "process-integrated-1",
+    "processProfile": "local-topology-v1",
+    "configDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "worldRef": "world-1",
     "worldGeneration": "g1",
     "supportedContracts": [{
       "kind": "FiveGCSimWorld",

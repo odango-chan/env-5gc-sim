@@ -1,0 +1,10 @@
+12:11:12.738 SYSTEM SIM ✓ READY owner=127.0.0.1:45751 smfN4=127.0.0.1:44834 smfPeer=127.0.0.1:47539 upfN4=127.0.0.1:45521 world=local-topology-v1-process-smoke generation=g1
+12:11:13.239 001010000000001 API <- PDU_SESSION_CREATE pdu=11 dnn=internet sst=1 sd=000000
+12:11:13.239 001010000000001 N4 -> PFCP SessionEstablishmentRequest route=smf->upf sequence=1 seid=0 pdu=11 tx=pfcp-transaction-000002 pfcp=pfcp-resource-000003 localCorrelation=true
+12:11:13.240 001010000000001 N4 <- PFCP SessionEstablishmentResponse route=upf->smf sequence=1 seid=1 pdu=11 tx=pfcp-transaction-000002 pfcp=pfcp-resource-000003 accepted=true cause=1 localCorrelation=true
+12:11:13.240 001010000000001 API -> PDU_SESSION_CREATE result=COMPLETED rev=0->3
+12:11:13.248 001010000000001 API <- PDU_SESSION_RELEASE pdu=11
+12:11:13.248 001010000000001 N4 -> PFCP SessionDeletionRequest route=smf->upf sequence=2 seid=2 pdu=11 tx=pfcp-transaction-000005 pfcp=pfcp-resource-000003 localCorrelation=true
+12:11:13.249 001010000000001 N4 <- PFCP SessionDeletionResponse route=upf->smf sequence=2 seid=1 pdu=11 tx=pfcp-transaction-000005 pfcp=pfcp-resource-000003 accepted=true cause=1 localCorrelation=true
+12:11:13.249 001010000000001 API -> PDU_SESSION_RELEASE result=COMPLETED rev=3->6
+12:11:13.253 SYSTEM SIM ! STOPPING reason=SIGNAL

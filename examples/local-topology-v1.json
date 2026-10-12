@@ -1,6 +1,6 @@
 {
   "apiVersion": "connectionagent.io/v1alpha1",
-  "kind": "FiveGCSimStandaloneConfig",
+  "kind": "FiveGCSimProcessConfig",
   "contractVersion": "v2",
   "spec": {
     "process": {"listen": "10.30.20.1:8080"},

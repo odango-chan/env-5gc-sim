@@ -12,8 +12,8 @@ type scheduled struct {
 	work Work
 }
 
-// Local is the production deterministic logical scheduler used by the
-// standalone profile. It advances only its own integer logical clock.
+// Local is the process-owned deterministic logical scheduler. It advances
+// only its own integer logical clock and has no external Environment binding.
 type Local struct {
 	mu        sync.Mutex
 	binding   string

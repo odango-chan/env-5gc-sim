@@ -1,0 +1,43 @@
+{
+  "process_profile": "local-topology-v1",
+  "health_ready": true,
+  "fabric_callback_route_status": 404,
+  "readiness": {
+    "world": true,
+    "ownerHTTP": true,
+    "smfN4": true,
+    "upfN4": true,
+    "operationService": true
+  },
+  "create": "COMPLETED",
+  "release": "COMPLETED",
+  "pre_release_fact": "FOUND",
+  "post_release_fact": "KNOWN_ABSENT",
+  "sigterm_exit": 0,
+  "relay_forwarded_datagrams": [
+    [
+      "SMF_TO_RELAY",
+      108,
+      "6fc4af4934ff2e50",
+      50
+    ],
+    [
+      "UPF_TO_RELAY",
+      47,
+      "9f0f0d9f599b9399",
+      51
+    ],
+    [
+      "SMF_TO_RELAY",
+      16,
+      "4eb1caab57d8ad85",
+      54
+    ],
+    [
+      "UPF_TO_RELAY",
+      21,
+      "98df81294379fda7",
+      55
+    ]
+  ]
+}

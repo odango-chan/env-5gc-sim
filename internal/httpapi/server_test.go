@@ -54,7 +54,7 @@ func testApp(t *testing.T, ready bool) *app.App {
 }
 func testAppWithSeed(t *testing.T, ready bool, profile string, seedParameters map[string]any) *app.App {
 	t.Helper()
-	c := config.Config{APIVersion: contract.APIVersion, Kind: "FiveGCSimProcessConfig", ContractVersion: "v1", Spec: config.Spec{World: config.WorldSpec{WorldRef: "w", WorldGeneration: "g1", SchedulerBindingRef: "sched", SeedProfile: profile, SeedParameters: seedParameters}, Bindings: config.BindingsSpec{Scheduler: config.SchedulerAdapterSpec{BindingRef: "sched", ConnectionRef: "http://127.0.0.1:8788", EnvironmentRef: "env-1", ConsumerRef: "ca-5gc-sim/test"}, Fabric: config.FabricAdapterSpec{ConnectionRef: "c3", EnvironmentRef: "env-1"}}}}
+	c := config.Config{APIVersion: contract.APIVersion, Kind: "FiveGCSimProcessConfig", ContractVersion: config.ProcessConfigContractVersion, Spec: config.Spec{World: config.WorldSpec{WorldRef: "w", WorldGeneration: "g1", SchedulerBindingRef: "sched", SeedProfile: profile, SeedParameters: seedParameters}}}
 	a, err := app.New(c, "sha256:0000000000000000000000000000000000000000000000000000000000000000", &sched{b: "sched"}, &fabric{}, dg{})
 	if err != nil {
 		t.Fatal(err)
@@ -63,6 +63,7 @@ func testAppWithSeed(t *testing.T, ready bool, profile string, seedParameters ma
 		if err := a.Establish(context.Background()); err != nil {
 			t.Fatal(err)
 		}
+		a.MarkOwnerHTTPReady()
 	}
 	return a
 }

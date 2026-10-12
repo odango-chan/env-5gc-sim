@@ -13,7 +13,7 @@ import (
 type Context struct {
 	WorldRef, WorldGeneration             string
 	EnvironmentRef, EnvironmentGeneration string
-	SchedulerBindingRef, ConnectionRef     string
+	SchedulerBindingRef, ConnectionRef    string
 	ConsumerRef                           string
 	CallbackEndpoint                      string
 }
@@ -27,7 +27,16 @@ type BindingReadiness interface {
 	Ready() bool
 }
 type Fabric interface {
-	endpoint.FabricPort
+	endpoint.MessageTransport
+	Bind(context.Context, Context, *endpoint.Registry) error
+	Unbind(context.Context) error
+}
+
+// ProcessTransport is the local in-process endpoint dispatch seam. A
+// canonical process may implement it with its PFCP/UDP transport; it carries
+// no Service Fabric management or delivery authority.
+type ProcessTransport interface {
+	endpoint.MessageTransport
 	Bind(context.Context, Context, *endpoint.Registry) error
 	Unbind(context.Context) error
 }
@@ -97,13 +106,13 @@ func RegisterOwnerSkeletons(c *Catalog) { RegisterOwnerAdapters(c) }
 
 func BindingContext(h world.Handle, environmentRef, consumerRef, connectionRef string) Context {
 	return Context{
-		WorldRef: h.WorldRef,
-		WorldGeneration: h.WorldGeneration,
-		EnvironmentRef: environmentRef,
+		WorldRef:              h.WorldRef,
+		WorldGeneration:       h.WorldGeneration,
+		EnvironmentRef:        environmentRef,
 		EnvironmentGeneration: h.WorldGeneration,
-		SchedulerBindingRef: h.SchedulerBindingRef,
-		ConnectionRef: connectionRef,
-		ConsumerRef: consumerRef,
+		SchedulerBindingRef:   h.SchedulerBindingRef,
+		ConnectionRef:         connectionRef,
+		ConsumerRef:           consumerRef,
 	}
 }
 
@@ -112,12 +121,12 @@ func BindingContext(h world.Handle, environmentRef, consumerRef, connectionRef s
 // Environment generation 1:1 to the current world generation; the refs remain distinct.
 func FabricBindingContext(h world.Handle, environmentRef, environmentGeneration, connectionRef, callbackEndpoint string) Context {
 	return Context{
-		WorldRef: h.WorldRef,
-		WorldGeneration: h.WorldGeneration,
-		EnvironmentRef: environmentRef,
+		WorldRef:              h.WorldRef,
+		WorldGeneration:       h.WorldGeneration,
+		EnvironmentRef:        environmentRef,
 		EnvironmentGeneration: environmentGeneration,
-		SchedulerBindingRef: h.SchedulerBindingRef,
-		ConnectionRef: connectionRef,
-		CallbackEndpoint: callbackEndpoint,
+		SchedulerBindingRef:   h.SchedulerBindingRef,
+		ConnectionRef:         connectionRef,
+		CallbackEndpoint:      callbackEndpoint,
 	}
 }
