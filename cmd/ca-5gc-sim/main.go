@@ -50,7 +50,10 @@ func newStandaloneApp(cfg config.Config, digest string, schemaLock []byte, logge
 		return nil, err
 	}
 	sched := binding.NewStandaloneLocalScheduler(cfg.Spec.World.SchedulerBindingRef)
-	fabric := binding.NewStandaloneLocalFabric()
+	fabric, err := binding.NewStandalonePFCPUdp(cfg.Spec.N4.SMF.Local, cfg.Spec.N4.SMF.Peer, cfg.Spec.N4.UPF.Local, cfg.Spec.N4.ResponseTimeout, loggers...)
+	if err != nil {
+		return nil, err
+	}
 	return app.New(cfg, digest, sched, fabric, lock, loggers...)
 }
 
@@ -80,7 +83,14 @@ func serveStandalone(args []string) error {
 		_ = ln.Close()
 		return fmt.Errorf("standalone local bindings did not reach READY")
 	}
-	logger.Emit(readyEvent(a, "standalone", ln.Addr().String()))
+	ready := readyEvent(a, "standalone", ln.Addr().String())
+	ready.Fields = append(ready.Fields,
+		observability.Field{Key: "smfN4Local", Value: cfg.Spec.N4.SMF.Local},
+		observability.Field{Key: "smfPeer", Value: cfg.Spec.N4.SMF.Peer},
+		observability.Field{Key: "upfN4Local", Value: cfg.Spec.N4.UPF.Local},
+		observability.Field{Key: "n4", Value: "SOCKETS_BOUND"},
+		observability.Field{Key: "fabric", Value: "UNAVAILABLE"})
+	logger.Emit(ready)
 	server := &http.Server{Handler: httpapi.New(a).Handler()}
 	serveErr := make(chan error, 1)
 	go func() {
@@ -165,6 +175,17 @@ func readyEvent(a *app.App, mode, listen string) observability.Event {
 func checkConfig(args []string) error {
 	path, err := parseConfigFlag("check-config", args)
 	if err != nil {
+		return err
+	}
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		return err
+	}
+	var identity struct {
+		Kind string `json:"kind"`
+	}
+	if err := json.Unmarshal(raw, &identity); err == nil && identity.Kind == "FiveGCSimStandaloneConfig" {
+		_, _, err = config.LoadStandalone(path, schema.SchemaLock)
 		return err
 	}
 	_, _, err = config.Load(path, catalog(), schema.SchemaLock)

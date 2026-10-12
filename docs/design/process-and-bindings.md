@@ -1,9 +1,9 @@
 # ca-5gc-sim Process and Bindings Design
 
 Status: Accepted  
-Version: v0.2  
-Date: 2026-09-18  
-Scope: first N4/PFCP reference-simulation slice
+Version: v0.3
+Date: 2026-10-12
+Scope: first N4/PFCP reference-simulation slice and local-topology-v1 UDP endpoints
 
 ## 1. 目的
 
@@ -1372,18 +1372,18 @@ serve
 
 serve-standalone
   = independent deterministic simulator profile
-  = production local logical scheduler + synchronous local endpoint transport
+  = production local logical scheduler + independent SMF/UPF PFCP-over-UDP endpoints
   = same WorldStore, FactReader, OperationService, endpoint registry, and HTTP API
   = no Sandbox, Service Fabric, Lab, or Runtime dependency
 ```
 
-The canonical input is `FiveGCSimStandaloneConfig.v1` in
-`fivegc-sim-standalone-config.schema.yaml`. Its caller-owned fields are only
-`process.listen` and the existing world seed identity/profile/parameters plus
-the optional owner behavior fixture. It does not request deployment bindings
-or schema-lock provenance. The loader strictly decodes the input, enforces a
-loopback listen address, reuses `ValidateSeedParameters`, and materializes the
-existing internal process config consumed by `app.New`.
+The canonical input is `FiveGCSimStandaloneConfig.v2` in
+`fivegc-sim-standalone-config.schema.yaml`. Version 2 adds required N4 socket
+addresses and a positive response timeout; this is a contract bump because
+version 1 could select an in-process N4 transport. `process.listen` and N4
+addresses must be explicit IP literals (N4 currently requires IPv4). The
+loader strictly decodes the input, reuses `ValidateSeedParameters`, and
+materializes the internal process config consumed by `app.New`.
 
 Internal identities are deterministic:
 
@@ -1392,16 +1392,37 @@ schedulerBindingRef = standalone-local-scheduler:<worldGeneration>
 environmentRef     = standalone-local-environment:<worldRef>
 consumerRef         = ca-5gc-sim/serve-standalone
 scheduler connectionRef = inproc://standalone-local-scheduler
-fabric connectionRef    = inproc://standalone-local-fabric
+N4 transport             = pfcp-udp
 ```
 
+For v2, the transport identity is `pfcp-udp` and the `n4` block configures
+SMF local, SMF peer, UPF local, and `responseTimeout`. The peer is always the
+UPF N4 address. The simulator does not configure a Fabric endpoint. P2 sends
+standard PFCP Session Establishment and Session Deletion messages over the two
+bound UDP sockets; only the free5gc PFCP library's protocol-native message
+structures are encoded. CA operation refs, world fences, SUPI, PDU session id,
+and local PFCP resource refs remain in the SMF pending table. Sequence, message
+type, and response SEID must match before a response can complete a transaction.
+An external path is not part of process readiness; a missing response expires
+at the configured bounded deadline and does not trigger a retry or fallback.
+
+The codec dependency is [`github.com/free5gc/pfcp`](https://github.com/free5gc/pfcp)
+v1.1.2. `internal/pfcp/dependency_spike_test.go` qualifies all four supported
+session messages, sequence/SEID, Cause, and minimum establishment IEs before
+the endpoint adapter uses the library. The adapter maps local semantic messages
+to typed protocol structures; it never serializes the simulator structs.
+
+Health exposes `bindings.n4=READY` and `bindings.fabric=UNAVAILABLE` for this
+profile. `READY` means the owner API/domain and both N4 sockets are ready, not
+that a UDP peer or transparent Fabric path is reachable.
+
 The production local scheduler advances integer logical time only and orders
-work by due logical time then insertion sequence. The local transport resolves
-the current endpoint registry and calls the registered handler synchronously.
-Neither adapter models delay/drop/reorder faults or creates Network
-Observation. Reset rotates the world generation and scheduler binding using
-the deterministic identity above, then rebinds the same local registry before
-returning READY.
+work by due logical time then insertion sequence. `StandaloneLocalFabric` is
+`COMPONENT_TEST_ONLY`; it resolves the endpoint registry synchronously and is
+not wired into `serve-standalone`. Neither P2 transport implements fault
+injection or creates Network Observation. Reset rotates the world generation
+and scheduler binding using the deterministic identity above, then rebinds
+the local scheduler and both PFCP sockets before returning READY.
 
 Both profiles expose the same `/identity`, `/healthz`, `/v1/world`,
 `/v1/facts/read`, `/v1/operations`, and host-only

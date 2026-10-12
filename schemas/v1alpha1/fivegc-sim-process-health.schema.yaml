@@ -40,6 +40,7 @@ properties:
         properties:
           scheduler: {$ref: '#/$defs/bindingStatus'}
           fabric: {$ref: '#/$defs/bindingStatus'}
+          n4: {$ref: '#/$defs/bindingStatus'}
     allOf:
       - if:
           properties: {ready: {const: true}}
@@ -47,12 +48,17 @@ properties:
         then:
           properties:
             phase: {const: READY}
-            bindings:
-              properties:
-                scheduler:
-                  properties: {status: {const: READY}}
-                fabric:
-                  properties: {status: {const: READY}}
+          anyOf:
+            - properties:
+                bindings:
+                  properties:
+                    scheduler: {properties: {status: {const: READY}}}
+                    fabric: {properties: {status: {const: READY}}}
+            - properties:
+                bindings:
+                  properties:
+                    scheduler: {properties: {status: {const: READY}}}
+                    n4: {properties: {status: {const: READY}}}
       - if:
           properties: {phase: {const: READY}}
           required: [phase]

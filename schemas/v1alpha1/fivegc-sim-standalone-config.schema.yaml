@@ -1,6 +1,6 @@
 $schema: https://json-schema.org/draft/2020-12/schema
 $id: https://connectionagent.io/schemas/v1alpha1/fivegc-sim-standalone-config.schema.yaml
-title: FiveGCSimStandaloneConfig.v1
+title: FiveGCSimStandaloneConfig.v2
 description: Minimal caller-owned configuration for the independent deterministic simulator process profile.
 type: object
 additionalProperties: false
@@ -8,11 +8,11 @@ required: [apiVersion, kind, contractVersion, spec]
 properties:
   apiVersion: {const: connectionagent.io/v1alpha1}
   kind: {const: FiveGCSimStandaloneConfig}
-  contractVersion: {const: v1}
+  contractVersion: {const: v2}
   spec:
     type: object
     additionalProperties: false
-    required: [process, world]
+    required: [process, world, n4]
     properties:
       process:
         type: object
@@ -38,3 +38,22 @@ properties:
                 minItems: 1
                 uniqueItems: true
                 items: {type: string, minLength: 1}
+      n4:
+        type: object
+        additionalProperties: false
+        required: [smf, upf, responseTimeout]
+        properties:
+          smf:
+            type: object
+            additionalProperties: false
+            required: [local, peer]
+            properties:
+              local: {type: string, minLength: 1}
+              peer: {type: string, minLength: 1}
+          upf:
+            type: object
+            additionalProperties: false
+            required: [local]
+            properties:
+              local: {type: string, minLength: 1}
+          responseTimeout: {type: string, minLength: 1}

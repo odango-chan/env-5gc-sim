@@ -4,6 +4,8 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"fmt"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -13,11 +15,14 @@ import (
 	"testing"
 	"time"
 
+	protocol "github.com/free5gc/pfcp"
 	"github.com/odango-chan/ca-5gc-sim/internal/app"
 	"github.com/odango-chan/ca-5gc-sim/internal/config"
 	"github.com/odango-chan/ca-5gc-sim/internal/contract"
 	"github.com/odango-chan/ca-5gc-sim/internal/httpapi"
 	"github.com/odango-chan/ca-5gc-sim/internal/observability"
+	wirepfcp "github.com/odango-chan/ca-5gc-sim/internal/pfcp"
+	"github.com/odango-chan/ca-5gc-sim/internal/world"
 	schema "github.com/odango-chan/ca-5gc-sim/schemas/v1alpha1"
 )
 
@@ -42,6 +47,12 @@ func TestRetryEstablishRecoversAfterOwnerReadiness(t *testing.T) {
 	}
 	if got := attempts.Load(); got != 3 {
 		t.Fatalf("attempts=%d, want 3", got)
+	}
+}
+
+func TestCheckConfigAcceptsLocalTopologyV1StandaloneConfig(t *testing.T) {
+	if err := checkConfig([]string{"--config", "../../examples/local-topology-v1.json"}); err != nil {
+		t.Fatalf("check-config rejected local-topology-v1 example: %v", err)
 	}
 }
 
@@ -85,7 +96,22 @@ func (l *readySignalLogger) Emit(e observability.Event) {
 }
 
 func TestServeStandaloneStartsReadyWithoutExternalOwners(t *testing.T) {
-	raw := `{"apiVersion":"connectionagent.io/v1alpha1","kind":"FiveGCSimStandaloneConfig","contractVersion":"v1","spec":{"process":{"listen":"127.0.0.1:0"},"world":{"worldRef":"world-standalone","worldGeneration":"g1","seedProfile":"registered-active-pdu-sessions-v1","seedParameters":{"supis":["001010000000001","001010000000002"],"networkPolicy":{"dnn":"internet","sst":1,"sd":"000000","pduSessionId":10,"fiveQi":9}}}}}`
+	freeUDP := func() string {
+		c, err := net.ListenUDP("udp", &net.UDPAddr{IP: net.ParseIP("127.0.0.1")})
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer c.Close()
+		return c.LocalAddr().String()
+	}
+	smfLocal, upfLocal := freeUDP(), freeUDP()
+	upfAddr, err := net.ResolveUDPAddr("udp", upfLocal)
+	if err != nil {
+		t.Fatal(err)
+	}
+	relayAddr, stopRelay := startOpaqueUDPRelay(t, upfAddr)
+	defer stopRelay()
+	raw := fmt.Sprintf(`{"apiVersion":"connectionagent.io/v1alpha1","kind":"FiveGCSimStandaloneConfig","contractVersion":"v2","spec":{"process":{"listen":"127.0.0.1:0"},"world":{"worldRef":"world-standalone","worldGeneration":"g1","seedProfile":"registered-active-pdu-sessions-v1","seedParameters":{"supis":["001010000000001","001010000000002"],"networkPolicy":{"dnn":"internet","sst":1,"sd":"000000","pduSessionId":10,"fiveQi":9}}},"n4":{"smf":{"local":%q,"peer":%q},"upf":{"local":%q},"responseTimeout":"5s"}}}`, smfLocal, relayAddr, upfLocal)
 	path := filepath.Join(t.TempDir(), "standalone.json")
 	if err := os.WriteFile(path, []byte(raw), 0600); err != nil {
 		t.Fatal(err)
@@ -103,8 +129,12 @@ func TestServeStandaloneStartsReadyWithoutExternalOwners(t *testing.T) {
 	if err := a.Establish(context.Background()); err != nil {
 		t.Fatalf("local Establish: %v", err)
 	}
+	defer a.Drain(context.Background())
 	if !a.Ready() || a.Identity().Spec.ProcessProfile != config.ProcessProfileStandalone {
 		t.Fatalf("standalone process not READY/profiled: health=%+v identity=%+v", a.Health(), a.Identity())
+	}
+	if health := a.Health(); health.Spec.Bindings["fabric"].Status != "UNAVAILABLE" || health.Spec.Bindings["n4"].Status != "READY" {
+		t.Fatalf("standalone health must expose N4 readiness separately from Fabric: %+v", health.Spec.Bindings)
 	}
 	handler := httpapi.New(a).Handler()
 	for _, route := range []string{"/identity", "/healthz", "/v1/world"} {
@@ -211,6 +241,293 @@ func TestServeStandaloneStartsReadyWithoutExternalOwners(t *testing.T) {
 	resetLines := lines[beforeReset:]
 	if len(resetLines) != 3 || !strings.Contains(resetLines[0], " SYSTEM API <- WORLD_RESET") || !strings.Contains(resetLines[1], " SYSTEM SIM ✓ WORLD_RESET") || !strings.Contains(resetLines[2], " SYSTEM API -> WORLD_RESET result=COMPLETED") {
 		t.Fatalf("reset log flow=%q", resetLines)
+	}
+}
+
+// startOpaqueUDPRelay forwards datagrams by source socket only; it does not
+// decode PFCP, inspect sequence values, or know simulator correlation data.
+func startOpaqueUDPRelay(t *testing.T, upf *net.UDPAddr) (string, func()) {
+	t.Helper()
+	conn, err := net.ListenUDP("udp", &net.UDPAddr{IP: net.ParseIP("127.0.0.1")})
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	var client *net.UDPAddr
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		buf := make([]byte, 65535)
+		for {
+			n, addr, err := conn.ReadFromUDP(buf)
+			if err != nil {
+				return
+			}
+			packet := append([]byte(nil), buf[:n]...)
+			if addr.String() == upf.String() {
+				if client != nil {
+					_, _ = conn.WriteToUDP(packet, client)
+				}
+			} else {
+				client = addr
+				_, _ = conn.WriteToUDP(packet, upf)
+			}
+			select {
+			case <-ctx.Done():
+				return
+			default:
+			}
+		}
+	}()
+	return conn.LocalAddr().String(), func() { cancel(); _ = conn.Close(); <-done }
+}
+
+func startReorderingUDPRelay(t *testing.T, upf *net.UDPAddr) (string, <-chan struct{}, <-chan struct{}, <-chan struct{}, chan<- struct{}, func()) {
+	t.Helper()
+	conn, err := net.ListenUDP("udp", &net.UDPAddr{IP: net.ParseIP("127.0.0.1")})
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	requests := make(chan struct{}, 2)
+	firstResponse := make(chan struct{}, 1)
+	secondResponse := make(chan struct{}, 1)
+	release := make(chan struct{})
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		buf := make([]byte, 65535)
+		var client *net.UDPAddr
+		var responses [][]byte
+		for {
+			n, addr, readErr := conn.ReadFromUDP(buf)
+			if readErr != nil {
+				return
+			}
+			packet := append([]byte(nil), buf[:n]...)
+			if addr.String() != upf.String() {
+				client = addr
+				_, _ = conn.WriteToUDP(packet, upf)
+				requests <- struct{}{}
+				continue
+			}
+			responses = append(responses, packet)
+			if len(responses) == 1 {
+				firstResponse <- struct{}{}
+				continue
+			}
+			_, _ = conn.WriteToUDP(responses[1], client)
+			secondResponse <- struct{}{}
+			select {
+			case <-release:
+			case <-ctx.Done():
+				return
+			}
+			_, _ = conn.WriteToUDP(responses[0], client)
+			responses = nil
+		}
+	}()
+	return conn.LocalAddr().String(), requests, firstResponse, secondResponse, release, func() { cancel(); _ = conn.Close(); <-done }
+}
+
+func TestPFCPResponsesMayArriveOutOfOrderWithoutCrossCompletingOperations(t *testing.T) {
+	freeUDP := func() string {
+		c, err := net.ListenUDP("udp", &net.UDPAddr{IP: net.ParseIP("127.0.0.1")})
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer c.Close()
+		return c.LocalAddr().String()
+	}
+	smfLocal, upfLocal := freeUDP(), freeUDP()
+	upfAddr, err := net.ResolveUDPAddr("udp", upfLocal)
+	if err != nil {
+		t.Fatal(err)
+	}
+	relay, requestSeen, firstResponse, secondResponse, releaseResponse, stop := startReorderingUDPRelay(t, upfAddr)
+	defer stop()
+	raw := fmt.Sprintf(`{"apiVersion":"connectionagent.io/v1alpha1","kind":"FiveGCSimStandaloneConfig","contractVersion":"v2","spec":{"process":{"listen":"127.0.0.1:0"},"world":{"worldRef":"reorder-world","worldGeneration":"g1","seedProfile":"registered-active-pdu-sessions-v1","seedParameters":{"supis":["001010000000001","001010000000002"]}},"n4":{"smf":{"local":%q,"peer":%q},"upf":{"local":%q},"responseTimeout":"5s"}}}`, smfLocal, relay, upfLocal)
+	path := filepath.Join(t.TempDir(), "standalone.json")
+	if err := os.WriteFile(path, []byte(raw), 0600); err != nil {
+		t.Fatal(err)
+	}
+	cfg, digest, err := config.LoadStandalone(path, schema.SchemaLock)
+	if err != nil {
+		t.Fatal(err)
+	}
+	a, err := newStandaloneApp(cfg, digest, schema.SchemaLock)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := a.Establish(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	defer a.Drain(context.Background())
+	type outcome struct {
+		id         int
+		result     contract.OperationResult
+		acceptance *contract.OperationAcceptanceError
+		process    *contract.ProcessError
+	}
+	out := make(chan outcome, 2)
+	startOperation := func(id int) {
+		go func() {
+			req := contract.NewOperationRequest("reorder-world", "g1", "PDU_SESSION_CREATE", contract.SubjectRef{Kind: "PDU_SESSION", SUPI: "001010000000001", PDUSessionID: id}, contract.SchedulerWaitBudget{SchedulerBindingRef: "standalone-local-scheduler:g1", LogicalDuration: "4s"})
+			req.Spec.Params = &contract.OperationParams{DNN: "internet", SNSSAI: &contract.SNSSAI{SST: 1, SD: "000000"}}
+			result, acceptance, process := a.Execute(context.Background(), req)
+			out <- outcome{id, result, acceptance, process}
+		}()
+	}
+	startOperation(11)
+	select {
+	case <-requestSeen:
+	case <-time.After(time.Second):
+		t.Fatal("first request did not reach relay")
+	}
+	select {
+	case <-firstResponse:
+	case <-time.After(time.Second):
+		t.Fatal("relay did not hold response A")
+	}
+	startOperation(12)
+	select {
+	case <-requestSeen:
+	case <-time.After(time.Second):
+		t.Fatal("second request did not reach relay")
+	}
+	select {
+	case <-secondResponse:
+	case <-time.After(time.Second):
+		t.Fatal("relay did not return response B first")
+	}
+	first := <-out
+	if first.id != 12 || first.acceptance != nil || first.process != nil || first.result.Spec.ResultCode != "COMPLETED" {
+		t.Fatalf("response B completed the wrong operation first: %+v", first)
+	}
+	select {
+	case unexpected := <-out:
+		t.Fatalf("operation %d completed before its own response was released", unexpected.id)
+	default:
+	}
+	releaseResponse <- struct{}{}
+	second := <-out
+	if second.id != 11 || second.acceptance != nil || second.process != nil || second.result.Spec.ResultCode != "COMPLETED" {
+		t.Fatalf("response A completed the wrong operation second: %+v", second)
+	}
+	state := a.Store().Snapshot().State
+	for _, id := range []int{11, 12} {
+		session, ok := state.Sessions[world.SessionKey{SUPI: "001010000000001", PDUSessionID: id}]
+		if !ok || session.Lifecycle != world.SessionEstablished {
+			t.Fatalf("session %d did not reach established state: %+v", id, session)
+		}
+		resources := world.ResourcesFor(state, world.SessionKey{SUPI: "001010000000001", PDUSessionID: id})
+		if len(resources) != 1 || resources[0].Lifecycle != world.ResourceEstablished {
+			t.Fatalf("session %d resource mismatch: %+v", id, resources)
+		}
+	}
+}
+
+func TestPFCPResponseDeadlineReturnsWaitExpired(t *testing.T) {
+	freeUDP := func() string {
+		c, err := net.ListenUDP("udp", &net.UDPAddr{IP: net.ParseIP("127.0.0.1")})
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer c.Close()
+		return c.LocalAddr().String()
+	}
+	smfLocal, upfLocal := freeUDP(), freeUDP()
+	peerConn, err := net.ListenUDP("udp", &net.UDPAddr{IP: net.ParseIP("127.0.0.1")})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer peerConn.Close()
+	type receivedRequest struct {
+		wire   []byte
+		source *net.UDPAddr
+	}
+	received := make(chan receivedRequest, 1)
+	go func() {
+		buf := make([]byte, 65535)
+		n, source, err := peerConn.ReadFromUDP(buf)
+		if err == nil {
+			received <- receivedRequest{append([]byte(nil), buf[:n]...), source}
+		}
+	}()
+	raw := fmt.Sprintf(`{"apiVersion":"connectionagent.io/v1alpha1","kind":"FiveGCSimStandaloneConfig","contractVersion":"v2","spec":{"process":{"listen":"127.0.0.1:0"},"world":{"worldRef":"timeout-world","worldGeneration":"g1","seedProfile":"registered-active-pdu-sessions-v1","seedParameters":{"supis":["001010000000001","001010000000002"]}},"n4":{"smf":{"local":%q,"peer":%q},"upf":{"local":%q},"responseTimeout":"120ms"}}}`, smfLocal, peerConn.LocalAddr().String(), upfLocal)
+	path := filepath.Join(t.TempDir(), "standalone.json")
+	if err := os.WriteFile(path, []byte(raw), 0600); err != nil {
+		t.Fatal(err)
+	}
+	cfg, digest, err := config.LoadStandalone(path, schema.SchemaLock)
+	if err != nil {
+		t.Fatal(err)
+	}
+	logger := &testChannelLogger{events: make(chan observability.Event, 16)}
+	a, err := newStandaloneApp(cfg, digest, schema.SchemaLock, logger)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := a.Establish(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	defer a.Drain(context.Background())
+	req := contract.NewOperationRequest("timeout-world", "g1", "PDU_SESSION_CREATE", contract.SubjectRef{Kind: "PDU_SESSION", SUPI: "001010000000001", PDUSessionID: 11}, contract.SchedulerWaitBudget{SchedulerBindingRef: "standalone-local-scheduler:g1", LogicalDuration: "2s"})
+	req.Spec.Params = &contract.OperationParams{DNN: "internet", SNSSAI: &contract.SNSSAI{SST: 1, SD: "000000"}}
+	started := time.Now()
+	result, acceptance, process := a.Execute(context.Background(), req)
+	elapsed := time.Since(started)
+	if acceptance != nil || process != nil || result.Spec.ResultCode != "WAIT_EXPIRED" || result.Spec.ReasonCode != "PROTOCOL_RESPONSE_DEADLINE_EXPIRED" {
+		t.Fatalf("timeout was not reported honestly: result=%+v acceptance=%+v process=%+v", result.Spec, acceptance, process)
+	}
+	if elapsed < 100*time.Millisecond || elapsed > time.Second {
+		t.Fatalf("response deadline elapsed unexpectedly: %s", elapsed)
+	}
+	var request receivedRequest
+	select {
+	case request = <-received:
+	case <-time.After(time.Second):
+		t.Fatal("peer did not receive the PFCP request")
+	}
+	decoded, err := wirepfcp.DecodeWire(request.wire)
+	if err != nil {
+		t.Fatal(err)
+	}
+	body, ok := decoded.Body.(protocol.PFCPSessionEstablishmentRequest)
+	if !ok || body.CPFSEID == nil {
+		t.Fatalf("unexpected request: %#v", decoded.Body)
+	}
+	late, err := wirepfcp.MarshalWire(wirepfcp.WireEstablishmentResponse(decoded.Header.SequenceNumber, body.CPFSEID.Seid, 0xfeed, net.ParseIP("127.0.0.1"), true))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := peerConn.WriteToUDP(late, request.source); err != nil {
+		t.Fatal(err)
+	}
+	select {
+	case event := <-logger.events:
+		for event.Name != "PFCP_UNKNOWN_OR_STALE_RESPONSE" {
+			select {
+			case event = <-logger.events:
+			case <-time.After(time.Second):
+				t.Fatal("late PFCP response was not diagnosed")
+			}
+		}
+	case <-time.After(time.Second):
+		t.Fatal("late PFCP response was not diagnosed")
+	}
+	state := a.Store().Snapshot().State
+	if state.Sessions[world.SessionKey{SUPI: "001010000000001", PDUSessionID: 11}].Lifecycle != world.SessionCreating || len(world.ResourcesFor(state, world.SessionKey{SUPI: "001010000000001", PDUSessionID: 11})) != 0 {
+		t.Fatal("missing N4 response created a phantom UPF resource or completed the session")
+	}
+}
+
+type testChannelLogger struct{ events chan observability.Event }
+
+func (l *testChannelLogger) Emit(e observability.Event) {
+	select {
+	case l.events <- e:
+	default:
 	}
 }
 

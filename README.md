@@ -56,6 +56,28 @@ Implementation                        FIRST-SLICE CLOSED / no active implementat
 
 具体状态以 [`docs/WORK.md`](docs/WORK.md) 为准。
 
+### Local topology v1 quick start (Issue #26 / P2)
+
+独立进程的配置示例是 [`examples/local-topology-v1.json`](examples/local-topology-v1.json)：
+
+```text
+owner HTTP   10.30.20.1:8080
+SMF N4 local 10.30.20.4:8805
+SMF N4 peer  10.30.20.7:8805  (UPF address; never a Fabric management address)
+UPF N4 local 10.30.20.7:8805
+```
+
+在已配置这些本机地址的拓扑中，从仓库根目录执行：
+
+```bash
+GOWORK=off go run ./cmd/ca-5gc-sim check-config --config examples/local-topology-v1.json
+GOWORK=off go run ./cmd/ca-5gc-sim serve-standalone --config examples/local-topology-v1.json
+```
+
+`READY` 表示 owner HTTP、local domain state、SMF UDP socket 和 UPF UDP socket 已就绪。它不表示两端之间的网络路径或 Service Fabric 已就绪。Fabric 未启动时进程仍可 READY；N4 操作经真实 PFCP/UDP 等待响应，deadline 到期返回 `WAIT_EXPIRED`，不会回退到进程内 transport。可从 `/healthz` 的 `bindings.n4=READY` 和 `bindings.fabric=UNAVAILABLE` 查明该边界。
+
+`StandaloneLocalFabric` 仅供 component tests 使用。它不是 `serve-standalone` 的生产 transport。
+
 C2/C6/process canonical machine schema 与 owner HTTP OpenAPI 入口：[`schemas/README.md`](schemas/README.md)。
 
 ### API 名称说明：`GET /identity` 不是 UE 身份查询

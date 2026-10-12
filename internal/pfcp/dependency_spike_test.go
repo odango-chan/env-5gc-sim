@@ -1,6 +1,7 @@
 package pfcp
 
 import (
+	"bytes"
 	"net"
 	"testing"
 
@@ -28,6 +29,35 @@ func roundTripProtocolMessage(t *testing.T, msg protocol.Message) protocol.Messa
 		t.Fatalf("message type: got %d want %d", decoded.Header.MessageType, msg.Header.MessageType)
 	}
 	return decoded
+}
+
+func TestLocalTopologyWireMessagesUseStandardPFCPAndRejectMalformedInput(t *testing.T) {
+	establish, err := WireEstablishmentRequest(1, 10, net.ParseIP("192.0.2.4"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	wire, err := MarshalWire(establish)
+	if err != nil {
+		t.Fatal(err)
+	}
+	decoded, err := DecodeWire(wire)
+	if err != nil {
+		t.Fatal(err)
+	}
+	body, ok := decoded.Body.(protocol.PFCPSessionEstablishmentRequest)
+	if !ok || len(body.CreatePDR) != 1 || len(body.CreateFAR) != 1 || body.CPFSEID.Seid != 10 {
+		t.Fatalf("wire establishment request missing required standard IEs: %#v", decoded.Body)
+	}
+	for _, malformed := range [][]byte{{1, 2, 3}, append(bytes.Clone(wire), 0)} {
+		if _, err := DecodeWire(malformed); err == nil {
+			t.Fatalf("accepted malformed PFCP bytes %x", malformed)
+		}
+	}
+	unsupported := bytes.Clone(wire)
+	unsupported[1] = 1
+	if _, err := DecodeWire(unsupported); err == nil {
+		t.Fatal("accepted unsupported PFCP message")
+	}
 }
 
 func TestPFCPCodecDependencyRoundTripsRequiredMessages(t *testing.T) {

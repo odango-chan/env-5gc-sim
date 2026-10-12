@@ -10,8 +10,8 @@ import (
 
 const standaloneFabricConnection = "inproc://standalone-local-fabric"
 
-// StandaloneLocalFabric is an immediate in-process transport to the current
-// owner endpoint registry. It does not model delivery faults or observations.
+// StandaloneLocalFabric is COMPONENT_TEST_ONLY: an immediate in-process
+// transport to the owner endpoint registry. serve-standalone uses real PFCP/UDP.
 type StandaloneLocalFabric struct {
 	mu       sync.RWMutex
 	bound    bool

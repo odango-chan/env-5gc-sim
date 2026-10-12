@@ -55,3 +55,10 @@ type MessageCandidate struct {
 type FabricPort interface {
 	Send(context.Context, MessageCandidate) error
 }
+
+// OperationWaiter is implemented by transports whose response deadline uses
+// wall-clock time. Deterministic component transports continue to use the
+// injected logical scheduler.
+type OperationWaiter interface {
+	WaitOperation(context.Context, string, string) (bool, error)
+}

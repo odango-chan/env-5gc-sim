@@ -32,8 +32,26 @@ const (
 type Spec struct {
 	Process   ProcessSpec   `json:"process"`
 	World     WorldSpec     `json:"world"`
+	N4        N4Spec        `json:"n4,omitempty"`
 	Bindings  BindingsSpec  `json:"bindings"`
 	Contracts ContractsSpec `json:"contracts"`
+}
+
+// N4Spec is the standalone local-topology-v1 PFCP socket configuration.
+// It contains simulator endpoint addresses only; the semantic peer is UPF.
+type N4Spec struct {
+	SMF             N4SMFSpec `json:"smf"`
+	UPF             N4UPFSpec `json:"upf"`
+	ResponseTimeout string    `json:"responseTimeout"`
+}
+
+type N4SMFSpec struct {
+	Local string `json:"local"`
+	Peer  string `json:"peer"`
+}
+
+type N4UPFSpec struct {
+	Local string `json:"local"`
 }
 type ProcessSpec struct {
 	Listen   string `json:"listen"`
@@ -156,6 +174,9 @@ func Validate(c Config, catalog AdapterCatalog, schemaLock []byte) error {
 	}
 	if c.Spec.Process.Listen == "" {
 		return fmt.Errorf("process.listen required")
+	}
+	if c.Spec.Process.Profile != ProcessProfileStandalone && (c.Spec.N4.SMF.Local != "" || c.Spec.N4.SMF.Peer != "" || c.Spec.N4.UPF.Local != "" || c.Spec.N4.ResponseTimeout != "") {
+		return fmt.Errorf("n4 is only supported by the standalone local-topology profile")
 	}
 	if _, _, err := net.SplitHostPort(c.Spec.Process.Listen); err != nil {
 		return fmt.Errorf("invalid process.listen: %w", err)

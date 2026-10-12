@@ -1,7 +1,7 @@
 {
   "apiVersion": "connectionagent.io/v1alpha1",
   "kind": "FiveGCSimStandaloneConfig",
-  "contractVersion": "v1",
+  "contractVersion": "v2",
   "spec": {
     "process": {"listen": "127.0.0.1:0"},
     "world": {
@@ -12,6 +12,11 @@
         "supis": ["001010000000001", "001010000000002"],
         "networkPolicy": {"dnn": "internet", "sst": 1, "sd": "000000", "pduSessionId": 10, "fiveQi": 9}
       }
+    },
+    "n4": {
+      "smf": {"local": "127.0.0.1:18805", "peer": "127.0.0.1:18806"},
+      "upf": {"local": "127.0.0.1:18806"},
+      "responseTimeout": "5s"
     }
   }
 }

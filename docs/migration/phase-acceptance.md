@@ -114,11 +114,22 @@ S2 的测试不需要 C3/C4 wire contract；它证明本仓 owner-local semantic
 
 |编号|最低层级|场景与操作|必须观察到|
 |---|---|---|---|
-|P1-01|COMPONENT|严格加载 standalone config，拒绝 unknown fields 与非 loopback listen|配置只接受 standalone contract 字段；reuse 现有 seed validator；外部 binding refs 不要求 caller 提供|
+|P1-01|COMPONENT|严格加载 standalone config v2，拒绝 unknown fields/wildcard/hostname addresses|配置只接受 standalone contract 字段及显式 N4 IPv4 endpoints；reuse 现有 seed validator；外部 binding refs 不要求 caller 提供|
 |P1-02|COMPONENT|启动 `serve-standalone` 并访问现有 HTTP API|同一个进程 READY；C2 read 与既有 C6 operation 操作同一 WorldStore|
 |P1-03|COMPONENT|未启动外部 owner 时建立 integrated `serve` bindings|C1/C3 adapter 缺失保持 BINDING/NOT_READY；不切换 local adapters|
-|P1-04|COMPONENT|standalone reset 从 generation g1 转到 g2|revision 归零；scheduler ref 确定性旋转；local scheduler/fabric 重绑定且 health READY|
+|P1-04|COMPONENT|standalone reset 从 generation g1 转到 g2|revision 归零；scheduler ref 确定性旋转；local scheduler 与 SMF/UPF N4 sockets 重绑定且 health READY|
 |P1-05|COMPONENT|检查 production source imports|`cmd/**` 与 `internal/**` 非测试源码不 import `internal/testkit`|
+
+## P2 — Local topology v1 PFCP/UDP endpoints
+
+|编号|最低层级|场景与操作|必须观察到|
+|---|---|---|---|
+|P2-01|COMPONENT|维护中 PFCP library 的四种 Session message encode/decode spike|request/response sequence、SEID、Cause 与最低标准 IEs 保留；不使用手写协议编码|
+|P2-02|COMPONENT|加载 v2 N4 config、启动 standalone 而不启动 Fabric|owner API 与两端本地 UDP sockets READY；health 将 N4 与 Fabric 分开；SMF peer 是 UPF 地址|
+|P2-03|OWNER_LOCAL|经 opaque UDP relay 执行 Session Establishment 与 Deletion|请求/响应均为标准 PFCP bytes；SMF/UPF 经独立 UDP sockets 通信；C2 domain state 按响应更新|
+|P2-04|OWNER_LOCAL|两个 pending create 收到反序 PFCP responses|只按 sequence/message type/response SEID 完成对应操作；最终两个 SUPI/PDU session/resource 归属正确|
+|P2-05|OWNER_LOCAL|无响应、过期/未知/重复响应、malformed 与 unsupported datagrams|timeout 返回 `WAIT_EXPIRED`；不成功或串单；拒绝输入有诊断且不 panic/造 phantom state|
+|P2-06|COMPONENT|检查 N4 encoded request 内容|只包含 protocol-native PFCP 字段与标准 IEs；CA refs、generation fence 与 local resource ref 不出现在 wire|
 
 # S3 — Shared Scheduler / Service Fabric Simulated Lane / Intervention
 

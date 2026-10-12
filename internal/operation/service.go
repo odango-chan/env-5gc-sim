@@ -101,6 +101,13 @@ func operationUsesPFCP(semantic string) bool {
 	return false
 }
 
+func (s *Service) waitOperation(ctx context.Context, backend, duration string) (bool, error) {
+	if terminal, err, handled := s.smf.WaitOperation(ctx, backend, duration); handled {
+		return terminal, err
+	}
+	return s.scheduler.Wait(duration, func() bool { return s.journal.Terminal(backend) })
+}
+
 func (s *Service) accept(req contract.OperationRequest) *contract.OperationAcceptanceError {
 	h := s.store.Handle()
 	if req.Spec.WorldRef != h.WorldRef {
@@ -191,7 +198,7 @@ func (s *Service) create(ctx context.Context, req contract.OperationRequest, bac
 		s.journal.SetReturned(backend, r)
 		return r, nil
 	}
-	terminal, waitErr := s.scheduler.Wait(req.Spec.ResponseWaitBudget.LogicalDuration, func() bool { return s.journal.Terminal(backend) })
+	terminal, waitErr := s.waitOperation(ctx, backend, req.Spec.ResponseWaitBudget.LogicalDuration)
 	if waitErr != nil {
 		return contract.OperationResult{}, s.acceptanceError(req, "INVALID_PARAMETER", waitErr.Error())
 	}
@@ -251,7 +258,7 @@ func (s *Service) release(ctx context.Context, req contract.OperationRequest, ba
 		s.journal.SetReturned(backend, r)
 		return r, nil
 	}
-	terminal, waitErr := s.scheduler.Wait(req.Spec.ResponseWaitBudget.LogicalDuration, func() bool { return s.journal.Terminal(backend) })
+	terminal, waitErr := s.waitOperation(ctx, backend, req.Spec.ResponseWaitBudget.LogicalDuration)
 	if waitErr != nil {
 		return contract.OperationResult{}, s.acceptanceError(req, "INVALID_PARAMETER", waitErr.Error())
 	}
@@ -300,7 +307,7 @@ func (s *Service) cleanup(ctx context.Context, req contract.OperationRequest, ba
 		s.journal.SetReturned(backend, r)
 		return r, nil
 	}
-	terminal, waitErr := s.scheduler.Wait(req.Spec.ResponseWaitBudget.LogicalDuration, func() bool { return s.journal.Terminal(backend) })
+	terminal, waitErr := s.waitOperation(ctx, backend, req.Spec.ResponseWaitBudget.LogicalDuration)
 	if waitErr != nil {
 		return contract.OperationResult{}, s.acceptanceError(req, "INVALID_PARAMETER", waitErr.Error())
 	}

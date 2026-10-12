@@ -98,12 +98,10 @@ func (u *Endpoint) handleDelete(ctx context.Context, m pfcp.SessionDeletionReque
 
 func (u *Endpoint) respond(ctx context.Context, generation string, msg pfcp.Message) error {
 	if u.behavior.ResponseDelayToken == "" {
-		observability.PFCPEvent(u.logger, msg, observability.Ingress, u.endpointRef+"->"+u.smfRef)
 		return u.fabric.Send(ctx, endpoint.MessageCandidate{SourceRef: u.endpointRef, DestinationRef: u.smfRef, Message: msg})
 	}
 	workRef, causalRef := responseWorkIdentity(msg)
 	return u.scheduler.Schedule(scheduler.Work{WorkRef: workRef, CausalRef: causalRef, WorldGeneration: generation, DelayToken: u.behavior.ResponseDelayToken, Run: func() {
-		observability.PFCPEvent(u.logger, msg, observability.Ingress, u.endpointRef+"->"+u.smfRef)
 		_ = u.fabric.Send(context.Background(), endpoint.MessageCandidate{SourceRef: u.endpointRef, DestinationRef: u.smfRef, Message: msg})
 	}})
 }

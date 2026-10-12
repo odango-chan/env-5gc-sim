@@ -53,12 +53,21 @@ func hasQoSFlow(flows []world.QoSFlowState, fiveQI int) bool {
 }
 
 func (c *Controller) StartCreate(ctx context.Context, req pfcp.SessionEstablishmentRequest) error {
-	observability.PFCPEvent(c.logger, req, observability.Egress, c.endpointRef+"->"+c.upfRef)
 	return c.fabric.Send(ctx, endpoint.MessageCandidate{SourceRef: c.endpointRef, DestinationRef: c.upfRef, Message: req})
 }
 func (c *Controller) StartDelete(ctx context.Context, req pfcp.SessionDeletionRequest) error {
-	observability.PFCPEvent(c.logger, req, observability.Egress, c.endpointRef+"->"+c.upfRef)
 	return c.fabric.Send(ctx, endpoint.MessageCandidate{SourceRef: c.endpointRef, DestinationRef: c.upfRef, Message: req})
+}
+
+// WaitOperation delegates bounded external-protocol waits to the transport.
+// A nil implementation tells callers to retain the deterministic scheduler.
+func (c *Controller) WaitOperation(ctx context.Context, backend, duration string) (bool, error, bool) {
+	waiter, ok := c.fabric.(endpoint.OperationWaiter)
+	if !ok {
+		return false, nil, false
+	}
+	terminal, err := waiter.WaitOperation(ctx, backend, duration)
+	return terminal, err, true
 }
 
 func (c *Controller) Handle(ctx context.Context, msg pfcp.Message) error {
