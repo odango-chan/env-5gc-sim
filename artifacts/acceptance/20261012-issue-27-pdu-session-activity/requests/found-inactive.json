@@ -1,0 +1,1 @@
+{"apiVersion":"connectionagent.io/v1alpha1","kind":"FiveGCSimFactReadRequest","contractVersion":"v1","spec":{"worldRef":"issue-27-smoke","worldGeneration":"issue-27-gen-1","factSemantic":"PDU_SESSION_ACTIVITY","subjectRef":{"kind":"PDU_SESSION","supi":"001019876543211","pduSessionId":10},"readMode":{"mode":"CURRENT"}}}

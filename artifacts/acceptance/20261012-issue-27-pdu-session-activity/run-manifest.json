@@ -1,0 +1,37 @@
+{
+  "schemaVersion": "ca-5gc-sim.acceptance-run/v1",
+  "runId": "20261012-issue-27-pdu-session-activity",
+  "simulatorCommit": "5b01fca1339b5241823bbca19131b046942eea38",
+  "dependencyRefs": {},
+  "contractRefs": {
+    "C2": "FiveGCSimFactRead.v1"
+  },
+  "cases": [
+    {
+      "caseId": "ca-5gc-sim#27-owner-local",
+      "acceptanceTier": "OWNER_LOCAL + REAL_HTTP_PROCESS",
+      "result": "PASS",
+      "evidence": [
+        "standalone-config.json",
+        "requests/found-active-video.json",
+        "responses/found-active-video.json",
+        "requests/found-inactive.json",
+        "responses/found-inactive.json",
+        "requests/known-absent.json",
+        "responses/known-absent.json",
+        "logs/process.log",
+        "gates/go-build.log",
+        "gates/go-vet.log",
+        "gates/go-test.log",
+        "gates/go-test-race.log",
+        "gates/contract-gate.log",
+        "gates/diff-check.log"
+      ],
+      "notes": [
+        "serve-standalone ran as a real loopback process; all three C2 HTTP responses were asserted against exact resolution, record family/type, and active/serviceClass values.",
+        "go build, go vet, go test -count=1, go test -race ./internal/..., contract_gate.py, and git diff --check passed with GOWORK=off.",
+        "No Sandbox, Lab, Service Fabric, Runtime, Planning Mock, or provider process was started."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "apiVersion": "connectionagent.io/v1alpha1",
+  "kind": "FiveGCSimStandaloneConfig",
+  "contractVersion": "v1",
+  "spec": {
+    "process": {"listen": "127.0.0.1:18727"},
+    "world": {
+      "worldRef": "issue-27-smoke",
+      "worldGeneration": "issue-27-gen-1",
+      "seedProfile": "registered-active-pdu-sessions-v1",
+      "seedParameters": {
+        "supis": ["001019876543210", "001019876543211", "001019876543212"],
+        "sessionActivities": [
+          {"supi": "001019876543210", "pduSessionId": 10, "active": true, "serviceClass": "video"},
+          {"supi": "001019876543211", "pduSessionId": 10, "active": false}
+        ]
+      }
+    }
+  }
+}
