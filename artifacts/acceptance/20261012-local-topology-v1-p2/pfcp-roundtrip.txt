@@ -1,0 +1,14 @@
+=== RUN   TestLocalTopologyWireMessagesUseStandardPFCPAndRejectMalformedInput
+--- PASS: TestLocalTopologyWireMessagesUseStandardPFCPAndRejectMalformedInput (0.00s)
+=== RUN   TestPFCPCodecDependencyRoundTripsRequiredMessages
+=== RUN   TestPFCPCodecDependencyRoundTripsRequiredMessages/Session_Establishment_Request
+=== RUN   TestPFCPCodecDependencyRoundTripsRequiredMessages/Session_Establishment_Response
+=== RUN   TestPFCPCodecDependencyRoundTripsRequiredMessages/Session_Deletion_Request
+=== RUN   TestPFCPCodecDependencyRoundTripsRequiredMessages/Session_Deletion_Response
+--- PASS: TestPFCPCodecDependencyRoundTripsRequiredMessages (0.00s)
+    --- PASS: TestPFCPCodecDependencyRoundTripsRequiredMessages/Session_Establishment_Request (0.00s)
+    --- PASS: TestPFCPCodecDependencyRoundTripsRequiredMessages/Session_Establishment_Response (0.00s)
+    --- PASS: TestPFCPCodecDependencyRoundTripsRequiredMessages/Session_Deletion_Request (0.00s)
+    --- PASS: TestPFCPCodecDependencyRoundTripsRequiredMessages/Session_Deletion_Response (0.00s)
+PASS
+ok  	github.com/odango-chan/ca-5gc-sim/internal/pfcp	0.003s

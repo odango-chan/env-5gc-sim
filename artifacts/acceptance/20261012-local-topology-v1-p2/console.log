@@ -1,0 +1,10 @@
+11:48:07.461 SYSTEM SIM ✓ READY mode=standalone listen=127.0.0.1:45351 world=local-topology-v1-process-smoke generation=g1 smfN4Local=127.0.0.1:46250 smfPeer=127.0.0.1:45893 upfN4Local=127.0.0.1:45764 n4=SOCKETS_BOUND fabric=UNAVAILABLE
+11:48:07.950 001010000000001 API <- PDU_SESSION_CREATE pdu=11 dnn=internet sst=1 sd=000000
+11:48:07.950 001010000000001 N4 -> PFCP SessionEstablishmentRequest route=smf->upf sequence=1 seid=0 pdu=11 tx=pfcp-transaction-000002 pfcp=pfcp-resource-000003 localCorrelation=true
+11:48:07.951 001010000000001 N4 <- PFCP SessionEstablishmentResponse route=upf->smf sequence=1 seid=1 pdu=11 tx=pfcp-transaction-000002 pfcp=pfcp-resource-000003 accepted=true cause=1 localCorrelation=true
+11:48:07.951 001010000000001 API -> PDU_SESSION_CREATE result=COMPLETED rev=0->3
+11:48:07.954 001010000000001 API <- PDU_SESSION_RELEASE pdu=11
+11:48:07.954 001010000000001 N4 -> PFCP SessionDeletionRequest route=smf->upf sequence=2 seid=2 pdu=11 tx=pfcp-transaction-000005 pfcp=pfcp-resource-000003 localCorrelation=true
+11:48:07.954 001010000000001 N4 <- PFCP SessionDeletionResponse route=upf->smf sequence=2 seid=1 pdu=11 tx=pfcp-transaction-000005 pfcp=pfcp-resource-000003 accepted=true cause=1 localCorrelation=true
+11:48:07.954 001010000000001 API -> PDU_SESSION_RELEASE result=COMPLETED rev=3->6
+11:48:07.958 SYSTEM SIM ! STOPPING reason=SIGNAL

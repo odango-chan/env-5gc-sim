@@ -1,0 +1,52 @@
+{
+  "repository": "odango-chan/ca-5gc-sim",
+  "branch": "migration/local-topology-v1",
+  "startSha": "6d74335fe6bb5cf5f7995eef4c928f1a4f59a0da",
+  "testedSha": "aa5ce29ee44d2a3f79a209b3fd9cae3091f62ec0",
+  "issue": "ca-5gc-sim#26",
+  "goVersion": "go1.26.6 linux/amd64",
+  "pfcpLibrary": "github.com/free5gc/pfcp",
+  "pfcpLibraryVersion": "v1.1.2",
+  "config": {
+    "path": "examples/local-topology-v1.json",
+    "contractVersion": "v2",
+    "ownerHttp": "10.30.20.1:8080",
+    "smfN4Local": "10.30.20.4:8805",
+    "smfN4Peer": "10.30.20.7:8805",
+    "upfN4Local": "10.30.20.7:8805",
+    "responseTimeout": "5s"
+  },
+  "supportedMessages": [
+    "SessionEstablishmentRequest",
+    "SessionEstablishmentResponse",
+    "SessionDeletionRequest",
+    "SessionDeletionResponse"
+  ],
+  "dependencySpike": "PASS: all four messages encode/decode with sequence, applicable SEID, Cause, and minimum standard IEs preserved",
+  "ownerLocalGates": {
+    "goModTidyDiff": "PASS",
+    "goBuildAll": "PASS",
+    "goVetAll": "PASS",
+    "goTestAll": "PASS",
+    "goTestRaceAll": "PASS",
+    "contractGate": "PASS (16 schemas)",
+    "gofmtChangedGoSources": "PASS",
+    "gitDiffCheck": "PASS"
+  },
+  "processAcceptance": {
+    "opaqueUdpRelay": "PASS: establishment and deletion over independent sockets; owner HTTP remains functional; N4 READY while Fabric UNAVAILABLE",
+    "reorderedResponses": "PASS: B response completes B before delayed A response; final state maps to the correct sessions",
+    "timeout": "PASS: WAIT_EXPIRED; late accepted response is diagnosed and does not create phantom state",
+    "invalidAndUnknownDatagrams": "PASS: malformed, unsupported, unknown, stale, and duplicate inputs are observed and safely rejected",
+    "privateCorrelationOnWire": "PASS: no CA-local correlation fields encoded"
+  },
+  "semanticAddressHostSmoke": "BLOCKED_BY_HOST_NETWORK_PERMISSION: host lacks 10.30.20.1/4/7; no host networking changes made",
+  "transparentServiceFabric": "NOT_RUN; P3 owner qualification tracked by ca-service-fabric#11",
+  "standaloneLocalFabricFallback": false,
+  "knownBlockers": [
+    "Semantic-address process binding cannot run on this host because required addresses are not assigned",
+    "Transparent Service Fabric path is outside P2 and remains NOT_RUN"
+  ],
+  "externalRepositoryChangesRequired": "None for P2 owner-local qualification; P3 requires ca-service-fabric#11 owner implementation and cross-repo acceptance",
+  "evidence": "artifacts/acceptance/20261012-local-topology-v1-p2/"
+}

@@ -1,0 +1,28 @@
+=== RUN   TestStandaloneConfigStrictDecodeAndMaterialization
+--- PASS: TestStandaloneConfigStrictDecodeAndMaterialization (0.00s)
+=== RUN   TestStandaloneConfigRejectsUnknownField
+--- PASS: TestStandaloneConfigRejectsUnknownField (0.00s)
+=== RUN   TestStandaloneConfigRejectsOldV1Profile
+--- PASS: TestStandaloneConfigRejectsOldV1Profile (0.00s)
+=== RUN   TestStandaloneConfigRejectsInvalidN4AddressesAndTimeout
+=== RUN   TestStandaloneConfigRejectsInvalidN4AddressesAndTimeout/zero_timeout
+=== RUN   TestStandaloneConfigRejectsInvalidN4AddressesAndTimeout/wildcard_local
+=== RUN   TestStandaloneConfigRejectsInvalidN4AddressesAndTimeout/hostname_peer
+=== RUN   TestStandaloneConfigRejectsInvalidN4AddressesAndTimeout/missing_port
+--- PASS: TestStandaloneConfigRejectsInvalidN4AddressesAndTimeout (0.00s)
+    --- PASS: TestStandaloneConfigRejectsInvalidN4AddressesAndTimeout/zero_timeout (0.00s)
+    --- PASS: TestStandaloneConfigRejectsInvalidN4AddressesAndTimeout/wildcard_local (0.00s)
+    --- PASS: TestStandaloneConfigRejectsInvalidN4AddressesAndTimeout/hostname_peer (0.00s)
+    --- PASS: TestStandaloneConfigRejectsInvalidN4AddressesAndTimeout/missing_port (0.00s)
+=== RUN   TestStandaloneConfigRejectsDuplicateJSONKeys
+--- PASS: TestStandaloneConfigRejectsDuplicateJSONKeys (0.00s)
+=== RUN   TestStandaloneConfigRequiresExplicitNonWildcardIPAddresses
+=== RUN   TestStandaloneConfigRequiresExplicitNonWildcardIPAddresses/0.0.0.0:8080
+=== RUN   TestStandaloneConfigRequiresExplicitNonWildcardIPAddresses/localhost:8080
+--- PASS: TestStandaloneConfigRequiresExplicitNonWildcardIPAddresses (0.00s)
+    --- PASS: TestStandaloneConfigRequiresExplicitNonWildcardIPAddresses/0.0.0.0:8080 (0.00s)
+    --- PASS: TestStandaloneConfigRequiresExplicitNonWildcardIPAddresses/localhost:8080 (0.00s)
+=== RUN   TestStandaloneConfigReusesSeedValidation
+--- PASS: TestStandaloneConfigReusesSeedValidation (0.00s)
+PASS
+ok  	github.com/odango-chan/ca-5gc-sim/internal/config	0.006s

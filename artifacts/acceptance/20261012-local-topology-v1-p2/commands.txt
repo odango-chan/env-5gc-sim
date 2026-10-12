@@ -11,3 +11,15 @@ Dependency spike:
 - GOWORK=off GOCACHE="$PWD/.agent-tmp/gocache" GOMODCACHE="$PWD/.agent-tmp/gomodcache" go list -m -json github.com/wmnsk/go-pfcp@latest
 - GOWORK=off GOCACHE="$PWD/.agent-tmp/gocache" GOMODCACHE="$PWD/.agent-tmp/gomodcache" go test ./internal/pfcp
 - GOWORK=off GOCACHE="$PWD/.agent-tmp/gocache" GOMODCACHE="$PWD/.agent-tmp/gomodcache" go mod tidy
+
+Implementation and acceptance gates (all run with GOWORK=off and repository-local .agent-tmp caches):
+- GOWORK=off GOCACHE="$PWD/.agent-tmp/gocache" GOMODCACHE="$PWD/.agent-tmp/gomodcache" go mod tidy -diff — PASS (`gates/go-mod-tidy-diff.txt`)
+- GOWORK=off GOCACHE="$PWD/.agent-tmp/gocache" GOMODCACHE="$PWD/.agent-tmp/gomodcache" go build ./... — PASS (`gates/go-build.txt`)
+- GOWORK=off GOCACHE="$PWD/.agent-tmp/gocache" GOMODCACHE="$PWD/.agent-tmp/gomodcache" go vet ./... — PASS (`gates/go-vet.txt`)
+- GOWORK=off GOCACHE="$PWD/.agent-tmp/gocache" GOMODCACHE="$PWD/.agent-tmp/gomodcache" go test ./... — PASS (`gates/go-test-all.txt`)
+- GOWORK=off GOCACHE="$PWD/.agent-tmp/gocache" GOMODCACHE="$PWD/.agent-tmp/gomodcache" go test -race ./... — PASS (`gates/go-test-race-all.txt`)
+- python3 scripts/contract_gate.py — PASS, 16 schemas (`gates/contract-gate.txt`)
+- gofmt -l <all changed and added Go source files> — PASS, no output (`gates/gofmt-changed-go.txt`). A repository-wide `gofmt -l .` was unsuitable because it traversed ignored .agent-tmp module cache and unrelated historical sources; no unrelated source was formatted.
+- git diff --check — PASS (`gates/diff-check.txt`)
+- GOWORK=off GOCACHE=... GOMODCACHE=... go run ./cmd/ca-5gc-sim serve-standalone --config examples/local-topology-v1.json — BLOCKED_BY_HOST_NETWORK_PERMISSION, address absence evidence in `semantic-address-smoke.txt`
+- `go build -o .agent-tmp/ca-5gc-sim ./cmd/ca-5gc-sim` then `python3 artifacts/acceptance/20261012-local-topology-v1-p2/process-smoke.py .agent-tmp/ca-5gc-sim` — PASS on loopback with opaque real UDP relay (`udp-relay-smoke.txt`, `console.log`; captured invocation output `gates/process-smoke-run.txt`). Initial invocation without binary argument returned usage and was corrected.

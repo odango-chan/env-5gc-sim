@@ -1,0 +1,19 @@
+Command:
+
+```bash
+GOWORK=off GOCACHE="$PWD/.agent-tmp/gocache" GOMODCACHE="$PWD/.agent-tmp/gomodcache" \
+  go run ./cmd/ca-5gc-sim serve-standalone --config examples/local-topology-v1.json
+```
+
+Result: BLOCKED_BY_HOST_NETWORK_PERMISSION / required semantic address is not
+assigned in this host. The process reached the owner HTTP bind first and
+reported:
+
+```text
+LISTEN_IN_USE: listen tcp 10.30.20.1:8080: bind: cannot assign requested address
+```
+
+The current IPv4 interface inventory has no `10.30.20.1`, `10.30.20.4`, or
+`10.30.20.7` address. No host interface configuration was changed. The real
+process and both PFCP sockets were separately qualified on loopback through
+the retained opaque UDP relay smoke in `udp-relay-smoke.txt`.

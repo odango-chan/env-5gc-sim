@@ -1,0 +1,10 @@
+=== RUN   TestServeStandaloneStartsReadyWithoutExternalOwners
+=== RUN   TestServeStandaloneStartsReadyWithoutExternalOwners//identity
+=== RUN   TestServeStandaloneStartsReadyWithoutExternalOwners//healthz
+=== RUN   TestServeStandaloneStartsReadyWithoutExternalOwners//v1/world
+--- PASS: TestServeStandaloneStartsReadyWithoutExternalOwners (0.04s)
+    --- PASS: TestServeStandaloneStartsReadyWithoutExternalOwners//identity (0.00s)
+    --- PASS: TestServeStandaloneStartsReadyWithoutExternalOwners//healthz (0.00s)
+    --- PASS: TestServeStandaloneStartsReadyWithoutExternalOwners//v1/world (0.00s)
+PASS
+ok  	github.com/odango-chan/ca-5gc-sim/cmd/ca-5gc-sim	0.042s

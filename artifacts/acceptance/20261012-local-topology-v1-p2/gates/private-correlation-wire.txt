@@ -1,0 +1,4 @@
+=== RUN   TestPFCPUdpWireContainsNoSimulatorPrivateCorrelation
+--- PASS: TestPFCPUdpWireContainsNoSimulatorPrivateCorrelation (0.04s)
+PASS
+ok  	github.com/odango-chan/ca-5gc-sim/internal/binding	0.038s

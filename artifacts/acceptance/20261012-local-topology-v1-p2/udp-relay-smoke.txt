@@ -1,0 +1,35 @@
+{
+  "process_profile": "standalone-deterministic-simulator",
+  "health_ready": true,
+  "n4_status": "READY",
+  "fabric_status": "UNAVAILABLE",
+  "create": "COMPLETED",
+  "release": "COMPLETED",
+  "post_release_fact": "KNOWN_ABSENT",
+  "relay_forwarded_datagrams": [
+    [
+      "SMF_TO_RELAY",
+      108,
+      "6fc4af4934ff2e50",
+      50
+    ],
+    [
+      "UPF_TO_RELAY",
+      47,
+      "9f0f0d9f599b9399",
+      51
+    ],
+    [
+      "SMF_TO_RELAY",
+      16,
+      "4eb1caab57d8ad85",
+      54
+    ],
+    [
+      "UPF_TO_RELAY",
+      21,
+      "98df81294379fda7",
+      55
+    ]
+  ]
+}

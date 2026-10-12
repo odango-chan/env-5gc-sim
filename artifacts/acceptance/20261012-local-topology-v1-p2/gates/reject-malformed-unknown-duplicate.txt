@@ -1,0 +1,4 @@
+=== RUN   TestPFCPUdpEndpointRejectsMalformedUnsupportedUnknownAndDuplicateResponse
+--- PASS: TestPFCPUdpEndpointRejectsMalformedUnsupportedUnknownAndDuplicateResponse (0.02s)
+PASS
+ok  	github.com/odango-chan/ca-5gc-sim/internal/binding	0.026s

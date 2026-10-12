@@ -1,0 +1,4 @@
+=== RUN   TestPFCPResponseDeadlineReturnsWaitExpired
+--- PASS: TestPFCPResponseDeadlineReturnsWaitExpired (0.16s)
+PASS
+ok  	github.com/odango-chan/ca-5gc-sim/cmd/ca-5gc-sim	0.160s
