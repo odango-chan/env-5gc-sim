@@ -1,0 +1,97 @@
+{
+  "schemaVersion": "ca-5gc-sim.acceptance-run/v1",
+  "runId": "20261012-p1a-local-topology-activity",
+  "repository": "odango-chan/ca-5gc-sim",
+  "branch": "migration/local-topology-v1",
+  "startSha": "e371d8b16f4754809815a3c785690cf3bbc0c78c",
+  "topologyReferenceSha": "ba6144b619417ca7e059e0f5c48d5893ca6aea78",
+  "mainActivityReferenceSha": "858c8881d49e6b47d9d3c87ccf93a264355900b7",
+  "testedImplementationCommit": "f9b28bc1e23bbfd367a46a23a60e56a24b8a9d16",
+  "scope": "connectionagent#61 P1-A; ca-5gc-sim only",
+  "mainMerged": false,
+  "reconciliationMap": "reconciliation-map.md",
+  "activityContract": {
+    "factSemantic": "PDU_SESSION_ACTIVITY",
+    "recordFamily": "5gc.pdu_session_activity",
+    "recordType": "PduSessionActivityFact.v1",
+    "scope": "exact {supi,pduSessionId}",
+    "activeVideo": "PASS: FOUND active=true serviceClass=video",
+    "inactive": "PASS: FOUND active=false",
+    "knownAbsent": "PASS: exact existing session with no activity returns KNOWN_ABSENT",
+    "independence": "PASS: activity state remains independent across SUPI and PDU session",
+    "resetRemovalAndReseed": "PASS: canonical process reset removes and restores configured activity",
+    "invalidSeedRejection": "PASS",
+    "contractNegatives": {
+      "malformedExactScope": "PASS",
+      "wrongFamily": "PASS",
+      "wrongType": "PASS"
+    },
+    "evidence": [
+      "gates/activity-fact-focused.txt",
+      "gates/activity-world-focused.txt",
+      "gates/activity-seed-validation.txt",
+      "gates/activity-reset.txt",
+      "schemas/v1alpha1/fixtures/"
+    ]
+  },
+  "pfcpRegressions": {
+    "establishment": "PASS: canonical serve loopback process, PFCP Session Establishment Request/Response type octets 50/51",
+    "deletion": "PASS: canonical serve loopback process, PFCP Session Deletion Request/Response type octets 54/55",
+    "timeout": "PASS: TestPFCPResponseDeadlineReturnsWaitExpired",
+    "reorderAndCorrelation": "PASS: TestPFCPResponsesMayArriveOutOfOrderWithoutCrossCompletingOperations",
+    "evidence": [
+      "process-smoke-run.txt",
+      "console.log",
+      "pdu-session-create-response.json",
+      "pdu-session-release-response.json",
+      "gates/pfcp.txt",
+      "gates/release.txt"
+    ]
+  },
+  "realProcessSmoke": {
+    "result": "PASS",
+    "command": "serve --config loopback-process-config.json",
+    "sameProcessServedActivityAndPFCP": true,
+    "processProfile": "local-topology-v1",
+    "healthReady": true,
+    "readiness": ["world", "ownerHTTP", "smfN4", "upfN4", "operationService"],
+    "activity": "FOUND active=true serviceClass=video for exact SUPI/session 10",
+    "activityEvidence": ["pdu-session-activity-request.json", "pdu-session-activity-response.json"],
+    "pfcpCreate": "COMPLETED",
+    "pfcpRelease": "COMPLETED",
+    "udpDatagrams": 4,
+    "udpMessageTypes": [50, 51, 54, 55],
+    "fabricCallbackRouteStatus": 404,
+    "sigtermExit": 0,
+    "summary": "serve-smoke.json",
+    "harness": "process-smoke.py"
+  },
+  "gates": {
+    "goModTidyDiff": "PASS",
+    "goBuildAll": "PASS",
+    "goVetAll": "PASS",
+    "goTestCount1All": "PASS",
+    "goTestRaceInternalAll": "PASS",
+    "contractGate": "PASS (15 schemas)",
+    "gofmtChangedGo": "PASS",
+    "gitDiffCheck": "PASS",
+    "processProfileCleanupGate": "PASS"
+  },
+  "legacyFallbacksReintroduced": false,
+  "branch": {
+    "localCleanupCommitPreserved": "e371d8b16f4754809815a3c785690cf3bbc0c78c",
+    "topologyReferencePreservedWithoutRebase": true,
+    "standaloneProfileReintroduced": false,
+    "simulatorLocalFabricFallbackReintroduced": false,
+    "pfcpTopologyOrFabricBehaviorChanged": false,
+    "otherRepositoriesChanged": false
+  },
+  "p1ASafeToProceedToP1B": "YES",
+  "evidence": [
+    "loopback-process-config.json",
+    "process-smoke-run.txt",
+    "serve-smoke.json",
+    "reconciliation-map.md",
+    "gates/"
+  ]
+}
