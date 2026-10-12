@@ -161,6 +161,21 @@ func (r *Reader) Read(ctx context.Context, access AccessContext, req contract.Fa
 			available := st.UserPlaneAvailable()
 			value = &contract.FactValue{Available: &available}
 		}
+	case "PDU_SESSION_ACTIVITY":
+		family, recordType = "5gc.pdu_session_activity", "PduSessionActivityFact.v1"
+		if req.Spec.SubjectRef.Kind != "PDU_SESSION" || req.Spec.SubjectRef.SUPI == "" || req.Spec.SubjectRef.PDUSessionID <= 0 {
+			return contract.FactReadResult{}, r.err(req, "MALFORMED_REQUEST", "PDU_SESSION_ACTIVITY requires an exact PDU_SESSION subject")
+		}
+		key := world.SessionActivityKey{SUPI: req.Spec.SubjectRef.SUPI, PDUSessionID: req.Spec.SubjectRef.PDUSessionID}
+		if _, exists := snap.State.Sessions[world.SessionKey{SUPI: key.SUPI, PDUSessionID: key.PDUSessionID}]; exists {
+			if activity, present := snap.State.SessionActivities[key]; present {
+				resolution = "FOUND"
+				active := activity.Active
+				value = &contract.FactValue{Active: &active, ServiceClass: activity.ServiceClass}
+			} else {
+				resolution = "KNOWN_ABSENT"
+			}
+		}
 	case "PFCP_RESOURCE":
 		family, recordType = "5gc.pfcp_resource", "PfcpResourceFact.v1"
 		key := world.SessionKey{SUPI: req.Spec.SubjectRef.SUPI, PDUSessionID: req.Spec.SubjectRef.PDUSessionID}
@@ -268,7 +283,7 @@ func findVirtualGroup(st world.State, subject contract.SubjectRef) (world.Virtua
 func (r *Reader) err(req contract.FactReadRequest, code, summary string) *contract.FactReadAcceptanceError {
 	semantic := req.Spec.FactSemantic
 	switch semantic {
-	case "UE_REGISTRATION", "UE_REGISTRATION_CONTEXT", "PDU_SESSION", "USER_PLANE_CONNECTIVITY", "PFCP_RESOURCE", "TRANSFER_PARTICIPANTS", "VIRTUAL_GROUP", "TRANSFER_QOS":
+	case "UE_REGISTRATION", "UE_REGISTRATION_CONTEXT", "PDU_SESSION", "PDU_SESSION_ACTIVITY", "USER_PLANE_CONNECTIVITY", "PFCP_RESOURCE", "TRANSFER_PARTICIPANTS", "VIRTUAL_GROUP", "TRANSFER_QOS":
 	default:
 		semantic = ""
 	}

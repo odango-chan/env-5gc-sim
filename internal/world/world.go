@@ -106,6 +106,20 @@ type SessionKey struct {
 	PDUSessionID int
 }
 
+// SessionActivityKey identifies service activity independently of the
+// session's lifecycle, QoS, and user-plane connectivity state.
+type SessionActivityKey struct {
+	SUPI         string
+	PDUSessionID int
+}
+
+type SessionActivityState struct {
+	SUPI         string
+	PDUSessionID int
+	Active       bool
+	ServiceClass string
+}
+
 // QoSFlowState is one installed QoS flow. 5QI is the QoS class actually
 // installed for the flow; the session may additionally carry the 5QI its
 // QoS policy requires (RequiredFiveQI).
@@ -211,11 +225,12 @@ type VirtualGroupState struct {
 }
 
 type State struct {
-	Registrations map[string]RegistrationState
-	Sessions      map[SessionKey]PDUSessionState
-	PFCPResources map[string]PFCPResourceState
-	EdgeCaches    map[string]EdgeCacheState
-	VirtualGroups map[string]VirtualGroupState
+	Registrations     map[string]RegistrationState
+	Sessions          map[SessionKey]PDUSessionState
+	SessionActivities map[SessionActivityKey]SessionActivityState
+	PFCPResources     map[string]PFCPResourceState
+	EdgeCaches        map[string]EdgeCacheState
+	VirtualGroups     map[string]VirtualGroupState
 }
 
 type Handle struct {
@@ -354,11 +369,12 @@ func (s *Store) Close() { s.mu.Lock(); defer s.mu.Unlock(); s.closed = true }
 
 func cloneState(in State) State {
 	out := State{
-		Registrations: map[string]RegistrationState{},
-		Sessions: map[SessionKey]PDUSessionState{},
-		PFCPResources: map[string]PFCPResourceState{},
-		EdgeCaches: map[string]EdgeCacheState{},
-		VirtualGroups: map[string]VirtualGroupState{},
+		Registrations:     map[string]RegistrationState{},
+		Sessions:          map[SessionKey]PDUSessionState{},
+		SessionActivities: map[SessionActivityKey]SessionActivityState{},
+		PFCPResources:     map[string]PFCPResourceState{},
+		EdgeCaches:        map[string]EdgeCacheState{},
+		VirtualGroups:     map[string]VirtualGroupState{},
 	}
 	for k, v := range in.Registrations {
 		out.Registrations[k] = v
@@ -367,6 +383,9 @@ func cloneState(in State) State {
 		cp := v
 		cp.QoSFlows = append([]QoSFlowState(nil), v.QoSFlows...)
 		out.Sessions[k] = cp
+	}
+	for k, v := range in.SessionActivities {
+		out.SessionActivities[k] = v
 	}
 	for k, v := range in.PFCPResources {
 		out.PFCPResources[k] = v
@@ -424,6 +443,20 @@ func ValidateState(st State) error {
 			seenQFI[f.QFI] = struct{}{}
 		}
 	}
+	for k, activity := range st.SessionActivities {
+		if k.SUPI == "" || k.PDUSessionID <= 0 || activity.SUPI != k.SUPI || activity.PDUSessionID != k.PDUSessionID {
+			return &StoreError{Code: ErrInvariant, Message: "session activity identity mismatch"}
+		}
+		if _, ok := st.Registrations[k.SUPI]; !ok {
+			return &StoreError{Code: ErrInvariant, Message: "session activity SUPI is not in world"}
+		}
+		if _, ok := st.Sessions[SessionKey{SUPI: k.SUPI, PDUSessionID: k.PDUSessionID}]; !ok {
+			return &StoreError{Code: ErrInvariant, Message: "session activity PDU Session is not in world"}
+		}
+		if activity.Active && activity.ServiceClass == "" {
+			return &StoreError{Code: ErrInvariant, Message: "active session activity requires service class"}
+		}
+	}
 	for ref, r := range st.PFCPResources {
 		if ref == "" || r.PFCPResourceRef != ref || r.SUPI == "" || r.PDUSessionID <= 0 {
 			return &StoreError{Code: ErrInvariant, Message: "PFCP resource identity mismatch"}
@@ -479,7 +512,6 @@ func ResourcesFor(st State, key SessionKey) []PFCPResourceState {
 	sort.Slice(out, func(i, j int) bool { return out[i].PFCPResourceRef < out[j].PFCPResourceRef })
 	return out
 }
-
 
 // EndpointForSUPI is an owner-local deterministic endpoint allocation for the
 // simulated 5GC world. The endpoint is stored in RegistrationState and is read

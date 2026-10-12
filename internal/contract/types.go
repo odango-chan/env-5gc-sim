@@ -163,6 +163,8 @@ type FactValue struct {
 	MembersAssigned             *bool                 `json:"membersAssigned,omitempty"`
 	QoSBoostState               string                `json:"qosBoostState,omitempty"`
 	EdgeCacheState              string                `json:"edgeCacheState,omitempty"`
+	Active                      *bool                 `json:"active,omitempty"`
+	ServiceClass                string                `json:"serviceClass,omitempty"`
 }
 
 // QoSFlowSummary is one installed QoS flow: a QFI plus the 5QI installed for it.
@@ -217,19 +219,19 @@ type OperationResult struct {
 }
 
 type OperationResultSpec struct {
-	BackendOperationRef     string        `json:"backendOperationRef"`
-	OperationSemantic       string        `json:"operationSemantic"`
-	SubjectRef              SubjectRef    `json:"subjectRef"`
-	WorldRef                string        `json:"worldRef"`
-	WorldGeneration         string        `json:"worldGeneration"`
-	StartWorldRevision      string        `json:"startWorldRevision"`
-	EndWorldRevision        string        `json:"endWorldRevision"`
-	ResultCode              string        `json:"resultCode"`
-	BackendEffectDispatch   string        `json:"backendEffectDispatch"`
-	ReasonCode              string        `json:"reasonCode,omitempty"`
-	Summary                 string        `json:"summary,omitempty"`
-	CallerCorrelationRefs   []ExplicitRef `json:"callerCorrelationRefs,omitempty"`
-	ProtocolTransactionRefs []string      `json:"protocolTransactionRefs,omitempty"`
+	BackendOperationRef     string           `json:"backendOperationRef"`
+	OperationSemantic       string           `json:"operationSemantic"`
+	SubjectRef              SubjectRef       `json:"subjectRef"`
+	WorldRef                string           `json:"worldRef"`
+	WorldGeneration         string           `json:"worldGeneration"`
+	StartWorldRevision      string           `json:"startWorldRevision"`
+	EndWorldRevision        string           `json:"endWorldRevision"`
+	ResultCode              string           `json:"resultCode"`
+	BackendEffectDispatch   string           `json:"backendEffectDispatch"`
+	ReasonCode              string           `json:"reasonCode,omitempty"`
+	Summary                 string           `json:"summary,omitempty"`
+	CallerCorrelationRefs   []ExplicitRef    `json:"callerCorrelationRefs,omitempty"`
+	ProtocolTransactionRefs []string         `json:"protocolTransactionRefs,omitempty"`
 	SourceFactRefs          []string         `json:"sourceFactRefs,omitempty"`
 	Output                  *OperationOutput `json:"output,omitempty"`
 }

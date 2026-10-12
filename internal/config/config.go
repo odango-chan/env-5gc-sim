@@ -59,7 +59,7 @@ type BehaviorSpec struct {
 var knownFactSemantics = map[string]bool{
 	"UE_REGISTRATION": true, "UE_REGISTRATION_CONTEXT": true, "PDU_SESSION": true,
 	"USER_PLANE_CONNECTIVITY": true, "PFCP_RESOURCE": true, "TRANSFER_PARTICIPANTS": true,
-	"VIRTUAL_GROUP": true, "TRANSFER_QOS": true,
+	"VIRTUAL_GROUP": true, "TRANSFER_QOS": true, "PDU_SESSION_ACTIVITY": true,
 }
 
 func (b *BehaviorSpec) validate() error {
@@ -225,11 +225,11 @@ func ValidateSeedParameters(profile string, m map[string]any) error {
 		}
 		return nil
 	case SeedProfileRegisteredActivePDUSessions:
-		if len(m) < 1 || len(m) > 2 {
-			return fmt.Errorf("seedParameters must contain supis and an optional networkPolicy")
+		if len(m) < 1 || len(m) > 3 {
+			return fmt.Errorf("seedParameters must contain supis and optional networkPolicy/sessionActivities")
 		}
 		for key := range m {
-			if key != "supis" && key != "networkPolicy" {
+			if key != "supis" && key != "networkPolicy" && key != "sessionActivities" {
 				return fmt.Errorf("seedParameters.%s is not part of the registered-active-pdu-sessions-v1 profile", key)
 			}
 		}
@@ -248,10 +248,77 @@ func ValidateSeedParameters(profile string, m map[string]any) error {
 			}
 			seen[supi] = true
 		}
-		return ValidateSeedNetworkPolicy(m["networkPolicy"])
+		if err := ValidateSeedNetworkPolicy(m["networkPolicy"]); err != nil {
+			return err
+		}
+		if raw, present := m["sessionActivities"]; present {
+			policy, declared, err := SeedNetworkPolicyFrom(m["networkPolicy"])
+			if err != nil {
+				return err
+			}
+			sessionID := policy.PDUSessionID
+			if !declared {
+				sessionID = 10 // frozen registered-active profile default
+			}
+			return validateSessionActivitySeeds(raw, values, sessionID)
+		}
+		return nil
 	default:
 		return fmt.Errorf("unknown seedProfile %q", profile)
 	}
+}
+
+func validateSessionActivitySeeds(raw any, seededSUPIs []any, seededSessionID int) error {
+	items, ok := raw.([]any)
+	if !ok || len(items) > maxSeedProfileSUPIs {
+		return fmt.Errorf("seedParameters.sessionActivities must be an array with at most %d entries", maxSeedProfileSUPIs)
+	}
+	knownSUPI := make(map[string]bool, len(seededSUPIs))
+	for _, rawSUPI := range seededSUPIs {
+		if supi, ok := rawSUPI.(string); ok {
+			knownSUPI[supi] = true
+		}
+	}
+	seen := map[string]bool{}
+	for i, rawItem := range items {
+		item, ok := rawItem.(map[string]any)
+		if !ok {
+			return fmt.Errorf("seedParameters.sessionActivities[%d] must be an object", i)
+		}
+		for key := range item {
+			if key != "supi" && key != "pduSessionId" && key != "active" && key != "serviceClass" {
+				return fmt.Errorf("seedParameters.sessionActivities[%d].%s is not a canonical field", i, key)
+			}
+		}
+		supi, ok := item["supi"].(string)
+		if !ok || supi == "" || !knownSUPI[supi] {
+			return fmt.Errorf("seedParameters.sessionActivities[%d].supi must identify a seeded UE", i)
+		}
+		id, err := seedInt(item["pduSessionId"])
+		if err != nil || id <= 0 || id != seededSessionID {
+			return fmt.Errorf("seedParameters.sessionActivities[%d].pduSessionId must identify a seeded PDU Session", i)
+		}
+		active, ok := item["active"].(bool)
+		if !ok {
+			return fmt.Errorf("seedParameters.sessionActivities[%d].active must be boolean", i)
+		}
+		serviceClass, hasService := item["serviceClass"]
+		if hasService {
+			value, ok := serviceClass.(string)
+			if !ok || strings.TrimSpace(value) == "" {
+				return fmt.Errorf("seedParameters.sessionActivities[%d].serviceClass must be a non-empty string when present", i)
+			}
+		}
+		if active && !hasService {
+			return fmt.Errorf("seedParameters.sessionActivities[%d].serviceClass required when active is true", i)
+		}
+		key := fmt.Sprintf("%s\x00%d", supi, id)
+		if seen[key] {
+			return fmt.Errorf("seedParameters.sessionActivities contains duplicate (%s, %d)", supi, id)
+		}
+		seen[key] = true
+	}
+	return nil
 }
 
 // SeedNetworkPolicy is the declared 5GC network policy a seed profile may
@@ -424,6 +491,10 @@ func seedInt(raw any) (int, error) {
 		return 0, fmt.Errorf("not an integer")
 	}
 }
+
+// SeedInteger converts a previously validated seed parameter integer for the
+// seed-to-fixture boundary.
+func SeedInteger(raw any) (int, error) { return seedInt(raw) }
 
 func validSD(value string) bool {
 	if len(value) != 6 {

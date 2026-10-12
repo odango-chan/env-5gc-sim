@@ -205,6 +205,13 @@ $defs:
       available:
         type: boolean
         description: Derived user-plane availability view over session lifecycle and UP connection state.
+  pduSessionActivityFactValue:
+    type: object
+    additionalProperties: false
+    required: [active]
+    properties:
+      active: {type: boolean}
+      serviceClass: {type: string, minLength: 1}
   pfcpResourceSummary:
     type: object
     additionalProperties: false

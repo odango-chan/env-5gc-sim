@@ -21,15 +21,22 @@ type SessionSeed struct {
 	RequiredFiveQI    int
 	QoSFlows          []world.QoSFlowState
 }
+type SessionActivitySeed struct {
+	SUPI         string
+	PDUSessionID int
+	Active       bool
+	ServiceClass string
+}
 type PFCPResourceSeed struct {
 	PFCPResourceRef, SUPI string
 	PDUSessionID          int
 	Lifecycle             world.ResourceLifecycle
 }
 type SeedSpec struct {
-	Registrations []RegistrationSeed
-	Sessions      []SessionSeed
-	PFCPResources []PFCPResourceSeed
+	Registrations     []RegistrationSeed
+	Sessions          []SessionSeed
+	SessionActivities []SessionActivitySeed
+	PFCPResources     []PFCPResourceSeed
 }
 
 func DefaultFirstSlice(supi string) SeedSpec {
@@ -38,11 +45,12 @@ func DefaultFirstSlice(supi string) SeedSpec {
 
 func Build(spec SeedSpec) (world.State, error) {
 	st := world.State{
-		Registrations: map[string]world.RegistrationState{},
-		Sessions: map[world.SessionKey]world.PDUSessionState{},
-		PFCPResources: map[string]world.PFCPResourceState{},
-		EdgeCaches: map[string]world.EdgeCacheState{},
-		VirtualGroups: map[string]world.VirtualGroupState{},
+		Registrations:     map[string]world.RegistrationState{},
+		Sessions:          map[world.SessionKey]world.PDUSessionState{},
+		SessionActivities: map[world.SessionActivityKey]world.SessionActivityState{},
+		PFCPResources:     map[string]world.PFCPResourceState{},
+		EdgeCaches:        map[string]world.EdgeCacheState{},
+		VirtualGroups:     map[string]world.VirtualGroupState{},
 	}
 	for _, r := range spec.Registrations {
 		if _, ok := st.Registrations[r.SUPI]; ok {
@@ -60,6 +68,13 @@ func Build(spec SeedSpec) (world.State, error) {
 			return world.State{}, fmt.Errorf("duplicate session")
 		}
 		st.Sessions[k] = world.PDUSessionState{SUPI: s.SUPI, PDUSessionID: s.PDUSessionID, Lifecycle: s.Lifecycle, DNN: s.DNN, SNSSAI: s.SNSSAI, UPConnectionState: s.UPConnectionState, RequiredFiveQI: s.RequiredFiveQI, QoSFlows: append([]world.QoSFlowState(nil), s.QoSFlows...)}
+	}
+	for _, activity := range spec.SessionActivities {
+		key := world.SessionActivityKey{SUPI: activity.SUPI, PDUSessionID: activity.PDUSessionID}
+		if _, ok := st.SessionActivities[key]; ok {
+			return world.State{}, fmt.Errorf("duplicate session activity")
+		}
+		st.SessionActivities[key] = world.SessionActivityState{SUPI: activity.SUPI, PDUSessionID: activity.PDUSessionID, Active: activity.Active, ServiceClass: activity.ServiceClass}
 	}
 	for _, r := range spec.PFCPResources {
 		if _, ok := st.PFCPResources[r.PFCPResourceRef]; ok {

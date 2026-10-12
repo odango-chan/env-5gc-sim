@@ -8,6 +8,7 @@ import (
 	"github.com/odango-chan/ca-5gc-sim/internal/config"
 	"github.com/odango-chan/ca-5gc-sim/internal/contract"
 	"github.com/odango-chan/ca-5gc-sim/internal/endpoint"
+	"github.com/odango-chan/ca-5gc-sim/internal/observability"
 	"github.com/odango-chan/ca-5gc-sim/internal/scheduler"
 	"net/http"
 	"net/http/httptest"
@@ -20,6 +21,10 @@ type dg struct{}
 func (dg) DigestForPath(string) (string, bool) {
 	return "sha256:0000000000000000000000000000000000000000000000000000000000000000", true
 }
+
+type eventCapture struct{ events []observability.Event }
+
+func (c *eventCapture) Emit(e observability.Event) { c.events = append(c.events, e) }
 
 type sched struct{ b string }
 
@@ -52,10 +57,10 @@ func (f *fabric) Send(ctx context.Context, c endpoint.MessageCandidate) error {
 func testApp(t *testing.T, ready bool) *app.App {
 	return testAppWithSeed(t, ready, config.SeedProfileFirstSliceRegisteredUE, map[string]any{"supi": "imsi-001"})
 }
-func testAppWithSeed(t *testing.T, ready bool, profile string, seedParameters map[string]any) *app.App {
+func testAppWithSeed(t *testing.T, ready bool, profile string, seedParameters map[string]any, loggers ...observability.Logger) *app.App {
 	t.Helper()
 	c := config.Config{APIVersion: contract.APIVersion, Kind: "FiveGCSimProcessConfig", ContractVersion: "v1", Spec: config.Spec{World: config.WorldSpec{WorldRef: "w", WorldGeneration: "g1", SchedulerBindingRef: "sched", SeedProfile: profile, SeedParameters: seedParameters}, Bindings: config.BindingsSpec{Scheduler: config.SchedulerAdapterSpec{BindingRef: "sched", ConnectionRef: "http://127.0.0.1:8788", EnvironmentRef: "env-1", ConsumerRef: "ca-5gc-sim/test"}, Fabric: config.FabricAdapterSpec{ConnectionRef: "c3", EnvironmentRef: "env-1"}}}}
-	a, err := app.New(c, "sha256:0000000000000000000000000000000000000000000000000000000000000000", &sched{b: "sched"}, &fabric{}, dg{})
+	a, err := app.New(c, "sha256:0000000000000000000000000000000000000000000000000000000000000000", &sched{b: "sched"}, &fabric{}, dg{}, loggers...)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -123,6 +128,50 @@ func TestHTTPFactReadConfirmsRegisteredActiveSessionSeed(t *testing.T) {
 		if connectivityResponse.Code != http.StatusOK || json.Unmarshal(connectivityResponse.Body.Bytes(), &connectivity) != nil || connectivity.Spec.Resolution != "FOUND" || connectivity.Spec.SourceFact == nil || connectivity.Spec.SourceFact.Spec.Value == nil || connectivity.Spec.SourceFact.Spec.Value.Available == nil || !*connectivity.Spec.SourceFact.Spec.Value.Available {
 			t.Fatalf("user-plane fact for %s: status=%d body=%s", supi, connectivityResponse.Code, connectivityResponse.Body.String())
 		}
+	}
+}
+
+func TestHTTPPduSessionActivitySeedAndTerminalLog(t *testing.T) {
+	logger := &eventCapture{}
+	a := testAppWithSeed(t, true, config.SeedProfileRegisteredActivePDUSessions, map[string]any{
+		"supis":             []any{"001019876543210", "001019876543211"},
+		"sessionActivities": []any{map[string]any{"supi": "001019876543210", "pduSessionId": 10, "active": true, "serviceClass": "video"}},
+	}, logger)
+	h := New(a).Handler()
+	body := factReadBody("PDU_SESSION_ACTIVITY", `{"kind":"PDU_SESSION","supi":"001019876543210","pduSessionId":10}`, "g1")
+	w := do(h, http.MethodPost, "/v1/facts/read", body)
+	if w.Code != http.StatusOK {
+		t.Fatalf("activity read status=%d body=%s", w.Code, w.Body.String())
+	}
+	var res contract.FactReadResult
+	if err := json.Unmarshal(w.Body.Bytes(), &res); err != nil {
+		t.Fatal(err)
+	}
+	if res.Spec.Resolution != "FOUND" || res.Spec.SourceFact.Spec.Value.Active == nil || !*res.Spec.SourceFact.Spec.Value.Active || res.Spec.SourceFact.Spec.Value.ServiceClass != "video" {
+		t.Fatalf("activity read = %+v", res.Spec)
+	}
+	if len(logger.events) < 2 {
+		t.Fatalf("expected ingress and terminal logs, got %d", len(logger.events))
+	}
+	terminal := logger.events[len(logger.events)-1]
+	values := map[string]string{}
+	for _, field := range terminal.Fields {
+		values[field.Key] = field.Value
+	}
+	if terminal.Level != observability.Info || terminal.Name != "PDU_SESSION_ACTIVITY" || terminal.Subject.SUPI != "001019876543210" || values["factSemantic"] != "PDU_SESSION_ACTIVITY" || values["supi"] != "001019876543210" || values["pdu"] != "10" || values["resolution"] != "FOUND" || values["rev"] != "0" || values["duration"] == "" {
+		t.Fatalf("terminal activity log missing required fields: %+v", terminal)
+	}
+
+	absent := do(h, http.MethodPost, "/v1/facts/read", factReadBody("PDU_SESSION_ACTIVITY", `{"kind":"PDU_SESSION","supi":"001019876543210","pduSessionId":11}`, "g1"))
+	if absent.Code != http.StatusOK {
+		t.Fatalf("activity absent status=%d body=%s", absent.Code, absent.Body.String())
+	}
+	var absentResult contract.FactReadResult
+	if err := json.Unmarshal(absent.Body.Bytes(), &absentResult); err != nil {
+		t.Fatal(err)
+	}
+	if absentResult.Spec.Resolution != "KNOWN_ABSENT" || absentResult.Spec.SourceFact.Spec.Value != nil {
+		t.Fatalf("activity absent = %+v", absentResult.Spec)
 	}
 }
 

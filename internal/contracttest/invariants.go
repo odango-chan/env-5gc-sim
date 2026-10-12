@@ -251,6 +251,8 @@ func expectedRecord(semantic string) (string, string) {
 		return "5gc.registration_context", "RegistrationContextFact.v1"
 	case "PDU_SESSION":
 		return "5gc.pdu_session", "PduSessionFact.v1"
+	case "PDU_SESSION_ACTIVITY":
+		return "5gc.pdu_session_activity", "PduSessionActivityFact.v1"
 	case "USER_PLANE_CONNECTIVITY":
 		return "5gc.user_plane_connectivity", "UserPlaneConnectivityFact.v1"
 	case "PFCP_RESOURCE":

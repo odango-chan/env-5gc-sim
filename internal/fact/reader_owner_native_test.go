@@ -91,6 +91,61 @@ func TestOwnerNative_RegistrationStates(t *testing.T) {
 	testkit.RecordEvidence(t, "ONR-01", map[string]any{"found": found, "knownNegative": negative, "knownAbsent": absent})
 }
 
+func TestOwnerNative_PduSessionActivityExactIdentityAndAbsence(t *testing.T) {
+	seed := fixture.SeedSpec{
+		Registrations: []fixture.RegistrationSeed{{SUPI: "imsi-001", State: world.RegistrationRegistered}, {SUPI: "imsi-002", State: world.RegistrationRegistered}},
+		Sessions: []fixture.SessionSeed{
+			{SUPI: "imsi-001", PDUSessionID: 10, Lifecycle: world.SessionEstablished, DNN: "internet", SNSSAI: world.SNSSAI{SST: 1}, UPConnectionState: world.UPConnectionActivated, RequiredFiveQI: 8, QoSFlows: []world.QoSFlowState{{QFI: 1, FiveQI: 8}}},
+			{SUPI: "imsi-001", PDUSessionID: 11, Lifecycle: world.SessionCreating, DNN: "internet", SNSSAI: world.SNSSAI{SST: 1}},
+			{SUPI: "imsi-002", PDUSessionID: 10, Lifecycle: world.SessionEstablished, DNN: "internet", SNSSAI: world.SNSSAI{SST: 1}, UPConnectionState: world.UPConnectionActivated, RequiredFiveQI: 8, QoSFlows: []world.QoSFlowState{{QFI: 1, FiveQI: 8}}},
+		},
+		SessionActivities: []fixture.SessionActivitySeed{
+			{SUPI: "imsi-001", PDUSessionID: 10, Active: true, ServiceClass: "video"},
+			{SUPI: "imsi-002", PDUSessionID: 10, Active: false},
+		},
+	}
+	st, err := fixture.Build(seed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	store, err := world.NewStore(world.Handle{WorldRef: "world-1", WorldGeneration: "gen-1", SchedulerBindingRef: "sched-1"}, st)
+	if err != nil {
+		t.Fatal(err)
+	}
+	r := fact.NewReader(store, fixtureLock(t))
+
+	found := readOwnerNative(t, r, "PDU_SESSION_ACTIVITY", sessionSubject("imsi-001", 10))
+	value := found.Spec.SourceFact.Spec.Value
+	if found.Spec.Resolution != "FOUND" || found.Spec.SourceFact.Spec.RecordFamily != "5gc.pdu_session_activity" || found.Spec.SourceFact.Spec.RecordType != "PduSessionActivityFact.v1" || value == nil || value.Active == nil || !*value.Active || value.ServiceClass != "video" {
+		t.Fatalf("activity read = %+v", found.Spec)
+	}
+	inactive := readOwnerNative(t, r, "PDU_SESSION_ACTIVITY", sessionSubject("imsi-002", 10))
+	if inactive.Spec.Resolution != "FOUND" || inactive.Spec.SourceFact.Spec.Value == nil || inactive.Spec.SourceFact.Spec.Value.Active == nil || *inactive.Spec.SourceFact.Spec.Value.Active || inactive.Spec.SourceFact.Spec.Value.ServiceClass != "" {
+		t.Fatalf("explicit inactive activity must retain false: %+v", inactive.Spec)
+	}
+	for _, subject := range []contract.SubjectRef{sessionSubject("imsi-001", 11), sessionSubject("imsi-unknown", 10)} {
+		absent := readOwnerNative(t, r, "PDU_SESSION_ACTIVITY", subject)
+		if absent.Spec.Resolution != "KNOWN_ABSENT" || absent.Spec.SourceFact == nil || absent.Spec.SourceFact.Spec.Value != nil {
+			t.Fatalf("exact absent activity %s/%d = %+v", subject.SUPI, subject.PDUSessionID, absent.Spec)
+		}
+	}
+	wrongScope := req("PDU_SESSION_ACTIVITY", ueSubject("imsi-001"))
+	if _, ae := r.Read(context.Background(), fact.AccessContext{AccessClass: fact.Ordinary}, wrongScope); ae == nil || ae.Spec.Code != "MALFORMED_REQUEST" {
+		t.Fatalf("non-session scope accepted: %+v", ae)
+	}
+	indeterminate := fact.NewReader(store, fixtureLock(t), "PDU_SESSION_ACTIVITY")
+	uncertain := readOwnerNative(t, indeterminate, "PDU_SESSION_ACTIVITY", sessionSubject("imsi-001", 10))
+	if uncertain.Spec.Resolution != "INDETERMINATE" || uncertain.Spec.SourceFact != nil || uncertain.Spec.ReasonCode != "OWNER_BEHAVIOR_INDETERMINATE" {
+		t.Fatalf("indeterminate activity = %+v", uncertain.Spec)
+	}
+	// The activity value is independent from lifecycle, QoS, and user-plane facts.
+	creating := readOwnerNative(t, r, "PDU_SESSION", sessionSubject("imsi-001", 11))
+	if creating.Spec.Resolution != "FOUND" || creating.Spec.SourceFact.Spec.Value.SMLifecycle != string(world.SessionCreating) {
+		t.Fatalf("creating session evidence = %+v", creating.Spec)
+	}
+	testkit.RecordEvidence(t, "ONR-PDU-SESSION-ACTIVITY", map[string]any{"found": found, "inactive": inactive, "knownAbsent": true, "indeterminate": uncertain})
+}
+
 // TestOwnerNative_RegistrationContext covers READY/CONSISTENT, the
 // authoritative inconsistent state, and KNOWN_ABSENT for an unknown UE.
 func TestOwnerNative_RegistrationContext(t *testing.T) {

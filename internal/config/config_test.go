@@ -63,6 +63,14 @@ func TestRegisteredActivePDUSessionSeedParametersFailClosed(t *testing.T) {
 		wantErr bool
 	}{
 		{name: "valid", params: map[string]any{"supis": []any{"001019876543210", "001019876543211"}}},
+		{name: "valid-session-activity", params: map[string]any{
+			"supis":             []any{"001019876543210", "001019876543211"},
+			"sessionActivities": []any{map[string]any{"supi": "001019876543210", "pduSessionId": 10, "active": true, "serviceClass": "video"}, map[string]any{"supi": "001019876543211", "pduSessionId": 10, "active": false}},
+		}},
+		{name: "activity-unknown-supi", params: map[string]any{"supis": []any{"001019876543210", "001019876543211"}, "sessionActivities": []any{map[string]any{"supi": "001019876543212", "pduSessionId": 10, "active": false}}}, wantErr: true},
+		{name: "activity-wrong-session", params: map[string]any{"supis": []any{"001019876543210", "001019876543211"}, "sessionActivities": []any{map[string]any{"supi": "001019876543210", "pduSessionId": 11, "active": false}}}, wantErr: true},
+		{name: "activity-missing-class", params: map[string]any{"supis": []any{"001019876543210", "001019876543211"}, "sessionActivities": []any{map[string]any{"supi": "001019876543210", "pduSessionId": 10, "active": true}}}, wantErr: true},
+		{name: "activity-duplicate", params: map[string]any{"supis": []any{"001019876543210", "001019876543211"}, "sessionActivities": []any{map[string]any{"supi": "001019876543210", "pduSessionId": 10, "active": false}, map[string]any{"supi": "001019876543210", "pduSessionId": 10, "active": true, "serviceClass": "video"}}}, wantErr: true},
 		{name: "single", params: map[string]any{"supis": []any{"001019876543210"}}, wantErr: true},
 		{name: "duplicate", params: map[string]any{"supis": []any{"001019876543210", "001019876543210"}}, wantErr: true},
 		{name: "malformed", params: map[string]any{"supis": []any{"imsi-001010000000001", "001019876543211"}}, wantErr: true},

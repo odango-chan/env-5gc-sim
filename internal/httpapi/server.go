@@ -7,6 +7,7 @@ import (
 	"io"
 	"net/http"
 	"strconv"
+	"time"
 
 	"github.com/odango-chan/ca-5gc-sim/internal/app"
 	"github.com/odango-chan/ca-5gc-sim/internal/contract"
@@ -85,12 +86,40 @@ func (s *Server) factRead(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	s.emit(observability.Event{Level: observability.Debug, Subject: observability.ForSubject(req.Spec.SubjectRef), Layer: observability.LayerAPI, Direction: observability.Ingress, Name: req.Spec.FactSemantic})
+	started := time.Now()
 	res, ae := s.app.Read(r.Context(), req)
 	if ae != nil {
+		s.emit(factReadTerminal(req, "REJECTED", ae.Spec.Code, "", started))
 		writeJSON(w, acceptanceStatus(ae.Spec.Code), ae)
 		return
 	}
+	s.emit(factReadTerminal(req, res.Spec.Resolution, res.Spec.ReasonCode, res.Spec.EvaluatedWorldRevision, started))
 	writeJSON(w, http.StatusOK, res)
+}
+
+func factReadTerminal(req contract.FactReadRequest, resolution, reason, revision string, started time.Time) observability.Event {
+	fields := observability.Fields("factSemantic", req.Spec.FactSemantic, "resolution", resolution, "duration", time.Since(started).String())
+	if req.Spec.SubjectRef.SUPI != "" {
+		fields = append(fields, observability.Field{Key: "supi", Value: req.Spec.SubjectRef.SUPI})
+	}
+	if req.Spec.SubjectRef.PDUSessionID > 0 {
+		fields = append(fields, observability.Field{Key: "pdu", Value: strconv.Itoa(req.Spec.SubjectRef.PDUSessionID)})
+	}
+	if revision != "" {
+		fields = append(fields, observability.Field{Key: "rev", Value: revision})
+	}
+	if reason != "" {
+		fields = append(fields, observability.Field{Key: "reason", Value: reason})
+	}
+	direction := observability.Egress
+	if resolution == "REJECTED" || resolution == "UNAVAILABLE" || resolution == "INDETERMINATE" {
+		direction = observability.Notice
+	}
+	level := observability.Debug
+	if req.Spec.FactSemantic == "PDU_SESSION_ACTIVITY" {
+		level = observability.Info
+	}
+	return observability.Event{Level: level, Subject: observability.ForSubject(req.Spec.SubjectRef), Layer: observability.LayerAPI, Direction: direction, Name: req.Spec.FactSemantic, Fields: fields}
 }
 func (s *Server) operation(w http.ResponseWriter, r *http.Request) {
 	var req contract.OperationRequest

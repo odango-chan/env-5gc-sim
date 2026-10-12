@@ -158,7 +158,19 @@ func seedFrom(profile string, p map[string]any, loggers ...observability.Logger)
 			}
 			sessions = append(sessions, session)
 		}
-		return fixture.SeedSpec{Registrations: registrations, Sessions: sessions}, nil
+		activities := make([]fixture.SessionActivitySeed, 0)
+		if raw, present := p["sessionActivities"]; present {
+			for _, rawActivity := range raw.([]any) {
+				item := rawActivity.(map[string]any)
+				id, _ := config.SeedInteger(item["pduSessionId"])
+				activity := fixture.SessionActivitySeed{SUPI: item["supi"].(string), PDUSessionID: id, Active: item["active"].(bool)}
+				if serviceClass, ok := item["serviceClass"].(string); ok {
+					activity.ServiceClass = serviceClass
+				}
+				activities = append(activities, activity)
+			}
+		}
+		return fixture.SeedSpec{Registrations: registrations, Sessions: sessions, SessionActivities: activities}, nil
 	default:
 		return fixture.SeedSpec{}, fmt.Errorf("unsupported seed profile %q", profile)
 	}
