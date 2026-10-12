@@ -82,13 +82,13 @@ func TestS0_02StrictJSONFailClosed(t *testing.T) {
 
 func TestS0_03C2CrossRecordInvariants(t *testing.T) {
 	lock := loadLock(t)
-	good := []string{"c2-registration-found.result.json", "c2-registration-evaluator.result.json", "c2-registration-context-found.result.json", "c2-registration-context-inconsistent.result.json", "c2-pdu-absent.result.json", "c2-pdu-established-qos.result.json", "c2-user-plane-available.result.json", "c2-user-plane-unavailable.result.json", "c2-user-plane-absent.result.json", "c2-pfcp-one.result.json", "c2-pfcp-two.result.json", "c2-historical-unavailable.result.json"}
+	good := []string{"c2-registration-found.result.json", "c2-registration-evaluator.result.json", "c2-registration-context-found.result.json", "c2-registration-context-inconsistent.result.json", "c2-pdu-absent.result.json", "c2-pdu-established-qos.result.json", "c2-user-plane-available.result.json", "c2-user-plane-unavailable.result.json", "c2-user-plane-absent.result.json", "c2-pfcp-one.result.json", "c2-pfcp-two.result.json", "c2-historical-unavailable.result.json", "c2-pdu-session-activity-video.result.json", "c2-pdu-session-activity-inactive.result.json", "c2-pdu-session-activity-absent.result.json"}
 	for _, f := range good {
 		if err := ValidateC2(parseFixture(t, f), lock); err != nil {
 			t.Errorf("%s: %v", f, err)
 		}
 	}
-	bad := []string{"c2-world-mismatch.result.json", "c2-generation-mismatch.result.json", "c2-revision-mismatch.result.json", "c2-subject-mismatch.result.json", "c2-resolution-mismatch.result.json", "c2-pfcp-count-mismatch.result.json", "c2-pfcp-order.result.json", "c2-pfcp-duplicate.result.json", "c2-schema-digest-mismatch.result.json", "c2-content-digest-mismatch.result.json", "c2-correlation-order.result.json"}
+	bad := []string{"c2-world-mismatch.result.json", "c2-generation-mismatch.result.json", "c2-revision-mismatch.result.json", "c2-subject-mismatch.result.json", "c2-resolution-mismatch.result.json", "c2-pfcp-count-mismatch.result.json", "c2-pfcp-order.result.json", "c2-pfcp-duplicate.result.json", "c2-schema-digest-mismatch.result.json", "c2-content-digest-mismatch.result.json", "c2-correlation-order.result.json", "c2-pdu-session-activity-wrong-family.result.json", "c2-pdu-session-activity-wrong-type.result.json"}
 	for _, f := range bad {
 		if err := ValidateC2(parseFixture(t, filepath.Join("invalid", f)), lock); err == nil {
 			t.Errorf("%s unexpectedly passed", f)

@@ -138,6 +138,15 @@ func TestOwnerNative_PduSessionActivityExactIdentityAndAbsence(t *testing.T) {
 	if uncertain.Spec.Resolution != "INDETERMINATE" || uncertain.Spec.SourceFact != nil || uncertain.Spec.ReasonCode != "OWNER_BEHAVIOR_INDETERMINATE" {
 		t.Fatalf("indeterminate activity = %+v", uncertain.Spec)
 	}
+	tooOld := req("PDU_SESSION_ACTIVITY", sessionSubject("imsi-001", 10))
+	tooOld.Spec.ReadMode = contract.ReadMode{Mode: "AT_REVISION", Revision: "99"}
+	unavailable, ae := r.Read(context.Background(), fact.AccessContext{AccessClass: fact.Ordinary}, tooOld)
+	if ae != nil {
+		t.Fatal(ae)
+	}
+	if unavailable.Spec.Resolution != "UNAVAILABLE" || unavailable.Spec.ReasonCode != "REVISION_NOT_AVAILABLE" || unavailable.Spec.SourceFact != nil {
+		t.Fatalf("unavailable activity = %+v", unavailable.Spec)
+	}
 	// The activity value is independent from lifecycle, QoS, and user-plane facts.
 	creating := readOwnerNative(t, r, "PDU_SESSION", sessionSubject("imsi-001", 11))
 	if creating.Spec.Resolution != "FOUND" || creating.Spec.SourceFact.Spec.Value.SMLifecycle != string(world.SessionCreating) {
