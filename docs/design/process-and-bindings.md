@@ -7,143 +7,64 @@ Scope: first N4/PFCP reference-simulation slice and local-topology-v1 UDP endpoi
 
 ## 1. 目的
 
-本文定义 `ca-5gc-sim` 从 S2 owner-local core 进入真实进程与跨仓集成时的**进程、配置、健康/就绪、C2/C6 transport 与 consumer-side binding 设计**。
-
-它回答：
+本文定义 `ca-5gc-sim` 的 canonical `serve` 进程、配置、owner HTTP、local readiness、PFCP/UDP transport 和 owner 边界。P2/P2.5 是当前 local-topology-v1 process baseline。
 
 ```text
-ca-5gc-sim 进程怎么启动
-一个进程承载多少 world
-配置从哪里进入
-何时算 alive，何时才算 ready
-C2/C6 如何跨进程访问
-reset 如何进入 owner-local WorldStore
-Scheduler/Fabric binding 如何接入而不复制 owner machine contract
-endpoint 如何注册/接收 delivery
-HTTP/client disconnect 如何与 backend operation lifecycle 分离
-graceful shutdown 怎么做
-CA Lab / Sandbox / Runtime 分别看到什么
+ca-5gc-sim       = simulated 5GC domain state/NF behavior + process-local world
+ca-planning-mock = orchestration/acceptance consumer
+ca-service-fabric= external transparent N4 mediation, Network Observation, network faults
 ```
 
-本文不重新定义：
+本文不重新定义 Sandbox、Fabric、Runtime、Benchmark 或 Lab 的 owner contract。历史 C1 scheduler 和 C3 semantic callback process binding 不属于当前 `serve` path。
+
+## 2. Canonical process model
 
 ```text
-C1 Environment/scheduler machine contract       -> ca-sandbox
-C3/C4 simulated acquisition/Network Observation -> ca-service-fabric
-C5 intervention lease                            -> ca-benchmark-engine + ca-service-fabric
-C7 ProviderBinding/Outcome/Reconcile             -> ca-runtime
-C8 evidence closure                              -> evaluation owners
+one canonical process profile: serve
+one process = one WorldStore = one worldRef/current worldGeneration
+one process-local deterministic scheduler
+one set of SMF/UPF PFCP/UDP endpoints
 ```
 
-这些 owner contract 未 READY 时，本文只冻结 consumer-side seam 和 fail-closed 行为，不允许本仓补第二套 wire DTO。
-
-## 2. 首片进程模型
-
-首个 process profile 固定：
-
-```text
-one ca-5gc-sim process
-  = one live materialized world
-  = one WorldStore
-  = one worldRef
-  = one current worldGeneration
-  = one process-local logical scheduler
-  = one set of SMF/UPF simulated endpoints
-```
-
-同一进程允许 Environment reset：
-
-```text
-same worldRef
-new worldGeneration
-revision -> 0
-seed reapplied
-bindings revalidated/reregistered
-```
-
-首片**不实现 multi-world server**。
-
-这样做的原因：
-
-1. Environment/Instance isolation 与 CA Lab ownership 一一对应；
-2. reset/generation fence 不需要额外 world router；
-3. endpoint registration 不需要复用多个 world/generation namespace；
-4. 单个进程崩溃不影响其他 Environment；
-5. 后续若真需要 multi-world，可以版本化新的 process profile，而不改变 C2/C6 domain contract。
-
-`ca-5gc-sim` 仍然不是 Environment manager。Environment create/reuse/delete 由 Sandbox/Lab 负责。
+P2.5 removed the separate `serve-standalone` profile. Reset is owner-local: it advances the world generation, reapplies the seed, rotates the derived scheduler identity, and rebinds local scheduler/N4 resources. It does not register/unregister Fabric endpoints or refresh an external C1 scheduler. `ca-5gc-sim` remains distinct from Environment/process lifecycle owners.
 
 ## 3. Owner 分工
 
 ```text
-CA Lab
-  = process/resource materialization
-  = PID/process identity/log ownership
-  = start/stop/delete/reconcile of process resource
-
-Sandbox
-  = Environment identity/generation
-  = deterministic scheduler semantic owner
-  = Environment reset orchestration
-
-ca-5gc-sim
-  = one world
-  = C2 fact authority
-  = C6 backend operation authority
-  = simulated NF endpoint behavior
-  = owner-local reset primitive
-
-Service Fabric
-  = simulated endpoint registration/delivery boundary
-  = Network Observation
-  = network-fault enforcement
-
-Runtime
-  = ProviderBinding/read/ObservationSource
-  = Runtime Outcome/Reconcile
+ca-5gc-sim       = simulated 5GC domain facts/NF behavior, one process-local world, PFCP endpoints
+ca-planning-mock = pilot orchestration and acceptance consumer
+ca-service-fabric= transparent network mediation, Network Observation, network-fault enforcement
+ca-sandbox       = Environment/scheduler semantic contracts; not a `serve` startup dependency
+ca-lab           = process/resource lifecycle
+ca-runtime       = ProviderBinding, Outcome, Reconcile
 ```
 
-保持：
+保持事实边界：
 
 ```text
-process alive != Environment READY
-HTTP reachable != Runtime Provider admitted
-world current != Runtime binding current
-endpoint registered != Fabric proves message delivered
+5GC Source Fact != Network Observation != Benchmark GroundTruth != Runtime Outcome
+local process READY != Fabric delivery or fault qualification
 ```
 
 ## 4. Binary 与 composition
 
-进入 process/binding implementation 后创建：
+`cmd/ca-5gc-sim/main.go` 负责 composition；业务逻辑保留在 `internal/**`。Canonical startup：
 
 ```text
-cmd/ca-5gc-sim/
-  main.go
+parse/validate FiveGCSimProcessConfig.v2
+-> load schema lock/profile
+-> construct one WorldStore and FactReader
+-> construct deterministic process-local ProcessScheduler
+-> construct SMF/UPF endpoints
+-> bind real PFCP/UDP transport (SMF peer = UPF, pilot 10.30.20.7:8805)
+-> construct OperationService and start owner HTTP API
+-> publish local readiness after world, ownerHTTP, smfN4, upfN4, operationService are ready
+-> serve -> drain/shutdown
 ```
 
-`cmd` 只负责 composition：
-
-```text
-parse config
--> validate config
--> load S0 schema lock/profile
--> construct world Store from seed
--> construct FactReader
--> construct process-local scheduler
--> construct endpoint Registry + SMF/UPF
--> bind PFCP/UDP transport
--> construct OperationService
--> start owner HTTP API
--> publish local readiness after owner HTTP, scheduler, and N4 sockets are ready
--> serve
--> drain/shutdown
-```
-
-业务逻辑不得进入 `cmd/`。
+No Sandbox scheduler binding, Fabric endpoint registration, or delivery callback is part of canonical startup.
 
 ## 5. CLI surface
-
-首片保持极小：
 
 ```bash
 ca-5gc-sim serve --config <file>
@@ -151,130 +72,53 @@ ca-5gc-sim check-config --config <file>
 ca-5gc-sim contract-info
 ```
 
-不提供：
-
-```text
-start background daemon
-stop arbitrary pid
-scan ports
-auto-create Environment
-auto-create Runtime binding
-MCP server
-interactive shell
-```
-
-后台启动/进程归属属于 CA Lab adapter。`serve` 是前台长驻进程。
+`serve-standalone` was removed by P2.5; P1 records are historical and do not define the current CLI. `serve` is the foreground process.
 
 ## 6. Process configuration
 
 ### 6.1 配置来源
 
-首片只接受显式：
+Canonical `serve` loads an explicit `--config FILE`; no cwd search, neighboring-repository scan, or implicit environment-variable composition.
 
-```text
---config FILE
-```
+### 6.2 Canonical v2 config
 
-不根据 cwd 搜索默认文件，不扫描邻仓配置，不用大量环境变量拼隐式配置。
-
-敏感 credential 若未来需要，只通过 deployment-owned credential/config reference 注入；secret value 不进入普通 process config、health 或日志。
-
-### 6.2 Local config 不是 C1/C3/C7
-
-Process config 是本仓 deployment input，不是 Sandbox/Fabric/Runtime machine contract。
-
-Canonical machine contract：
-
-```text
-schemas/v1alpha1/fivegc-sim-process-config.schema.yaml
-kind = FiveGCSimProcessConfig
-contractVersion = v2
-```
-
-当前 shape 摘要：
+The canonical schema is `schemas/v1alpha1/fivegc-sim-process-config.schema.yaml`, kind `FiveGCSimProcessConfig`, contract version v2. Caller-supplied sections are only:
 
 ```text
 process
   listen
-  stateDir?                  # 仅 process-local metadata，如确有需要
-
 world
   worldRef
   worldGeneration
   seedProfile
   seedParameters
-
 n4
   smf.local
-  smf.peer
+  smf.peer                 # UPF N4 address; pilot 10.30.20.7:8805
   upf.local
   responseTimeout
 ```
 
-其中：
+The internal scheduler identity is derived as `simulator-local:<worldGeneration>`; callers do not configure a Sandbox binding. There are no caller-facing `bindings.scheduler` or `bindings.fabric` sections. `seedParameters` is a profile-scoped extension validated fail-closed; it is not an escape hatch for unknown top-level fields.
+
+Current seed profiles:
 
 ```text
-Scheduler binding identity is generated internally from `worldGeneration`;
-callers do not configure Sandbox or Service Fabric bindings here.
+first-slice-registered-ue-v1 = single registered UE baseline; no automatic PDU Session
+registered-active-pdu-sessions-v1 = 2..64 unique UEs with deterministic active PDU Session 10
 ```
 
-`seedParameters` 是显式 `seedProfile` 扩展对象；generic process schema不定义内部 key，具体参数由 seed profile validator fail closed 校验。它不是允许未知顶层配置字段的后门。
-
-当前 owner seed profiles：
-
-```text
-first-slice-registered-ue-v1
-  seedParameters = {supi: string}
-  = 保持既有单 UE REGISTERED baseline，不自动创建 PDU Session
-
-registered-active-pdu-sessions-v1
-  seedParameters = {supis: [15-digit IMSI, ...]}
-  = 2..64 个唯一 UE，每个 UE 有 REGISTERED fact 和 PDU Session 10
-    (ESTABLISHED, DNN internet, S-NSSAI 1/000000, UP state ACTIVE)
-```
-
-第二个 profile 是确定性的模拟 5GC baseline。它由 Environment owner 配置；不会引入 Benchmark/Case/Trial 字段，也不代表真实网络注册。旧 profile 的行为不变。
-
-C1/C3 owner machine contract READY 后，adapter消费 owner typed contract；本 config 不复制它们的字段。
+These are simulated 5GC baselines, not real network registration or Benchmark/Trial state.
 
 ### 6.3 Immutable-at-start
 
-首片：
-
-```text
-parse once at startup
-no hot reload
-```
-
-binding变化通过 reset/restart，不通过监听配置文件热更新。
+Configuration is read once at startup; there is no hot reload.
 
 ## 7. Config validation
 
-`check-config` 必须：
+`check-config` performs strict JSON/schema/config validation: valid process and IPv4 N4 addresses, non-empty world identity, valid seed profile/parameters, positive response timeout, and current schema lock. It does not start a server, create a world, register Fabric endpoints, call Runtime, or mutate Sandbox Environment.
 
-```text
-strict parse
-schema validate
-worldRef/worldGeneration non-empty
-schedulerBindingRef non-empty
-seed profile known
-listen address syntactically valid
-adapter ids registered
-locally-owned refs resolvable
-S0 schema.lock current
-```
-
-它不得：
-
-```text
-start server
-create world
-register Fabric endpoint
-call Runtime
-mutate Sandbox Environment
-```
-
-外部 binding reachability 属 `serve` readiness，不属于无副作用 config validation。
+Canonical `serve` has no external C1/C3 startup binding readiness. UDP peer reachability is not part of static config validation or local process READY.
 
 ## 8. Listen 与端口
 
@@ -448,18 +292,7 @@ FiveGCSimWorldResetRequest.v1
 FiveGCSimWorldResetResult.v1
 ```
 
-它只调用本仓 WorldStore.Reset 和 binding refresh。
-
-在 C1 machine contract未 READY前，不复制 Sandbox owner DTO。owner-local reset input只包含本仓实际需要的：
-
-```text
-expected current worldRef/generation
-new worldGeneration
-new schedulerBindingRef
-seed profile + parameters
-```
-
-未来 Sandbox adapter负责把 C1 authoritative material映射进这些 inputs。
+It resets the local WorldStore and rebuilds the process-local scheduler identity and PFCP/UDP bindings. It does not register/unregister Fabric or refresh an external C1 scheduler.
 
 ### 11.7 禁止 generic admin
 
@@ -545,199 +378,49 @@ CONFIGURATION_INVALID
 
 process错误不能伪装成 SourceFact `UNAVAILABLE` 或 C6 `WAIT_EXPIRED`。
 
-## 13. Readiness state machine
+## 13. Canonical local readiness
 
-首片：
+Canonical `serve` phases are `BOOTING`, `BINDING`, `READY`, `DRAINING`, `STOPPED`, and `FAILED`. READY requires valid config/schema and initialized local world, owner HTTP API, process scheduler, operation service, and both PFCP/UDP endpoints. Health reports `world`, `ownerHTTP`, `smfN4`, `upfN4`, and `operationService`.
 
-```text
-BOOTING
-BINDING
-READY
-DRAINING
-STOPPED
-FAILED
-```
+READY reports local process readiness only. It does not prove UDP peer reachability, a PFCP packet crossed Service Fabric, Network Observation was produced, or a fault profile was qualified. Fabric mediation is external and is not registered by `serve`.
 
-### 13.1 READY 条件
-
-必须全部满足：
-
-```text
-process config valid
-S0 schema/profile lock loaded
-WorldStore materialized
-C2 FactReader installed
-C6 OperationService installed
-Scheduler adapter established and identity verified
-Fabric adapter established
-SMF/UPF endpoints registered through Fabric owner contract
-generation mapping consistent
-schedulerBindingRef consistent
-no reset in progress
-no drain in progress
-```
-
-所以：
-
-```text
-WorldStore exists != READY
-```
-
-### 13.2 Owner contract BLOCKED
-
-若部署要求真实 C1/C3，而 adapter/wire contract不存在：
-
-```text
-must not report READY
-```
-
-允许 fail startup 或保持 healthz=503/BINDING_UNAVAILABLE，由 Lab materializer策略决定。
-
-绝不自动 fallback到 TestScheduler/ImmediateLocalFabric。
+Canonical `serve` uses `ProcessScheduler` and real PFCP/UDP; there is no fallback to `TestScheduler` or `ImmediateLocalFabric`. A missing PFCP response expires at the configured bounded deadline as `WAIT_EXPIRED`; no wall-clock sleep is used as scheduler authority.
 
 ## 14. Health response
 
-Health是 process projection，不是业务事实。
-
-示意：
+The canonical `FiveGCSimProcessHealth.v2` response reports local readiness only:
 
 ```json
 {
-  "service": "ca-5gc-sim",
-  "processInstanceRef": "...",
   "phase": "READY",
   "ready": true,
-  "configDigest": "sha256:...",
-  "worldRef": "...",
-  "worldGeneration": "...",
-  "bindings": {
-    "scheduler": {"status": "READY"},
-    "fabric": {"status": "READY"}
+  "readiness": {
+    "world": true,
+    "ownerHTTP": true,
+    "smfN4": true,
+    "upfN4": true,
+    "operationService": true
   }
 }
 ```
 
-非 READY可以有 safe `reasonCode`，但不能泄漏 credential、evaluator-only state、完整 world。
+The schema also carries process/world identity and config digest. READY is not Fabric delivery, Network Observation, or fault evidence.
 
-Fabric binding READY只表示 registration/binding可用，不证明任何 protocol message delivery。
+## 15. Process-local scheduler (canonical)
 
-## 15. Scheduler binding
+`serve` creates a deterministic `ProcessScheduler` for its one world. Its identity derives as `simulator-local:<worldGeneration>`; callers do not configure a Sandbox scheduler. Reset rotates the generation and derived identity, then rebinds the local scheduler. No wall-clock timer/sleep substitutes for scheduler semantics.
 
-S2 的：
+Earlier C1 HTTP scheduler adapter text is **HISTORICAL / SUPERSEDED FOR LOCAL-TOPOLOGY-V1 CANONICAL PROCESS** and is not a `serve` readiness dependency.
 
-```text
-internal/scheduler.Port
-TestScheduler
-```
+## 16. PFCP/UDP and Service Fabric boundary
 
-保持不变。
+Canonical `serve` uses real PFCP/UDP. The configured SMF peer is the UPF N4 address (`10.30.20.7:8805` in the pilot topology). Protocol/execution correlation remains in the simulator's local pending table; PFCP wire bytes carry protocol-native fields. A missing response expires at the bounded deadline without retry or local fallback.
 
-Process integration实现：
+Service Fabric owns transparent network mediation, Network Observation, and fault enforcement. There is no Fabric endpoint registration or delivery callback in canonical startup, reset, health, or shutdown. P3 qualification remains `NOT_RUN` under `ca-service-fabric#11`.
 
-```text
-C1SchedulerAdapter
-```
+### 16.1 Historical C3 semantic callback lane
 
-C1 owner machine contract 已由 `ca-sandbox` 发布，production consumer 已实现为真实 HTTP adapter。consumer 不复制 owner schema；运行时必须先完成以下验证：
-
-```text
-configured schedulerBindingRef
-== adapter verified binding identity
-
-current generation is admitted
-
-scheduler profile supported
-
-logical wait/schedule operations available
-```
-
-如果 scheduler失效：
-
-```text
-ready=false
-new deterministic mutation blocked before dispatch where possible
-no wall-clock fallback
-```
-
-禁止 `time.Sleep/time.After` 成为替代 scheduler authority。
-
-## 16. Fabric binding
-
-S2 的：
-
-```text
-internal/endpoint.FabricPort
-ImmediateLocalFabric
-```
-
-保持 private。
-
-Process integration实现：
-
-```text
-C3FabricAdapter
-```
-
-真实 adapter必须消费 Service Fabric owner contract。
-
-### 16.1 Registration
-
-READY前注册：
-
-```text
-SMF endpoint
-UPF endpoint
-```
-
-最终 registration 由 C3 machine contract绑定：
-
-```text
-Environment/world generation mapping
-schedulerBindingRef
-endpoint identity
-supported interface/protocol
-delivery callback binding
-```
-
-具体 wire字段由 C3 owner决定。
-
-### 16.2 Delivery
-
-```text
-C3 delivery
--> C3FabricAdapter
--> internal endpoint.Registry
--> typed pfcp.Message
--> SMF/UPF handler
-```
-
-adapter只做：
-
-```text
-owner contract validation
-identity/generation/scheduler fence validation
-typed semantic translation
-```
-
-不得：
-
-```text
-decide PFCP business success
-advance worldRevision itself
-emit Runtime Outcome
-create second FabricEvent
-```
-
-### 16.3 Reset
-
-reset后旧 registration必须失效。
-
-即使旧 callback晚到：
-
-```text
-old generation
--> endpoint/world commit rejected
-```
+**HISTORICAL / SUPERSEDED FOR LOCAL-TOPOLOGY-V1 CANONICAL PROCESS.** The earlier C3 callback lane used endpoint registration and semantic delivery into the simulator registry. It is not current transport, readiness, reset, or Fabric architecture for this pilot.
 
 ## 17. Runtime C2 binding expectation
 
@@ -843,84 +526,25 @@ Runtime/C7如何恢复 transport ambiguity由 Runtime owner决定。
 
 ## 21. Reset orchestration
 
-Environment owner高层顺序：
-
-```text
-stop workload
--> stop new Runtime dispatch
--> reset/unregister Fabric simulated bindings
--> reset ca-5gc-sim world
--> establish new scheduler binding
--> register new Fabric endpoints
--> invalidate old Runtime bindings/cache
--> publish new Environment READY
-```
-
-ca-5gc-sim reset route只负责本仓动作。
+Environment lifecycle remains with its owner. The simulator reset route performs owner-local work: reject when accepted operations are active; mark local process not ready; reset WorldStore with a new generation and seed; rotate/rebind the process-local scheduler identity; rebind local PFCP/UDP sockets; then publish READY after all five health components are ready. It does not refresh external C1 or register/unregister Fabric endpoints. Old-generation work fails closed; reset failure leaves the process not ready.
 
 ### 21.1 Reset precondition
 
-首片：
+Active accepted operations must be zero; otherwise return `409 RESET_BUSY`.
 
-```text
-active accepted operations == 0
-```
-
-否则：
-
-```text
-409 RESET_BUSY
-```
-
-generation fence仍是最后安全防线。
-
-### 21.2 Internal reset
+### 21.2 Local reset sequence
 
 ```text
 phase -> BINDING / ready=false
--> invalidate old endpoint bindings where possible
--> WorldStore.Reset(newGeneration, newSchedulerBindingRef, seed)
--> rebuild endpoint generation context
--> verify scheduler adapter
--> register Fabric endpoints
+-> WorldStore.Reset(newGeneration, derivedLocalSchedulerIdentity, seed)
+-> rebind process-local scheduler and PFCP/UDP sockets
+-> verify local components
 -> phase -> READY
-```
-
-失败：
-
-```text
-ready=false
-explicit reasonCode
-no partial READY
 ```
 
 ## 22. Graceful shutdown
 
-触发：
-
-```text
-SIGTERM / SIGINT
-Lab-owned process stop
-```
-
-流程：
-
-```text
-phase -> DRAINING
-ready=false
-stop admitting new C2/C6 work except identity/health
-stop admitting reset
-unregister Fabric endpoints when possible
-cancel not-yet-dispatched local work
-allow already-dispatched work only to bounded safe shutdown point
-close HTTP listener
-release process-local resources
-exit
-```
-
-shutdown timeout是 process-control wall clock，可以使用真实时间；它不能改写 domain/C6 knowledge。
-
-强制结束时不得伪造 COMPLETED/FAILED。
+On SIGTERM/SIGINT, `serve` marks itself `DRAINING`, makes local readiness false, stops admitting new operations and resets, then closes owner HTTP and PFCP/UDP sockets after bounded shutdown work. The canonical process has no Fabric unregister action. Shutdown wall-clock limits govern process control only and do not change C6 results.
 
 ## 23. Persistence
 
@@ -971,32 +595,11 @@ Benchmark Verdict
 
 不得输出 credential/secret。
 
-## 25. Binding failure behavior
+## 25. Local process failure behavior
 
-### Scheduler失联
+If a required local component is not ready, health reports not-ready and new mutations fail closed with `SERVICE_NOT_READY`. Canonical `serve` has no external scheduler/Fabric readiness gate and no fallback to `TestScheduler` / `ImmediateLocalFabric`.
 
-```text
-ready=false
-new deterministic mutation blocked
-no wall-clock fallback
-```
-
-### Fabric失联
-
-```text
-ready=false for integrated mutation service
-new C6 mutation blocked before dispatch as SERVICE_NOT_READY
-```
-
-C2 current fact read可以继续物理提供，因为 domain facts仍属于 simulator。
-
-但：
-
-```text
-healthz remains 503
-```
-
-Runtime是否在整体 not-ready时允许特定 read，由 C7 admission policy决定；本服务不把“能读”冒充“集成 READY”。
+An unavailable/dropped PFCP response follows the configured deadline and returns `WAIT_EXPIRED`; it does not silently succeed, retry, or bypass UDP. Fabric availability and transparent mediation are qualified by its owner under P3 and are not inferred from simulator health.
 
 ## 26. Endpoint reference behavior
 
@@ -1069,13 +672,15 @@ deployment diagnostics
 host-only control
   /internal/v1/world/reset
 
-Fabric delivery
-  owner adapter callback surface; exact route waits C3
+PFCP/UDP network mediation
+  transparent external Service Fabric path; P3 qualification tracked by ca-service-fabric#11
 ```
 
 Host-only control不进入普通 Runtime Provider surface。
 
-## 29. Implementation packages
+## 29. Historical pre-P2.5 package proposal
+
+The following package map describes the earlier integrated-binding implementation proposal; it is not the current canonical source map. Current production locators are in `docs/TRACEABILITY.md`.
 
 进入本阶段后新增：
 
@@ -1132,7 +737,9 @@ world/fact/operation/smf/upf
   must not depend on httpapi/app/config
 ```
 
-## 30. Required process tests
+## 30. Historical pre-P2.5 process test proposal
+
+The following integrated-binding test names are retained as historical planning context, not as the current P2.5 `serve` gate. Current cases/evidence are in `docs/TRACEABILITY.md` and `docs/WORK.md`.
 
 ```text
 TestProcess_InvalidConfigFailsBeforeListen
@@ -1158,17 +765,7 @@ TestProcess_GracefulDrainRejectsNewOperations
 
 ### S3
 
-当前已实现：
-
-```text
-C3 production HTTP adapter
-endpoint registration + callback translation
-binding readiness state
-Environment/generation/scheduler fence check
-same-attempt ACK replay
-```
-
-C4 Network Observation consumer/runtime integration仍 OPEN；C3 live cross-process evidence仍需 S3 真实 composition。
+Earlier integrated composition used a C3 HTTP adapter, endpoint registration, callback translation, and binding readiness. That process callback lane is **HISTORICAL / SUPERSEDED FOR LOCAL-TOPOLOGY-V1 CANONICAL PROCESS**. Transparent Service Fabric N4 mediation and Network Observation for this pilot remain P3 owner work; historical adapter tests are not P3 evidence.
 
 ### S4
 
@@ -1181,7 +778,7 @@ ready=false during reset
 old-generation fail-closed
 ```
 
-真实 C1 production consumer 已接入；Sandbox owner + simulator + Service Fabric 的 live composition 仍需 S4/S3 acceptance evidence。
+Historical integrated composition included a C1 consumer. It is not a `serve` dependency; live Sandbox/Lab compositions are separate acceptance scope.
 
 ### S5
 
@@ -1250,8 +847,8 @@ processInstanceRef
 identity response
 health response
 worldRef/generation
-scheduler binding ref/status
-Fabric registration refs when owner contract exists
+process-local scheduler identity/status
+local SMF/UPF N4 bind status; transparent Fabric evidence is retained by its owner
 C2/C6 request/response canonical material
 reset before/after identity
 shutdown/cleanup result
@@ -1263,22 +860,11 @@ shutdown/cleanup result
 
 ### 端口开了就标 READY
 
-错误。查：
+当前 `serve` READY is defined by `world`, `ownerHTTP`, `smfN4`, `upfN4`, and `operationService`; it does not assert Fabric mediation.
 
-```text
-healthz
-scheduler binding
-Fabric registration
-generation match
-```
+### 将 TestScheduler 或 LocalFabric 用作 production fallback
 
-### production fallback到 TestScheduler
-
-错误。TestScheduler只属于 S2 component composition。
-
-### Fabric不可用就切 LocalFabric
-
-错误。会把 S3故障伪装成 READY。
+错误。canonical `serve` uses process-local deterministic `ProcessScheduler` and real PFCP/UDP; it has no fallback.
 
 ### client timeout后 cancel backend
 
@@ -1286,7 +872,7 @@ generation match
 
 ### reset直接替换 map
 
-错误。必须经过 WorldStore.Reset + generation fence + binding refresh。
+错误。必须经过 `WorldStore.Reset` 与 generation fence，重建本地 scheduler/N4 bindings；不执行 Fabric register/unregister。
 
 ### Runtime调用 internal reset
 
@@ -1335,39 +921,20 @@ S2 owner-local executable design      READY
 process/binding human design          READY
 C2/C6/process HTTP machine contract   CANONICAL SCHEMA + OPENAPI PRESENT
 
-C1 scheduler machine binding          OWNER CONTRACT PRESENT / adapter code retained; P2.5 canonical serve does not bind it
-C3 endpoint registration/delivery     OWNER CONTRACT PRESENT / historical process callback path superseded; transparent interception is P3
+C1 external scheduler binding          SUPERSEDED for canonical `serve`; process-local `ProcessScheduler` is current
+C3 semantic callback startup binding  SUPERSEDED for canonical `serve`; transparent Service Fabric mediation is P3
 C4 Network Observation                OWNER CONTRACT PRESENT / consumer integration OPEN
 C7 Runtime concrete binding           PARTIAL / OPEN
 
 process machine artifacts             PRESENT
-process implementation                P2.5 owner-local implementation / acceptance evidence in progress
+process implementation                P2 PFCP/UDP PASS; P2.5 canonical process cleanup PASS
 cross-repo integration                not claimed by local process readiness
 ```
 
 ## 38. Canonical local-topology-v1 process
 
-`serve` is the only production process startup. It loads `FiveGCSimProcessConfig.v2`, creates one WorldStore and one process-local logical scheduler, binds the owner HTTP API and the configured SMF/UPF PFCP-over-UDP sockets, then reports local readiness. It has no Sandbox scheduler or Service Fabric binding dependency and no delivery callback route.
+`serve` is the only production process startup. It loads `FiveGCSimProcessConfig.v2`, creates one WorldStore and one process-local deterministic scheduler, binds owner HTTP and real SMF/UPF PFCP-over-UDP sockets, then reports local readiness. The SMF peer is the configured UPF (`10.30.20.7:8805` in the pilot topology). No Sandbox scheduler binding, Fabric startup registration, or delivery callback is required.
 
-The config schema is `schemas/v1alpha1/fivegc-sim-process-config.schema.yaml`; its only caller supplied sections are `process`, `world`, and `n4`. The strict loader rejects unknown fields, duplicate JSON keys, non-literal/wildcard addresses, invalid IPv4 N4 endpoints, and non-positive response timeouts. Scheduler identity is derived internally as `simulator-local:<worldGeneration>`.
+The process schema has caller sections `process`, `world`, and `n4`; strict loading rejects unknown fields and invalid addresses/timeouts. Scheduler identity is derived as `simulator-local:<worldGeneration>`. PFCP sequence, response message type, and SEID are checked against local pending correlation; private operation/world/subject/resource context never enters the wire. Timeout is bounded and returns `WAIT_EXPIRED` without retry/fallback.
 
-`serve` composes `ProcessScheduler` with the real `PFCPUdp` transport. The SMF peer is the configured UPF N4 address. Session establishment/deletion use the maintained PFCP v1.1.2 protocol codec; CA operation refs, world fences, SUPI, PDU session id, and local PFCP resource refs remain in the pending table. Sequence, message type, and response SEID are checked before completion. Missing responses expire at the configured bounded deadline without retry or fallback.
-
-Identity declares `local-topology-v1`. Health reports only local component readiness (`world`, `ownerHTTP`, `smfN4`, `upfN4`, and `operationService`). READY means those owner-local components are ready; it does not claim UDP peer reachability, Service Fabric delivery, Network Observation, or fault qualification. Transparent Service Fabric qualification remains P3 and `NOT_RUN` until its owner path is available.
-
-Reset rotates the world generation and derived scheduler identity, then rebinds the local scheduler and PFCP sockets before returning READY. Historical P1 standalone-profile records describe the superseded interface and do not define current CLI or config authority.
-
-所以新人现在可以实现：
-
-```text
-process shell
-config
-HTTP C2/C6
-identity/health
-readiness state machine
-adapter seams
-host reset primitive
-component tests
-```
-
-但到 C1/C3/C4/C7 wire adapter边界必须停下来，等待 owner contract，不得自行补协议。
+Health reports only `world`, `ownerHTTP`, `smfN4`, `upfN4`, and `operationService`. READY does not claim UDP peer reachability, Fabric mediation, Network Observation, or fault qualification. Reset rotates the world generation and derived scheduler identity and rebinds local scheduler/N4 resources only. Transparent Fabric remains P3 `NOT_RUN` under `ca-service-fabric#11`; semantic-address host smoke is blocked by host network permission, while loopback real-process relay smoke passed.
