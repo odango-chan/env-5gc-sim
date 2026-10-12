@@ -1,0 +1,45 @@
+{
+  "apiVersion": "connectionagent.io/v1alpha1",
+  "kind": "FiveGCSimFactReadResult",
+  "contractVersion": "v1",
+  "spec": {
+    "worldRef": "world-demo-001",
+    "worldGeneration": "gen-001",
+    "factSemantic": "PDU_SESSION_ACTIVITY",
+    "subjectRef": {
+      "kind": "PDU_SESSION",
+      "supi": "imsi-001010000000001",
+      "pduSessionId": 10
+    },
+    "resolution": "FOUND",
+    "evaluatedWorldRevision": "7",
+    "sourceFact": {
+      "apiVersion": "connectionagent.io/v1alpha1",
+      "kind": "FiveGCSimSourceFact",
+      "contractVersion": "v1",
+      "spec": {
+        "sourceAuthority": "ca-5gc-sim",
+        "factRef": "fact-session-activity-video-001",
+        "schemaRef": "fivegc-sim-source-fact.schema.yaml",
+        "schemaDigest": "sha256:c600ef0d3aed96cfabadd1c242576211e40acbee120f07087842f21a060805d7",
+        "recordFamily": "5gc.pdu_session_activity",
+        "recordType": "PduSessionActivityFact.v1",
+        "worldRef": "world-demo-001",
+        "worldGeneration": "gen-001",
+        "worldRevision": "7",
+        "subjectRef": {
+          "kind": "PDU_SESSION",
+          "supi": "imsi-001010000000001",
+          "pduSessionId": 10
+        },
+        "resolution": "FOUND",
+        "accessClass": "ORDINARY",
+        "value": {
+          "active": true,
+          "serviceClass": "video"
+        },
+        "contentDigest": "sha256:24a6ecd92a02f0d7c9fcb6246140274b9f2d7b3824bd95f570097c7fda1ef3f4"
+      }
+    }
+  }
+}

@@ -1,0 +1,42 @@
+=== RUN   TestRegisteredActivePDUSessionSeedParametersFailClosed
+=== RUN   TestRegisteredActivePDUSessionSeedParametersFailClosed/valid
+=== RUN   TestRegisteredActivePDUSessionSeedParametersFailClosed/valid-session-activity
+=== RUN   TestRegisteredActivePDUSessionSeedParametersFailClosed/activity-unknown-supi
+=== RUN   TestRegisteredActivePDUSessionSeedParametersFailClosed/activity-wrong-session
+=== RUN   TestRegisteredActivePDUSessionSeedParametersFailClosed/activity-missing-class
+=== RUN   TestRegisteredActivePDUSessionSeedParametersFailClosed/activity-duplicate
+=== RUN   TestRegisteredActivePDUSessionSeedParametersFailClosed/single
+=== RUN   TestRegisteredActivePDUSessionSeedParametersFailClosed/duplicate
+=== RUN   TestRegisteredActivePDUSessionSeedParametersFailClosed/malformed
+=== RUN   TestRegisteredActivePDUSessionSeedParametersFailClosed/unknown
+=== RUN   TestRegisteredActivePDUSessionSeedParametersFailClosed/valid-policy
+=== RUN   TestRegisteredActivePDUSessionSeedParametersFailClosed/policy-partial
+=== RUN   TestRegisteredActivePDUSessionSeedParametersFailClosed/policy-extra
+=== RUN   TestRegisteredActivePDUSessionSeedParametersFailClosed/policy-bad-fiveqi
+=== RUN   TestRegisteredActivePDUSessionSeedParametersFailClosed/policy-bad-sd
+=== RUN   TestRegisteredActivePDUSessionSeedParametersFailClosed/policy-with-provenance
+=== RUN   TestRegisteredActivePDUSessionSeedParametersFailClosed/policy-bad-provenance-digest
+=== RUN   TestRegisteredActivePDUSessionSeedParametersFailClosed/policy-bad-provenance-revision
+=== RUN   TestRegisteredActivePDUSessionSeedParametersFailClosed/policy-unknown-provenance-key
+--- PASS: TestRegisteredActivePDUSessionSeedParametersFailClosed (0.00s)
+    --- PASS: TestRegisteredActivePDUSessionSeedParametersFailClosed/valid (0.00s)
+    --- PASS: TestRegisteredActivePDUSessionSeedParametersFailClosed/valid-session-activity (0.00s)
+    --- PASS: TestRegisteredActivePDUSessionSeedParametersFailClosed/activity-unknown-supi (0.00s)
+    --- PASS: TestRegisteredActivePDUSessionSeedParametersFailClosed/activity-wrong-session (0.00s)
+    --- PASS: TestRegisteredActivePDUSessionSeedParametersFailClosed/activity-missing-class (0.00s)
+    --- PASS: TestRegisteredActivePDUSessionSeedParametersFailClosed/activity-duplicate (0.00s)
+    --- PASS: TestRegisteredActivePDUSessionSeedParametersFailClosed/single (0.00s)
+    --- PASS: TestRegisteredActivePDUSessionSeedParametersFailClosed/duplicate (0.00s)
+    --- PASS: TestRegisteredActivePDUSessionSeedParametersFailClosed/malformed (0.00s)
+    --- PASS: TestRegisteredActivePDUSessionSeedParametersFailClosed/unknown (0.00s)
+    --- PASS: TestRegisteredActivePDUSessionSeedParametersFailClosed/valid-policy (0.00s)
+    --- PASS: TestRegisteredActivePDUSessionSeedParametersFailClosed/policy-partial (0.00s)
+    --- PASS: TestRegisteredActivePDUSessionSeedParametersFailClosed/policy-extra (0.00s)
+    --- PASS: TestRegisteredActivePDUSessionSeedParametersFailClosed/policy-bad-fiveqi (0.00s)
+    --- PASS: TestRegisteredActivePDUSessionSeedParametersFailClosed/policy-bad-sd (0.00s)
+    --- PASS: TestRegisteredActivePDUSessionSeedParametersFailClosed/policy-with-provenance (0.00s)
+    --- PASS: TestRegisteredActivePDUSessionSeedParametersFailClosed/policy-bad-provenance-digest (0.00s)
+    --- PASS: TestRegisteredActivePDUSessionSeedParametersFailClosed/policy-bad-provenance-revision (0.00s)
+    --- PASS: TestRegisteredActivePDUSessionSeedParametersFailClosed/policy-unknown-provenance-key (0.00s)
+PASS
+ok  	github.com/odango-chan/ca-5gc-sim/internal/config	0.006s

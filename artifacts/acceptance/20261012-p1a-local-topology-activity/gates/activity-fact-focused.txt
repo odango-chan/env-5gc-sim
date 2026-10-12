@@ -1,0 +1,4 @@
+=== RUN   TestOwnerNative_PduSessionActivityExactIdentityAndAbsence
+--- PASS: TestOwnerNative_PduSessionActivityExactIdentityAndAbsence (0.01s)
+PASS
+ok  	github.com/odango-chan/ca-5gc-sim/internal/fact	0.010s

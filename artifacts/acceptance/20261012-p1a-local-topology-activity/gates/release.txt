@@ -1,0 +1,4 @@
+=== RUN   TestReleaseCompletesThroughExactPfcpPath
+--- PASS: TestReleaseCompletesThroughExactPfcpPath (0.00s)
+PASS
+ok  	github.com/odango-chan/ca-5gc-sim/internal/operation	0.020s

@@ -184,6 +184,41 @@ func TestProcessResetChangesGenerationAndRevisionFence(t *testing.T) {
 		t.Fatalf("bad reset %+v", res.Spec)
 	}
 }
+
+func TestProcessResetRemovesAndReseedsPduSessionActivity(t *testing.T) {
+	a := newReady(t)
+	profile := config.SeedProfileRegisteredActivePDUSessions
+	params := map[string]any{
+		"supis": []any{"001019876543210", "001019876543211"},
+		"sessionActivities": []any{map[string]any{
+			"supi": "001019876543210", "pduSessionId": 10, "active": true, "serviceClass": "video",
+		}},
+	}
+	reset := func(from, to string, seed map[string]any) {
+		t.Helper()
+		_, processErr := a.Reset(context.Background(), contract.WorldResetRequest{Spec: contract.WorldResetRequestSpec{
+			ExpectedWorldRef: "w", ExpectedWorldGeneration: from, NewWorldGeneration: to,
+			NewSchedulerBindingRef: "sched-" + to, SeedProfile: profile, SeedParameters: seed,
+		}})
+		if processErr != nil {
+			t.Fatalf("reset %s -> %s: %+v", from, to, processErr.Spec)
+		}
+	}
+	reset("g1", "g2", params)
+	key := world.SessionActivityKey{SUPI: "001019876543210", PDUSessionID: 10}
+	if got := a.Store().Snapshot().State.SessionActivities[key]; !got.Active || got.ServiceClass != "video" {
+		t.Fatalf("activity was not seeded on reset: %+v", got)
+	}
+	reset("g2", "g3", map[string]any{"supis": []any{"001019876543210", "001019876543211"}})
+	if _, ok := a.Store().Snapshot().State.SessionActivities[key]; ok {
+		t.Fatal("reset retained old session activity")
+	}
+	reset("g3", "g4", params)
+	if got := a.Store().Snapshot().State.SessionActivities[key]; !got.Active || got.ServiceClass != "video" {
+		t.Fatalf("configured activity was not restored by reseed: %+v", got)
+	}
+}
+
 func TestProcessResetBusyFailsBeforeMutation(t *testing.T) {
 	a := newReady(t)
 	a.active.Add(1)

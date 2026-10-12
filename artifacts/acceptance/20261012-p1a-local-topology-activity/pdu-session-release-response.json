@@ -1,0 +1,23 @@
+{
+  "apiVersion": "connectionagent.io/v1alpha1",
+  "kind": "FiveGCSimOperationResult",
+  "contractVersion": "v1",
+  "spec": {
+    "backendOperationRef": "backend-operation-000004",
+    "operationSemantic": "PDU_SESSION_RELEASE",
+    "subjectRef": {
+      "kind": "PDU_SESSION",
+      "supi": "001010000000001",
+      "pduSessionId": 11
+    },
+    "worldRef": "local-topology-v1-process-smoke",
+    "worldGeneration": "g1",
+    "startWorldRevision": "3",
+    "endWorldRevision": "6",
+    "resultCode": "COMPLETED",
+    "backendEffectDispatch": "DISPATCHED",
+    "protocolTransactionRefs": [
+      "pfcp-transaction-000005"
+    ]
+  }
+}

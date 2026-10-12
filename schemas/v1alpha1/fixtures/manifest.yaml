@@ -350,3 +350,34 @@ fixtures:
     schema: ../fivegc-sim-operation-result.schema.yaml
     expect: INVALID_SCHEMA
     cases: [S0-02]
+
+  - id: c2-pdu-session-activity-video.result
+    file: c2-pdu-session-activity-video.result.json
+    schema: ../fivegc-sim-fact-read-result.schema.yaml
+    expect: VALID
+    cases: [S0-02, S0-03]
+  - id: c2-pdu-session-activity-inactive.result
+    file: c2-pdu-session-activity-inactive.result.json
+    schema: ../fivegc-sim-fact-read-result.schema.yaml
+    expect: VALID
+    cases: [S0-02, S0-03]
+  - id: c2-pdu-session-activity-absent.result
+    file: c2-pdu-session-activity-absent.result.json
+    schema: ../fivegc-sim-fact-read-result.schema.yaml
+    expect: VALID
+    cases: [S0-02, S0-03]
+  - id: c2-pdu-session-activity-wrong-family.result
+    file: invalid/c2-pdu-session-activity-wrong-family.result.json
+    schema: ../fivegc-sim-fact-read-result.schema.yaml
+    expect: INVALID_SCHEMA
+    cases: [S0-02, S0-03]
+  - id: c2-pdu-session-activity-wrong-type.result
+    file: invalid/c2-pdu-session-activity-wrong-type.result.json
+    schema: ../fivegc-sim-fact-read-result.schema.yaml
+    expect: INVALID_SCHEMA
+    cases: [S0-02, S0-03]
+  - id: c2-pdu-session-activity-malformed-scope.result
+    file: invalid/c2-pdu-session-activity-malformed-scope.result.json
+    schema: ../fivegc-sim-fact-read-result.schema.yaml
+    expect: INVALID_SCHEMA
+    cases: [S0-02, S0-03]

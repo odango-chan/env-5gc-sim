@@ -1,0 +1,18 @@
+{
+  "apiVersion": "connectionagent.io/v1alpha1",
+  "kind": "FiveGCSimFactReadRequest",
+  "contractVersion": "v1",
+  "spec": {
+    "worldRef": "local-topology-v1-process-smoke",
+    "worldGeneration": "g1",
+    "factSemantic": "PDU_SESSION_ACTIVITY",
+    "subjectRef": {
+      "kind": "PDU_SESSION",
+      "supi": "001010000000001",
+      "pduSessionId": 10
+    },
+    "readMode": {
+      "mode": "CURRENT"
+    }
+  }
+}

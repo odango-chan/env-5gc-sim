@@ -2,11 +2,11 @@
 
 Status: Accepted
 
-Version: v0.8
+Version: v0.9
 
 Date: 2026-10-01
 
-Machine status: C2 CANONICAL SCHEMA PRESENT / PRODUCER IMPLEMENTED (first-slice + owner-native Skill prerequisite reads); consumer integration remains downstream
+Machine status: C2 CANONICAL SCHEMA PRESENT / PRODUCER IMPLEMENTED (including PDU_SESSION_ACTIVITY); consumer integration remains downstream
 
 ## 1. 目的
 
@@ -486,6 +486,7 @@ canonicalization 时按 `(authority, type, ref)` 排序并去重。它只携带 
 | `UE_REGISTRATION` | `supi` | RM state + first-slice必要 registration summary | 未知 UE -> `KNOWN_ABSENT` |
 | `UE_REGISTRATION_CONTEXT` | `supi` | registration-context readiness + consistency view | 未知 UE -> `KNOWN_ABSENT` |
 | `PDU_SESSION` | `supi` + `pduSessionId` | SM lifecycle + minimal DNN/S-NSSAI/UP summary + derived established/QoS view | 无目标 session -> `KNOWN_ABSENT` |
+| `PDU_SESSION_ACTIVITY` | `supi` + `pduSessionId` | independent `{active, serviceClass?}` application service activity | exact session without activity -> `KNOWN_ABSENT` |
 | `USER_PLANE_CONNECTIVITY` | `supi` + `pduSessionId` | derived user-plane availability view | 无目标 session -> `KNOWN_ABSENT` |
 | `PFCP_RESOURCE` | `supi` + `pduSessionId` | `resourceCount >= 1` + stable `resourceRef[]` + lifecycle summary | 无目标 PFCP resource -> `KNOWN_ABSENT` |
 | `VIRTUAL_GROUP` | `transferId`，可选 `groupId` 进一步限定 | transfer-owned VG identity/state/member summary | 无匹配 group -> `KNOWN_ABSENT` |
@@ -515,7 +516,10 @@ KNOWN_NEGATIVE
 | `ue.registration.snapshot` | `UE_REGISTRATION` | `{supi}` | `{registrationManagementState}` ∈ `REGISTERED` \| `DEREGISTERED` |
 | `ue.registration_context.snapshot` | `UE_REGISTRATION_CONTEXT` | `{supi}` | `{contextState, consistency}`；`contextState` ∈ `READY` \| `NOT_READY`；`consistency` ∈ `CONSISTENT` \| `INCONSISTENT` |
 | `pdu.session.snapshot` | `PDU_SESSION` | `{supi, pduSessionId}` | `{supi, pduSessionId, smLifecycle, dnn, sNssai, upConnectionState?, established, qosSatisfied, required5qi?, resolved5qi?, qosFlows?}` |
+| `pdu.session.activity.snapshot` | `PDU_SESSION_ACTIVITY` | `{supi, pduSessionId}` | `{active, serviceClass?}` |
 | `user.plane.connectivity.snapshot` | `USER_PLANE_CONNECTIVITY` | `{supi, pduSessionId}` | `{available}` |
+
+`PDU_SESSION_ACTIVITY` is independently seeded owner state. Its value is never inferred from session lifecycle, DNN, QoS, or user-plane connectivity. A query must name one exact `PDU_SESSION`; no activity record for an existing session is authoritative `KNOWN_ABSENT` with no value. `INDETERMINATE` retains its owner behavior reason and carries no `SourceFact`.
 
 派生字段语义（只读派生，不是第二份 mutable truth）：
 

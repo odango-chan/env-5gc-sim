@@ -1,0 +1,4 @@
+=== RUN   TestProcessResetRemovesAndReseedsPduSessionActivity
+--- PASS: TestProcessResetRemovesAndReseedsPduSessionActivity (0.00s)
+PASS
+ok  	github.com/odango-chan/ca-5gc-sim/internal/app	0.018s

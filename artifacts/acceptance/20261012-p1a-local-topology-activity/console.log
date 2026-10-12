@@ -1,0 +1,11 @@
+15:43:52.829 SYSTEM SIM ✓ READY owner=127.0.0.1:47903 smfN4=127.0.0.1:45270 smfPeer=127.0.0.1:46893 upfN4=127.0.0.1:48126 world=local-topology-v1-process-smoke generation=g1
+15:43:53.332 001010000000001 API -> PDU_SESSION_ACTIVITY factSemantic=PDU_SESSION_ACTIVITY resolution=FOUND duration=1.119102ms supi=001010000000001 pduSessionId=10 rev=0
+15:43:53.338 001010000000001 API <- PDU_SESSION_CREATE pdu=11 dnn=internet sst=1 sd=000000
+15:43:53.338 001010000000001 N4 -> PFCP SessionEstablishmentRequest route=smf->upf sequence=1 seid=0 pdu=11 tx=pfcp-transaction-000002 pfcp=pfcp-resource-000003 localCorrelation=true
+15:43:53.339 001010000000001 N4 <- PFCP SessionEstablishmentResponse route=upf->smf sequence=1 seid=1 pdu=11 tx=pfcp-transaction-000002 pfcp=pfcp-resource-000003 accepted=true cause=1 localCorrelation=true
+15:43:53.339 001010000000001 API -> PDU_SESSION_CREATE result=COMPLETED rev=0->3
+15:43:53.348 001010000000001 API <- PDU_SESSION_RELEASE pdu=11
+15:43:53.348 001010000000001 N4 -> PFCP SessionDeletionRequest route=smf->upf sequence=2 seid=2 pdu=11 tx=pfcp-transaction-000005 pfcp=pfcp-resource-000003 localCorrelation=true
+15:43:53.349 001010000000001 N4 <- PFCP SessionDeletionResponse route=upf->smf sequence=2 seid=1 pdu=11 tx=pfcp-transaction-000005 pfcp=pfcp-resource-000003 accepted=true cause=1 localCorrelation=true
+15:43:53.349 001010000000001 API -> PDU_SESSION_RELEASE result=COMPLETED rev=3->6
+15:43:53.354 SYSTEM SIM ! STOPPING reason=SIGNAL

@@ -6,7 +6,10 @@
     "worldRef": "world-demo-001",
     "worldGeneration": "gen-001",
     "factSemantic": "UE_REGISTRATION_CONTEXT",
-    "subjectRef": {"kind": "UE", "supi": "imsi-001010000000001"},
+    "subjectRef": {
+      "kind": "UE",
+      "supi": "imsi-001010000000001"
+    },
     "resolution": "FOUND",
     "evaluatedWorldRevision": "3",
     "sourceFact": {
@@ -17,17 +20,23 @@
         "sourceAuthority": "ca-5gc-sim",
         "factRef": "fact-regctx-001",
         "schemaRef": "fivegc-sim-source-fact.schema.yaml",
-        "schemaDigest": "sha256:685b5d8a51d9327f19f8227b71a1bf0531deb28976e86549a4d9832f26fee303",
+        "schemaDigest": "sha256:c600ef0d3aed96cfabadd1c242576211e40acbee120f07087842f21a060805d7",
         "recordFamily": "5gc.registration_context",
         "recordType": "RegistrationContextFact.v1",
         "worldRef": "world-demo-001",
         "worldGeneration": "gen-001",
         "worldRevision": "3",
-        "subjectRef": {"kind": "UE", "supi": "imsi-001010000000001"},
+        "subjectRef": {
+          "kind": "UE",
+          "supi": "imsi-001010000000001"
+        },
         "resolution": "FOUND",
         "accessClass": "ORDINARY",
-        "value": {"contextState": "READY", "consistency": "CONSISTENT"},
-        "contentDigest": "sha256:cce39ab4f1b61992b04e455d05d8e9420e4dcef979beb3a79be929f8aed3c4a3"
+        "value": {
+          "contextState": "READY",
+          "consistency": "CONSISTENT"
+        },
+        "contentDigest": "sha256:63480e67e5a10e985dc4647729cfd63a799ee91d04a1693814f728395b74a985"
       }
     }
   }

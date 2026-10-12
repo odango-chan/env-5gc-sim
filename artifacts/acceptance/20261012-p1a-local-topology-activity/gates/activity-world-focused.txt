@@ -1,0 +1,16 @@
+=== RUN   TestSessionActivityIsIndependentFromSessionTruth
+--- PASS: TestSessionActivityIsIndependentFromSessionTruth (0.00s)
+=== RUN   TestSessionActivitySeedRejectsInvalidIdentityAndValue
+=== RUN   TestSessionActivitySeedRejectsInvalidIdentityAndValue/unknown_SUPI
+=== RUN   TestSessionActivitySeedRejectsInvalidIdentityAndValue/unknown_Session
+=== RUN   TestSessionActivitySeedRejectsInvalidIdentityAndValue/active_without_class
+=== RUN   TestSessionActivitySeedRejectsInvalidIdentityAndValue/duplicate
+--- PASS: TestSessionActivitySeedRejectsInvalidIdentityAndValue (0.00s)
+    --- PASS: TestSessionActivitySeedRejectsInvalidIdentityAndValue/unknown_SUPI (0.00s)
+    --- PASS: TestSessionActivitySeedRejectsInvalidIdentityAndValue/unknown_Session (0.00s)
+    --- PASS: TestSessionActivitySeedRejectsInvalidIdentityAndValue/active_without_class (0.00s)
+    --- PASS: TestSessionActivitySeedRejectsInvalidIdentityAndValue/duplicate (0.00s)
+=== RUN   TestSessionActivityCloneAndReset
+--- PASS: TestSessionActivityCloneAndReset (0.00s)
+PASS
+ok  	github.com/odango-chan/ca-5gc-sim/internal/world	0.004s

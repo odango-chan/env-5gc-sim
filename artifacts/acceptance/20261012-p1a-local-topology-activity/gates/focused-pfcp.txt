@@ -1,0 +1,1 @@
+ok  	github.com/odango-chan/ca-5gc-sim/cmd/ca-5gc-sim	0.297s

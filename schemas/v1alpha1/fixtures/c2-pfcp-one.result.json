@@ -1,2 +1,64 @@
 {
-  "apiVersion":"connectionagent.io/v1alpha1","kind":"FiveGCSimFactReadResult","contractVersion":"v1","spec":{"worldRef":"world-demo-001","worldGeneration":"gen-001","factSemantic":"PFCP_RESOURCE","subjectRef":{"kind":"PDU_SESSION","supi":"imsi-001010000000001","pduSessionId":10},"resolution":"FOUND","evaluatedWorldRevision":"5","sourceFact":{"apiVersion":"connectionagent.io/v1alpha1","kind":"FiveGCSimSourceFact","contractVersion":"v1","spec":{"sourceAuthority":"ca-5gc-sim","factRef":"fact-pfcp-001","schemaRef":"fivegc-sim-source-fact.schema.yaml","schemaDigest":"sha256:685b5d8a51d9327f19f8227b71a1bf0531deb28976e86549a4d9832f26fee303","recordFamily":"5gc.pfcp_resource","recordType":"PfcpResourceFact.v1","worldRef":"world-demo-001","worldGeneration":"gen-001","worldRevision":"5","subjectRef":{"kind":"PDU_SESSION","supi":"imsi-001010000000001","pduSessionId":10},"resolution":"FOUND","accessClass":"ORDINARY","correlationRefs":[{"authority":"ca-runtime","type":"runId","ref":"run-demo-001"}],"value":{"resourceCount":1,"resources":[{"pfcpResourceRef":"pfcp-resource-demo-001","lifecycle":"ESTABLISHED"}]},"contentDigest":"sha256:8f003c23899fcb651fde0f685f17bf55435ce698d2e5029c6a4b7d23aff7eb5d"}},"correlationRefs":[{"authority":"ca-runtime","type":"runId","ref":"run-demo-001"}]}}
+  "apiVersion": "connectionagent.io/v1alpha1",
+  "kind": "FiveGCSimFactReadResult",
+  "contractVersion": "v1",
+  "spec": {
+    "worldRef": "world-demo-001",
+    "worldGeneration": "gen-001",
+    "factSemantic": "PFCP_RESOURCE",
+    "subjectRef": {
+      "kind": "PDU_SESSION",
+      "supi": "imsi-001010000000001",
+      "pduSessionId": 10
+    },
+    "resolution": "FOUND",
+    "evaluatedWorldRevision": "5",
+    "sourceFact": {
+      "apiVersion": "connectionagent.io/v1alpha1",
+      "kind": "FiveGCSimSourceFact",
+      "contractVersion": "v1",
+      "spec": {
+        "sourceAuthority": "ca-5gc-sim",
+        "factRef": "fact-pfcp-001",
+        "schemaRef": "fivegc-sim-source-fact.schema.yaml",
+        "schemaDigest": "sha256:c600ef0d3aed96cfabadd1c242576211e40acbee120f07087842f21a060805d7",
+        "recordFamily": "5gc.pfcp_resource",
+        "recordType": "PfcpResourceFact.v1",
+        "worldRef": "world-demo-001",
+        "worldGeneration": "gen-001",
+        "worldRevision": "5",
+        "subjectRef": {
+          "kind": "PDU_SESSION",
+          "supi": "imsi-001010000000001",
+          "pduSessionId": 10
+        },
+        "resolution": "FOUND",
+        "accessClass": "ORDINARY",
+        "correlationRefs": [
+          {
+            "authority": "ca-runtime",
+            "type": "runId",
+            "ref": "run-demo-001"
+          }
+        ],
+        "value": {
+          "resourceCount": 1,
+          "resources": [
+            {
+              "pfcpResourceRef": "pfcp-resource-demo-001",
+              "lifecycle": "ESTABLISHED"
+            }
+          ]
+        },
+        "contentDigest": "sha256:d30ac563640f18ebb12abf7f614aad944e3a4248b606f216ac790baa102ed6e5"
+      }
+    },
+    "correlationRefs": [
+      {
+        "authority": "ca-runtime",
+        "type": "runId",
+        "ref": "run-demo-001"
+      }
+    ]
+  }
+}

@@ -22,7 +22,7 @@ properties:
       worldRef: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/opaqueRef'}
       worldGeneration: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/opaqueRef'}
       factSemantic:
-        enum: [UE_REGISTRATION, UE_REGISTRATION_CONTEXT, PDU_SESSION, USER_PLANE_CONNECTIVITY, PFCP_RESOURCE, TRANSFER_PARTICIPANTS, VIRTUAL_GROUP, TRANSFER_QOS]
+        enum: [UE_REGISTRATION, UE_REGISTRATION_CONTEXT, PDU_SESSION, PDU_SESSION_ACTIVITY, USER_PLANE_CONNECTIVITY, PFCP_RESOURCE, TRANSFER_PARTICIPANTS, VIRTUAL_GROUP, TRANSFER_QOS]
       subjectRef:
         oneOf:
           - {$ref: 'fivegc-sim-common.schema.yaml#/$defs/ueSubjectRef'}
@@ -57,7 +57,7 @@ properties:
             subjectRef: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/ueSubjectRef'}
       - if:
           properties:
-            factSemantic: {enum: [PDU_SESSION, USER_PLANE_CONNECTIVITY, PFCP_RESOURCE]}
+            factSemantic: {enum: [PDU_SESSION, PDU_SESSION_ACTIVITY, USER_PLANE_CONNECTIVITY, PFCP_RESOURCE]}
         then:
           properties:
             subjectRef: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/pduSessionSubjectRef'}

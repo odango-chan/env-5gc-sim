@@ -33,9 +33,9 @@ properties:
         type: string
         pattern: '^sha256:[0-9a-f]{64}$'
       recordFamily:
-        enum: [5gc.registration, 5gc.registration_context, 5gc.pdu_session, 5gc.user_plane_connectivity, 5gc.pfcp_resource, 5gc.transfer_participants, 5gc.virtual_group, 5gc.transfer_qos]
+        enum: [5gc.registration, 5gc.registration_context, 5gc.pdu_session, 5gc.pdu_session_activity, 5gc.user_plane_connectivity, 5gc.pfcp_resource, 5gc.transfer_participants, 5gc.virtual_group, 5gc.transfer_qos]
       recordType:
-        enum: [RegistrationFact.v1, RegistrationContextFact.v1, PduSessionFact.v1, UserPlaneConnectivityFact.v1, PfcpResourceFact.v1, TransferParticipantsFact.v1, VirtualGroupFact.v1, TransferQoSFact.v1]
+        enum: [RegistrationFact.v1, RegistrationContextFact.v1, PduSessionFact.v1, PduSessionActivityFact.v1, UserPlaneConnectivityFact.v1, PfcpResourceFact.v1, TransferParticipantsFact.v1, VirtualGroupFact.v1, TransferQoSFact.v1]
       worldRef: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/opaqueRef'}
       worldGeneration: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/opaqueRef'}
       worldRevision: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/worldRevision'}
@@ -84,6 +84,13 @@ properties:
             recordFamily: {const: 5gc.user_plane_connectivity}
             subjectRef: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/pduSessionSubjectRef'}
             value: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/userPlaneConnectivityFactValue'}
+      - if:
+          properties: {recordType: {const: PduSessionActivityFact.v1}}
+        then:
+          properties:
+            recordFamily: {const: 5gc.pdu_session_activity}
+            subjectRef: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/pduSessionSubjectRef'}
+            value: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/pduSessionActivityFactValue'}
       - if:
           properties: {recordType: {const: PfcpResourceFact.v1}}
         then:

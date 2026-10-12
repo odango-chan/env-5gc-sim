@@ -79,6 +79,7 @@ func (c *Controller) Handle(ctx context.Context, msg pfcp.Message) error {
 			key := world.SessionKey{SUPI: m.SUPI, PDUSessionID: m.PDUSessionID}
 			if _, err := c.store.Commit(ctx, m.Fence, nil, func(st *world.State) error {
 				delete(st.Sessions, key)
+				delete(st.SessionActivities, world.SessionActivityKey{SUPI: key.SUPI, PDUSessionID: key.PDUSessionID})
 				return nil
 			}); err != nil {
 				return err

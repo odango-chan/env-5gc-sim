@@ -1,2 +1,56 @@
 {
-  "apiVersion":"connectionagent.io/v1alpha1","kind":"FiveGCSimFactReadResult","contractVersion":"v1","spec":{"worldRef":"world-demo-001","worldGeneration":"gen-001","factSemantic":"UE_REGISTRATION","subjectRef":{"kind":"UE","supi":"imsi-001010000000001"},"resolution":"FOUND","evaluatedWorldRevision":"3","sourceFact":{"apiVersion":"connectionagent.io/v1alpha1","kind":"FiveGCSimSourceFact","contractVersion":"v1","spec":{"sourceAuthority":"ca-5gc-sim","factRef":"fact-reg-001","schemaRef":"fivegc-sim-source-fact.schema.yaml","schemaDigest":"sha256:685b5d8a51d9327f19f8227b71a1bf0531deb28976e86549a4d9832f26fee303","recordFamily":"5gc.registration","recordType":"RegistrationFact.v1","worldRef":"world-demo-001","worldGeneration":"gen-001","worldRevision":"3","subjectRef":{"kind":"UE","supi":"imsi-001010000000001"},"resolution":"FOUND","accessClass":"ORDINARY","correlationRefs":[{"authority":"ca-runtime","type":"runId","ref":"run-demo-001"}],"value":{"registrationManagementState":"REGISTERED"},"contentDigest":"sha256:aa041deabaefb97377eb1d924ed754f517ceb00ccb1ee0238bf30dc3695b31ea"}},"correlationRefs":[{"authority":"ca-runtime","type":"runId","ref":"run-demo-001"}]}}
+  "apiVersion": "connectionagent.io/v1alpha1",
+  "kind": "FiveGCSimFactReadResult",
+  "contractVersion": "v1",
+  "spec": {
+    "worldRef": "world-demo-001",
+    "worldGeneration": "gen-001",
+    "factSemantic": "UE_REGISTRATION",
+    "subjectRef": {
+      "kind": "UE",
+      "supi": "imsi-001010000000001"
+    },
+    "resolution": "FOUND",
+    "evaluatedWorldRevision": "3",
+    "sourceFact": {
+      "apiVersion": "connectionagent.io/v1alpha1",
+      "kind": "FiveGCSimSourceFact",
+      "contractVersion": "v1",
+      "spec": {
+        "sourceAuthority": "ca-5gc-sim",
+        "factRef": "fact-reg-001",
+        "schemaRef": "fivegc-sim-source-fact.schema.yaml",
+        "schemaDigest": "sha256:c600ef0d3aed96cfabadd1c242576211e40acbee120f07087842f21a060805d7",
+        "recordFamily": "5gc.registration",
+        "recordType": "RegistrationFact.v1",
+        "worldRef": "world-demo-001",
+        "worldGeneration": "gen-001",
+        "worldRevision": "3",
+        "subjectRef": {
+          "kind": "UE",
+          "supi": "imsi-001010000000001"
+        },
+        "resolution": "FOUND",
+        "accessClass": "ORDINARY",
+        "correlationRefs": [
+          {
+            "authority": "ca-runtime",
+            "type": "runId",
+            "ref": "run-demo-001"
+          }
+        ],
+        "value": {
+          "registrationManagementState": "REGISTERED"
+        },
+        "contentDigest": "sha256:0bdf64dc75697272c39b1ead09efba40d6ee8fb09da4dd08c6d087efd9bade88"
+      }
+    },
+    "correlationRefs": [
+      {
+        "authority": "ca-runtime",
+        "type": "runId",
+        "ref": "run-demo-001"
+      }
+    ]
+  }
+}

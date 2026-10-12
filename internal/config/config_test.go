@@ -17,7 +17,7 @@ func processFile(t *testing.T, raw string) string {
 }
 
 func validProcessJSON() string {
-	return "{\"apiVersion\":\"connectionagent.io/v1alpha1\",\"kind\":\"FiveGCSimProcessConfig\",\"contractVersion\":\"v2\",\"spec\":{\"process\":{\"listen\":\"127.0.0.1:0\"},\"world\":{\"worldRef\":\"world-1\",\"worldGeneration\":\"generation-1\",\"seedProfile\":\"registered-active-pdu-sessions-v1\",\"seedParameters\":{\"supis\":[\"001010000000001\",\"001010000000002\"]}},\"n4\":{\"smf\":{\"local\":\"127.0.0.1:28805\",\"peer\":\"127.0.0.1:38805\"},\"upf\":{\"local\":\"127.0.0.1:38805\"},\"responseTimeout\":\"5s\"}}}"
+	return "{\"apiVersion\":\"connectionagent.io/v1alpha1\",\"kind\":\"FiveGCSimProcessConfig\",\"contractVersion\":\"v2\",\"spec\":{\"process\":{\"listen\":\"127.0.0.1:0\"},\"world\":{\"worldRef\":\"world-1\",\"worldGeneration\":\"generation-1\",\"seedProfile\":\"registered-active-pdu-sessions-v1\",\"seedParameters\":{\"supis\":[\"001010000000001\",\"001010000000002\"],\"sessionActivities\":[{\"supi\":\"001010000000001\",\"pduSessionId\":10,\"active\":true,\"serviceClass\":\"video\"},{\"supi\":\"001010000000002\",\"pduSessionId\":10,\"active\":false}]}},\"n4\":{\"smf\":{\"local\":\"127.0.0.1:28805\",\"peer\":\"127.0.0.1:38805\"},\"upf\":{\"local\":\"127.0.0.1:38805\"},\"responseTimeout\":\"5s\"}}}"
 }
 
 func TestProcessConfigStrictDecodeAndMaterialization(t *testing.T) {
@@ -71,6 +71,14 @@ func TestRegisteredActivePDUSessionSeedParametersFailClosed(t *testing.T) {
 		wantErr bool
 	}{
 		{name: "valid", params: map[string]any{"supis": []any{"001019876543210", "001019876543211"}}},
+		{name: "valid-session-activity", params: map[string]any{
+			"supis":             []any{"001019876543210", "001019876543211"},
+			"sessionActivities": []any{map[string]any{"supi": "001019876543210", "pduSessionId": 10, "active": true, "serviceClass": "video"}, map[string]any{"supi": "001019876543211", "pduSessionId": 10, "active": false}},
+		}},
+		{name: "activity-unknown-supi", params: map[string]any{"supis": []any{"001019876543210", "001019876543211"}, "sessionActivities": []any{map[string]any{"supi": "001019876543212", "pduSessionId": 10, "active": false}}}, wantErr: true},
+		{name: "activity-wrong-session", params: map[string]any{"supis": []any{"001019876543210", "001019876543211"}, "sessionActivities": []any{map[string]any{"supi": "001019876543210", "pduSessionId": 11, "active": false}}}, wantErr: true},
+		{name: "activity-missing-class", params: map[string]any{"supis": []any{"001019876543210", "001019876543211"}, "sessionActivities": []any{map[string]any{"supi": "001019876543210", "pduSessionId": 10, "active": true}}}, wantErr: true},
+		{name: "activity-duplicate", params: map[string]any{"supis": []any{"001019876543210", "001019876543211"}, "sessionActivities": []any{map[string]any{"supi": "001019876543210", "pduSessionId": 10, "active": false}, map[string]any{"supi": "001019876543210", "pduSessionId": 10, "active": true, "serviceClass": "video"}}}, wantErr: true},
 		{name: "single", params: map[string]any{"supis": []any{"001019876543210"}}, wantErr: true},
 		{name: "duplicate", params: map[string]any{"supis": []any{"001019876543210", "001019876543210"}}, wantErr: true},
 		{name: "malformed", params: map[string]any{"supis": []any{"imsi-001010000000001", "001019876543211"}}, wantErr: true},

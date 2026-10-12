@@ -26,7 +26,7 @@ one process-local deterministic scheduler
 one set of SMF/UPF PFCP/UDP endpoints
 ```
 
-P2.5 removed the separate `serve-standalone` profile. Reset is owner-local: it advances the world generation, reapplies the seed, rotates the derived scheduler identity, and rebinds local scheduler/N4 resources. It does not register/unregister Fabric endpoints or refresh an external C1 scheduler. `ca-5gc-sim` remains distinct from Environment/process lifecycle owners.
+P2.5 removed the separate standalone process profile. Reset is owner-local: it advances the world generation, reapplies the seed, rotates the derived scheduler identity, and rebinds local scheduler/N4 resources. It does not register/unregister Fabric endpoints or refresh an external C1 scheduler. `ca-5gc-sim` remains distinct from Environment/process lifecycle owners.
 
 ## 3. Owner 分工
 
@@ -72,7 +72,7 @@ ca-5gc-sim check-config --config <file>
 ca-5gc-sim contract-info
 ```
 
-`serve-standalone` was removed by P2.5; P1 records are historical and do not define the current CLI. `serve` is the foreground process.
+P2.5 consolidated process startup under canonical `serve`; earlier P1 records are historical and do not define the current CLI. `serve` is the foreground process.
 
 ## 6. Process configuration
 
@@ -107,6 +107,14 @@ Current seed profiles:
 first-slice-registered-ue-v1 = single registered UE baseline; no automatic PDU Session
 registered-active-pdu-sessions-v1 = 2..64 unique UEs with deterministic active PDU Session 10
 ```
+
+For `registered-active-pdu-sessions-v1`, optional `sessionActivities` seeds an
+independent activity record for an exact seeded `{supi, pduSessionId}`. Each
+entry is `{supi, pduSessionId, active, serviceClass?}`; `active=true` requires
+`serviceClass`, duplicate or unseeded identities fail config validation, and
+the session ID must match the profile's seeded session. Omitting an activity
+does not infer one from session state; reading that exact existing session
+returns `KNOWN_ABSENT`. Reset applies the same profile validation and seed path.
 
 These are simulated 5GC baselines, not real network registration or Benchmark/Trial state.
 

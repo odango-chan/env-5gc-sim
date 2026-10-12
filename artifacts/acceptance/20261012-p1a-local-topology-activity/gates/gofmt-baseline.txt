@@ -1,0 +1,8 @@
+Repository-wide gofmt -l reports unchanged baseline formatting in:
+internal/contracttest/fixture_manifest_test.go
+internal/binding/http_scheduler_test.go
+internal/binding/fabric_contract_test.go
+internal/binding/http_fabric_test.go
+internal/binding/http_scheduler.go
+internal/operation/transfer_owner_test.go
+All modified Go files pass gofmt (gates/gofmt-changed.txt). These six files are unchanged by P1-A and match the accepted P2.5 baseline.

@@ -1,0 +1,6 @@
+=== RUN   TestPFCPResponsesMayArriveOutOfOrderWithoutCrossCompletingOperations
+--- PASS: TestPFCPResponsesMayArriveOutOfOrderWithoutCrossCompletingOperations (0.11s)
+=== RUN   TestPFCPResponseDeadlineReturnsWaitExpired
+--- PASS: TestPFCPResponseDeadlineReturnsWaitExpired (0.17s)
+PASS
+ok  	github.com/odango-chan/ca-5gc-sim/cmd/ca-5gc-sim	0.296s
