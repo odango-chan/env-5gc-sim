@@ -25,13 +25,30 @@
         "gates/go-test.log",
         "gates/go-test-race.log",
         "gates/contract-gate.log",
-        "gates/diff-check.log"
+        "gates/diff-check.log",
+        "schemas/v1alpha1/fixtures/c2-pdu-session-activity-video.result.json",
+        "schemas/v1alpha1/fixtures/c2-pdu-session-activity-inactive.result.json",
+        "schemas/v1alpha1/fixtures/c2-pdu-session-activity-absent.result.json",
+        "schemas/v1alpha1/fixtures/invalid/c2-pdu-session-activity-wrong-family.result.json",
+        "schemas/v1alpha1/fixtures/invalid/c2-pdu-session-activity-wrong-type.result.json"
       ],
       "notes": [
         "serve-standalone ran as a real loopback process; all three C2 HTTP responses were asserted against exact resolution, record family/type, and active/serviceClass values.",
         "go build, go vet, go test -count=1, go test -race ./internal/..., contract_gate.py, and git diff --check passed with GOWORK=off.",
-        "No Sandbox, Lab, Service Fabric, Runtime, Planning Mock, or provider process was started."
+        "No Sandbox, Lab, Service Fabric, Runtime, Planning Mock, or provider process was started.",
+        "S0-03 fixture gate accepts active/video, inactive=false, and KNOWN_ABSENT fixtures; rejects mismatched SourceFact record family and record type.",
+        "Activity-specific reader test proves the existing AT_REVISION unavailable response and indeterminate behavior without SourceFact.",
+        "Activity terminal log includes factSemantic, SUPI, pduSessionId, resolution, world revision, and duration.",
+        "Focused reader tests demonstrate independent activity values across two sessions for one SUPI and across two SUPIs; the absent case uses an existing active, established, QoS-satisfied, UP-available session and still resolves KNOWN_ABSENT.",
+        "Final fresh go test run passed 13 packages; go test -race ./internal/... passed 12 packages."
       ]
     }
+  ],
+  "qualificationCommit": "0078f47",
+  "implementationCommits": [
+    "5b01fca1339b5241823bbca19131b046942eea38",
+    "8437211",
+    "7d59978",
+    "0078f47"
   ]
 }
