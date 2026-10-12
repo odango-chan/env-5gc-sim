@@ -1,0 +1,26 @@
+P2 dependency spike — 2026-10-12
+Repository: odango-chan/ca-5gc-sim
+Branch: migration/local-topology-v1
+Start SHA: 6d74335fe6bb5cf5f7995eef4c928f1a4f59a0da
+Issue: #26
+
+Selected candidate: github.com/free5gc/pfcp v1.1.2
+Upstream: https://github.com/free5gc/pfcp
+Upstream origin tag: refs/tags/v1.1.2 at 448730a175395743330b42fd929c5eb0cc1e225e
+Published: 2026-05-08T08:57:47Z (Go module proxy metadata)
+Maintenance basis: current free5gc/pfcp upstream has recent v1.1.x releases; latest queried module is v1.1.2. Candidate is maintained in the free5GC project and exposes concrete message/body and IE types with binary Marshal/Unmarshal.
+Compatibility impact: v1.1.2 declares Go 1.26.2; root go directive therefore advances from 1.23.0 to 1.26.2. The current environment is Go 1.26.6. This is an intentional toolchain floor change for the maintained codec version.
+
+Required round-trip result: PASS
+- Session Establishment Request: sequence 0x123456, S=1, header SEID=0; Node ID, CP F-SEID, and PDN Type IPv4 preserved.
+- Session Establishment Response: sequence 0x123456, header SEID=CP F-SEID; Cause=Request Accepted and UPF F-SEID preserved.
+- Session Deletion Request: sequence 0x123456, header SEID=UPF F-SEID preserved.
+- Session Deletion Response: sequence 0x123456, header SEID=CP F-SEID; Cause=Request Accepted preserved.
+
+Focused repository test: internal/pfcp/dependency_spike_test.go
+Command: GOWORK=off GOCACHE="$PWD/.agent-tmp/gocache" GOMODCACHE="$PWD/.agent-tmp/gomodcache" go test ./internal/pfcp
+Result: PASS
+
+Alternative considered: github.com/wmnsk/go-pfcp v0.0.24 has the four session message constructors/parsers and sequence/SEID/Cause support, and supports older Go. Not selected because upstream README explicitly marks it EXPERIMENTAL and the latest release queried is 2024-05-09, while free5gc/pfcp has a current v1.1.2 release. No library code was forked or patched.
+
+Dependency spike exit: PASS. Continue to P2 endpoint architecture implementation.

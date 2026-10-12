@@ -1,0 +1,13 @@
+Initial required ref check:
+- git fetch origin (first attempt sandbox-blocked on FETCH_HEAD; authorized retry succeeded)
+- git switch migration/local-topology-v1
+- git status --short --branch
+- git rev-parse HEAD
+- git rev-parse origin/main
+- git rev-parse origin/migration/local-topology-v1
+
+Dependency spike:
+- GOWORK=off GOCACHE="$PWD/.agent-tmp/gocache" GOMODCACHE="$PWD/.agent-tmp/gomodcache" go list -m -json github.com/free5gc/pfcp@latest
+- GOWORK=off GOCACHE="$PWD/.agent-tmp/gocache" GOMODCACHE="$PWD/.agent-tmp/gomodcache" go list -m -json github.com/wmnsk/go-pfcp@latest
+- GOWORK=off GOCACHE="$PWD/.agent-tmp/gocache" GOMODCACHE="$PWD/.agent-tmp/gomodcache" go test ./internal/pfcp
+- GOWORK=off GOCACHE="$PWD/.agent-tmp/gocache" GOMODCACHE="$PWD/.agent-tmp/gomodcache" go mod tidy
