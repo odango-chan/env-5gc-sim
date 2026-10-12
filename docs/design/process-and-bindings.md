@@ -1335,8 +1335,8 @@ S2 owner-local executable design      READY
 process/binding human design          READY
 C2/C6/process HTTP machine contract   CANONICAL SCHEMA + OPENAPI PRESENT
 
-C1 scheduler machine binding          OWNER CONTRACT PRESENT / PRODUCTION CONSUMER IMPLEMENTED / fresh full-repo rerun pending
-C3 endpoint registration/delivery     OWNER CONTRACT PRESENT / PRODUCTION CONSUMER IMPLEMENTED / fresh full-repo rerun pending
+C1 scheduler machine binding          OWNER CONTRACT PRESENT / adapter code retained; P2.5 canonical serve does not bind it
+C3 endpoint registration/delivery     OWNER CONTRACT PRESENT / historical process callback path superseded; transparent interception is P3
 C4 Network Observation                OWNER CONTRACT PRESENT / consumer integration OPEN
 C7 Runtime concrete binding           PARTIAL / OPEN
 

@@ -23,7 +23,7 @@
     "goTestAll": "PASS",
     "goTestRaceAll": "PASS",
     "contractGate": "PASS (15 schemas)",
-    "cleanupGate": "PASS",
+    "cleanupGate": "PASS (only rejection assertions, superseded P1 history, and current removal status retain retired strings)",
     "gofmtChangedGo": "PASS",
     "gitDiffCheck": "PASS",
     "p2ReorderAndTimeout": "PASS"
@@ -56,7 +56,8 @@
     ],
     "harness": "process-smoke.py",
     "fabricCallbackRouteStatus": 404,
-    "noExternalOwnersStarted": true
+    "noExternalOwnersStarted": true,
+    "summary": "serve-smoke.txt"
   },
   "cliContract": {
     "configCheck": "PASS",
@@ -66,5 +67,6 @@
   },
   "semanticAddressHostSmoke": "BLOCKED_BY_HOST_NETWORK_PERMISSION; addresses 10.30.20.1/4/7 are absent; no host changes",
   "transparentServiceFabric": "NOT_RUN; P3 owner ca-service-fabric#11",
-  "evidence": "artifacts/acceptance/20261012-local-topology-v1-p2-cleanup/"
+  "evidence": "artifacts/acceptance/20261012-local-topology-v1-p2-cleanup/",
+  "testedCommit": "7935c0dd2fd7bbefebc8c9dc1623e668d85effa9"
 }

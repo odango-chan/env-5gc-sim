@@ -76,7 +76,7 @@ GOWORK=off go run ./cmd/ca-5gc-sim check-config --config examples/local-topology
 GOWORK=off go run ./cmd/ca-5gc-sim serve --config examples/local-topology-v1.json --log-level info
 ```
 
-进程使用的地址为 owner HTTP `10.30.20.1:8080`、SMF N4 `10.30.20.4:8805`、SMF peer/UPF N4 `10.30.20.7:8805`。启动无需先启动 Service Fabric 或 Sandbox。`READY` 表示配置有效、World 与 operation service 已初始化、owner HTTP listener 和 SMF/UPF PFCP UDP sockets 已绑定。它不证明 N4 network path 已验证，也不证明流量透明经过 Fabric；P3 才会验证 Fabric interception。无响应时 operation 按配置期限返回 `WAIT_EXPIRED`，不会重试或切换进程内 transport。`/healthz` 只报告 simulator 自己拥有的本地 readiness。
+进程使用的地址为 owner HTTP `10.30.20.1:8080`、SMF N4 `10.30.20.4:8805`、SMF peer/UPF N4 `10.30.20.7:8805`。启动无需先启动 Service Fabric、Sandbox 或 Lab。`READY` 表示配置有效、World 与 operation service 已初始化、owner HTTP listener 和 SMF/UPF PFCP UDP sockets 已绑定。它不证明 N4 network path 已验证，也不证明流量透明经过 Fabric；P3 才会验证 Fabric interception。无响应时 operation 按配置期限返回 `WAIT_EXPIRED`，不会重试或切换进程内 transport。`/healthz` 只报告 simulator 自己拥有的本地 readiness。
 
 P2 的 PDU Session Establishment/Deletion 使用标准 PFCP/UDP。协议 pending correlation 与超时在 simulator 本地维护；Service Fabric 的网络观测和 fault authority 不在本仓。
 

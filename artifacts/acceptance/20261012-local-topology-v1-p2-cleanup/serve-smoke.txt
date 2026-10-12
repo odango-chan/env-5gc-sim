@@ -1,0 +1,5 @@
+$ python3 artifacts/acceptance/20261012-local-topology-v1-p2-cleanup/process-smoke.py .agent-tmp/p2-cleanup/ca-5gc-sim
+PASS: command was `serve`; identity profile local-topology-v1; health READY with world/ownerHTTP/smfN4/upfN4/operationService all true; retired Fabric callback route returned HTTP 404.
+PFCP Session Establishment and Deletion both completed across four real loopback UDP datagrams (types 50, 51, 54, 55). C2 fact read was FOUND after create and KNOWN_ABSENT after release. SIGTERM exited cleanly (0).
+The harness started no Sandbox, Lab, or Service Fabric process. Full machine-readable result: serve-smoke.json; captured process output: console.log.
+exit=0

@@ -20,6 +20,7 @@ ALLOWED = {
     Path("internal/app/process_local_test.go"),
     Path("internal/config/config_test.go"),
     Path("docs/migration/phase-acceptance.md"),
+    Path("docs/WORK.md"),
 }
 failures = []
 for scope in SCOPES:
@@ -36,7 +37,7 @@ for scope in SCOPES:
         if found and file.relative_to(ROOT) not in ALLOWED:
             failures.append(f"{file.relative_to(ROOT)}: {', '.join(found)}")
 if failures:
-    print("retired process profile reference(s) outside rejection tests / superseded P1 history:")
+    print("retired process profile reference(s) outside rejection tests / superseded P1 history / current removal status:")
     print("\n".join(failures))
     sys.exit(1)
-print("process profile cleanup gate PASS: retired names occur only in rejection assertions and superseded P1 history")
+print("process profile cleanup gate PASS: retired names occur only in rejection assertions, superseded P1 history, and current removal status")
