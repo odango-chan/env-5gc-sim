@@ -4,7 +4,7 @@
 
 它将原先内嵌在 `ca-sandbox` 中的 5GC source state / reference behavior 独立出来，并以 Open5GS 的真实 5GC 状态与生命周期语义为重要参考，为后续 modified Open5GS `real_nf` 集成建立可对照的 semantic baseline。
 
-首个 N4/PFCP reference-simulation reliability slice 已完成 S0～S7：owner-local core、真实 C1/C3/C4/C5/C7 跨仓链、Lab composition/reset、Runtime mutation/Observation、response-loss→OUTCOME_UNKNOWN→Reconcile→recovery/replay 与 legacy cutover 均已有 committed acceptance evidence，62/62 cases PASS。C8 N4/PFCP typed-evidence first slice 也已完成真实 owner stack retained/offline qualification。#4 已确认现有 SUPI-anchored C2 identity anchors 足够，并移除重复 alias→IMSI directory；用户可见 identity mapping authority 仅属于 `ca-provider-common`。broader 5GC 与 real_nf/Open5GS parity 仍按后续 scope 推进。
+首个 N4/PFCP reference-simulation reliability slice 的 S0～S7 与 C8 evidence 是既有集成基线。当前 Issue #26 local-topology-v1 process baseline 由 P2/P2.5 更新：唯一启动为 `serve`，使用真实 PFCP/UDP 和本地确定性 scheduler，不依赖 C1 scheduler 或 C3 callback 注册。透明 Service Fabric P3 尚未验收。#4 的 SUPI-anchored C2 anchors 与 `ca-provider-common` 用户身份 authority 保持不变。
 
 ## 文档入口
 

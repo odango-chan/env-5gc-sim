@@ -141,7 +141,9 @@ S2 的测试不需要 C3/C4 wire contract；它证明本仓 owner-local semantic
 |P2-05|OWNER_LOCAL|无响应、过期/未知/重复响应、malformed 与 unsupported datagrams|timeout 返回 `WAIT_EXPIRED`；不成功或串单；拒绝输入有诊断且不 panic/造 phantom state|
 |P2-06|COMPONENT|检查 N4 encoded request 内容|只包含 protocol-native PFCP 字段与标准 IEs；CA refs、generation fence 与 local resource ref 不出现在 wire|
 
-# S3 — Shared Scheduler / Service Fabric Simulated Lane / Intervention
+# Historical S3 — Shared Scheduler / Service Fabric Simulated Lane / Intervention
+
+**HISTORICAL / SUPERSEDED FOR LOCAL-TOPOLOGY-V1 CANONICAL `serve`.** These S3 cases describe the earlier C1 scheduler and C3 semantic endpoint-registration/callback composition. They remain historical acceptance records and do not define P2.5 process startup/readiness. Local-topology-v1 transparent PFCP mediation is separate P3 owner work under `ca-service-fabric#11` and remains `NOT_RUN`.
 
 |编号|最低层级|场景与操作|必须观察到|
 |---|---|---|---|
