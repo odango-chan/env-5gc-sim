@@ -103,7 +103,11 @@ func factReadTerminal(req contract.FactReadRequest, resolution, reason, revision
 		fields = append(fields, observability.Field{Key: "supi", Value: req.Spec.SubjectRef.SUPI})
 	}
 	if req.Spec.SubjectRef.PDUSessionID > 0 {
-		fields = append(fields, observability.Field{Key: "pdu", Value: strconv.Itoa(req.Spec.SubjectRef.PDUSessionID)})
+		key := "pdu"
+		if req.Spec.FactSemantic == "PDU_SESSION_ACTIVITY" {
+			key = "pduSessionId"
+		}
+		fields = append(fields, observability.Field{Key: key, Value: strconv.Itoa(req.Spec.SubjectRef.PDUSessionID)})
 	}
 	if revision != "" {
 		fields = append(fields, observability.Field{Key: "rev", Value: revision})

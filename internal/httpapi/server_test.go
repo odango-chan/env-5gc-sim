@@ -158,7 +158,7 @@ func TestHTTPPduSessionActivitySeedAndTerminalLog(t *testing.T) {
 	for _, field := range terminal.Fields {
 		values[field.Key] = field.Value
 	}
-	if terminal.Level != observability.Info || terminal.Name != "PDU_SESSION_ACTIVITY" || terminal.Subject.SUPI != "001019876543210" || values["factSemantic"] != "PDU_SESSION_ACTIVITY" || values["supi"] != "001019876543210" || values["pdu"] != "10" || values["resolution"] != "FOUND" || values["rev"] != "0" || values["duration"] == "" {
+	if terminal.Level != observability.Info || terminal.Name != "PDU_SESSION_ACTIVITY" || terminal.Subject.SUPI != "001019876543210" || values["factSemantic"] != "PDU_SESSION_ACTIVITY" || values["supi"] != "001019876543210" || values["pduSessionId"] != "10" || values["resolution"] != "FOUND" || values["rev"] != "0" || values["duration"] == "" {
 		t.Fatalf("terminal activity log missing required fields: %+v", terminal)
 	}
 
