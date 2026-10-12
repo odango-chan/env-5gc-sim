@@ -97,10 +97,12 @@ func TestOwnerNative_PduSessionActivityExactIdentityAndAbsence(t *testing.T) {
 		Sessions: []fixture.SessionSeed{
 			{SUPI: "imsi-001", PDUSessionID: 10, Lifecycle: world.SessionEstablished, DNN: "internet", SNSSAI: world.SNSSAI{SST: 1}, UPConnectionState: world.UPConnectionActivated, RequiredFiveQI: 8, QoSFlows: []world.QoSFlowState{{QFI: 1, FiveQI: 8}}},
 			{SUPI: "imsi-001", PDUSessionID: 11, Lifecycle: world.SessionCreating, DNN: "internet", SNSSAI: world.SNSSAI{SST: 1}},
+			{SUPI: "imsi-001", PDUSessionID: 12, Lifecycle: world.SessionEstablished, DNN: "internet", SNSSAI: world.SNSSAI{SST: 1}, UPConnectionState: world.UPConnectionActivated, RequiredFiveQI: 8, QoSFlows: []world.QoSFlowState{{QFI: 1, FiveQI: 8}}},
 			{SUPI: "imsi-002", PDUSessionID: 10, Lifecycle: world.SessionEstablished, DNN: "internet", SNSSAI: world.SNSSAI{SST: 1}, UPConnectionState: world.UPConnectionActivated, RequiredFiveQI: 8, QoSFlows: []world.QoSFlowState{{QFI: 1, FiveQI: 8}}},
 		},
 		SessionActivities: []fixture.SessionActivitySeed{
 			{SUPI: "imsi-001", PDUSessionID: 10, Active: true, ServiceClass: "video"},
+			{SUPI: "imsi-001", PDUSessionID: 11, Active: true, ServiceClass: "music"},
 			{SUPI: "imsi-002", PDUSessionID: 10, Active: false},
 		},
 	}
@@ -123,7 +125,11 @@ func TestOwnerNative_PduSessionActivityExactIdentityAndAbsence(t *testing.T) {
 	if inactive.Spec.Resolution != "FOUND" || inactive.Spec.SourceFact.Spec.Value == nil || inactive.Spec.SourceFact.Spec.Value.Active == nil || *inactive.Spec.SourceFact.Spec.Value.Active || inactive.Spec.SourceFact.Spec.Value.ServiceClass != "" {
 		t.Fatalf("explicit inactive activity must retain false: %+v", inactive.Spec)
 	}
-	for _, subject := range []contract.SubjectRef{sessionSubject("imsi-001", 11), sessionSubject("imsi-unknown", 10)} {
+	secondSession := readOwnerNative(t, r, "PDU_SESSION_ACTIVITY", sessionSubject("imsi-001", 11))
+	if secondSession.Spec.Resolution != "FOUND" || secondSession.Spec.SourceFact.Spec.Value == nil || secondSession.Spec.SourceFact.Spec.Value.Active == nil || !*secondSession.Spec.SourceFact.Spec.Value.Active || secondSession.Spec.SourceFact.Spec.Value.ServiceClass != "music" {
+		t.Fatalf("activity keyed to second session was not independent: %+v", secondSession.Spec)
+	}
+	for _, subject := range []contract.SubjectRef{sessionSubject("imsi-001", 12), sessionSubject("imsi-unknown", 10)} {
 		absent := readOwnerNative(t, r, "PDU_SESSION_ACTIVITY", subject)
 		if absent.Spec.Resolution != "KNOWN_ABSENT" || absent.Spec.SourceFact == nil || absent.Spec.SourceFact.Spec.Value != nil {
 			t.Fatalf("exact absent activity %s/%d = %+v", subject.SUPI, subject.PDUSessionID, absent.Spec)
@@ -152,7 +158,7 @@ func TestOwnerNative_PduSessionActivityExactIdentityAndAbsence(t *testing.T) {
 	if creating.Spec.Resolution != "FOUND" || creating.Spec.SourceFact.Spec.Value.SMLifecycle != string(world.SessionCreating) {
 		t.Fatalf("creating session evidence = %+v", creating.Spec)
 	}
-	testkit.RecordEvidence(t, "ONR-PDU-SESSION-ACTIVITY", map[string]any{"found": found, "inactive": inactive, "knownAbsent": true, "indeterminate": uncertain})
+	testkit.RecordEvidence(t, "ONR-PDU-SESSION-ACTIVITY", map[string]any{"found": found, "inactive": inactive, "secondSession": secondSession, "knownAbsent": true, "indeterminate": uncertain})
 }
 
 // TestOwnerNative_RegistrationContext covers READY/CONSISTENT, the

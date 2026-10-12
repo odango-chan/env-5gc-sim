@@ -36,6 +36,9 @@ func TestSessionActivityIsIndependentFromSessionTruth(t *testing.T) {
 	if !reflect.DeepEqual(without.Sessions[key], with.Sessions[key]) {
 		t.Fatal("activity changed PDU Session state")
 	}
+	if !reflect.DeepEqual(without.Registrations, with.Registrations) {
+		t.Fatal("activity changed UE registration state")
+	}
 	session := with.Sessions[key]
 	if !session.Established() || !session.QoSSatisfied() || !session.UserPlaneAvailable() {
 		t.Fatalf("existing session truth changed: %+v", session)
