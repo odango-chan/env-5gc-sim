@@ -26,6 +26,8 @@ jobs:
           python scripts/contract_gate.py
           python scripts/package_boundary.py
           python scripts/embedded_contract_assets.py
+      - name: Module consistency
+        run: GOWORK=off go mod tidy -diff
       - name: Go tests, vet, and race
         run: |
           GOWORK=off go test ./...
