@@ -29,19 +29,20 @@ consumer integration = NOT IMPLEMENTED
 | C6 | `FiveGCSimOperation.v1` request | `v1alpha1/fivegc-sim-operation-request.schema.yaml` | `docs/design/capabilities.md` |
 | C6 | `FiveGCSimOperation.v1` result | `v1alpha1/fivegc-sim-operation-result.schema.yaml` | `docs/design/capabilities.md` |
 | C6 | `FiveGCSimOperation.v1` acceptance error | `v1alpha1/fivegc-sim-operation-error.schema.yaml` | `docs/design/capabilities.md` |
-| process | `FiveGCSimProcessConfig.v1` | `v1alpha1/fivegc-sim-process-config.schema.yaml` | `docs/design/process-and-bindings.md` |
+| process | `FiveGCSimProcessConfig.v3` | `v1alpha1/fivegc-sim-process-config.schema.yaml` | `docs/design/process-and-bindings.md` |
 | process | `FiveGCSimProcessIdentity.v1` | `v1alpha1/fivegc-sim-process-identity.schema.yaml` | `docs/design/process-and-bindings.md` |
 | process | `FiveGCSimProcessHealth.v1` | `v1alpha1/fivegc-sim-process-health.schema.yaml` | `docs/design/process-and-bindings.md` |
 | process | `FiveGCSimWorldResetRequest.v1` | `v1alpha1/fivegc-sim-world-reset-request.schema.yaml` | `docs/design/process-and-bindings.md` |
 | process | `FiveGCSimWorldResetResult.v1` | `v1alpha1/fivegc-sim-world-reset-result.schema.yaml` | `docs/design/process-and-bindings.md` |
 | process | `FiveGCSimProcessError.v1` | `v1alpha1/fivegc-sim-process-error.schema.yaml` | `docs/design/process-and-bindings.md` |
-| HTTP | owner API OpenAPI 3.1 | `v1alpha1/fivegc-sim.openapi.yaml` | `docs/design/process-and-bindings.md` |
+| HTTP | Provider OpenAPI 3.1 | `v1alpha1/provider.openapi.yaml` | `docs/design/process-and-bindings.md` |
+| HTTP | Control OpenAPI 3.1 | `v1alpha1/control.openapi.yaml` | `docs/design/process-and-bindings.md` |
 
 ## Process extension points
 
 `FiveGCSimProcessConfig.v1.spec.world.seedParameters` 是**显式 profile-scoped extension point**：generic process schema只保证它是 JSON object，具体 key/value 必须由所选 `seedProfile` 的本地 validator fail closed 校验。它不是允许任意未知顶层配置字段的后门。
 
-Process HTTP payload shape由上述 canonical schemas + `fivegc-sim.openapi.yaml`共同锁定；OpenAPI 只负责 route/status/body binding，不重新定义 C2/C6 schema。
+Process HTTP payload shape由上述 canonical schemas + Provider/Control OpenAPI共同锁定；OpenAPI 只负责各 listener route/status/body binding，不重新定义 C2/C6 schema。
 
 ## Cross-owner rule
 

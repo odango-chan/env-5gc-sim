@@ -1,0 +1,6 @@
+table ip env_5gc_sim_issue26 {
+	chain output {
+		type route hook output priority filter; policy accept;
+		ip saddr 10.30.30.2 udp sport 18805 udp dport 8805 ip daddr 10.30.20.5 ip saddr set 10.30.20.8 udp sport set 8805 comment "env-5gc-sim-issue26-n4-reply-source"
+	}
+}

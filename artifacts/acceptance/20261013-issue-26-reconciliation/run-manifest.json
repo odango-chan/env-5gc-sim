@@ -1,0 +1,74 @@
+{
+  "caseId": "ENV-5GC-SIM-ISSUE26-RECONCILIATION-01",
+  "issue": "odango-chan/env-5gc-sim#26",
+  "canonicalBase": "553274bd97afc5749e8acce2ba568696686c4488",
+  "implementationReference": "423ab9791a80c5285ab18abb5b545812822f0d18",
+  "scope": "#26 owner-local canonical process/N4 implementation plus P2 real PFCP request/response through ca-service-fabric; later #26 sequence and fault qualifications remain open",
+  "result": "IMPLEMENTED / P2-N4-LOCAL-TOPOLOGY-V1 CROSS_REPO PASS / REMAINING #26 ACCEPTANCE NOT_RUN",
+  "evidence": [
+    "reconciliation-inventory.md",
+    "p2-happy-evidence.json",
+    "p2-topology-evidence.json",
+    "p2-late-response-evidence.json",
+    "p2-late-response-15-evidence.json",
+    "p2-invalid-wait-evidence.json",
+    "component-pfcp-correlation-tests.txt"
+  ],
+  "preservedCurrentMain": [
+    "PDU_SESSION_ACTIVITY",
+    "Managed Node Base",
+    "Drain backend safe point",
+    "WAIT_EXPIRED journal"
+  ],
+  "fabricP3": "P2 happy path PASS; F01-F03 fault qualification remains NOT_RUN under ca-service-fabric#11",
+  "p2AcceptanceTier": "CROSS_REPO",
+  "p2Outcome": {
+    "create": "COMPLETED",
+    "release": "COMPLETED",
+    "pfcpTypes": [
+      "50",
+      "51",
+      "54",
+      "55"
+    ],
+    "eachType": [
+      "OBSERVED",
+      "FORWARDED"
+    ],
+    "activityAfterRelease": {
+      "active": true,
+      "serviceClass": "video"
+    },
+    "fabricN4Lane": "READY",
+    "fabricGlobalReadiness": "503 (simulated C1 dependency unavailable)"
+  },
+  "commands": [
+    "GOWORK=off go test ./... -count=1",
+    "GOWORK=off go vet ./...",
+    "GOWORK=off go test -race ./internal/...",
+    "GOWORK=off go build ./...",
+    "GOWORK=off go mod tidy -diff",
+    "python3 scripts/contract_gate.py",
+    "git diff --check"
+  ],
+  "p2LateResponse": {
+    "caseId": "P2-PFCP-LATE-RESPONSE",
+    "result": "PASS",
+    "responseDelay": "6000ms",
+    "ownerWait": "5s",
+    "c6Result": "WAIT_EXPIRED",
+    "lateOwnerState": "ESTABLISHED",
+    "pfcpResource": "FOUND",
+    "fabricTimingReceipt": "p2-late-response-evidence.json"
+  },
+  "acceptanceCommands": [
+    "python3 artifacts/acceptance/20261013-issue-26-reconciliation/run-p2-happy.py",
+    "python3 artifacts/acceptance/20261013-issue-26-reconciliation/run-p2-late-response.py 15",
+    "python3 artifacts/acceptance/20261013-issue-26-reconciliation/run-p2-invalid-wait.py"
+  ],
+  "p2SafetyChecks": {
+    "invalidWait": "PASS: INVALID_PARAMETER before state or Fabric observation change",
+    "udpReorder": "PASS: backend B response delivered before backend A and mapped by sequence/type/SEID",
+    "udpLateResponse": "PASS: expired caller wait retained original PFCP transaction for late response"
+  }
+}

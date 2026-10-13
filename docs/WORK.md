@@ -1,6 +1,6 @@
 # env-5gc-sim 当前工作状态
 
-Updated: 2026-10-13
+Updated: 2026-10-14
 
 ## 1. Overall
 
@@ -11,14 +11,17 @@ Updated: 2026-10-13
 | Scope | Implementation | Acceptance | Tracking |
 | --- | --- | --- | --- |
 | Repository / documentation / contract gate | IMPLEMENTED | PASS | — |
-| #34 Phase B component rename | IMPLEMENTED (owner) | PASS (owner-local); consumer cutover IN_PROGRESS | `artifacts/acceptance/20261013-issue-34-rename/run-manifest.json` · module, command, binary, process identity, active owner docs and source-authority schema use `env-5gc-sim`; stable domain contract names and historical artifacts are preserved; active consumers are being migrated from latest main in isolated worktrees |
+| #34 Phase B component rename | IMPLEMENTED | PASS (owner + active consumer cutover) | Closed · owner and consumer commits/evidence listed in `env-5gc-sim#34`; owner manifest `artifacts/acceptance/20261013-issue-34-rename/run-manifest.json` |
+| #26 canonical single process + real PFCP/UDP | IMPLEMENTED (P2 owner + Fabric path) | Earlier P2 happy/late-response/invalid-wait CROSS_REPO PASS; joined attempt39 passes through S6-07 and Sandbox RESET, then simulator RESET correctly returns RESET_BUSY due unrecovered earlier C1/S3-05 WAIT_EXPIRED effects; broader sequence FAIL/incomplete | `artifacts/acceptance/20261013-issue-26-reconciliation/p2-happy-evidence.json`, `p2-topology-evidence.json`, `p2-late-response-15-evidence.json`, `p2-invalid-wait-evidence.json`; joined evidence `ca-service-fabric:artifacts/acceptance/20261014-issue31-s3-live-current-attempt39/summary.json`; follow-up #35 |
 | #24 Public docs manifest / CA Docs export boundary | IMPLEMENTED | PASS (owner-local contract gate) | `docs/public-docs.yaml`; explicit publish allowlist; local ref closure checked by `scripts/contract_gate.py` |
 | 5GC domain model / Open5GS alignment first slice | IMPLEMENTED | PASS | — |
 | World / typed SourceFact read | IMPLEMENTED | PASS | — |
 | Operation backend | IMPLEMENTED | PASS | — |
 | Service Fabric SIMULATED lane | IMPLEMENTED | PASS | — |
 | Sandbox/Lab composition | IMPLEMENTED | PASS | current-head Lab S4 rerun also validates startup binding retry and Service Fabric identity compatibility |
-| Managed Node Base v1 + Drain v1 control projection | IMPLEMENTED (identity/liveness/readiness + fenced/idempotent drain; drain quiescence waits active admissions and returned-but-authoritatively-pending backend work) | NOT_RUN — current-head repo/live gate pending | ca-lab#27; management liveness is separated from readiness; owner-native `/healthz` retained during migration; Control stop path now drains simulator before termination |
+| Managed Node Base v1 + Drain v1 control projection | IMPLEMENTED (identity/liveness/readiness + fenced/idempotent drain; drain quiescence waits active admissions and returned-but-authoritatively-pending backend work) | CROSS_REPO PASS — `MANAGED-NODE-DRAIN-PFCP-UNRESOLVED` | `artifacts/acceptance/20261013-issue-30-drain/run-manifest.json`; live owner + Fabric delayed PFCP response: C6 `WAIT_EXPIRED`, drain remains `RUNNING` until late response commits (`worldRevision` 2→3), then `SUCCEEDED`; new fact/operation admission returns `SERVICE_DRAINING`; process health remains alive and owner phase stays READY; Fabric receipt proves the 6s response was forwarded |
+| #31 Provider / Control / PFCP surface split | IMPLEMENTED (distinct Provider/Control listeners, listener-specific OpenAPI/docs, no root aliases or Fabric callback REST) | OWNER_LOCAL PASS; downstream consumers pending | `artifacts/acceptance/20261013-issue-31-surfaces/run-manifest.json`; real v3 process verified isolated listeners, root/callback 404, route denial across listeners, OpenAPI/docs, PFCP create/release COMPLETED; CA Lab/Fabric/Planning address and lifecycle probes remain to migrate |
+| #35 exact cleanup after establishment response loss | IMPLEMENTED (owner-local UP F-SEID retained by exact `pfcpResourceRef` before response transmission; journal records exact recovery while preserving the original WAIT_EXPIRED result) | owner local gates PASS; joined attempt39 S6-06 exact cleanup/retry and S6-07 PASS, but overall run remains incomplete at reset because separate earlier pending effects are unrecovered | `internal/binding/pfcp_udp.go`; `TestPFCPUdpExactCleanupRetainsUPFSEIDWhenEstablishmentResponseIsLost`; `internal/operation/journal_drain_test.go::TestExactCleanupResolvesPendingCreateWithoutChangingItsReturnedResult`; joined evidence `ca-service-fabric:artifacts/acceptance/20261014-issue31-s3-live-current-attempt39/` |
 | Runtime UNKNOWN/Reconcile integration | IMPLEMENTED | PASS | — |
 | S0～S6 | IMPLEMENTED | PASS | — |
 | S7 legacy removal | IMPLEMENTED | VERIFIED | — |

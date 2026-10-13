@@ -1,0 +1,421 @@
+{
+  "caseId": "P2-PFCP-LATE-RESPONSE",
+  "result": "PASS",
+  "acceptanceTier": "CROSS_REPO",
+  "lease": {
+    "apiVersion": "connectionagent.io/v1alpha1",
+    "kind": "ExecutableBoundaryLease",
+    "contractVersion": "service-fabric.v1alpha1",
+    "spec": {
+      "leaseRef": "lease-000003",
+      "interventionRef": "issue26-late-response-delay-003",
+      "environmentRef": "issue26-fabric-e2e",
+      "environmentGeneration": "g1",
+      "schedulerBindingRef": "sched-unavailable",
+      "triggerSelector": {
+        "disposition": "OBSERVED"
+      },
+      "matchConstraints": {
+        "interface": "N4",
+        "protocol": "PFCP",
+        "messageKind": "PFCP_SESSION_ESTABLISHMENT_RESPONSE",
+        "direction": "RESPONSE"
+      },
+      "effect": {
+        "kind": "DELAY",
+        "logicalDuration": "6000ms"
+      },
+      "maxHitCount": 1,
+      "hitCount": 0,
+      "profileRef": "pfcp-semantic-v1",
+      "profileDigest": "sha256:3dc9182dfd03a8a88c2af6b66d25ad8cbf1a80b06e738a17104b9946e8e620db",
+      "status": "ACTIVE"
+    }
+  },
+  "operation": {
+    "apiVersion": "connectionagent.io/v1alpha1",
+    "kind": "FiveGCSimOperationResult",
+    "contractVersion": "v1",
+    "spec": {
+      "backendOperationRef": "backend-operation-000012",
+      "operationSemantic": "PDU_SESSION_CREATE",
+      "subjectRef": {
+        "kind": "PDU_SESSION",
+        "supi": "001010000000001",
+        "pduSessionId": 14
+      },
+      "worldRef": "issue26-fabric-e2e",
+      "worldGeneration": "g1",
+      "startWorldRevision": "12",
+      "endWorldRevision": "14",
+      "resultCode": "WAIT_EXPIRED",
+      "backendEffectDispatch": "DISPATCHED",
+      "reasonCode": "PROTOCOL_RESPONSE_DEADLINE_EXPIRED",
+      "protocolTransactionRefs": [
+        "pfcp-transaction-000013"
+      ],
+      "protocolTransactions": [
+        {
+          "protocolTransactionRef": "pfcp:000005:request",
+          "protocol": "PFCP",
+          "messageKind": "SESSION_ESTABLISHMENT_REQUEST",
+          "direction": "REQUEST",
+          "sequenceNumber": 5,
+          "sourceEndpoint": "10.30.20.5:8805",
+          "destinationEndpoint": "10.30.20.8:8805"
+        }
+      ]
+    }
+  },
+  "returnedAt": 1791904194.2404535,
+  "waitDurationSeconds": 5.008642911911011,
+  "ownerFactBefore": {
+    "apiVersion": "connectionagent.io/v1alpha1",
+    "kind": "FiveGCSimFactReadResult",
+    "contractVersion": "v1",
+    "spec": {
+      "worldRef": "issue26-fabric-e2e",
+      "worldGeneration": "g1",
+      "factSemantic": "PDU_SESSION",
+      "subjectRef": {
+        "kind": "PDU_SESSION",
+        "supi": "001010000000001",
+        "pduSessionId": 14
+      },
+      "resolution": "KNOWN_ABSENT",
+      "evaluatedWorldRevision": "12",
+      "sourceFact": {
+        "apiVersion": "connectionagent.io/v1alpha1",
+        "kind": "FiveGCSimSourceFact",
+        "contractVersion": "v1",
+        "spec": {
+          "sourceAuthority": "env-5gc-sim",
+          "factRef": "fact-a85f9255b5f77ac898e23ac488f24a85",
+          "schemaRef": "fivegc-sim-source-fact.schema.yaml",
+          "schemaDigest": "sha256:4414fe2c120680fde69fb73bb011690fe52e86587aebb138dc4f3b45b60fe6e4",
+          "recordFamily": "5gc.pdu_session",
+          "recordType": "PduSessionFact.v1",
+          "worldRef": "issue26-fabric-e2e",
+          "worldGeneration": "g1",
+          "worldRevision": "12",
+          "subjectRef": {
+            "kind": "PDU_SESSION",
+            "supi": "001010000000001",
+            "pduSessionId": 14
+          },
+          "resolution": "KNOWN_ABSENT",
+          "accessClass": "ORDINARY",
+          "contentDigest": "sha256:6df27fb452ebf681d42245b2552a22f7d8bba4209a51d739e3c04aa10e9f11e4"
+        }
+      }
+    }
+  },
+  "ownerFactAfter": {
+    "apiVersion": "connectionagent.io/v1alpha1",
+    "kind": "FiveGCSimFactReadResult",
+    "contractVersion": "v1",
+    "spec": {
+      "worldRef": "issue26-fabric-e2e",
+      "worldGeneration": "g1",
+      "factSemantic": "PDU_SESSION",
+      "subjectRef": {
+        "kind": "PDU_SESSION",
+        "supi": "001010000000001",
+        "pduSessionId": 14
+      },
+      "resolution": "FOUND",
+      "evaluatedWorldRevision": "15",
+      "sourceFact": {
+        "apiVersion": "connectionagent.io/v1alpha1",
+        "kind": "FiveGCSimSourceFact",
+        "contractVersion": "v1",
+        "spec": {
+          "sourceAuthority": "env-5gc-sim",
+          "factRef": "fact-3b1dc04738c8a38c6a581792da9d0501",
+          "schemaRef": "fivegc-sim-source-fact.schema.yaml",
+          "schemaDigest": "sha256:4414fe2c120680fde69fb73bb011690fe52e86587aebb138dc4f3b45b60fe6e4",
+          "recordFamily": "5gc.pdu_session",
+          "recordType": "PduSessionFact.v1",
+          "worldRef": "issue26-fabric-e2e",
+          "worldGeneration": "g1",
+          "worldRevision": "15",
+          "subjectRef": {
+            "kind": "PDU_SESSION",
+            "supi": "001010000000001",
+            "pduSessionId": 14
+          },
+          "resolution": "FOUND",
+          "accessClass": "ORDINARY",
+          "value": {
+            "supi": "001010000000001",
+            "pduSessionId": 14,
+            "smLifecycle": "ESTABLISHED",
+            "dnn": "internet",
+            "sNssai": {
+              "sst": 1,
+              "sd": "000001"
+            },
+            "upConnectionState": "ACTIVATED",
+            "established": true,
+            "qosSatisfied": true,
+            "required5qi": 8,
+            "resolved5qi": 8,
+            "qosFlows": [
+              {
+                "qfi": 1,
+                "fiveQi": 8
+              }
+            ]
+          },
+          "contentDigest": "sha256:7a3bb5c6cf857f15df94a3204e5e833f756eb17cca3d59a9ecae40b574b17f51"
+        }
+      }
+    }
+  },
+  "resourceFactAfter": {
+    "apiVersion": "connectionagent.io/v1alpha1",
+    "kind": "FiveGCSimFactReadResult",
+    "contractVersion": "v1",
+    "spec": {
+      "worldRef": "issue26-fabric-e2e",
+      "worldGeneration": "g1",
+      "factSemantic": "PFCP_RESOURCE",
+      "subjectRef": {
+        "kind": "PDU_SESSION",
+        "supi": "001010000000001",
+        "pduSessionId": 14
+      },
+      "resolution": "FOUND",
+      "evaluatedWorldRevision": "15",
+      "sourceFact": {
+        "apiVersion": "connectionagent.io/v1alpha1",
+        "kind": "FiveGCSimSourceFact",
+        "contractVersion": "v1",
+        "spec": {
+          "sourceAuthority": "env-5gc-sim",
+          "factRef": "fact-02c0dbd8f292274f07b3227f62bb50f6",
+          "schemaRef": "fivegc-sim-source-fact.schema.yaml",
+          "schemaDigest": "sha256:4414fe2c120680fde69fb73bb011690fe52e86587aebb138dc4f3b45b60fe6e4",
+          "recordFamily": "5gc.pfcp_resource",
+          "recordType": "PfcpResourceFact.v1",
+          "worldRef": "issue26-fabric-e2e",
+          "worldGeneration": "g1",
+          "worldRevision": "15",
+          "subjectRef": {
+            "kind": "PDU_SESSION",
+            "supi": "001010000000001",
+            "pduSessionId": 14
+          },
+          "resolution": "FOUND",
+          "accessClass": "ORDINARY",
+          "value": {
+            "resourceCount": 1,
+            "resources": [
+              {
+                "pfcpResourceRef": "pfcp-resource-000014",
+                "lifecycle": "ESTABLISHED"
+              }
+            ]
+          },
+          "contentDigest": "sha256:c7bd3676f873de37ffe91b7eac7207e559164ff763c853a1c22e44b364bbd7fd"
+        }
+      }
+    }
+  },
+  "polls": [
+    {
+      "at": 1791904194.243448,
+      "resolution": "FOUND",
+      "smLifecycle": "CREATING"
+    },
+    {
+      "at": 1791904194.2995822,
+      "resolution": "FOUND",
+      "smLifecycle": "CREATING"
+    },
+    {
+      "at": 1791904194.3536193,
+      "resolution": "FOUND",
+      "smLifecycle": "CREATING"
+    },
+    {
+      "at": 1791904194.4069545,
+      "resolution": "FOUND",
+      "smLifecycle": "CREATING"
+    },
+    {
+      "at": 1791904194.4607623,
+      "resolution": "FOUND",
+      "smLifecycle": "CREATING"
+    },
+    {
+      "at": 1791904194.5153255,
+      "resolution": "FOUND",
+      "smLifecycle": "CREATING"
+    },
+    {
+      "at": 1791904194.5696316,
+      "resolution": "FOUND",
+      "smLifecycle": "CREATING"
+    },
+    {
+      "at": 1791904194.6232686,
+      "resolution": "FOUND",
+      "smLifecycle": "CREATING"
+    },
+    {
+      "at": 1791904194.6772997,
+      "resolution": "FOUND",
+      "smLifecycle": "CREATING"
+    },
+    {
+      "at": 1791904194.7312071,
+      "resolution": "FOUND",
+      "smLifecycle": "CREATING"
+    },
+    {
+      "at": 1791904194.7864175,
+      "resolution": "FOUND",
+      "smLifecycle": "CREATING"
+    },
+    {
+      "at": 1791904194.8399506,
+      "resolution": "FOUND",
+      "smLifecycle": "CREATING"
+    },
+    {
+      "at": 1791904194.8939736,
+      "resolution": "FOUND",
+      "smLifecycle": "CREATING"
+    },
+    {
+      "at": 1791904194.948358,
+      "resolution": "FOUND",
+      "smLifecycle": "CREATING"
+    },
+    {
+      "at": 1791904195.0016744,
+      "resolution": "FOUND",
+      "smLifecycle": "CREATING"
+    },
+    {
+      "at": 1791904195.0556707,
+      "resolution": "FOUND",
+      "smLifecycle": "CREATING"
+    },
+    {
+      "at": 1791904195.109264,
+      "resolution": "FOUND",
+      "smLifecycle": "CREATING"
+    },
+    {
+      "at": 1791904195.1627424,
+      "resolution": "FOUND",
+      "smLifecycle": "CREATING"
+    },
+    {
+      "at": 1791904195.218104,
+      "resolution": "FOUND",
+      "smLifecycle": "CREATING"
+    },
+    {
+      "at": 1791904195.2722933,
+      "resolution": "FOUND",
+      "smLifecycle": "ESTABLISHED"
+    }
+  ],
+  "delayedObservations": [
+    {
+      "fabricEventRef": "fabric-event-000022",
+      "messageRef": "message-000022",
+      "recordFamily": "NETWORK_OBSERVATION",
+      "recordType": "FABRIC_EVENT",
+      "schemaRef": "fabric-event.schema.yaml",
+      "schemaDigest": "sha256:0bed493aa65e0c21c94e04334b353af6e50541e8d7e1a2b7427b74e48db4e824",
+      "recordDigest": "sha256:bb9b45962e02c1e8f6c451bfa4e0ba5c635067d1972d2740c9dc98b8e736f36f",
+      "acquisitionMode": "REAL_INLINE",
+      "interface": "N4",
+      "protocol": "PFCP",
+      "messageKind": "PFCP_SESSION_ESTABLISHMENT_RESPONSE",
+      "direction": "RESPONSE",
+      "sourceEndpointRef": "udp-10.30.20.8:8805",
+      "destinationEndpointRef": "udp-10.30.20.5:8805",
+      "transactionRef": "pfcp-000005-31302e33302e32302e353a383830357c31302e33302e32302e383a38383035",
+      "subjectRefs": [],
+      "correlationRefs": [
+        {
+          "authority": "PFCP",
+          "type": "destinationEndpoint",
+          "ref": "10.30.20.5:8805"
+        },
+        {
+          "authority": "PFCP",
+          "type": "sequenceNumber",
+          "ref": "5"
+        },
+        {
+          "authority": "PFCP",
+          "type": "sourceEndpoint",
+          "ref": "10.30.20.8:8805"
+        }
+      ],
+      "disposition": "DELAYED",
+      "environmentRef": "issue26-fabric-e2e",
+      "environmentGeneration": "g1",
+      "schedulerBindingRef": "sched-unavailable",
+      "ownerSequence": "25",
+      "faultReceiptRef": "boundary-fault-receipt-000003",
+      "enforcementCommitRef": "inline-delay-commit-000003",
+      "payloadAvailability": "SEMANTIC_ONLY",
+      "reasonCode": "INTERVENTION_DELAY",
+      "summary": "sourceAuthority=ca-service-fabric sha256=sha256:f3e537f1ec6f2e9be4e084cd082dd568a110b4246da01953d0ff8af1dec78ecf bytes=47 observedAt=2026-10-13T15:09:49.234775489Z seid=7 cause=1 parse=DECODED delayRequested=6000ms delayElapsed=0s"
+    }
+  ],
+  "forwardedObservations": [
+    {
+      "fabricEventRef": "fabric-event-000023",
+      "messageRef": "message-000023",
+      "recordFamily": "NETWORK_OBSERVATION",
+      "recordType": "FABRIC_EVENT",
+      "schemaRef": "fabric-event.schema.yaml",
+      "schemaDigest": "sha256:0bed493aa65e0c21c94e04334b353af6e50541e8d7e1a2b7427b74e48db4e824",
+      "recordDigest": "sha256:fff953010da7646faad214fe2e3fd2dcb453350e173407368764086b9426faf1",
+      "acquisitionMode": "REAL_INLINE",
+      "interface": "N4",
+      "protocol": "PFCP",
+      "messageKind": "PFCP_SESSION_ESTABLISHMENT_RESPONSE",
+      "direction": "RESPONSE",
+      "sourceEndpointRef": "udp-10.30.20.8:8805",
+      "destinationEndpointRef": "udp-10.30.20.5:8805",
+      "transactionRef": "pfcp-000005-31302e33302e32302e353a383830357c31302e33302e32302e383a38383035",
+      "subjectRefs": [],
+      "correlationRefs": [
+        {
+          "authority": "PFCP",
+          "type": "destinationEndpoint",
+          "ref": "10.30.20.5:8805"
+        },
+        {
+          "authority": "PFCP",
+          "type": "sequenceNumber",
+          "ref": "5"
+        },
+        {
+          "authority": "PFCP",
+          "type": "sourceEndpoint",
+          "ref": "10.30.20.8:8805"
+        }
+      ],
+      "disposition": "FORWARDED",
+      "environmentRef": "issue26-fabric-e2e",
+      "environmentGeneration": "g1",
+      "schedulerBindingRef": "sched-unavailable",
+      "ownerSequence": "26",
+      "faultReceiptRef": "boundary-fault-receipt-000003",
+      "enforcementCommitRef": "inline-delay-commit-000003",
+      "payloadAvailability": "SEMANTIC_ONLY",
+      "reasonCode": "INTERVENTION_DELAY",
+      "summary": "sourceAuthority=ca-service-fabric sha256=sha256:f3e537f1ec6f2e9be4e084cd082dd568a110b4246da01953d0ff8af1dec78ecf bytes=47 observedAt=2026-10-13T15:09:49.234775489Z seid=7 cause=1 parse=DECODED delayRequested=6s delayElapsed=6.001081652s"
+    }
+  ]
+}

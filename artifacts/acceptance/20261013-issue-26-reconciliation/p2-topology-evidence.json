@@ -1,0 +1,20 @@
+{
+  "caseId": "P2-N4-LOCAL-TOPOLOGY-V1",
+  "acceptanceTier": "CROSS_REPO",
+  "result": "PASS",
+  "semanticSmfPeer": "10.30.20.8:8805",
+  "fabricListener": "10.30.30.2:18805",
+  "interception": "task-scoped nat/OUTPUT DNAT, source 10.30.20.5 to semantic UPF 10.30.20.8 UDP 8805",
+  "replySourceRestoration": "task-scoped nft route output source tuple rewrite from Fabric listener to semantic UPF 10.30.20.8:8805; no nat/OUTPUT SNAT",
+  "hostNetworkEvidence": [
+    "network-before-ip-addr.json",
+    "network-before-iptables-output.txt",
+    "network-before-local-routes.txt",
+    "network-after-p2-ip-addr.txt",
+    "network-after-p2-iptables-output.txt",
+    "network-after-p2-iptables-counters.txt",
+    "network-after-p2-nft.nft",
+    "network-after-p2-route.txt"
+  ],
+  "protocolEvidence": "p2-happy-evidence.json"
+}

@@ -1,6 +1,6 @@
 $schema: https://json-schema.org/draft/2020-12/schema
 $id: https://connectionagent.io/schemas/v1alpha1/fivegc-sim-process-identity.schema.yaml
-title: FiveGCSimProcessIdentity.v1
+title: FiveGCSimProcessIdentity.v2
 description: Safe process identity and exact supported-contract advertisement.
 type: object
 additionalProperties: false
@@ -8,7 +8,7 @@ required: [apiVersion, kind, contractVersion, spec]
 properties:
   apiVersion: {const: connectionagent.io/v1alpha1}
   kind: {const: FiveGCSimProcessIdentity}
-  contractVersion: {const: v1}
+  contractVersion: {const: v2}
   spec:
     type: object
     additionalProperties: false
@@ -26,7 +26,7 @@ properties:
       pid: {type: integer, minimum: 1}
       processStartedAt: {type: string, format: date-time}
       processProfile:
-        enum: [integrated-reference-simulation, standalone-deterministic-simulator]
+        enum: [local-topology-v1]
       configDigest:
         type: string
         pattern: '^sha256:[0-9a-f]{64}$'

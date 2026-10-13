@@ -44,7 +44,7 @@ Human contract frozen 不自动等于 READY。
 docs/design/process-and-bindings.md
 schemas/v1alpha1/fivegc-sim-process-*.schema.yaml
 schemas/v1alpha1/fivegc-sim-world-reset-*.schema.yaml
-schemas/v1alpha1/fivegc-sim.openapi.yaml
+schemas/v1alpha1/provider.openapi.yaml + schemas/v1alpha1/control.openapi.yaml
 ```
 
 因此可以在 owner contract READY 前先实现：

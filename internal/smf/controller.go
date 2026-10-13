@@ -61,6 +61,36 @@ func (c *Controller) StartDelete(ctx context.Context, req pfcp.SessionDeletionRe
 	return c.fabric.Send(ctx, endpoint.MessageCandidate{SourceRef: c.endpointRef, DestinationRef: c.upfRef, Message: req})
 }
 
+// WaitOperation uses a bounded response deadline when the configured transport
+// is a real PFCP process endpoint. Component transports keep logical scheduler
+// waits and deterministic delivery semantics.
+func (c *Controller) WaitOperation(ctx context.Context, backend, duration string) (bool, error, bool) {
+	waiter, ok := c.fabric.(endpoint.OperationWaiter)
+	if !ok {
+		return false, nil, false
+	}
+	terminal, err := waiter.WaitOperation(ctx, backend, duration)
+	return terminal, err, true
+}
+
+// ValidateOperationWait checks process transport wait settings before an
+// operation mutates owner state or dispatches a protocol request.
+func (c *Controller) ValidateOperationWait(duration string) error {
+	validator, ok := c.fabric.(endpoint.OperationWaitValidator)
+	if !ok {
+		return nil
+	}
+	return validator.ValidateOperationWait(duration)
+}
+
+func (c *Controller) ProtocolTransactions(backend string) []endpoint.ProtocolTransaction {
+	reporter, ok := c.fabric.(endpoint.ProtocolTransactionReporter)
+	if !ok {
+		return nil
+	}
+	return reporter.ProtocolTransactions(backend)
+}
+
 func (c *Controller) Handle(ctx context.Context, msg pfcp.Message) error {
 	switch m := msg.(type) {
 	case pfcp.SessionEstablishmentResponse:

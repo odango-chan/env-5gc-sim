@@ -1,6 +1,6 @@
 $schema: https://json-schema.org/draft/2020-12/schema
 $id: https://connectionagent.io/schemas/v1alpha1/fivegc-sim-process-health.schema.yaml
-title: FiveGCSimProcessHealth.v1
+title: FiveGCSimProcessHealth.v2
 description: Process readiness projection. It is not a 5GC domain fact.
 type: object
 additionalProperties: false
@@ -8,7 +8,7 @@ required: [apiVersion, kind, contractVersion, spec]
 properties:
   apiVersion: {const: connectionagent.io/v1alpha1}
   kind: {const: FiveGCSimProcessHealth}
-  contractVersion: {const: v1}
+  contractVersion: {const: v2}
   spec:
     type: object
     additionalProperties: false
@@ -36,10 +36,10 @@ properties:
       bindings:
         type: object
         additionalProperties: false
-        required: [scheduler, fabric]
+        required: [scheduler, n4]
         properties:
           scheduler: {$ref: '#/$defs/bindingStatus'}
-          fabric: {$ref: '#/$defs/bindingStatus'}
+          n4: {$ref: '#/$defs/bindingStatus'}
     allOf:
       - if:
           properties: {ready: {const: true}}
@@ -51,7 +51,7 @@ properties:
               properties:
                 scheduler:
                   properties: {status: {const: READY}}
-                fabric:
+                n4:
                   properties: {status: {const: READY}}
       - if:
           properties: {phase: {const: READY}}

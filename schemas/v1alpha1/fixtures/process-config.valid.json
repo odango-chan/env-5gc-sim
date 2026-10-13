@@ -1,13 +1,14 @@
 {
   "apiVersion": "connectionagent.io/v1alpha1",
-  "kind": "FiveGCSimStandaloneConfig",
-  "contractVersion": "v1",
+  "kind": "FiveGCSimProcessConfig",
+  "contractVersion": "v3",
   "spec": {
     "process": {
-      "listen": "127.0.0.1:8787"
+      "providerListen": "127.0.0.1:8080",
+      "controlListen": "127.0.0.1:8081"
     },
     "world": {
-      "worldRef": "local-standalone",
+      "worldRef": "local-topology-v1",
       "worldGeneration": "g1",
       "seedProfile": "registered-active-pdu-sessions-v1",
       "seedParameters": {
@@ -15,27 +16,30 @@
           "001010000000001",
           "001010000000002"
         ],
-        "networkPolicy": {
-          "dnn": "internet",
-          "sst": 1,
-          "sd": "000000",
-          "pduSessionId": 10,
-          "fiveQi": 9
-        },
         "sessionActivities": [
           {
             "supi": "001010000000001",
             "pduSessionId": 10,
-            "active": false
+            "active": true,
+            "serviceClass": "video"
           },
           {
             "supi": "001010000000002",
             "pduSessionId": 10,
-            "active": true,
-            "serviceClass": "video"
+            "active": false
           }
         ]
       }
+    },
+    "n4": {
+      "smf": {
+        "local": "127.0.0.1:28805",
+        "peer": "127.0.0.1:38805"
+      },
+      "upf": {
+        "local": "127.0.0.1:38805"
+      },
+      "responseTimeout": "5s"
     }
   }
 }

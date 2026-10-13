@@ -154,48 +154,46 @@ def resolve_openapi_pointer(root, ref):
     return pointer_resolves(root, ref[1:])
 
 def validate_openapi(schemas):
-    path = SCHEMA_DIR / "fivegc-sim.openapi.yaml"
-    doc = strict_yaml(path)
-    if not isinstance(doc, dict) or doc.get("openapi") != "3.1.0":
-        raise ValueError("OpenAPI document must declare openapi: 3.1.0")
-    paths = doc.get("paths")
-    if not isinstance(paths, dict):
-        raise ValueError("OpenAPI paths missing")
-    expected = {"/identity", "/healthz", "/v1/world", "/v1/facts/read", "/v1/operations", "/internal/v1/world/reset"}
-    missing = expected - set(paths)
-    if missing:
-        raise ValueError(f"OpenAPI missing routes: {sorted(missing)}")
-    seen = {}
-    methods = {"get", "post", "put", "delete", "patch", "options", "head", "trace"}
-    for route, item in paths.items():
-        if not isinstance(item, dict):
-            raise ValueError(f"OpenAPI route {route} must be object")
-        for method, op in item.items():
-            if method.lower() not in methods:
-                continue
-            if not isinstance(op, dict) or not op.get("operationId"):
-                raise ValueError(f"{method} {route} missing operationId")
-            oid = op["operationId"]
-            if oid in seen:
-                raise ValueError(f"duplicate operationId {oid}: {seen[oid]} and {route}")
-            seen[oid] = route
-    for ref in walk_refs(doc):
-        if ref.startswith("#"):
-            if not resolve_openapi_pointer(doc, ref):
-                raise ValueError(f"unresolved OpenAPI internal $ref {ref}")
-        else:
-            base, _ = urldefrag(ref)
-            p = Path(base)
-            if p.is_absolute() or ".." in p.parts or re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*://", base):
-                raise ValueError(f"non-local OpenAPI $ref {ref}")
-            if p.name not in schemas:
-                raise ValueError(f"unresolved OpenAPI schema $ref {ref}")
-    expected_bodies = {
-        "/v1/facts/read": "fivegc-sim-fact-read-request.schema.yaml",
-        "/v1/operations": "fivegc-sim-operation-request.schema.yaml",
+    profiles = {
+        "provider.openapi.yaml": {"/v1/world", "/v1/facts/read", "/v1/operations"},
+        "control.openapi.yaml": {"/management/v1/identity", "/management/v1/healthz", "/management/v1/readyz", "/management/v1/drain", "/management/v1/operations/{operationId}", "/internal/v1/world/reset"},
     }
-    for route, expected_name in expected_bodies.items():
-        schema = paths[route]["post"]["requestBody"]["content"]["application/json"]["schema"]
+    methods = {"get", "post", "put", "delete", "patch", "options", "head", "trace"}
+    for filename, expected in profiles.items():
+        path = SCHEMA_DIR / filename
+        doc = strict_yaml(path)
+        if not isinstance(doc, dict) or doc.get("openapi") != "3.1.0":
+            raise ValueError(f"{filename}: OpenAPI document must declare 3.1.0")
+        paths = doc.get("paths")
+        if not isinstance(paths, dict) or set(paths) != expected:
+            raise ValueError(f"{filename}: routes do not match listener contract: {sorted(paths or {})}")
+        seen = {}
+        for route, item in paths.items():
+            if not isinstance(item, dict):
+                raise ValueError(f"{filename}: route {route} must be object")
+            for method, op in item.items():
+                if method.lower() not in methods:
+                    continue
+                if not isinstance(op, dict) or not op.get("operationId"):
+                    raise ValueError(f"{filename}: {method} {route} missing operationId")
+                oid = op["operationId"]
+                if oid in seen:
+                    raise ValueError(f"{filename}: duplicate operationId {oid}")
+                seen[oid] = route
+        for ref in walk_refs(doc):
+            if ref.startswith("#"):
+                if not resolve_openapi_pointer(doc, ref):
+                    raise ValueError(f"{filename}: unresolved internal $ref {ref}")
+            else:
+                base, _ = urldefrag(ref)
+                p = Path(base)
+                if p.is_absolute() or ".." in p.parts or re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*://", base):
+                    raise ValueError(f"{filename}: non-local OpenAPI $ref {ref}")
+                if p.name not in schemas:
+                    raise ValueError(f"{filename}: unresolved OpenAPI schema $ref {ref}")
+    provider = strict_yaml(SCHEMA_DIR / "provider.openapi.yaml")
+    for route, expected_name in {"/v1/facts/read": "fivegc-sim-fact-read-request.schema.yaml", "/v1/operations": "fivegc-sim-operation-request.schema.yaml"}.items():
+        schema = provider["paths"][route]["post"]["requestBody"]["content"]["application/json"]["schema"]
         if list(schema.keys()) != ["$ref"] or Path(urldefrag(schema["$ref"])[0]).name != expected_name:
             raise ValueError(f"{route} request payload must reference canonical {expected_name} without inline redefinition")
 
@@ -410,7 +408,8 @@ def validate_public_docs_manifest(schemas):
                 raise ValueError(f"public-docs openapi source is not OpenAPI 3.1: {rel}")
 
     required_roles = {
-        "owner-http-api": "schemas/v1alpha1/fivegc-sim.openapi.yaml",
+        "owner-provider-http-api": "schemas/v1alpha1/provider.openapi.yaml",
+        "owner-control-http-api": "schemas/v1alpha1/control.openapi.yaml",
         "fact-inventory": "schemas/v1alpha1/fivegc-sim-fact-read-request.schema.yaml",
         "operation-inventory": "schemas/v1alpha1/fivegc-sim-operation-request.schema.yaml",
         "http-route-registration": "internal/httpapi/server.go",
@@ -434,17 +433,15 @@ def validate_public_docs_manifest(schemas):
                     f"public-docs schema {name} references undeclared public schema {target}"
                 )
 
-    openapi_path = REPO_ROOT / roles["owner-http-api"]
-    openapi = strict_yaml(openapi_path)
-    for ref in walk_refs(openapi):
-        if ref.startswith("#"):
-            continue
-        base, _ = urldefrag(ref)
-        target = Path(base).name
-        if target not in schema_sources:
-            raise ValueError(
-                f"public-docs OpenAPI references undeclared public schema {target}"
-            )
+    for role in ("owner-provider-http-api", "owner-control-http-api"):
+        openapi = strict_yaml(REPO_ROOT / roles[role])
+        for ref in walk_refs(openapi):
+            if ref.startswith("#"):
+                continue
+            base, _ = urldefrag(ref)
+            target = Path(base).name
+            if target not in schema_sources:
+                raise ValueError(f"public-docs OpenAPI references undeclared public schema {target}")
 
 def run(write_lock=False):
     schemas, by_id = load_schemas()

@@ -1,0 +1,171 @@
+{
+  "caseId": "HTTP-SURFACE-LISTENER-ISOLATION",
+  "tier": "OWNER_LOCAL_REAL_PROCESS",
+  "result": "PASS",
+  "command": "python3 run-real-process.py",
+  "binary": "env-5gc-sim contractVersion=v3",
+  "readiness": {
+    "apiVersion": "sandbox.control/v1alpha1",
+    "contractVersion": "managed-node.v1",
+    "kind": "ManagedNodeReadiness",
+    "spec": {
+      "checks": [
+        {
+          "name": "scheduler",
+          "ready": true,
+          "required": true
+        },
+        {
+          "name": "n4",
+          "ready": true,
+          "required": true
+        },
+        {
+          "name": "admission-open",
+          "ready": true,
+          "required": true
+        }
+      ],
+      "componentRef": "env-5gc-sim",
+      "processInstanceRef": "process-58c6bf47524b74b08c732489",
+      "ready": true
+    }
+  },
+  "controlIdentity": {
+    "apiVersion": "sandbox.control/v1alpha1",
+    "contractVersion": "managed-node.v1",
+    "kind": "ManagedNodeIdentity",
+    "spec": {
+      "componentRef": "env-5gc-sim",
+      "extensions": [
+        "managed-node.drain/v1"
+      ],
+      "processInstanceRef": "process-58c6bf47524b74b08c732489"
+    }
+  },
+  "controlHealth": {
+    "apiVersion": "sandbox.control/v1alpha1",
+    "contractVersion": "managed-node.v1",
+    "kind": "ManagedNodeHealth",
+    "spec": {
+      "alive": true,
+      "componentRef": "env-5gc-sim",
+      "processInstanceRef": "process-58c6bf47524b74b08c732489"
+    }
+  },
+  "providerWorld": {
+    "apiVersion": "connectionagent.io/v1alpha1",
+    "kind": "FiveGCSimWorld",
+    "contractVersion": "v1",
+    "spec": {
+      "sourceAuthority": "env-5gc-sim",
+      "worldRef": "issue31-surface",
+      "worldGeneration": "g1",
+      "worldRevision": "0",
+      "schedulerBindingRef": "simulator-local:g1"
+    }
+  },
+  "providerOpenAPI": "openapi: 3.1.0\ninfo:\n  title: env-5gc-sim Provider API\n  version: v1alpha1\n  description: Business API for one env-5gc-sim process. C2/C6 payload schemas are\n    canonical.\nservers:\n- url: http://127.0.0.1:8787\n  description: Local Provider listener example; deployment supplies the actual admitted endpoint.\npaths:\n  /v1/world:\n    get:\n      operationId: getWorld\n      responses:\n        '200':\n          description: Current C2 world handle.\n          content:\n            application/json:\n              schema:\n                $ref: ./fivegc-sim-world.schema.yaml\n        '503':\n          $ref: '#/components/responses/ProcessUnavailable'\n  /v1/facts/read:\n    post:\n      operationId: readFact\n      requestBody:\n        required: true\n        content:\n          application/json:\n            schema:\n              $ref: ./fivegc-sim-fact-read-request.schema.yaml\n      responses:\n        '200':\n          description: Accepted C2 semantic result, including UNAVAILABLE or INVALID_QUERY.\n          content:\n            application/json:\n              schema:\n                $ref: ./fivegc-sim-fact-read-result.schema.yaml\n        '400':\n          $ref: '#/components/responses/FactReadAcceptanceError'\n        '404':\n          $ref: '#/components/responses/FactReadAcceptanceError'\n        '409':\n          $ref: '#/components/responses/FactReadAcceptanceError'\n        '503':\n          $ref: '#/components/responses/ProcessUnavailable'\n  /v1/operations:\n    post:\n      operationId: executeOperation\n      requestBody:\n        required: true\n        content:\n          application/json:\n            schema:\n              $ref: ./fivegc-sim-operation-request.schema.yaml\n      responses:\n        '200':\n          description: Accepted C6 semantic result, including REJECTED, WAIT_EXPIRED,\n            or INVALID_PRESTATE.\n          content:\n            application/json:\n              schema:\n                $ref: ./fivegc-sim-operation-result.schema.yaml\n        '400':\n          $ref: '#/components/responses/OperationAcceptanceError'\n        '404':\n          $ref: '#/components/responses/OperationAcceptanceError'\n        '409':\n          $ref: '#/components/responses/OperationAcceptanceError'\n        '503':\n          $ref: '#/components/responses/ProcessUnavailable'\ncomponents:\n  responses:\n    FactReadAcceptanceError:\n      description: C2 request acceptance failure.\n      content:\n        application/json:\n          schema:\n            $ref: ./fivegc-sim-fact-read-error.schema.yaml\n    OperationAcceptanceError:\n      description: C6 request acceptance failure.\n      content:\n        application/json:\n          schema:\n            $ref: ./fivegc-sim-operation-error.schema.yaml\n    ProcessError:\n      description: Process/control error outside accepted C2/C6 semantic results.\n      content:\n        application/json:\n          schema:\n            $ref: ./fivegc-sim-process-error.schema.yaml\n    ProcessUnavailable:\n      description: Process/control error because the owner service is not available\n        for this request.\n      content:\n        application/json:\n          schema:\n            $ref: ./fivegc-sim-process-error.schema.yaml\n",
+  "controlOpenAPI": "openapi: 3.1.0\ninfo:\n  title: env-5gc-sim Control API\n  version: v1alpha1\n  description: Privileged process lifecycle and trusted internal control API.\nservers:\n- url: http://127.0.0.1:8788\n  description: Local Control listener example; deployment supplies the actual admitted endpoint.\npaths:\n  /management/v1/identity:\n    get:\n      operationId: getManagedNodeIdentity\n      responses:\n        '200':\n          description: Managed Node process identity\n  /management/v1/healthz:\n    get:\n      operationId: getManagedNodeHealth\n      responses:\n        '200':\n          description: Process is alive\n  /management/v1/readyz:\n    get:\n      operationId: getManagedNodeReadiness\n      responses:\n        '200':\n          description: Ready for admission\n        '503':\n          description: Alive but not accepting work\n  /management/v1/drain:\n    post:\n      operationId: drainManagedNode\n      responses:\n        '202':\n          description: Drain accepted\n        '409':\n          description: Conflicting drain operation\n  /management/v1/operations/{operationId}:\n    get:\n      operationId: getManagedNodeOperation\n      parameters:\n      - name: operationId\n        in: path\n        required: true\n        schema:\n          type: string\n      responses:\n        '200':\n          description: Drain operation state\n        '404':\n          description: Unknown operation\n  /internal/v1/world/reset:\n    post:\n      operationId: resetWorld\n      description: Host-only control surface. Not a Runtime business capability and\n        never an Agent Tool.\n      requestBody:\n        required: true\n        content:\n          application/json:\n            schema:\n              $ref: ./fivegc-sim-world-reset-request.schema.yaml\n      responses:\n        '200':\n          description: New generation and required bindings are READY.\n          content:\n            application/json:\n              schema:\n                $ref: ./fivegc-sim-world-reset-result.schema.yaml\n        '400':\n          $ref: '#/components/responses/ProcessError'\n        '409':\n          $ref: '#/components/responses/ProcessError'\n        '503':\n          $ref: '#/components/responses/ProcessError'\ncomponents:\n  responses:\n    FactReadAcceptanceError:\n      description: C2 request acceptance failure.\n      content:\n        application/json:\n          schema:\n            $ref: ./fivegc-sim-fact-read-error.schema.yaml\n    OperationAcceptanceError:\n      description: C6 request acceptance failure.\n      content:\n        application/json:\n          schema:\n            $ref: ./fivegc-sim-operation-error.schema.yaml\n    ProcessError:\n      description: Process/control error outside accepted C2/C6 semantic results.\n      content:\n        application/json:\n          schema:\n            $ref: ./fivegc-sim-process-error.schema.yaml\n    ProcessUnavailable:\n      description: Process/control error because the owner service is not available\n        for this request.\n      content:\n        application/json:\n          schema:\n            $ref: ./fivegc-sim-process-error.schema.yaml\n",
+  "providerDocsStatus": 200,
+  "controlDocsStatus": 200,
+  "providerToControlStatus": 404,
+  "controlToProviderStatus": 404,
+  "removedRoutes": {
+    "http://127.0.0.1:18787/identity": 404,
+    "http://127.0.0.1:18787/healthz": 404,
+    "http://127.0.0.1:18787/readyz": 404,
+    "http://127.0.0.1:18787/internal/fabric/delivery": 404,
+    "http://127.0.0.1:18788/identity": 404,
+    "http://127.0.0.1:18788/healthz": 404,
+    "http://127.0.0.1:18788/readyz": 404,
+    "http://127.0.0.1:18788/internal/fabric/delivery": 404
+  },
+  "create": {
+    "apiVersion": "connectionagent.io/v1alpha1",
+    "kind": "FiveGCSimOperationResult",
+    "contractVersion": "v1",
+    "spec": {
+      "backendOperationRef": "backend-operation-000001",
+      "operationSemantic": "PDU_SESSION_CREATE",
+      "subjectRef": {
+        "kind": "PDU_SESSION",
+        "supi": "001010000000001",
+        "pduSessionId": 10
+      },
+      "worldRef": "issue31-surface",
+      "worldGeneration": "g1",
+      "startWorldRevision": "0",
+      "endWorldRevision": "3",
+      "resultCode": "COMPLETED",
+      "backendEffectDispatch": "DISPATCHED",
+      "protocolTransactionRefs": [
+        "pfcp-transaction-000002"
+      ],
+      "protocolTransactions": [
+        {
+          "protocolTransactionRef": "pfcp:000001:request",
+          "protocol": "PFCP",
+          "messageKind": "SESSION_ESTABLISHMENT_REQUEST",
+          "direction": "REQUEST",
+          "sequenceNumber": 1,
+          "sourceEndpoint": "127.0.0.1:28805",
+          "destinationEndpoint": "127.0.0.1:38805"
+        },
+        {
+          "protocolTransactionRef": "pfcp:000001:response",
+          "protocol": "PFCP",
+          "messageKind": "SESSION_ESTABLISHMENT_RESPONSE",
+          "direction": "RESPONSE",
+          "sequenceNumber": 1,
+          "sourceEndpoint": "127.0.0.1:38805",
+          "destinationEndpoint": "127.0.0.1:28805"
+        }
+      ]
+    }
+  },
+  "release": {
+    "apiVersion": "connectionagent.io/v1alpha1",
+    "kind": "FiveGCSimOperationResult",
+    "contractVersion": "v1",
+    "spec": {
+      "backendOperationRef": "backend-operation-000004",
+      "operationSemantic": "PDU_SESSION_RELEASE",
+      "subjectRef": {
+        "kind": "PDU_SESSION",
+        "supi": "001010000000001",
+        "pduSessionId": 10
+      },
+      "worldRef": "issue31-surface",
+      "worldGeneration": "g1",
+      "startWorldRevision": "3",
+      "endWorldRevision": "6",
+      "resultCode": "COMPLETED",
+      "backendEffectDispatch": "DISPATCHED",
+      "protocolTransactionRefs": [
+        "pfcp-transaction-000005"
+      ],
+      "protocolTransactions": [
+        {
+          "protocolTransactionRef": "pfcp:000002:request",
+          "protocol": "PFCP",
+          "messageKind": "SESSION_DELETION_REQUEST",
+          "direction": "REQUEST",
+          "sequenceNumber": 2,
+          "sourceEndpoint": "127.0.0.1:28805",
+          "destinationEndpoint": "127.0.0.1:38805"
+        },
+        {
+          "protocolTransactionRef": "pfcp:000002:response",
+          "protocol": "PFCP",
+          "messageKind": "SESSION_DELETION_RESPONSE",
+          "direction": "RESPONSE",
+          "sequenceNumber": 2,
+          "sourceEndpoint": "127.0.0.1:38805",
+          "destinationEndpoint": "127.0.0.1:28805"
+        }
+      ]
+    }
+  },
+  "processExitCode": 0
+}

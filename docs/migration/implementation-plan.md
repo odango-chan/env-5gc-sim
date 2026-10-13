@@ -662,8 +662,8 @@ C3 READY
 
 1. 按 `FiveGCSimProcessConfig.v1` 实现 strict config decode/validate，并实现 `check-config`；
 2. 实现一进程一 world composition；
-3. 按 `FiveGCSimProcessIdentity.v1` / `FiveGCSimProcessHealth.v1` 实现 `/identity`、`/healthz`；
-4. 按 `fivegc-sim.openapi.yaml` 实现 `GET /v1/world`；
+3. 按 Managed Node contract 实现 `/management/v1/identity`、`/management/v1/healthz`、`/management/v1/readyz`；
+4. 按 Provider OpenAPI 实现 `GET /v1/world`；
 5. 按 canonical C2/C6 schema + OpenAPI 实现 HTTP；
 6. 按 `FiveGCSimWorldResetRequest/Result.v1` 实现 host-only reset；
 7. 实现 readiness/drain；

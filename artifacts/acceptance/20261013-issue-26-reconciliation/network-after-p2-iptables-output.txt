@@ -1,0 +1,4 @@
+-P OUTPUT ACCEPT
+-A OUTPUT ! -d 127.0.0.0/8 -m addrtype --dst-type LOCAL -j DOCKER
+-A OUTPUT -s 10.30.20.4/32 -d 10.30.20.7/32 -p udp -m udp --dport 8805 -m comment --comment ca-sf-local-topology-v1-n4-redirect -j DNAT --to-destination 10.30.30.1:18805
+-A OUTPUT -s 10.30.20.5/32 -d 10.30.20.8/32 -p udp -m udp --dport 8805 -m comment --comment ca-env-5gc-sim-issue26-n4-dnat -j DNAT --to-destination 10.30.30.2:18805

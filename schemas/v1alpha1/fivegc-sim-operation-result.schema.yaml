@@ -48,6 +48,21 @@ properties:
         minItems: 1
         uniqueItems: true
         items: {type: string, minLength: 1}
+      protocolTransactions:
+        type: array
+        uniqueItems: true
+        items:
+          type: object
+          additionalProperties: false
+          required: [protocolTransactionRef, protocol, messageKind, direction, sequenceNumber, sourceEndpoint, destinationEndpoint]
+          properties:
+            protocolTransactionRef: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/opaqueRef'}
+            protocol: {const: PFCP}
+            messageKind: {enum: [SESSION_ESTABLISHMENT_REQUEST, SESSION_ESTABLISHMENT_RESPONSE, SESSION_DELETION_REQUEST, SESSION_DELETION_RESPONSE]}
+            direction: {enum: [REQUEST, RESPONSE]}
+            sequenceNumber: {type: integer, minimum: 1, maximum: 16777215}
+            sourceEndpoint: {type: string, minLength: 1}
+            destinationEndpoint: {type: string, minLength: 1}
       sourceFactRefs:
         type: array
         uniqueItems: true

@@ -1,11 +1,11 @@
 {
   "apiVersion": "connectionagent.io/v1alpha1",
   "kind": "FiveGCSimProcessIdentity",
-  "contractVersion": "v1",
+  "contractVersion": "v2",
   "spec": {
     "service": "env-5gc-sim",
     "processInstanceRef": "process-integrated-1",
-    "processProfile": "integrated-reference-simulation",
+    "processProfile": "local-topology-v1",
     "configDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
     "worldRef": "world-1",
     "worldGeneration": "g1",

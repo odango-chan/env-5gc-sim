@@ -202,7 +202,8 @@ schemas/v1alpha1/fivegc-sim-world-reset-request.schema.yaml
 schemas/v1alpha1/fivegc-sim-world-reset-result.schema.yaml
 schemas/v1alpha1/fivegc-sim-process-error.schema.yaml
 
-schemas/v1alpha1/fivegc-sim.openapi.yaml
+schemas/v1alpha1/provider.openapi.yaml
+schemas/v1alpha1/control.openapi.yaml
 schemas/v1alpha1/fixtures/**
 ```
 
@@ -338,7 +339,7 @@ detect cyclic loader recursion safely
 
 ### 7.4 OpenAPI 3.1 Gate
 
-`schemas/v1alpha1/fivegc-sim.openapi.yaml` 不按 JSON Schema root 处理。
+`schemas/v1alpha1/provider.openapi.yaml` 和 `control.openapi.yaml` 不按 JSON Schema root 处理。
 
 S0 必须单独验证：
 
@@ -354,14 +355,22 @@ C2/C6 payload shape is referenced, not redefined inline
 no arbitrary network-fetched schema dependency
 ```
 
-首片 canonical routes：
+Provider canonical routes：
 
 ```text
-GET  /identity
-GET  /healthz
 GET  /v1/world
 POST /v1/facts/read
 POST /v1/operations
+```
+
+Control canonical routes：
+
+```text
+GET  /management/v1/identity
+GET  /management/v1/healthz
+GET  /management/v1/readyz
+POST /management/v1/drain
+GET  /management/v1/operations/{operationId}
 POST /internal/v1/world/reset
 ```
 

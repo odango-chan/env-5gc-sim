@@ -7,52 +7,34 @@ import (
 	"testing"
 )
 
-type catalog struct{}
-
-func (catalog) HasScheduler(s string) bool { return s == "c1-owner" }
-func (catalog) HasFabric(s string) bool    { return s == "c3-owner" }
-func validConfig(t *testing.T) (string, []byte) {
-	t.Helper()
-	d := t.TempDir()
-	lock := []byte(`{"roots":[{"path":"x","digest":"sha256:0000000000000000000000000000000000000000000000000000000000000000"}]}\n`)
-	dg := SchemaLockDigest(lock)
-	raw := `{"apiVersion":"connectionagent.io/v1alpha1","kind":"FiveGCSimProcessConfig","contractVersion":"v1","spec":{"process":{"listen":"127.0.0.1:0"},"world":{"worldRef":"w","worldGeneration":"g1","schedulerBindingRef":"sched","seedProfile":"first-slice-registered-ue-v1","seedParameters":{"supi":"imsi-001"}},"bindings":{"scheduler":{"adapter":"c1-owner","bindingRef":"sched","connectionRef":"http://127.0.0.1:8788","environmentRef":"env-1","consumerRef":"env-5gc-sim/test"},"fabric":{"adapter":"c3-owner","connectionRef":"c3","environmentRef":"env-1"}},"contracts":{"apiProfile":"connectionagent.io/v1alpha1","schemaLockDigest":"` + dg + `"}}}`
-	p := filepath.Join(d, "config.json")
-	if err := os.WriteFile(p, []byte(raw), 0600); err != nil {
-		t.Fatal(err)
-	}
-	return p, lock
-}
-func TestProcessConfigStrictAndCurrentLock(t *testing.T) {
-	p, l := validConfig(t)
-	cfg, dg, err := Load(p, catalog{}, l)
+func TestProcessConfigV2MaterializesLocalSchedulerAndN4(t *testing.T) {
+	input := ProcessConfig{APIVersion: "connectionagent.io/v1alpha1", Kind: "FiveGCSimProcessConfig", ContractVersion: ProcessConfigContractVersion, Spec: ProcessConfigSpec{
+		Process: ProcessSpec{ProviderListen: "127.0.0.1:0", ControlListen: "127.0.0.1:1"},
+		World:   ProcessWorld{WorldRef: "w", WorldGeneration: "g1", SeedProfile: SeedProfileFirstSliceRegisteredUE, SeedParameters: map[string]any{"supi": "001010000000001"}},
+		N4:      N4Spec{SMF: N4SMFSpec{Local: "127.0.0.1:28805", Peer: "127.0.0.1:38805"}, UPF: N4UPFSpec{Local: "127.0.0.1:38805"}, ResponseTimeout: "5s"},
+	}}
+	cfg, err := MaterializeProcess(input, []byte("schema-lock"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if cfg.Spec.World.WorldRef != "w" || !strings.HasPrefix(dg, "sha256:") {
-		t.Fatalf("bad load %+v %s", cfg, dg)
+	if cfg.Spec.World.SchedulerBindingRef != "simulator-local:g1" || cfg.Spec.N4.SMF.Peer != "127.0.0.1:38805" {
+		t.Fatalf("bad process materialization: %+v", cfg.Spec)
 	}
 }
-func TestProcessConfigRejectsUnknownField(t *testing.T) {
-	raw := []byte(`{"apiVersion":"connectionagent.io/v1alpha1","kind":"FiveGCSimProcessConfig","contractVersion":"v1","spec":{"bogus":true}}`)
-	if _, err := Parse(raw); err == nil {
-		t.Fatal("unknown field accepted")
-	}
-}
-func TestProcessConfigRejectsAdapterAndLockDrift(t *testing.T) {
-	p, l := validConfig(t)
-	raw, _ := os.ReadFile(p)
-	raw = []byte(strings.Replace(string(raw), `"c1-owner"`, `"other"`, 1))
-	_ = os.WriteFile(p, raw, 0600)
-	if _, _, err := Load(p, catalog{}, l); err == nil {
-		t.Fatal("unknown adapter accepted")
-	}
-	p, l = validConfig(t)
-	raw, _ = os.ReadFile(p)
-	raw = []byte(strings.Replace(string(raw), `"schemaLockDigest":"sha256:`, `"schemaLockDigest":"sha256:ffffffff`, 1))
-	_ = os.WriteFile(p, raw, 0600)
-	if _, _, err := Load(p, catalog{}, l); err == nil {
-		t.Fatal("stale lock digest accepted")
+
+func TestProcessConfigV2RejectsUnknownFieldsAndInvalidN4(t *testing.T) {
+	for _, raw := range []string{
+		`{"apiVersion":"connectionagent.io/v1alpha1","kind":"FiveGCSimProcessConfig","contractVersion":"v3","spec":{"process":{"providerListen":"127.0.0.1:0","controlListen":"127.0.0.1:1","unexpected":true}}}`,
+		`{"apiVersion":"connectionagent.io/v1alpha1","kind":"FiveGCSimProcessConfig","contractVersion":"v3","spec":{"process":{"providerListen":"127.0.0.1:8080","controlListen":"127.0.0.1:8081"},"world":{"worldRef":"w","worldGeneration":"g1","seedProfile":"first-slice-registered-ue-v1","seedParameters":{"supi":"001010000000001"}},"n4":{"smf":{"local":"127.0.0.1:28805","peer":"127.0.0.1:38805"},"upf":{"local":"127.0.0.1:38805"},"responseTimeout":"0s"}}}`,
+	} {
+		d := t.TempDir()
+		path := filepath.Join(d, "config.json")
+		if err := os.WriteFile(path, []byte(raw), 0600); err != nil {
+			t.Fatal(err)
+		}
+		if _, _, err := LoadProcess(path, []byte("schema-lock")); err == nil {
+			t.Fatalf("invalid config accepted: %s", raw)
+		}
 	}
 }
 

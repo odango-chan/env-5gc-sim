@@ -282,6 +282,48 @@ PduSessionView.state
 
 ## 8. PFCP / N4 Alignment
 
+### 8.1 PFCP UDP process wire baseline
+
+The process transport follows the session-related PFCP framing and mandatory
+Session Establishment Request material in 3GPP TS 29.244 V18.6.0 Release 18:
+session messages carry the S flag; when the receiving peer SEID is not yet
+known, Session Establishment Request carries SEID=0 while CP F-SEID identifies
+the control-plane session. The implemented first slice emits Node ID, CP
+F-SEID, Create PDR, and Create FAR using the maintained `free5gc/pfcp` codec.
+Deletion uses the remote UP F-SEID and response correlation uses the local CP
+SEID. See ETSI TS 29.244 clauses 7.2.2.4.2 and 7.5.2.1.
+
+Open5GS' SMF N4 request builder derives Node ID/F-SEID and creates PFCP rules
+from its SMF session context; its UPF N4 handler applies the received rules and
+builds the response. The simulator preserves that owner boundary while using a
+deliberately smaller PDR/FAR set. It does not copy Open5GS internal structs,
+and it does not add a PFCP IE for CA correlation. Wire metadata and simulator
+correlation remain separate.
+
+PFCP cleanup follow-up was checked against `open5gs/open5gs` `main` at
+`a0755241062b3fde0176b4f3abcbf09017224cec` on 2026-10-14:
+[`src/smf/pfcp-path.c`](https://github.com/open5gs/open5gs/blob/a0755241062b3fde0176b4f3abcbf09017224cec/src/smf/pfcp-path.c)
+sets the Session Deletion Request header SEID from `sess->upf_n4_seid`, and
+[`src/smf/n4-handler.c`](https://github.com/open5gs/open5gs/blob/a0755241062b3fde0176b4f3abcbf09017224cec/src/smf/n4-handler.c)
+stores the UP F-SEID from the accepted establishment response. The UPF
+[`src/upf/n4-handler.c`](https://github.com/open5gs/open5gs/blob/a0755241062b3fde0176b4f3abcbf09017224cec/src/upf/n4-handler.c)
+rejects deletion when no session context matches. These implementation details
+confirm the wire mapping above; the simulator-only exact-resource recovery
+mapping below remains an intentional simplification.
+
+Open5GS' SMF learns and retains the UP F-SEID from a successful Session
+Establishment Response; Session Deletion Request uses that remote UP F-SEID in
+the PFCP header, while its response is correlated with the SMF's local CP
+SEID. The reference simulator preserves those wire identities. Its process
+transport additionally retains the UPF-generated SEID under the owner-local
+`pfcpResourceRef` before emitting the response. This is an intentional
+reference-simulator recovery simplification: an explicitly admitted exact
+cleanup can still address the modeled UPF resource after Fabric drops the
+response, without claiming the SMF received or observed the lost response.
+The mapping is private process transport state, not a wire extension or public
+domain fact. It does not claim that an external SMF can delete a real UPF
+session without learning its UP F-SEID.
+
 Open5GS SMF session 内嵌 PFCP session context，并维护 N4/local-remote session identity、PDR/FAR 等资源。
 
 ConnectionAgent 当前有大量与 PFCP response loss、OUTCOME_UNKNOWN、reconcile 相关的可靠性场景，因此 simulator 必须保留：

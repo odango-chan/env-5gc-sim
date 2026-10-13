@@ -19,6 +19,8 @@ const (
 
 type Entry struct {
 	BackendOperationRef     string
+	PFCPResourceRef         string
+	RecoveredByOperationRef string
 	Lifecycle               Lifecycle
 	Terminal                *smf.TerminalEvent
 	Returned                *contract.OperationResult
@@ -50,6 +52,34 @@ func (j *Journal) AddTransaction(ref, tx string) {
 	e.ProtocolTransactionRefs = append(e.ProtocolTransactionRefs, tx)
 	j.entries[ref] = e
 }
+func (j *Journal) SetPFCPResource(ref, resourceRef string) {
+	j.mu.Lock()
+	defer j.mu.Unlock()
+	e := j.entries[ref]
+	e.PFCPResourceRef = resourceRef
+	j.entries[ref] = e
+}
+
+// ResolvePendingPFCPResource records owner-local recovery after an exact
+// cleanup or authoritative ALREADY_ABSENT result. It leaves the original
+// returned OperationResult and lifecycle unchanged.
+func (j *Journal) ResolvePendingPFCPResource(resourceRef, recoveryOperationRef string) {
+	if resourceRef == "" || recoveryOperationRef == "" {
+		return
+	}
+	j.mu.Lock()
+	defer j.mu.Unlock()
+	for ref, e := range j.entries {
+		if e.PFCPResourceRef != resourceRef || e.Returned == nil || e.Terminal != nil || e.RecoveredByOperationRef != "" {
+			continue
+		}
+		if e.Returned.Spec.BackendEffectDispatch != "DISPATCHED" || e.Returned.Spec.ResultCode != "WAIT_EXPIRED" {
+			continue
+		}
+		e.RecoveredByOperationRef = recoveryOperationRef
+		j.entries[ref] = e
+	}
+}
 func (j *Journal) SetReturned(ref string, r contract.OperationResult) {
 	j.mu.Lock()
 	defer j.mu.Unlock()
@@ -78,7 +108,7 @@ func (j *Journal) PendingAuthoritativeCount() int {
 	defer j.mu.RUnlock()
 	count := 0
 	for _, entry := range j.entries {
-		if entry.Returned == nil || entry.Terminal != nil {
+		if entry.Returned == nil || entry.Terminal != nil || entry.RecoveredByOperationRef != "" {
 			continue
 		}
 		if entry.Returned.Spec.BackendEffectDispatch == "DISPATCHED" &&

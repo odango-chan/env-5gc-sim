@@ -1,15 +1,12 @@
 package config
 
 import (
-	"bytes"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"io"
 	"math"
-	"net"
-	"os"
 	"strconv"
 	"strings"
 )
@@ -22,8 +19,11 @@ type Config struct {
 }
 
 const (
+	ProcessConfigContractVersion           = "v3"
+	ProcessIdentityContractVersion         = "v2"
+	ProcessHealthContractVersion           = "v2"
+	ProcessIdentityKind                    = "local-topology-v1"
 	ProcessProfileIntegratedReference      = "integrated-reference-simulation"
-	ProcessProfileStandalone               = "standalone-deterministic-simulator"
 	SeedProfileFirstSliceRegisteredUE      = "first-slice-registered-ue-v1"
 	SeedProfileRegisteredActivePDUSessions = "registered-active-pdu-sessions-v1"
 	maxSeedProfileSUPIs                    = 64
@@ -32,13 +32,15 @@ const (
 type Spec struct {
 	Process   ProcessSpec   `json:"process"`
 	World     WorldSpec     `json:"world"`
+	N4        N4Spec        `json:"n4,omitempty"`
 	Bindings  BindingsSpec  `json:"bindings"`
 	Contracts ContractsSpec `json:"contracts"`
 }
 type ProcessSpec struct {
-	Listen   string `json:"listen"`
-	StateDir string `json:"stateDir,omitempty"`
-	Profile  string `json:"-"`
+	ProviderListen string `json:"providerListen"`
+	ControlListen  string `json:"controlListen"`
+	StateDir       string `json:"stateDir,omitempty"`
+	Profile        string `json:"-"`
 }
 type WorldSpec struct {
 	WorldRef            string         `json:"worldRef"`
@@ -105,40 +107,6 @@ type ContractsSpec struct {
 	SchemaLockDigest string `json:"schemaLockDigest"`
 }
 
-type AdapterCatalog interface {
-	HasScheduler(string) bool
-	HasFabric(string) bool
-}
-
-func Load(path string, catalog AdapterCatalog, schemaLock []byte) (Config, string, error) {
-	raw, err := os.ReadFile(path)
-	if err != nil {
-		return Config{}, "", err
-	}
-	cfg, err := Parse(raw)
-	if err != nil {
-		return Config{}, "", err
-	}
-	if err := Validate(cfg, catalog, schemaLock); err != nil {
-		return Config{}, "", err
-	}
-	canonical, _ := json.Marshal(cfg)
-	sum := sha256.Sum256(canonical)
-	return cfg, "sha256:" + hex.EncodeToString(sum[:]), nil
-}
-
-func Parse(raw []byte) (Config, error) {
-	dec := json.NewDecoder(bytes.NewReader(raw))
-	dec.DisallowUnknownFields()
-	var cfg Config
-	if err := dec.Decode(&cfg); err != nil {
-		return Config{}, fmt.Errorf("strict config decode: %w", err)
-	}
-	if err := ensureEOF(dec); err != nil {
-		return Config{}, err
-	}
-	return cfg, nil
-}
 func ensureEOF(dec *json.Decoder) error {
 	var extra any
 	if err := dec.Decode(&extra); err != io.EOF {
@@ -146,66 +114,6 @@ func ensureEOF(dec *json.Decoder) error {
 			return fmt.Errorf("trailing config document")
 		}
 		return fmt.Errorf("trailing config data: %w", err)
-	}
-	return nil
-}
-
-func Validate(c Config, catalog AdapterCatalog, schemaLock []byte) error {
-	if c.APIVersion != "connectionagent.io/v1alpha1" || c.Kind != "FiveGCSimProcessConfig" || c.ContractVersion != "v1" {
-		return fmt.Errorf("unsupported process config identity")
-	}
-	if c.Spec.Process.Listen == "" {
-		return fmt.Errorf("process.listen required")
-	}
-	if _, _, err := net.SplitHostPort(c.Spec.Process.Listen); err != nil {
-		return fmt.Errorf("invalid process.listen: %w", err)
-	}
-	w := c.Spec.World
-	if w.WorldRef == "" || w.WorldGeneration == "" || w.SchedulerBindingRef == "" {
-		return fmt.Errorf("world identity and schedulerBindingRef required")
-	}
-	if w.SeedProfile != SeedProfileFirstSliceRegisteredUE && w.SeedProfile != SeedProfileRegisteredActivePDUSessions {
-		return fmt.Errorf("unknown seedProfile %q", w.SeedProfile)
-	}
-	if err := ValidateSeedParameters(w.SeedProfile, w.SeedParameters); err != nil {
-		return err
-	}
-	if err := w.Behavior.validate(); err != nil {
-		return err
-	}
-	if c.Spec.Bindings.Scheduler.Adapter == "" || c.Spec.Bindings.Scheduler.BindingRef == "" ||
-		c.Spec.Bindings.Scheduler.ConnectionRef == "" || c.Spec.Bindings.Scheduler.EnvironmentRef == "" ||
-		c.Spec.Bindings.Scheduler.ConsumerRef == "" {
-		return fmt.Errorf("scheduler binding incomplete")
-	}
-	if c.Spec.Bindings.Scheduler.BindingRef != w.SchedulerBindingRef {
-		return fmt.Errorf("scheduler bindingRef mismatch")
-	}
-	if c.Spec.Bindings.Fabric.Adapter == "" || c.Spec.Bindings.Fabric.ConnectionRef == "" || c.Spec.Bindings.Fabric.EnvironmentRef == "" {
-		return fmt.Errorf("fabric binding incomplete")
-	}
-	if c.Spec.Bindings.Fabric.EnvironmentRef != c.Spec.Bindings.Scheduler.EnvironmentRef {
-		return fmt.Errorf("scheduler/fabric environmentRef mismatch")
-	}
-	if c.Spec.Bindings.Scheduler.EnvironmentRef != c.Spec.Bindings.Fabric.EnvironmentRef {
-		return fmt.Errorf("scheduler/fabric environmentRef mismatch")
-	}
-	if catalog == nil || !catalog.HasScheduler(c.Spec.Bindings.Scheduler.Adapter) {
-		return fmt.Errorf("scheduler adapter %q is not registered", c.Spec.Bindings.Scheduler.Adapter)
-	}
-	if !catalog.HasFabric(c.Spec.Bindings.Fabric.Adapter) {
-		return fmt.Errorf("fabric adapter %q is not registered", c.Spec.Bindings.Fabric.Adapter)
-	}
-	if c.Spec.Contracts.APIProfile != "connectionagent.io/v1alpha1" {
-		return fmt.Errorf("unsupported apiProfile")
-	}
-	if len(schemaLock) == 0 {
-		return fmt.Errorf("schema lock is empty")
-	}
-	sum := sha256.Sum256(schemaLock)
-	want := "sha256:" + hex.EncodeToString(sum[:])
-	if c.Spec.Contracts.SchemaLockDigest != want {
-		return fmt.Errorf("schemaLockDigest mismatch: want %s", want)
 	}
 	return nil
 }

@@ -54,13 +54,35 @@ cleanup result
 7. response-loss/UNKNOWN 类 case 必须同时保存 domain fact 与 Fabric evidence，不能只保存最终状态；
 8. owner machine contract 缺失时明确 `BLOCKED`，不能用本仓临时 schema 替代。
 
+Issue-specific qualifications may add stable IDs without changing the frozen S0-S7 matrix count.
+
+## Issue #31 Provider / Control surface qualification
+
+|编号|最低层级|场景与操作|必须观察到|
+|---|---|---|---|
+|HTTP-SURFACE-LISTENER-ISOLATION|OWNER_LOCAL|启动两个 listener 并分别读取各自 OpenAPI/docs、Provider business 与 Control lifecycle routes|Provider 无 management/internal route；Control 无 C2/C6 business route；两边均无 root aliases 或 `/internal/fabric/delivery`；process config 拒绝相同 listener address|
+
+## 4. Issue #26 N4/Fabric qualification
+
+|编号|最低层级|场景与操作|必须观察到|
+|---|---|---|---|
+|P2-N4-LOCAL-TOPOLOGY-V1|CROSS_REPO|单进程 owner 通过 Service Fabric N4 inline listener 执行 PFCP Session Establishment 与 Deletion|create/release 均 COMPLETED；Fabric 同时记录 50/51/54/55 每种 request/response 的 OBSERVED 与 FORWARDED，并按 transaction/sequence 关联；owner PFCP_RESOURCE 随 create 建立、随 release absent；无关 active/video PDU_SESSION_ACTIVITY 保持不变；进程及 Fabric N4 lane readiness 与完整 Fabric 模拟层 readiness 分开报告|
+|P2-PFCP-LATE-RESPONSE|CROSS_REPO|Fabric 对 establishment response 施加一次性 6 秒 DELAY，超过 owner 5 秒 bounded wait|C6 返回 WAIT_EXPIRED；Fabric 按 PFCP sequence 保留 DELAYED/FORWARDED 与 receipt、配置/实测时长；同一 owner 的晚到响应使 session 收敛为 ESTABLISHED 且 PFCP_RESOURCE FOUND，不以等待超时冒充终态|
+|P2-INVALID-WAIT-PREVALIDATION|CROSS_REPO|向真实 owner process 提交不支持的 PFCP responseWaitBudget.logicalDuration|返回 INVALID_PARAMETER；目标 PDU_SESSION 仍 KNOWN_ABSENT；Fabric N4 observation 数不增加；不得先 dispatch 再失败并遗留 CREATING |
+
+## 5. Issue #30 Managed Node Drain qualification
+
+|编号|最低层级|场景与操作|必须观察到|
+|---|---|---|---|
+|MANAGED-NODE-DRAIN-PFCP-UNRESOLVED|CROSS_REPO|真实 owner process 通过 Fabric 施加 6 秒 PFCP response delay，C6 5 秒等待结束后提交 Managed Node Drain|C6 返回 `WAIT_EXPIRED`；未决后端事务期间 drain 保持 `RUNNING` 且新 operation/fact admission 被拒绝；Fabric 转发同一迟到响应后 owner world revision 前进、drain `SUCCEEDED`；process identity/health 可读且 owner phase 不被管理排空改写；保留真实 owner 与 Fabric evidence |
+
 证据目录与 manifest 见 [acceptance-evidence.md](acceptance-evidence.md)。
 
 # S0 — Contract Gate
 
 |编号|最低层级|场景与操作|必须观察到|
 |---|---|---|---|
-|S0-01|CONTRACT|对 `schemas/v1alpha1/*.schema.yaml` 执行 Draft 2020-12 校验；对 `fivegc-sim.openapi.yaml` 执行 OpenAPI 3.1 structural/ref Gate|JSON Schema `$id` 唯一、local ref 全部可解析、合法 schema 全部通过；OpenAPI route/operationId/local schema refs 闭合且不复制 C2/C6 payload shape；未知/损坏 contract artifact 明确失败|
+|S0-01|CONTRACT|对 `schemas/v1alpha1/*.schema.yaml` 执行 Draft 2020-12 校验；对 Provider/Control OpenAPI 3.1 structural/ref Gate|JSON Schema `$id` 唯一、local ref 全部可解析、合法 schema 全部通过；各 listener route/operationId/local schema refs 闭合且不复制 C2/C6 payload shape；未知/损坏 contract artifact 明确失败|
 |S0-02|CONTRACT|运行全部正反 fixture；加入 unknown enum、缺 required field、错误 contractVersion/profile|合法 fixture PASS；未知/畸形输入 fail closed，不按字符串相似度或默认值继续|
 |S0-03|CONTRACT|执行 C2 cross-record invariants：world/subject/resolution/resourceCount/order/digest|FactReadResult 与 SourceFactMaterial 的 world fence/subject/resolution 一致；resourceCount 精确，资源 stable ordered|
 |S0-04|CONTRACT|执行 C6 cross-record invariants：revision、dispatch、owner-local mutation/no-op、WAIT_EXPIRED|endRevision 不倒退；`COMPLETED+NOT_DISPATCHED` 仅出现在已声明 owner-local operation 或 no-op；WAIT_EXPIRED 不暴露 generic commit truth|
@@ -110,7 +132,7 @@ S2 的测试不需要 C3/C4 wire contract；它证明本仓 owner-local semantic
 |S2-18|COMPONENT|对已建立 Session 执行 `PDU_SESSION_MODIFY_QOS`，并重复相同请求|只修改目标 Session 的 `RequiredFiveQI` 与 QFI 1；其他 flows、Sessions、PFCP resources 不变；重复请求 `COMPLETED` 且 revision 不变|
 |S2-19|COMPONENT|对 absent、非 `ESTABLISHED` Session 执行 QoS modify，并读取成功后的 C2 fact|无效前置条件 `INVALID_PRESTATE+NOT_DISPATCHED` 且无 mutation；C2 返回 established=true、required/resolved 5QI 相同、qosSatisfied=true|
 
-## P1 — Independent standalone process profile
+## P1 — Historical, superseded standalone process profile
 
 |编号|最低层级|场景与操作|必须观察到|
 |---|---|---|---|
@@ -119,6 +141,20 @@ S2 的测试不需要 C3/C4 wire contract；它证明本仓 owner-local semantic
 |P1-03|COMPONENT|未启动外部 owner 时建立 integrated `serve` bindings|C1/C3 adapter 缺失保持 BINDING/NOT_READY；不切换 local adapters|
 |P1-04|COMPONENT|standalone reset 从 generation g1 转到 g2|revision 归零；scheduler ref 确定性旋转；local scheduler/fabric 重绑定且 health READY|
 |P1-05|COMPONENT|检查 production source imports|`cmd/**` 与 `internal/**` 非测试源码不 import `internal/testkit`|
+
+## P2 — Canonical process PFCP/UDP
+
+|编号|最低层级|场景与操作|必须观察到|
+|---|---|---|---|
+|P2-01|CONTRACT|严格加载唯一 `FiveGCSimProcessConfig.v3` 并检查旧 bindings 配置拒绝|unknown fields、legacy bindings、坏/重复 listener、坏 IPv4/timeout/seed fail closed；scheduler ref 从 world generation 派生|
+|P2-02|COMPONENT|启动 canonical `serve` 并检查 identity/health/readiness|process identity/health v2；scheduler 与本地 N4 socket READY；不依赖外部 C1 或 Fabric callback|
+|P2-03|COMPONENT|校验 PFCP establishment/deletion wire|合法 Session Establishment 50/51 与 Session Deletion 54/55，sequence/SEID/Cause/F-SEID 只用 PFCP-native field|
+|P2-04|COMPONENT|检查 PFCP datagram 与 retained wire details|SUPI、world fence、Runtime/backend refs、resource refs、CA transaction ref 不进入 PFCP bytes；native wire identities 与本地 correlation refs分开|
+|P2-05|COMPONENT|response wait 超时后收到同一事务晚响应|先返回 `WAIT_EXPIRED`；原 sequence 保持占用；真实晚响应只完成原 transaction；Drain journal safe point 可观察真实 terminal|
+|P2-06|COMPONENT|A/B 两个 request 的 B response 先于 A|按 sequence、response type、SEID 与 peer endpoint 精确匹配；B 不完成 A，A 不完成 B|
+|P2-07|COMPONENT|canonical process 读取 seeded active/video 与 inactive `PDU_SESSION_ACTIVITY`|C2 精确保留 per-session `active` 与 `serviceClass=video`；不因 process rewrite 丢失/reset 漂移|
+|P2-08|SYSTEM_E2E|真实 `serve` 进程完成 PFCP create 与 release|HTTP operation 结果与实际 UDP 50/51/54/55 一致；保留 request/result、wire mapping、C2 readback 和启动/cleanup 记录|
+|P2-09|CROSS_REPO|SMF 配置 semantic UPF peer，经 Fabric topology 到 UPF socket|SMF peer 仍是 UPF；UDP path 由真实 Fabric topology 透明介入；Fabric event/disposition 来自 Fabric owner；不以本地 loopback smoke 代替|
 
 # S3 — Shared Scheduler / Service Fabric Simulated Lane / Intervention
 

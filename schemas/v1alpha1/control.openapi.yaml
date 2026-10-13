@@ -1,0 +1,102 @@
+openapi: 3.1.0
+info:
+  title: env-5gc-sim Control API
+  version: v1alpha1
+  description: Privileged process lifecycle and trusted internal control API.
+servers:
+- url: http://127.0.0.1:8788
+  description: Local Control listener example; deployment supplies the actual admitted endpoint.
+paths:
+  /management/v1/identity:
+    get:
+      operationId: getManagedNodeIdentity
+      responses:
+        '200':
+          description: Managed Node process identity
+  /management/v1/healthz:
+    get:
+      operationId: getManagedNodeHealth
+      responses:
+        '200':
+          description: Process is alive
+  /management/v1/readyz:
+    get:
+      operationId: getManagedNodeReadiness
+      responses:
+        '200':
+          description: Ready for admission
+        '503':
+          description: Alive but not accepting work
+  /management/v1/drain:
+    post:
+      operationId: drainManagedNode
+      responses:
+        '202':
+          description: Drain accepted
+        '409':
+          description: Conflicting drain operation
+  /management/v1/operations/{operationId}:
+    get:
+      operationId: getManagedNodeOperation
+      parameters:
+      - name: operationId
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Drain operation state
+        '404':
+          description: Unknown operation
+  /internal/v1/world/reset:
+    post:
+      operationId: resetWorld
+      description: Host-only control surface. Not a Runtime business capability and
+        never an Agent Tool.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ./fivegc-sim-world-reset-request.schema.yaml
+      responses:
+        '200':
+          description: New generation and required bindings are READY.
+          content:
+            application/json:
+              schema:
+                $ref: ./fivegc-sim-world-reset-result.schema.yaml
+        '400':
+          $ref: '#/components/responses/ProcessError'
+        '409':
+          $ref: '#/components/responses/ProcessError'
+        '503':
+          $ref: '#/components/responses/ProcessError'
+components:
+  responses:
+    FactReadAcceptanceError:
+      description: C2 request acceptance failure.
+      content:
+        application/json:
+          schema:
+            $ref: ./fivegc-sim-fact-read-error.schema.yaml
+    OperationAcceptanceError:
+      description: C6 request acceptance failure.
+      content:
+        application/json:
+          schema:
+            $ref: ./fivegc-sim-operation-error.schema.yaml
+    ProcessError:
+      description: Process/control error outside accepted C2/C6 semantic results.
+      content:
+        application/json:
+          schema:
+            $ref: ./fivegc-sim-process-error.schema.yaml
+    ProcessUnavailable:
+      description: Process/control error because the owner service is not available
+        for this request.
+      content:
+        application/json:
+          schema:
+            $ref: ./fivegc-sim-process-error.schema.yaml

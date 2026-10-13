@@ -6,3 +6,9 @@ import _ "embed"
 //
 //go:embed schema.lock.json
 var SchemaLock []byte
+
+//go:embed provider.openapi.yaml
+var ProviderOpenAPI []byte
+
+//go:embed control.openapi.yaml
+var ControlOpenAPI []byte

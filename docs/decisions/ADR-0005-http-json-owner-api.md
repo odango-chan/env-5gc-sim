@@ -28,16 +28,18 @@ JSON payload
 canonical C2/C6 schemas as body authority
 ```
 
-首片 route family：
+Provider business listener route family：
 
 ```text
-GET  /identity
-GET  /healthz
 GET  /v1/world
 POST /v1/facts/read
 POST /v1/operations
-POST /internal/v1/world/reset
 ```
+
+Process lifecycle and trusted reset live on a separate Control listener under
+`/management/v1/*` and `/internal/v1/world/reset`. Each listener serves its own
+OpenAPI 3.1 at `/openapi.yaml` and docs at `/docs/`. Root identity/health aliases
+and the PFCP delivery callback are removed; N4 uses PFCP/UDP.
 
 `env-5gc-sim` 不提供 Agent-facing MCP，也不恢复 legacy Sandbox Provider MCP。
 
