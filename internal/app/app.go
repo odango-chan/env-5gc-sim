@@ -254,6 +254,64 @@ func (a *App) Identity() contract.ProcessIdentity {
 	}
 	return contract.ProcessIdentity{APIVersion: contract.APIVersion, Kind: "FiveGCSimProcessIdentity", ContractVersion: contract.ContractVersion, Spec: contract.ProcessIdentitySpec{Service: "ca-5gc-sim", ProcessInstanceRef: a.processInstanceRef, PID: os.Getpid(), ProcessStartedAt: a.startedAt.Format(time.RFC3339Nano), ProcessProfile: profile, ConfigDigest: a.configDigest, WorldRef: h.WorldRef, WorldGeneration: h.WorldGeneration, SupportedContracts: append([]contract.SupportedContract(nil), a.contracts...)}}
 }
+func (a *App) ManagedNodeIdentity() map[string]any {
+	return map[string]any{
+		"apiVersion":      "sandbox.control/v1alpha1",
+		"kind":            "ManagedNodeIdentity",
+		"contractVersion": "managed-node.v1",
+		"spec": map[string]any{
+			"componentRef":       "env-5gc-sim",
+			"processInstanceRef": a.processInstanceRef,
+			"extensions":         []string{},
+		},
+	}
+}
+
+func (a *App) ManagedNodeHealth() map[string]any {
+	return map[string]any{
+		"apiVersion":      "sandbox.control/v1alpha1",
+		"kind":            "ManagedNodeHealth",
+		"contractVersion": "managed-node.v1",
+		"spec": map[string]any{
+			"componentRef":       "env-5gc-sim",
+			"processInstanceRef": a.processInstanceRef,
+			"alive":              true,
+		},
+	}
+}
+
+func (a *App) ManagedNodeReadiness() map[string]any {
+	h := a.Health()
+	checks := make([]any, 0, 2)
+	for _, name := range []string{"scheduler", "fabric"} {
+		status := h.Spec.Bindings[name]
+		check := map[string]any{
+			"name":     name,
+			"required": true,
+			"ready":    status.Status == "READY",
+		}
+		if status.ReasonCode != "" {
+			check["reasonCode"] = status.ReasonCode
+		}
+		checks = append(checks, check)
+	}
+	spec := map[string]any{
+		"componentRef":       "env-5gc-sim",
+		"processInstanceRef": a.processInstanceRef,
+		"ready":              h.Spec.Ready,
+		"checks":             checks,
+	}
+	if h.Spec.ReasonCode != "" {
+		spec["reasonCode"] = h.Spec.ReasonCode
+	}
+	return map[string]any{
+		"apiVersion":      "sandbox.control/v1alpha1",
+		"kind":            "ManagedNodeReadiness",
+		"contractVersion": "managed-node.v1",
+		"spec":            spec,
+	}
+}
+
 func (a *App) Health() contract.ProcessHealth {
 	h := a.store.Handle()
 	p, reason := a.Phase()
