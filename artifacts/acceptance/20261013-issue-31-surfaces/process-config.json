@@ -1,0 +1,10 @@
+{
+  "apiVersion": "connectionagent.io/v1alpha1",
+  "kind": "FiveGCSimProcessConfig",
+  "contractVersion": "v3",
+  "spec": {
+    "process": {"providerListen": "127.0.0.1:18787", "controlListen": "127.0.0.1:18788"},
+    "world": {"worldRef": "issue31-surface", "worldGeneration": "g1", "seedProfile": "first-slice-registered-ue-v1", "seedParameters": {"supi": "001010000000001"}},
+    "n4": {"smf": {"local": "127.0.0.1:28805", "peer": "127.0.0.1:38805"}, "upf": {"local": "127.0.0.1:38805"}, "responseTimeout": "5s"}
+  }
+}

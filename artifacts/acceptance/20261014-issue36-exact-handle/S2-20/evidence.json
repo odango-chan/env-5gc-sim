@@ -1,0 +1,34 @@
+{
+  "resourceCount": 1,
+  "result": {
+    "apiVersion": "connectionagent.io/v1alpha1",
+    "kind": "FiveGCSimOperationResult",
+    "contractVersion": "v1",
+    "spec": {
+      "backendOperationRef": "backend-operation-001",
+      "operationSemantic": "PDU_SESSION_CREATE",
+      "subjectRef": {
+        "kind": "PDU_SESSION",
+        "supi": "imsi-001",
+        "pduSessionId": 10
+      },
+      "pfcpResourceRef": "pfcp-resource-001",
+      "worldRef": "world-1",
+      "worldGeneration": "gen-1",
+      "startWorldRevision": "0",
+      "endWorldRevision": "3",
+      "resultCode": "COMPLETED",
+      "backendEffectDispatch": "DISPATCHED",
+      "callerCorrelationRefs": [
+        {
+          "authority": "ca-runtime",
+          "type": "runId",
+          "ref": "run-1"
+        }
+      ],
+      "protocolTransactionRefs": [
+        "pfcp-transaction-001"
+      ]
+    }
+  }
+}

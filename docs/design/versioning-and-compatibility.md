@@ -28,7 +28,7 @@ consumer 怎样做 admission/fail closed
 
 ### 2.1 `apiVersion`
 
-当前：
+多数 owner data families 当前：
 
 ```text
 connectionagent.io/v1alpha1
@@ -81,6 +81,25 @@ different schemaDigest
 是可能的。
 
 consumer admission必须以实际支持的 schema/profile identity 为准，不能只看字符串 `v1` 就假定完全兼容。
+
+Process configuration has an explicit breaking profile at
+`FiveGCSimProcessConfig.v2`: v1 external scheduler/Fabric bindings and the
+standalone JSON profile are no longer accepted by `serve` or `check-config`.
+ProcessIdentity and ProcessHealth also use v2 to identify the local-topology
+process and `scheduler`/`n4` readiness. C2/C6 payload families retain v1; the
+optional `protocolTransactions` detail records only actual PFCP wire identity,
+while existing `protocolTransactionRefs` retain their current correlation-ref
+semantics. The C6 `pfcpResourceRef` field is a conditional exact-profile
+addition: dispatched `PDU_SESSION_CREATE` results carry the owner-generated
+cleanup handle even when C2 currently resolves the resource as absent. It does
+not assert materialization and is not PFCP wire identity. Strict consumers must
+admit the matching schema profile before consuming this result shape.
+
+`FiveGCSimProcessConfig.v3` replaces the former single `process.listen` with
+required, distinct `process.providerListen` and `process.controlListen` socket
+addresses. This breaking operator profile change enforces the Provider/Control
+listener boundary; v2 is not accepted by `serve` or `check-config`.
+
 
 ### 2.4 HTTP route family
 

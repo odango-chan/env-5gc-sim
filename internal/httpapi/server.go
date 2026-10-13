@@ -12,11 +12,11 @@ import (
 	"github.com/odango-chan/env-5gc-sim/internal/app"
 	"github.com/odango-chan/env-5gc-sim/internal/contract"
 	"github.com/odango-chan/env-5gc-sim/internal/observability"
+	schemas "github.com/odango-chan/env-5gc-sim/schemas/v1alpha1"
 )
 
 type Server struct {
 	app *app.App
-	mux *http.ServeMux
 }
 
 type managedDrainRequest struct {
@@ -32,25 +32,51 @@ type managedDrainRequest struct {
 func New(a *app.App) *Server {
 	s := &Server{
 		app: a,
-		mux: http.NewServeMux(),
 	}
-	s.routes()
 	return s
 }
-func (s *Server) Handler() http.Handler { return s.mux }
-func (s *Server) routes() {
-	s.mux.HandleFunc("GET /identity", s.identity)
-	s.mux.HandleFunc("GET /healthz", s.health)
-	s.mux.HandleFunc("GET /management/v1/identity", s.managedIdentity)
-	s.mux.HandleFunc("GET /management/v1/healthz", s.managedHealth)
-	s.mux.HandleFunc("GET /management/v1/readyz", s.managedReady)
-	s.mux.HandleFunc("POST /management/v1/drain", s.managedDrain)
-	s.mux.HandleFunc("GET /management/v1/operations/{operationId}", s.managedOperation)
-	s.mux.HandleFunc("GET /v1/world", s.world)
-	s.mux.HandleFunc("POST /v1/facts/read", s.factRead)
-	s.mux.HandleFunc("POST /v1/operations", s.operation)
-	s.mux.HandleFunc("POST /internal/v1/world/reset", s.reset)
-	s.mux.HandleFunc("POST /internal/fabric/delivery", s.fabricDelivery)
+
+func (s *Server) ProviderHandler() http.Handler {
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /v1/world", s.world)
+	mux.HandleFunc("POST /v1/facts/read", s.factRead)
+	mux.HandleFunc("POST /v1/operations", s.operation)
+	mux.HandleFunc("GET /openapi.yaml", serveSpec(schemas.ProviderOpenAPI))
+	mux.HandleFunc("GET /docs/", serveDocs("Provider", "/v1/world", "/v1/facts/read", "/v1/operations"))
+	return mux
+}
+
+func (s *Server) ControlHandler() http.Handler {
+	mux := http.NewServeMux()
+	mux.HandleFunc("GET /management/v1/identity", s.managedIdentity)
+	mux.HandleFunc("GET /management/v1/healthz", s.managedHealth)
+	mux.HandleFunc("GET /management/v1/readyz", s.managedReady)
+	mux.HandleFunc("POST /management/v1/drain", s.managedDrain)
+	mux.HandleFunc("GET /management/v1/operations/{operationId}", s.managedOperation)
+	mux.HandleFunc("POST /internal/v1/world/reset", s.reset)
+	mux.HandleFunc("GET /openapi.yaml", serveSpec(schemas.ControlOpenAPI))
+	mux.HandleFunc("GET /docs/", serveDocs("Control", "/management/v1/identity", "/management/v1/healthz", "/management/v1/readyz", "/management/v1/drain", "/management/v1/operations/{operationId}", "/internal/v1/world/reset"))
+	return mux
+}
+
+func serveSpec(spec []byte) http.HandlerFunc {
+	return func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "application/yaml")
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write(spec)
+	}
+}
+
+func serveDocs(surface string, routes ...string) http.HandlerFunc {
+	return func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		w.WriteHeader(http.StatusOK)
+		_, _ = io.WriteString(w, "<!doctype html><title>env-5gc-sim "+surface+" API</title><h1>"+surface+" API</h1><p><a href=\"/openapi.yaml\">OpenAPI 3.1</a></p><ul>")
+		for _, route := range routes {
+			_, _ = io.WriteString(w, "<li><code>"+route+"</code></li>")
+		}
+		_, _ = io.WriteString(w, "</ul>")
+	}
 }
 func writeJSON(w http.ResponseWriter, status int, v any) {
 	w.Header().Set("Content-Type", "application/json")
@@ -72,20 +98,6 @@ func strictDecode(r *http.Request, v any) error {
 	}
 	return nil
 }
-func (s *Server) identity(w http.ResponseWriter, r *http.Request) {
-	s.emit(observability.Event{Level: observability.Debug, Subject: observability.Subject{System: true}, Layer: observability.LayerAPI, Direction: observability.Ingress, Name: "GET /identity"})
-	writeJSON(w, http.StatusOK, s.app.Identity())
-}
-func (s *Server) health(w http.ResponseWriter, r *http.Request) {
-	s.emit(observability.Event{Level: observability.Debug, Subject: observability.Subject{System: true}, Layer: observability.LayerAPI, Direction: observability.Ingress, Name: "GET /healthz"})
-	h := s.app.Health()
-	status := http.StatusServiceUnavailable
-	if h.Spec.Ready {
-		status = http.StatusOK
-	}
-	writeJSON(w, status, h)
-}
-
 func (s *Server) managedIdentity(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusOK, s.app.ManagedNodeIdentity())
 }
@@ -232,22 +244,6 @@ func (s *Server) operation(w http.ResponseWriter, r *http.Request) {
 	s.emit(apiTerminal(req, res.Spec.ResultCode, res.Spec.ReasonCode, res.Spec.StartWorldRevision+"->"+res.Spec.EndWorldRevision))
 	writeJSON(w, http.StatusOK, res)
 }
-func (s *Server) fabricDelivery(w http.ResponseWriter, r *http.Request) {
-	raw, err := io.ReadAll(io.LimitReader(r.Body, 1<<20))
-	if err != nil {
-		writeJSON(w, http.StatusBadRequest, s.app.ProcessError("MALFORMED_REQUEST", err.Error()))
-		return
-	}
-	ack, err := s.app.HandleFabricDelivery(context.WithoutCancel(r.Context()), raw)
-	if err != nil {
-		writeJSON(w, http.StatusConflict, s.app.ProcessError("BINDING_UNAVAILABLE", err.Error()))
-		return
-	}
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(http.StatusOK)
-	_, _ = w.Write(ack)
-}
-
 func (s *Server) reset(w http.ResponseWriter, r *http.Request) {
 	var req contract.WorldResetRequest
 	if err := strictDecode(r, &req); err != nil {

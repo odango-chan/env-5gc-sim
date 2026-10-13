@@ -59,7 +59,7 @@ jobs:
           else
             base="$(git rev-parse HEAD^ 2>/dev/null || printf '%s' HEAD)"
           fi
-          files="$(git diff --name-only "$base" "$GITHUB_SHA" -- '*.go' | grep -E '^(cmd|internal)/' || true)"
+          files="$(git diff --name-only --diff-filter=ACMRT "$base" "$GITHUB_SHA" -- '*.go' | grep -E '^(cmd|internal)/' || true)"
           if [ -z "$files" ]; then
             echo "no changed Go files"
             exit 0

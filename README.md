@@ -6,24 +6,24 @@
 
 首个 N4/PFCP reference-simulation reliability slice 已完成 S0～S7：owner-local core、真实 C1/C3/C4/C5/C7 跨仓链、Lab composition/reset、Runtime mutation/Observation、response-loss→OUTCOME_UNKNOWN→Reconcile→recovery/replay 与 legacy cutover 均已有 committed acceptance evidence，62/62 cases PASS。C8 N4/PFCP typed-evidence first slice 也已完成真实 owner stack retained/offline qualification。#4 已确认现有 SUPI-anchored C2 identity anchors 足够，并移除重复 alias→IMSI directory；用户可见 identity mapping authority 仅属于 `ca-provider-common`。broader 5GC 与 real_nf/Open5GS parity 仍按后续 scope 推进。
 
-## 快速启动：独立模拟器
+## 快速启动：PFCP/UDP reference process
 
-只想本地单独启动 `env-5gc-sim` 时，不需要 Sandbox、Service Fabric、Lab 或 Runtime：
+`serve` 使用严格的 process config，在同一进程内启动 deterministic scheduler、Provider/Control HTTP listeners 与独立 SMF/UPF PFCP UDP sockets。拓扑需要时，Service Fabric 可在配置的 SMF peer 与 UPF socket 之间进行网络级转发；它不是 simulator 内的 callback 或 in-process endpoint。
 
 ```bash
-go run ./cmd/env-5gc-sim serve-standalone \
-  --config examples/standalone.json
+go run ./cmd/env-5gc-sim serve \
+  --config examples/process.json
 ```
 
-默认示例监听 `127.0.0.1:8787`，预置两个 SUPI 的 PDU Session 10；第二个 SUPI 额外标记为 `active=true`、`serviceClass=video`，便于当前文件传输 / 视频保护场景直接联调。
+示例的 Provider/Control 分别监听 `127.0.0.1:8787` 与 `127.0.0.1:8788`，以本机 UDP sockets 演示 SMF→UPF PFCP 请求/响应；它不会生成 Fabric Network Observation。
 
 启动后可先确认 readiness：
 
 ```bash
-curl http://127.0.0.1:8787/healthz
+curl http://127.0.0.1:8788/management/v1/readyz
 ```
 
-配置示例只用于本地启动，不是第二份 machine-contract authority；字段定义仍以 [`FiveGCSimStandaloneConfig.v1`](schemas/v1alpha1/fivegc-sim-standalone-config.schema.yaml) 和 [process/binding design](docs/design/process-and-bindings.md) 为准。
+配置示例只用于本地启动，不是第二份 machine-contract authority；字段定义以 [`FiveGCSimProcessConfig.v3`](schemas/v1alpha1/fivegc-sim-process-config.schema.yaml) 和 [process/binding design](docs/design/process-and-bindings.md) 为准。
 
 ## 文档入口
 
@@ -77,21 +77,7 @@ Implementation                        FIRST-SLICE CLOSED / no active implementat
 
 C2/C6/process canonical machine schema 与 owner HTTP OpenAPI 入口：[`schemas/README.md`](schemas/README.md)。
 
-### API 名称说明：`GET /identity` 不是 UE 身份查询
-
-`GET /identity` 是 **env-5gc-sim 进程 / 服务握手接口**：用于说明当前模拟器实例、World 以及它支持的 owner contracts。可以把它理解为“这个模拟器进程是谁、能提供什么”。
-
-它**不负责**把 `UE-A`、`UE-B`、姓名或别名解析成 SUPI/IMSI。用户可见 subject identity 的权威归 `ca-provider-common`：
-
-```text
-UE-B
-  -> ca-provider-common
-  -> POST /v1/subject-identities/lookup
-  -> subjectRef + identities["5gc.supi"]
-  -> env-5gc-sim fact / operation
-```
-
-因此两个仓都可以有 `GET /identity` 作为 owner-process handshake，但真正的 subject/alias lookup 只在 `ca-provider-common`。
+Provider routes and their OpenAPI are served at `http://127.0.0.1:8787`; Control lifecycle routes and their OpenAPI are served at `http://127.0.0.1:8788`. Root `/identity` and `/healthz` aliases are absent. Managed Node process identity is available at `/management/v1/identity`; user-visible subject identity resolution remains owned by `ca-provider-common`.
 
 零背景实施入口：[`docs/migration/implementation-plan.md`](docs/migration/implementation-plan.md)；版本兼容规则：[`docs/design/versioning-and-compatibility.md`](docs/design/versioning-and-compatibility.md)；S0 详细设计：[`docs/design/contract-gate.md`](docs/design/contract-gate.md)；S2 详细设计：[`docs/design/owner-local-core.md`](docs/design/owner-local-core.md)；进程与绑定：[`docs/design/process-and-bindings.md`](docs/design/process-and-bindings.md)；S3～S5：[`docs/design/cross-repo-integration.md`](docs/design/cross-repo-integration.md)；S6：[`docs/design/reliability-e2e.md`](docs/design/reliability-e2e.md)；S7：[`docs/design/legacy-removal.md`](docs/design/legacy-removal.md)；行为验收入口：[`docs/migration/phase-acceptance.md`](docs/migration/phase-acceptance.md)；跨仓阻塞以 [`docs/migration/machine-contract-ledger.md`](docs/migration/machine-contract-ledger.md) 为准。
 
@@ -146,9 +132,9 @@ Runtime ObservationSource ────┘
 
 ```text
 env-5gc-sim simulated endpoint
-  -> semantic/encoded protocol envelope
-  -> ca-service-fabric SIMULATED
-  -> FabricEvent / Network Observation
+  -> PFCP over UDP to configured semantic UPF peer
+  -> optional transparent Service Fabric topology mediation
+  -> Fabric-owned Network Observation, when its owner path records one
 ```
 
 所以：

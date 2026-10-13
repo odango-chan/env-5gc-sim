@@ -50,6 +50,22 @@ func TestS2_10_CreateCompletesThroughLocalPfcpPath(t *testing.T) {
 	testkit.RecordEvidence(t, "S2-10", map[string]any{"result": res, "handle": snap.Handle, "fabricCount": c.Fabric.Count()})
 }
 
+func TestS2_20_DispatchedCreateExposesExactCleanupHandle(t *testing.T) {
+	c := setup(t, fixture.DefaultFirstSlice("imsi-001"), upf.Behavior{Establish: upf.EstablishAccept})
+	res, ae := c.Operations.Execute(context.Background(), createReq())
+	if ae != nil {
+		t.Fatal(ae)
+	}
+	if res.Spec.ResultCode != "COMPLETED" || res.Spec.PFCPResourceRef == "" {
+		t.Fatalf("dispatched create did not expose cleanup handle: %+v", res.Spec)
+	}
+	resources := world.ResourcesFor(c.Store.Snapshot().State, world.SessionKey{SUPI: "imsi-001", PDUSessionID: 10})
+	if len(resources) != 1 || resources[0].PFCPResourceRef != res.Spec.PFCPResourceRef {
+		t.Fatalf("result handle does not identify materialized resource: result=%q resources=%+v", res.Spec.PFCPResourceRef, resources)
+	}
+	testkit.RecordEvidence(t, "S2-20", map[string]any{"result": res, "resourceCount": len(resources)})
+}
+
 func TestS2_11_CreateConflictingResourceInvalidPrestate(t *testing.T) {
 	spec := fixture.DefaultFirstSlice("imsi-001")
 	spec.PFCPResources = []fixture.PFCPResourceSeed{{PFCPResourceRef: "orphan", SUPI: "imsi-001", PDUSessionID: 10, Lifecycle: world.ResourceEstablished}}

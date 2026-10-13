@@ -19,7 +19,7 @@ func factReadBody(semantic, subjectJSON, generation string) string {
 // by an owner-committed transition, not a hand-built value.
 func TestOwnerNativeReadSurfaceHTTP(t *testing.T) {
 	a := testApp(t, true)
-	h := New(a).Handler()
+	h := testHandler(New(a))
 	read := func(semantic, subjectJSON string) contract.FactReadResult {
 		t.Helper()
 		w := do(h, http.MethodPost, "/v1/facts/read", factReadBody(semantic, subjectJSON, "g1"))

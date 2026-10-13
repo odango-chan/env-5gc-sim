@@ -1,0 +1,32 @@
+{
+  "dispatchCount": 0,
+  "resourceCount": 1,
+  "result": {
+    "apiVersion": "connectionagent.io/v1alpha1",
+    "kind": "FiveGCSimOperationResult",
+    "contractVersion": "v1",
+    "spec": {
+      "backendOperationRef": "backend-operation-001",
+      "operationSemantic": "PDU_SESSION_CREATE",
+      "subjectRef": {
+        "kind": "PDU_SESSION",
+        "supi": "imsi-001",
+        "pduSessionId": 10
+      },
+      "worldRef": "world-1",
+      "worldGeneration": "gen-1",
+      "startWorldRevision": "0",
+      "endWorldRevision": "0",
+      "resultCode": "INVALID_PRESTATE",
+      "backendEffectDispatch": "NOT_DISPATCHED",
+      "reasonCode": "INVALID_PRESTATE",
+      "callerCorrelationRefs": [
+        {
+          "authority": "ca-runtime",
+          "type": "runId",
+          "ref": "run-1"
+        }
+      ]
+    }
+  }
+}

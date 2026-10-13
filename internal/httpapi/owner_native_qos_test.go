@@ -15,7 +15,7 @@ func TestHTTPPduSessionModifyQoSRoundTripAndIdempotency(t *testing.T) {
 		"networkPolicy": map[string]any{"dnn": "internet", "sst": 1, "sd": "000000", "pduSessionId": 10, "fiveQi": 9},
 	}
 	a := testAppWithSeed(t, true, config.SeedProfileRegisteredActivePDUSessions, seed)
-	h := New(a).Handler()
+	h := testHandler(New(a))
 	request := `{"apiVersion":"connectionagent.io/v1alpha1","kind":"FiveGCSimOperationRequest","contractVersion":"v1","spec":{"worldRef":"w","worldGeneration":"g1","operationSemantic":"PDU_SESSION_MODIFY_QOS","subjectRef":{"kind":"PDU_SESSION","supi":"001010000000001","pduSessionId":10},"params":{"fiveQi":7},"responseWaitBudget":{"schedulerBindingRef":"sched","logicalDuration":"5s"}}}`
 	first := do(h, http.MethodPost, "/v1/operations", request)
 	var result contract.OperationResult

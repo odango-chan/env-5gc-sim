@@ -1,0 +1,10 @@
+22:24:20.195 SYSTEM SIM ! LEGACY_SEED_DEFAULT profile=registered-active-pdu-sessions-v1 policyRef=ca-5gc-sim/legacy-pre-policy-default@v0
+22:24:20.223 SYSTEM SIM ✓ READY mode=process-local-n4 listen=127.0.0.1:8791 world=issue26-fabric-e2e generation=g1
+22:30:31.065 001010000000001 API -> PDU_SESSION_ACTIVITY factSemantic=PDU_SESSION_ACTIVITY resolution=FOUND duration=213.679µs supi=001010000000001 pduSessionId=10 rev=0
+22:30:31.067 001010000000001 API <- PDU_SESSION_CREATE pdu=11 dnn=internet sst=1 sd=000001 5qi=8
+22:30:31.067 001010000000001 N4 -> PFCP SessionEstablishmentRequest route=smf->upf pdu=11 tx=pfcp-transaction-000002 pfcp=pfcp-resource-000003
+22:30:31.068 001010000000001 API ! PDU_SESSION_CREATE result=REJECTED reason=INVALID_PARAMETER
+22:31:08.437 001010000000001 API -> PDU_SESSION_ACTIVITY factSemantic=PDU_SESSION_ACTIVITY resolution=FOUND duration=103.136µs supi=001010000000001 pduSessionId=10 rev=1
+22:31:08.438 001010000000001 API <- PDU_SESSION_CREATE pdu=11 dnn=internet sst=1 sd=000001 5qi=8
+22:31:08.438 001010000000001 API ! PDU_SESSION_CREATE result=INVALID_PRESTATE rev=1->1 reason=INVALID_PRESTATE
+22:32:56.223 001010000000001 API -> PDU_SESSION_ACTIVITY factSemantic=PDU_SESSION_ACTIVITY resolution=FOUND duration=275.665µs supi=001010000000001 pduSessionId=10 rev=1

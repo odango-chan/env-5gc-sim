@@ -1,0 +1,130 @@
+{
+  "caseId": "P2-INVALID-WAIT-PREVALIDATION",
+  "result": "PASS",
+  "acceptanceTier": "CROSS_REPO",
+  "command": "python3 run-p2-invalid-wait.py",
+  "request": {
+    "apiVersion": "connectionagent.io/v1alpha1",
+    "kind": "FiveGCSimOperationRequest",
+    "contractVersion": "v1",
+    "spec": {
+      "worldRef": "issue26-fabric-e2e",
+      "worldGeneration": "g1",
+      "operationSemantic": "PDU_SESSION_CREATE",
+      "subjectRef": {
+        "kind": "PDU_SESSION",
+        "supi": "001010000000001",
+        "pduSessionId": 16
+      },
+      "params": {
+        "dnn": "internet",
+        "sNssai": {
+          "sst": 1,
+          "sd": "000001"
+        },
+        "fiveQi": 8
+      },
+      "responseWaitBudget": {
+        "schedulerBindingRef": "simulator-local:g1",
+        "logicalDuration": "normal"
+      }
+    }
+  },
+  "httpStatus": 400,
+  "rejection": {
+    "apiVersion": "connectionagent.io/v1alpha1",
+    "kind": "FiveGCSimOperationAcceptanceError",
+    "contractVersion": "v1",
+    "spec": {
+      "code": "INVALID_PARAMETER",
+      "worldRef": "issue26-fabric-e2e",
+      "worldGeneration": "g1",
+      "operationSemantic": "PDU_SESSION_CREATE",
+      "summary": "invalid response wait duration"
+    }
+  },
+  "ownerFactBefore": {
+    "apiVersion": "connectionagent.io/v1alpha1",
+    "kind": "FiveGCSimFactReadResult",
+    "contractVersion": "v1",
+    "spec": {
+      "worldRef": "issue26-fabric-e2e",
+      "worldGeneration": "g1",
+      "factSemantic": "PDU_SESSION",
+      "subjectRef": {
+        "kind": "PDU_SESSION",
+        "supi": "001010000000001",
+        "pduSessionId": 16
+      },
+      "resolution": "KNOWN_ABSENT",
+      "evaluatedWorldRevision": "18",
+      "sourceFact": {
+        "apiVersion": "connectionagent.io/v1alpha1",
+        "kind": "FiveGCSimSourceFact",
+        "contractVersion": "v1",
+        "spec": {
+          "sourceAuthority": "env-5gc-sim",
+          "factRef": "fact-ce49612fc8cea27ea56f74daecd924d3",
+          "schemaRef": "fivegc-sim-source-fact.schema.yaml",
+          "schemaDigest": "sha256:4414fe2c120680fde69fb73bb011690fe52e86587aebb138dc4f3b45b60fe6e4",
+          "recordFamily": "5gc.pdu_session",
+          "recordType": "PduSessionFact.v1",
+          "worldRef": "issue26-fabric-e2e",
+          "worldGeneration": "g1",
+          "worldRevision": "18",
+          "subjectRef": {
+            "kind": "PDU_SESSION",
+            "supi": "001010000000001",
+            "pduSessionId": 16
+          },
+          "resolution": "KNOWN_ABSENT",
+          "accessClass": "ORDINARY",
+          "contentDigest": "sha256:c805aa2f3ce13b702eadda7b88d5865005b9020e2c855fdcadd2109c9190028e"
+        }
+      }
+    }
+  },
+  "ownerFactAfter": {
+    "apiVersion": "connectionagent.io/v1alpha1",
+    "kind": "FiveGCSimFactReadResult",
+    "contractVersion": "v1",
+    "spec": {
+      "worldRef": "issue26-fabric-e2e",
+      "worldGeneration": "g1",
+      "factSemantic": "PDU_SESSION",
+      "subjectRef": {
+        "kind": "PDU_SESSION",
+        "supi": "001010000000001",
+        "pduSessionId": 16
+      },
+      "resolution": "KNOWN_ABSENT",
+      "evaluatedWorldRevision": "18",
+      "sourceFact": {
+        "apiVersion": "connectionagent.io/v1alpha1",
+        "kind": "FiveGCSimSourceFact",
+        "contractVersion": "v1",
+        "spec": {
+          "sourceAuthority": "env-5gc-sim",
+          "factRef": "fact-ce49612fc8cea27ea56f74daecd924d3",
+          "schemaRef": "fivegc-sim-source-fact.schema.yaml",
+          "schemaDigest": "sha256:4414fe2c120680fde69fb73bb011690fe52e86587aebb138dc4f3b45b60fe6e4",
+          "recordFamily": "5gc.pdu_session",
+          "recordType": "PduSessionFact.v1",
+          "worldRef": "issue26-fabric-e2e",
+          "worldGeneration": "g1",
+          "worldRevision": "18",
+          "subjectRef": {
+            "kind": "PDU_SESSION",
+            "supi": "001010000000001",
+            "pduSessionId": 16
+          },
+          "resolution": "KNOWN_ABSENT",
+          "accessClass": "ORDINARY",
+          "contentDigest": "sha256:c805aa2f3ce13b702eadda7b88d5865005b9020e2c855fdcadd2109c9190028e"
+        }
+      }
+    }
+  },
+  "fabricObservationCountBefore": 28,
+  "fabricObservationCountAfter": 28
+}

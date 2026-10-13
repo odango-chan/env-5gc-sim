@@ -55,3 +55,32 @@ type MessageCandidate struct {
 type FabricPort interface {
 	Send(context.Context, MessageCandidate) error
 }
+
+// MessageTransport is the simulator owner-local dispatch seam. Production
+// process traffic uses PFCP over UDP; Service Fabric remains responsible for
+// any topology-level mediation outside this process.
+type MessageTransport interface {
+	Send(context.Context, MessageCandidate) error
+}
+
+type OperationWaiter interface {
+	WaitOperation(context.Context, string, string) (bool, error)
+}
+
+type OperationWaitValidator interface {
+	ValidateOperationWait(string) error
+}
+
+type ProtocolTransaction struct {
+	ProtocolTransactionRef string
+	Protocol               string
+	MessageKind            string
+	Direction              string
+	SequenceNumber         uint32
+	SourceEndpoint         string
+	DestinationEndpoint    string
+}
+
+type ProtocolTransactionReporter interface {
+	ProtocolTransactions(string) []ProtocolTransaction
+}

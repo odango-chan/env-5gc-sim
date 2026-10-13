@@ -1,0 +1,179 @@
+{
+  "status": "PASS",
+  "processIdentity": {
+    "apiVersion": "connectionagent.io/v1alpha1",
+    "kind": "FiveGCSimProcessIdentity",
+    "contractVersion": "v2",
+    "spec": {
+      "service": "env-5gc-sim",
+      "processInstanceRef": "process-261f29b6d8ef1bc38f567241",
+      "pid": 287895,
+      "processStartedAt": "2026-10-13T13:44:27.952657608Z",
+      "processProfile": "local-topology-v1",
+      "configDigest": "sha256:2776ae52b49c9a32b4e7c3332298bbdf1210642457eda1109b97c4413a2ff466",
+      "worldRef": "issue26-loopback",
+      "worldGeneration": "g1",
+      "supportedContracts": [
+        {
+          "kind": "FiveGCSimWorld",
+          "apiVersion": "connectionagent.io/v1alpha1",
+          "contractVersion": "v1",
+          "schemaRef": "fivegc-sim-world.schema.yaml",
+          "schemaDigest": "sha256:6ad8bc13c2468bca95c85742f9768cabb4ee311c30a14b80eeaaa9dd26d0b7bd"
+        },
+        {
+          "kind": "FiveGCSimFactReadRequest",
+          "apiVersion": "connectionagent.io/v1alpha1",
+          "contractVersion": "v1",
+          "schemaRef": "fivegc-sim-fact-read-request.schema.yaml",
+          "schemaDigest": "sha256:07cc7de248a30225d7b228f6e5bc8a37f00c9df0b0026a2bb621604ed1afd4a8"
+        },
+        {
+          "kind": "FiveGCSimFactReadResult",
+          "apiVersion": "connectionagent.io/v1alpha1",
+          "contractVersion": "v1",
+          "schemaRef": "fivegc-sim-fact-read-result.schema.yaml",
+          "schemaDigest": "sha256:0158c6e6440a3443002d0013bf3e2e123280abc6e391d06f1ac01b8610886071"
+        },
+        {
+          "kind": "FiveGCSimOperationRequest",
+          "apiVersion": "connectionagent.io/v1alpha1",
+          "contractVersion": "v1",
+          "schemaRef": "fivegc-sim-operation-request.schema.yaml",
+          "schemaDigest": "sha256:5bac8544ef49ae24f231b481af989ce75498fa9be0a326846f0e9e2b104af6dd"
+        },
+        {
+          "kind": "FiveGCSimOperationResult",
+          "apiVersion": "connectionagent.io/v1alpha1",
+          "contractVersion": "v1",
+          "schemaRef": "fivegc-sim-operation-result.schema.yaml",
+          "schemaDigest": "sha256:28b0a2929a97ce4b06a439d7f60d92418f727b9c97494f866ba86fd1c04c796b"
+        }
+      ]
+    }
+  },
+  "health": {
+    "apiVersion": "connectionagent.io/v1alpha1",
+    "kind": "FiveGCSimProcessHealth",
+    "contractVersion": "v2",
+    "spec": {
+      "service": "env-5gc-sim",
+      "processInstanceRef": "process-261f29b6d8ef1bc38f567241",
+      "phase": "READY",
+      "ready": true,
+      "configDigest": "sha256:2776ae52b49c9a32b4e7c3332298bbdf1210642457eda1109b97c4413a2ff466",
+      "worldRef": "issue26-loopback",
+      "worldGeneration": "g1",
+      "bindings": {
+        "n4": {
+          "status": "READY"
+        },
+        "scheduler": {
+          "status": "READY",
+          "bindingRef": "simulator-local:g1"
+        }
+      }
+    }
+  },
+  "activityFact": {
+    "httpStatus": 200,
+    "value": {
+      "active": true,
+      "serviceClass": "video"
+    }
+  },
+  "establishment": {
+    "apiVersion": "connectionagent.io/v1alpha1",
+    "kind": "FiveGCSimOperationResult",
+    "contractVersion": "v1",
+    "spec": {
+      "backendOperationRef": "backend-operation-000001",
+      "operationSemantic": "PDU_SESSION_CREATE",
+      "subjectRef": {
+        "kind": "PDU_SESSION",
+        "supi": "001010000000001",
+        "pduSessionId": 11
+      },
+      "worldRef": "issue26-loopback",
+      "worldGeneration": "g1",
+      "startWorldRevision": "0",
+      "endWorldRevision": "3",
+      "resultCode": "COMPLETED",
+      "backendEffectDispatch": "DISPATCHED",
+      "protocolTransactionRefs": [
+        "pfcp:000001:request",
+        "pfcp:000001:response"
+      ],
+      "protocolTransactions": [
+        {
+          "protocolTransactionRef": "pfcp:000001:request",
+          "protocol": "PFCP",
+          "messageKind": "SESSION_ESTABLISHMENT_REQUEST",
+          "direction": "REQUEST",
+          "sequenceNumber": 1,
+          "sourceEndpoint": "127.0.0.1:45308",
+          "destinationEndpoint": "127.0.0.1:48617"
+        },
+        {
+          "protocolTransactionRef": "pfcp:000001:response",
+          "protocol": "PFCP",
+          "messageKind": "SESSION_ESTABLISHMENT_RESPONSE",
+          "direction": "RESPONSE",
+          "sequenceNumber": 1,
+          "sourceEndpoint": "127.0.0.1:48617",
+          "destinationEndpoint": "127.0.0.1:45308"
+        }
+      ]
+    }
+  },
+  "deletion": {
+    "apiVersion": "connectionagent.io/v1alpha1",
+    "kind": "FiveGCSimOperationResult",
+    "contractVersion": "v1",
+    "spec": {
+      "backendOperationRef": "backend-operation-000004",
+      "operationSemantic": "PDU_SESSION_RELEASE",
+      "subjectRef": {
+        "kind": "PDU_SESSION",
+        "supi": "001010000000001",
+        "pduSessionId": 11
+      },
+      "worldRef": "issue26-loopback",
+      "worldGeneration": "g1",
+      "startWorldRevision": "3",
+      "endWorldRevision": "6",
+      "resultCode": "COMPLETED",
+      "backendEffectDispatch": "DISPATCHED",
+      "protocolTransactionRefs": [
+        "pfcp:000002:request",
+        "pfcp:000002:response"
+      ],
+      "protocolTransactions": [
+        {
+          "protocolTransactionRef": "pfcp:000002:request",
+          "protocol": "PFCP",
+          "messageKind": "SESSION_DELETION_REQUEST",
+          "direction": "REQUEST",
+          "sequenceNumber": 2,
+          "sourceEndpoint": "127.0.0.1:45308",
+          "destinationEndpoint": "127.0.0.1:48617"
+        },
+        {
+          "protocolTransactionRef": "pfcp:000002:response",
+          "protocol": "PFCP",
+          "messageKind": "SESSION_DELETION_RESPONSE",
+          "direction": "RESPONSE",
+          "sequenceNumber": 2,
+          "sourceEndpoint": "127.0.0.1:48617",
+          "destinationEndpoint": "127.0.0.1:45308"
+        }
+      ]
+    }
+  },
+  "addresses": {
+    "smfLocal": "127.0.0.1:45308",
+    "semanticPeer": "127.0.0.1:48617",
+    "upfLocal": "127.0.0.1:48617"
+  },
+  "scope": "real final serve process; local SMF/UPF UDP exchange; no Fabric mediation or Network Observation claim"
+}

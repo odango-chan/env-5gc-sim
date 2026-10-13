@@ -149,6 +149,15 @@ func ValidateC6(value any) error {
 	}
 	result := fmt.Sprint(spec["resultCode"])
 	dispatch := fmt.Sprint(spec["backendEffectDispatch"])
+	semantic := fmt.Sprint(spec["operationSemantic"])
+	resourceRef, hasResourceRef := spec["pfcpResourceRef"]
+	if semantic == "PDU_SESSION_CREATE" && dispatch == "DISPATCHED" {
+		if value, ok := resourceRef.(string); !hasResourceRef || !ok || value == "" {
+			return fmt.Errorf("dispatched PDU_SESSION_CREATE needs pfcpResourceRef")
+		}
+	} else if hasResourceRef {
+		return fmt.Errorf("pfcpResourceRef is only valid for a dispatched PDU_SESSION_CREATE")
+	}
 	txs, hasTx := spec["protocolTransactionRefs"].([]any)
 	if dispatch == "DISPATCHED" && (!hasTx || len(txs) == 0) {
 		return fmt.Errorf("DISPATCHED result needs protocolTransactionRefs")
@@ -163,7 +172,6 @@ func ValidateC6(value any) error {
 		return fmt.Errorf("%s must be DISPATCHED", result)
 	}
 	if result == "COMPLETED" && dispatch == "NOT_DISPATCHED" {
-		semantic := fmt.Sprint(spec["operationSemantic"])
 		valid := ownerLocalOperationSemantic(semantic)
 		if semantic == "PFCP_RESOURCE_CLEANUP" {
 			valid = spec["reasonCode"] == "ALREADY_ABSENT" && start.Cmp(end) == 0

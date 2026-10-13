@@ -1,23 +1,18 @@
 version: 1
 fixtures:
-  - id: process-identity-integrated
-    file: process-identity-integrated.result.json
+  - id: process-identity-local
+    file: process-identity-local.result.json
     schema: ../fivegc-sim-process-identity.schema.yaml
     expect: VALID
     cases: [S0-02]
-  - id: process-identity-standalone
-    file: process-identity-standalone.result.json
-    schema: ../fivegc-sim-process-identity.schema.yaml
+  - id: process-config-valid
+    file: process-config.valid.json
+    schema: ../fivegc-sim-process-config.schema.yaml
     expect: VALID
     cases: [S0-02]
-  - id: standalone-config-valid
-    file: standalone-config.valid.json
-    schema: ../fivegc-sim-standalone-config.schema.yaml
-    expect: VALID
-    cases: [S0-02]
-  - id: standalone-config-invalid-extra-field
-    file: standalone-config.invalid-extra-field.json
-    schema: ../fivegc-sim-standalone-config.schema.yaml
+  - id: process-config-invalid-legacy-bindings
+    file: process-config.invalid-legacy-bindings.json
+    schema: ../fivegc-sim-process-config.schema.yaml
     expect: INVALID_SCHEMA
     cases: [S0-02]
   - id: c2-transfer-fact-acceptance-error
@@ -350,6 +345,11 @@ fixtures:
     schema: ../fivegc-sim-operation-result.schema.yaml
     expect: INVALID_SCHEMA
     cases: [S0-02]
+  - id: invalid-dispatched-create-without-pfcp-resource-ref.result
+    file: invalid/dispatched-create-without-pfcp-resource-ref.result.json
+    schema: ../fivegc-sim-operation-result.schema.yaml
+    expect: INVALID_SCHEMA
+    cases: [S0-02, S2-15]
 
   - id: c2-pdu-session-activity-video.result
     file: c2-pdu-session-activity-video.result.json

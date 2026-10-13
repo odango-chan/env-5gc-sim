@@ -1,0 +1,18 @@
+{
+  "first": {
+    "BeforeRevision": 0,
+    "AfterRevision": 1,
+    "Changed": true
+  },
+  "intermediate": {
+    "WorldRef": "world-1",
+    "WorldGeneration": "gen-1",
+    "WorldRevision": 1,
+    "SchedulerBindingRef": "sched-1"
+  },
+  "second": {
+    "BeforeRevision": 1,
+    "AfterRevision": 2,
+    "Changed": true
+  }
+}

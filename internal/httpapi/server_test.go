@@ -77,16 +77,49 @@ func do(h http.Handler, method, path, body string) *httptest.ResponseRecorder {
 	h.ServeHTTP(w, r)
 	return w
 }
-func TestHTTPHealthUses503UntilReady(t *testing.T) {
-	h := New(testApp(t, false)).Handler()
-	w := do(h, "GET", "/healthz", "")
-	if w.Code != 503 {
-		t.Fatalf("got %d", w.Code)
+func testHandler(s *Server) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if strings.HasPrefix(r.URL.Path, "/management/") || strings.HasPrefix(r.URL.Path, "/internal/") {
+			s.ControlHandler().ServeHTTP(w, r)
+			return
+		}
+		s.ProviderHandler().ServeHTTP(w, r)
+	})
+}
+func TestProviderAndControlListenersAreIsolated(t *testing.T) {
+	s := New(testApp(t, true))
+	for _, path := range []string{"/v1/world", "/openapi.yaml", "/docs/"} {
+		if w := do(s.ProviderHandler(), http.MethodGet, path, ""); w.Code != http.StatusOK {
+			t.Fatalf("provider %s=%d", path, w.Code)
+		}
+	}
+	for _, path := range []string{"/management/v1/identity", "/internal/v1/world/reset"} {
+		if w := do(s.ProviderHandler(), http.MethodGet, path, ""); w.Code != http.StatusNotFound {
+			t.Fatalf("provider exposed %s: %d", path, w.Code)
+		}
+	}
+	for _, path := range []string{"/management/v1/identity", "/management/v1/healthz", "/management/v1/readyz", "/openapi.yaml", "/docs/"} {
+		if w := do(s.ControlHandler(), http.MethodGet, path, ""); w.Code != http.StatusOK {
+			t.Fatalf("control %s=%d", path, w.Code)
+		}
+	}
+	for _, path := range []string{"/v1/world", "/v1/facts/read", "/v1/operations"} {
+		if w := do(s.ControlHandler(), http.MethodGet, path, ""); w.Code != http.StatusNotFound {
+			t.Fatalf("control exposed %s: %d", path, w.Code)
+		}
+	}
+	for _, path := range []string{"/identity", "/healthz", "/readyz", "/internal/fabric/delivery"} {
+		if w := do(s.ProviderHandler(), http.MethodGet, path, ""); w.Code != http.StatusNotFound {
+			t.Fatalf("provider root alias/callback %s=%d", path, w.Code)
+		}
+		if w := do(s.ControlHandler(), http.MethodGet, path, ""); w.Code != http.StatusNotFound {
+			t.Fatalf("control root alias/callback %s=%d", path, w.Code)
+		}
 	}
 }
 
 func TestManagedNodeBaseV1SeparatesLivenessAndReadiness(t *testing.T) {
-	h := New(testApp(t, false)).Handler()
+	h := testHandler(New(testApp(t, false)))
 
 	idw := do(h, "GET", "/management/v1/identity", "")
 	if idw.Code != http.StatusOK {
@@ -130,7 +163,7 @@ func TestManagedNodeBaseV1SeparatesLivenessAndReadiness(t *testing.T) {
 }
 
 func TestManagedNodeBaseV1ReadyProjection(t *testing.T) {
-	h := New(testApp(t, true)).Handler()
+	h := testHandler(New(testApp(t, true)))
 	if w := do(h, "GET", "/management/v1/healthz", ""); w.Code != http.StatusOK {
 		t.Fatalf("managed health=%d %s", w.Code, w.Body.String())
 	}
@@ -149,7 +182,7 @@ func TestManagedNodeBaseV1ReadyProjection(t *testing.T) {
 
 func TestManagedNodeDrainV1HTTPFenceAndAdmission(t *testing.T) {
 	a := testApp(t, true)
-	h := New(a).Handler()
+	h := testHandler(New(a))
 
 	idw := do(h, http.MethodGet, "/management/v1/identity", "")
 	var identity map[string]any
@@ -203,11 +236,16 @@ func TestManagedNodeDrainV1HTTPFenceAndAdmission(t *testing.T) {
 
 func TestHTTPIdentityWorldAndFactRead(t *testing.T) {
 	a := testApp(t, true)
-	h := New(a).Handler()
-	for _, p := range []string{"/identity", "/healthz", "/v1/world"} {
+	h := testHandler(New(a))
+	for _, p := range []string{"/v1/world"} {
 		w := do(h, "GET", p, "")
 		if w.Code != 200 {
 			t.Fatalf("%s=%d %s", p, w.Code, w.Body.String())
+		}
+	}
+	for _, p := range []string{"/identity", "/healthz", "/readyz"} {
+		if w := do(New(a).ProviderHandler(), http.MethodGet, p, ""); w.Code != http.StatusNotFound {
+			t.Fatalf("root alias %s unexpectedly served: %d", p, w.Code)
 		}
 	}
 	body := `{"apiVersion":"connectionagent.io/v1alpha1","kind":"FiveGCSimFactReadRequest","contractVersion":"v1","spec":{"worldRef":"w","worldGeneration":"g1","factSemantic":"PDU_SESSION","subjectRef":{"kind":"PDU_SESSION","supi":"imsi-001","pduSessionId":10},"readMode":{"mode":"CURRENT"}}}`
@@ -219,7 +257,7 @@ func TestHTTPIdentityWorldAndFactRead(t *testing.T) {
 
 func TestHTTPFactReadConfirmsRegisteredActiveSessionSeed(t *testing.T) {
 	a := testAppWithSeed(t, true, config.SeedProfileRegisteredActivePDUSessions, map[string]any{"supis": []any{"001019876543210", "001019876543211"}})
-	h := New(a).Handler()
+	h := testHandler(New(a))
 	for _, supi := range []string{"001019876543210", "001019876543211"} {
 		regBody := `{"apiVersion":"connectionagent.io/v1alpha1","kind":"FiveGCSimFactReadRequest","contractVersion":"v1","spec":{"worldRef":"w","worldGeneration":"g1","factSemantic":"UE_REGISTRATION","subjectRef":{"kind":"UE","supi":"` + supi + `"},"readMode":{"mode":"CURRENT"}}}`
 		regResponse := do(h, http.MethodPost, "/v1/facts/read", regBody)
@@ -254,7 +292,7 @@ func TestHTTPPduSessionActivitySeedAndTerminalLog(t *testing.T) {
 		"supis":             []any{"001019876543210", "001019876543211"},
 		"sessionActivities": []any{map[string]any{"supi": "001019876543210", "pduSessionId": 10, "active": true, "serviceClass": "video"}},
 	}, logger)
-	h := New(a).Handler()
+	h := testHandler(New(a))
 	body := factReadBody("PDU_SESSION_ACTIVITY", `{"kind":"PDU_SESSION","supi":"001019876543210","pduSessionId":10}`, "g1")
 	w := do(h, http.MethodPost, "/v1/facts/read", body)
 	if w.Code != http.StatusOK {
@@ -293,7 +331,7 @@ func TestHTTPPduSessionActivitySeedAndTerminalLog(t *testing.T) {
 }
 
 func TestHTTPFactReadBlockedWhenNotReady(t *testing.T) {
-	h := New(testApp(t, false)).Handler()
+	h := testHandler(New(testApp(t, false)))
 	body := `{"apiVersion":"connectionagent.io/v1alpha1","kind":"FiveGCSimFactReadRequest","contractVersion":"v1","spec":{"worldRef":"w","worldGeneration":"g1","factSemantic":"PDU_SESSION","subjectRef":{"kind":"PDU_SESSION","supi":"imsi-001","pduSessionId":10},"readMode":{"mode":"CURRENT"}}}`
 	w := do(h, "POST", "/v1/facts/read", body)
 	if w.Code != 503 || !strings.Contains(w.Body.String(), "SERVICE_NOT_READY") {
@@ -302,14 +340,14 @@ func TestHTTPFactReadBlockedWhenNotReady(t *testing.T) {
 }
 
 func TestHTTPOperationBlockedWhenNotReady(t *testing.T) {
-	h := New(testApp(t, false)).Handler()
+	h := testHandler(New(testApp(t, false)))
 	w := do(h, "POST", "/v1/operations", `{"apiVersion":"connectionagent.io/v1alpha1","kind":"FiveGCSimOperationRequest","contractVersion":"v1","spec":{"worldRef":"w","worldGeneration":"g1","operationSemantic":"PDU_SESSION_CREATE","subjectRef":{"kind":"PDU_SESSION","supi":"imsi-001","pduSessionId":10},"responseWaitBudget":{"schedulerBindingRef":"sched","logicalDuration":"normal"}}}`)
 	if w.Code != 503 || !strings.Contains(w.Body.String(), "SERVICE_NOT_READY") {
 		t.Fatalf("got %d %s", w.Code, w.Body.String())
 	}
 }
 func TestHTTPStrictDecodeRejectsUnknownField(t *testing.T) {
-	h := New(testApp(t, true)).Handler()
+	h := testHandler(New(testApp(t, true)))
 	w := do(h, "POST", "/v1/facts/read", `{"bogus":true}`)
 	if w.Code != 400 {
 		t.Fatalf("got %d", w.Code)
@@ -317,7 +355,7 @@ func TestHTTPStrictDecodeRejectsUnknownField(t *testing.T) {
 }
 func TestHTTPOperationContextDetachedFromClientCancellation(t *testing.T) {
 	a := testApp(t, true)
-	h := New(a).Handler()
+	h := testHandler(New(a))
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
 	body := `{"apiVersion":"connectionagent.io/v1alpha1","kind":"FiveGCSimOperationRequest","contractVersion":"v1","spec":{"worldRef":"w","worldGeneration":"g1","operationSemantic":"PDU_SESSION_CREATE","subjectRef":{"kind":"PDU_SESSION","supi":"imsi-001","pduSessionId":10},"params":{"dnn":"internet","sNssai":{"sst":1}},"responseWaitBudget":{"schedulerBindingRef":"sched","logicalDuration":"normal"}}}`

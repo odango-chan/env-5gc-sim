@@ -1,0 +1,8 @@
+=== RUN   TestPFCPUdpValidatesResponseWaitBeforeDispatch
+--- PASS: TestPFCPUdpValidatesResponseWaitBeforeDispatch (0.00s)
+=== RUN   TestPFCPUdpCallerWaitExpiryRetainsOriginalTransactionForLateResponse
+--- PASS: TestPFCPUdpCallerWaitExpiryRetainsOriginalTransactionForLateResponse (0.03s)
+=== RUN   TestPFCPUdpCorrelatesReorderedResponsesBySequenceAndSession
+--- PASS: TestPFCPUdpCorrelatesReorderedResponsesBySequenceAndSession (0.02s)
+PASS
+ok  	github.com/odango-chan/env-5gc-sim/internal/binding	0.060s

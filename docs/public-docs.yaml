@@ -7,8 +7,13 @@ title:
 
 sources:
   - kind: openapi
-    path: schemas/v1alpha1/fivegc-sim.openapi.yaml
-    role: owner-http-api
+    path: schemas/v1alpha1/provider.openapi.yaml
+    role: owner-provider-http-api
+    publish: [metadata, operations]
+
+  - kind: openapi
+    path: schemas/v1alpha1/control.openapi.yaml
+    role: owner-control-http-api
     publish: [metadata, operations]
 
   - kind: json-schema
@@ -72,8 +77,8 @@ sources:
     publish: [metadata, fields, enums]
 
   - kind: json-schema
-    path: schemas/v1alpha1/fivegc-sim-standalone-config.schema.yaml
-    role: standalone-config
+    path: schemas/v1alpha1/fivegc-sim-process-config.schema.yaml
+    role: process-config
     publish: [metadata, fields, enums, examples]
 
   - kind: json-schema

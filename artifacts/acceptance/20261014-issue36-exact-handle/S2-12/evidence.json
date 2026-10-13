@@ -1,0 +1,56 @@
+{
+  "first": {
+    "apiVersion": "connectionagent.io/v1alpha1",
+    "kind": "FiveGCSimOperationResult",
+    "contractVersion": "v1",
+    "spec": {
+      "backendOperationRef": "backend-operation-001",
+      "operationSemantic": "PFCP_RESOURCE_CLEANUP",
+      "subjectRef": {
+        "kind": "PFCP_RESOURCE",
+        "supi": "imsi-001",
+        "pduSessionId": 10,
+        "pfcpResourceRef": "r1"
+      },
+      "worldRef": "world-1",
+      "worldGeneration": "gen-1",
+      "startWorldRevision": "0",
+      "endWorldRevision": "2",
+      "resultCode": "COMPLETED",
+      "backendEffectDispatch": "DISPATCHED",
+      "protocolTransactionRefs": [
+        "pfcp-transaction-001"
+      ]
+    }
+  },
+  "remaining": {
+    "r2": {
+      "PFCPResourceRef": "r2",
+      "SUPI": "imsi-001",
+      "PDUSessionID": 10,
+      "Lifecycle": "ESTABLISHED"
+    }
+  },
+  "second": {
+    "apiVersion": "connectionagent.io/v1alpha1",
+    "kind": "FiveGCSimOperationResult",
+    "contractVersion": "v1",
+    "spec": {
+      "backendOperationRef": "backend-operation-002",
+      "operationSemantic": "PFCP_RESOURCE_CLEANUP",
+      "subjectRef": {
+        "kind": "PFCP_RESOURCE",
+        "supi": "imsi-001",
+        "pduSessionId": 10,
+        "pfcpResourceRef": "r1"
+      },
+      "worldRef": "world-1",
+      "worldGeneration": "gen-1",
+      "startWorldRevision": "2",
+      "endWorldRevision": "2",
+      "resultCode": "COMPLETED",
+      "backendEffectDispatch": "NOT_DISPATCHED",
+      "reasonCode": "ALREADY_ABSENT"
+    }
+  }
+}

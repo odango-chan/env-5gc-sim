@@ -219,21 +219,35 @@ type OperationResult struct {
 }
 
 type OperationResultSpec struct {
-	BackendOperationRef     string           `json:"backendOperationRef"`
-	OperationSemantic       string           `json:"operationSemantic"`
-	SubjectRef              SubjectRef       `json:"subjectRef"`
-	WorldRef                string           `json:"worldRef"`
-	WorldGeneration         string           `json:"worldGeneration"`
-	StartWorldRevision      string           `json:"startWorldRevision"`
-	EndWorldRevision        string           `json:"endWorldRevision"`
-	ResultCode              string           `json:"resultCode"`
-	BackendEffectDispatch   string           `json:"backendEffectDispatch"`
-	ReasonCode              string           `json:"reasonCode,omitempty"`
-	Summary                 string           `json:"summary,omitempty"`
-	CallerCorrelationRefs   []ExplicitRef    `json:"callerCorrelationRefs,omitempty"`
-	ProtocolTransactionRefs []string         `json:"protocolTransactionRefs,omitempty"`
-	SourceFactRefs          []string         `json:"sourceFactRefs,omitempty"`
-	Output                  *OperationOutput `json:"output,omitempty"`
+	BackendOperationRef     string                `json:"backendOperationRef"`
+	OperationSemantic       string                `json:"operationSemantic"`
+	SubjectRef              SubjectRef            `json:"subjectRef"`
+	PFCPResourceRef         string                `json:"pfcpResourceRef,omitempty"`
+	WorldRef                string                `json:"worldRef"`
+	WorldGeneration         string                `json:"worldGeneration"`
+	StartWorldRevision      string                `json:"startWorldRevision"`
+	EndWorldRevision        string                `json:"endWorldRevision"`
+	ResultCode              string                `json:"resultCode"`
+	BackendEffectDispatch   string                `json:"backendEffectDispatch"`
+	ReasonCode              string                `json:"reasonCode,omitempty"`
+	Summary                 string                `json:"summary,omitempty"`
+	CallerCorrelationRefs   []ExplicitRef         `json:"callerCorrelationRefs,omitempty"`
+	ProtocolTransactionRefs []string              `json:"protocolTransactionRefs,omitempty"`
+	ProtocolTransactions    []ProtocolTransaction `json:"protocolTransactions,omitempty"`
+	SourceFactRefs          []string              `json:"sourceFactRefs,omitempty"`
+	Output                  *OperationOutput      `json:"output,omitempty"`
+}
+
+// ProtocolTransaction contains wire identity observed by the process transport.
+// It intentionally contains no Runtime, world, or domain metadata.
+type ProtocolTransaction struct {
+	ProtocolTransactionRef string `json:"protocolTransactionRef"`
+	Protocol               string `json:"protocol"`
+	MessageKind            string `json:"messageKind"`
+	Direction              string `json:"direction"`
+	SequenceNumber         uint32 `json:"sequenceNumber"`
+	SourceEndpoint         string `json:"sourceEndpoint"`
+	DestinationEndpoint    string `json:"destinationEndpoint"`
 }
 
 type OperationAcceptanceError struct {

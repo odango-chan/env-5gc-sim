@@ -429,10 +429,17 @@ resultCode
 backendEffectDispatch
 protocolTransactionRefs when created
 sourceFactRefs when directly produced/known
+pfcpResourceRef on dispatched PDU_SESSION_CREATE (exact cleanup handle)
 reasonCode when applicable
 summary/reasonText when useful
 echoed explicit caller correlation refs
 ```
+
+For dispatched `PDU_SESSION_CREATE`, `pfcpResourceRef` identifies the exact
+owner-generated resource handle allocated for that attempt. It remains usable
+for exact cleanup when a request was dropped before UPF materialization, and
+does not assert that C2 currently contains the resource. Other operation
+semantics and undispatched create results omit it.
 
 稳定 `resultCode`：
 

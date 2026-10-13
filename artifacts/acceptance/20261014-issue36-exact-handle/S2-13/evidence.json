@@ -1,0 +1,41 @@
+{
+  "dispatchCount": 0,
+  "revision": {
+    "apiVersion": "connectionagent.io/v1alpha1",
+    "kind": "FiveGCSimOperationAcceptanceError",
+    "contractVersion": "v1",
+    "spec": {
+      "code": "EXPECTED_REVISION_MISMATCH",
+      "worldRef": "world-1",
+      "worldGeneration": "gen-1",
+      "operationSemantic": "PDU_SESSION_CREATE",
+      "summary": "expected revision mismatch",
+      "callerCorrelationRefs": [
+        {
+          "authority": "ca-runtime",
+          "type": "runId",
+          "ref": "run-1"
+        }
+      ]
+    }
+  },
+  "stale": {
+    "apiVersion": "connectionagent.io/v1alpha1",
+    "kind": "FiveGCSimOperationAcceptanceError",
+    "contractVersion": "v1",
+    "spec": {
+      "code": "WORLD_GENERATION_MISMATCH",
+      "worldRef": "world-1",
+      "worldGeneration": "gen-old",
+      "operationSemantic": "PDU_SESSION_CREATE",
+      "summary": "world generation mismatch",
+      "callerCorrelationRefs": [
+        {
+          "authority": "ca-runtime",
+          "type": "runId",
+          "ref": "run-1"
+        }
+      ]
+    }
+  }
+}

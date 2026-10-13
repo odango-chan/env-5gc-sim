@@ -1,0 +1,25 @@
+{
+  "apiVersion": "connectionagent.io/v1alpha1",
+  "kind": "FiveGCSimProcessConfig",
+  "contractVersion": "v2",
+  "spec": {
+    "process": {"listen": "127.0.0.1:8791"},
+    "world": {
+      "worldRef": "issue26-fabric-e2e",
+      "worldGeneration": "g1",
+      "seedProfile": "registered-active-pdu-sessions-v1",
+      "seedParameters": {
+        "supis": ["001010000000001", "001010000000002"],
+        "sessionActivities": [
+          {"supi": "001010000000001", "pduSessionId": 10, "active": true, "serviceClass": "video"},
+          {"supi": "001010000000002", "pduSessionId": 10, "active": false}
+        ]
+      }
+    },
+    "n4": {
+      "smf": {"local": "10.30.20.5:8805", "peer": "10.30.20.8:8805"},
+      "upf": {"local": "10.30.20.8:8805"},
+      "responseTimeout": "5s"
+    }
+  }
+}

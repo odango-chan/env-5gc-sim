@@ -34,6 +34,13 @@ func NewService(store *world.Store, sched scheduler.Port, controller *smf.Contro
 }
 func (s *Service) Journal() *Journal { return s.journal }
 
+func (s *Service) waitOperation(ctx context.Context, backend, duration string) (bool, error) {
+	if terminal, err, handled := s.smf.WaitOperation(ctx, backend, duration); handled {
+		return terminal, err
+	}
+	return s.scheduler.Wait(duration, func() bool { return s.journal.Terminal(backend) })
+}
+
 var errInvalidPrestate = errors.New("invalid prestate")
 
 func (s *Service) Execute(ctx context.Context, req contract.OperationRequest) (contract.OperationResult, *contract.OperationAcceptanceError) {
@@ -121,6 +128,11 @@ func (s *Service) accept(req contract.OperationRequest) *contract.OperationAccep
 	if !s.scheduler.ValidateBinding(req.Spec.ResponseWaitBudget.SchedulerBindingRef) {
 		return s.acceptanceError(req, "INVALID_PARAMETER", "scheduler binding mismatch")
 	}
+	if operationUsesPFCP(req.Spec.OperationSemantic) {
+		if err := s.smf.ValidateOperationWait(req.Spec.ResponseWaitBudget.LogicalDuration); err != nil {
+			return s.acceptanceError(req, "INVALID_PARAMETER", err.Error())
+		}
+	}
 	switch req.Spec.OperationSemantic {
 	case "UE_REGISTRATION_ENSURE",
 		"PDU_SESSION_CREATE", "PDU_SESSION_MODIFY_QOS", "PDU_SESSION_RELEASE", "PFCP_RESOURCE_CLEANUP",
@@ -183,6 +195,7 @@ func (s *Service) create(ctx context.Context, req contract.OperationRequest, bac
 	}
 	tx := s.refs.Next("pfcp-transaction")
 	resource := s.refs.Next("pfcp-resource")
+	s.journal.SetPFCPResource(backend, resource)
 	s.journal.AddTransaction(backend, tx)
 	s.journal.SetLifecycle(backend, JournalDispatched)
 	m := pfcp.SessionEstablishmentRequest{TransactionRef: tx, BackendOperationRef: backend, RuntimeInvocationRef: runtimeInvocationRef(req.Spec.CallerCorrelationRefs), Fence: fence, SUPI: key.SUPI, PDUSessionID: key.PDUSessionID, PFCPResourceRef: resource}
@@ -191,7 +204,7 @@ func (s *Service) create(ctx context.Context, req contract.OperationRequest, bac
 		s.journal.SetReturned(backend, r)
 		return r, nil
 	}
-	terminal, waitErr := s.scheduler.Wait(req.Spec.ResponseWaitBudget.LogicalDuration, func() bool { return s.journal.Terminal(backend) })
+	terminal, waitErr := s.waitOperation(ctx, backend, req.Spec.ResponseWaitBudget.LogicalDuration)
 	if waitErr != nil {
 		return contract.OperationResult{}, s.acceptanceError(req, "INVALID_PARAMETER", waitErr.Error())
 	}
@@ -251,7 +264,7 @@ func (s *Service) release(ctx context.Context, req contract.OperationRequest, ba
 		s.journal.SetReturned(backend, r)
 		return r, nil
 	}
-	terminal, waitErr := s.scheduler.Wait(req.Spec.ResponseWaitBudget.LogicalDuration, func() bool { return s.journal.Terminal(backend) })
+	terminal, waitErr := s.waitOperation(ctx, backend, req.Spec.ResponseWaitBudget.LogicalDuration)
 	if waitErr != nil {
 		return contract.OperationResult{}, s.acceptanceError(req, "INVALID_PARAMETER", waitErr.Error())
 	}
@@ -274,6 +287,7 @@ func (s *Service) cleanup(ctx context.Context, req contract.OperationRequest, ba
 	if !ok {
 		r := s.result(req, backend, start, start, "COMPLETED", "NOT_DISPATCHED", "ALREADY_ABSENT", nil)
 		s.journal.SetReturned(backend, r)
+		s.journal.ResolvePendingPFCPResource(ref, backend)
 		return r, nil
 	}
 	if rstate.SUPI != key.SUPI || rstate.PDUSessionID != key.PDUSessionID {
@@ -300,7 +314,7 @@ func (s *Service) cleanup(ctx context.Context, req contract.OperationRequest, ba
 		s.journal.SetReturned(backend, r)
 		return r, nil
 	}
-	terminal, waitErr := s.scheduler.Wait(req.Spec.ResponseWaitBudget.LogicalDuration, func() bool { return s.journal.Terminal(backend) })
+	terminal, waitErr := s.waitOperation(ctx, backend, req.Spec.ResponseWaitBudget.LogicalDuration)
 	if waitErr != nil {
 		return contract.OperationResult{}, s.acceptanceError(req, "INVALID_PARAMETER", waitErr.Error())
 	}
@@ -312,6 +326,7 @@ func (s *Service) cleanup(ctx context.Context, req contract.OperationRequest, ba
 	}
 	r := s.result(req, backend, start, end, "COMPLETED", "DISPATCHED", "", []string{tx})
 	s.journal.SetReturned(backend, r)
+	s.journal.ResolvePendingPFCPResource(ref, backend)
 	return r, nil
 }
 
@@ -350,7 +365,18 @@ func (s *Service) authorizedControlledRetry(req contract.OperationRequest, key w
 }
 
 func (s *Service) result(req contract.OperationRequest, backend string, start, end uint64, code, dispatch, reason string, txs []string) contract.OperationResult {
-	return contract.OperationResult{APIVersion: contract.APIVersion, Kind: "FiveGCSimOperationResult", ContractVersion: contract.ContractVersion, Spec: contract.OperationResultSpec{BackendOperationRef: backend, OperationSemantic: req.Spec.OperationSemantic, SubjectRef: req.Spec.SubjectRef, WorldRef: req.Spec.WorldRef, WorldGeneration: req.Spec.WorldGeneration, StartWorldRevision: strconv.FormatUint(start, 10), EndWorldRevision: strconv.FormatUint(end, 10), ResultCode: code, BackendEffectDispatch: dispatch, ReasonCode: reason, CallerCorrelationRefs: canonicalRefs(req.Spec.CallerCorrelationRefs), ProtocolTransactionRefs: append([]string(nil), txs...)}}
+	var pfcpResourceRef string
+	if req.Spec.OperationSemantic == "PDU_SESSION_CREATE" && dispatch == "DISPATCHED" {
+		if entry, ok := s.journal.Entry(backend); ok {
+			pfcpResourceRef = entry.PFCPResourceRef
+		}
+	}
+	wire := s.smf.ProtocolTransactions(backend)
+	protocolTransactions := make([]contract.ProtocolTransaction, 0, len(wire))
+	for _, item := range wire {
+		protocolTransactions = append(protocolTransactions, contract.ProtocolTransaction{ProtocolTransactionRef: item.ProtocolTransactionRef, Protocol: item.Protocol, MessageKind: item.MessageKind, Direction: item.Direction, SequenceNumber: item.SequenceNumber, SourceEndpoint: item.SourceEndpoint, DestinationEndpoint: item.DestinationEndpoint})
+	}
+	return contract.OperationResult{APIVersion: contract.APIVersion, Kind: "FiveGCSimOperationResult", ContractVersion: contract.ContractVersion, Spec: contract.OperationResultSpec{BackendOperationRef: backend, OperationSemantic: req.Spec.OperationSemantic, SubjectRef: req.Spec.SubjectRef, PFCPResourceRef: pfcpResourceRef, WorldRef: req.Spec.WorldRef, WorldGeneration: req.Spec.WorldGeneration, StartWorldRevision: strconv.FormatUint(start, 10), EndWorldRevision: strconv.FormatUint(end, 10), ResultCode: code, BackendEffectDispatch: dispatch, ReasonCode: reason, CallerCorrelationRefs: canonicalRefs(req.Spec.CallerCorrelationRefs), ProtocolTransactionRefs: append([]string(nil), txs...), ProtocolTransactions: protocolTransactions}}
 }
 
 func canonicalRefs(in []contract.ExplicitRef) []contract.ExplicitRef {
