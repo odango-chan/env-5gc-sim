@@ -146,6 +146,61 @@ func TestManagedNodeBaseV1ReadyProjection(t *testing.T) {
 		t.Fatalf("ready sim projected not-ready: %v", ready)
 	}
 }
+
+func TestManagedNodeDrainV1HTTPFenceAndAdmission(t *testing.T) {
+	a := testApp(t, true)
+	h := New(a).Handler()
+
+	idw := do(h, http.MethodGet, "/management/v1/identity", "")
+	var identity map[string]any
+	if idw.Code != http.StatusOK || json.Unmarshal(idw.Body.Bytes(), &identity) != nil {
+		t.Fatalf("identity=%d %s", idw.Code, idw.Body.String())
+	}
+	idSpec := identity["spec"].(map[string]any)
+	processRef, _ := idSpec["processInstanceRef"].(string)
+	extensions, _ := idSpec["extensions"].([]any)
+	foundDrain := false
+	for _, extension := range extensions {
+		if extension == "managed-node.drain/v1" {
+			foundDrain = true
+		}
+	}
+	if processRef == "" || !foundDrain {
+		t.Fatalf("managed identity lacks drain extension: %v", identity)
+	}
+
+	staleBody := `{"apiVersion":"sandbox.control/v1alpha1","kind":"ManagedNodeDrainRequest","contractVersion":"managed-node.drain/v1","spec":{"operationId":"stale","expectedProcessInstanceRef":"old-process"}}`
+	stale := do(h, http.MethodPost, "/management/v1/drain", staleBody)
+	if stale.Code != http.StatusConflict || !strings.Contains(stale.Body.String(), "PROCESS_INSTANCE_MISMATCH") {
+		t.Fatalf("stale drain=%d %s", stale.Code, stale.Body.String())
+	}
+
+	body := `{"apiVersion":"sandbox.control/v1alpha1","kind":"ManagedNodeDrainRequest","contractVersion":"managed-node.drain/v1","spec":{"operationId":"drain-http","expectedProcessInstanceRef":"` + processRef + `"}}`
+	start := do(h, http.MethodPost, "/management/v1/drain", body)
+	if start.Code != http.StatusAccepted || !strings.Contains(start.Body.String(), `"operationKind":"DRAIN"`) {
+		t.Fatalf("drain=%d %s", start.Code, start.Body.String())
+	}
+	op := do(h, http.MethodGet, "/management/v1/operations/drain-http", "")
+	if op.Code != http.StatusOK || !strings.Contains(op.Body.String(), `"state":"SUCCEEDED"`) {
+		t.Fatalf("operation=%d %s", op.Code, op.Body.String())
+	}
+
+	health := do(h, http.MethodGet, "/management/v1/healthz", "")
+	if health.Code != http.StatusOK || !strings.Contains(health.Body.String(), `"alive":true`) {
+		t.Fatalf("health after drain=%d %s", health.Code, health.Body.String())
+	}
+	ready := do(h, http.MethodGet, "/management/v1/readyz", "")
+	if ready.Code != http.StatusServiceUnavailable || !strings.Contains(ready.Body.String(), "SERVICE_DRAINING") {
+		t.Fatalf("ready after drain=%d %s", ready.Code, ready.Body.String())
+	}
+
+	factBody := `{"apiVersion":"connectionagent.io/v1alpha1","kind":"FiveGCSimFactReadRequest","contractVersion":"v1","spec":{"worldRef":"w","worldGeneration":"g1","factSemantic":"PDU_SESSION","subjectRef":{"kind":"PDU_SESSION","supi":"imsi-001","pduSessionId":10},"readMode":{"mode":"CURRENT"}}}`
+	fact := do(h, http.MethodPost, "/v1/facts/read", factBody)
+	if fact.Code != http.StatusServiceUnavailable || !strings.Contains(fact.Body.String(), "SERVICE_DRAINING") {
+		t.Fatalf("fact admitted after drain=%d %s", fact.Code, fact.Body.String())
+	}
+}
+
 func TestHTTPIdentityWorldAndFactRead(t *testing.T) {
 	a := testApp(t, true)
 	h := New(a).Handler()
