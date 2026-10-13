@@ -41,6 +41,10 @@ func (r *RefFactory) Next(kind string) string { return fmt.Sprintf("%s-%06d", ki
 
 type App struct {
 	mu                     sync.RWMutex
+	controlMu              sync.Mutex
+	managementMu           sync.Mutex
+	managementDraining     bool
+	drainOperations        map[string]string
 	cfg                    config.Config
 	configDigest           string
 	processInstanceRef     string
@@ -89,7 +93,7 @@ func New(cfg config.Config, configDigest string, sched binding.Scheduler, fabric
 		return nil, err
 	}
 	ops := operation.NewService(store, sched, controller, refs, journal, logger)
-	a := &App{cfg: cfg, configDigest: configDigest, processInstanceRef: newProcessRef(), startedAt: time.Now().UTC(), phase: PhaseBooting, store: store, facts: fact.NewReader(store, digests, indeterminateFacts(cfg)...), ops: ops, registry: registry, scheduler: sched, fabric: fabric, refs: refs, logger: logger}
+	a := &App{cfg: cfg, configDigest: configDigest, processInstanceRef: newProcessRef(), startedAt: time.Now().UTC(), phase: PhaseBooting, store: store, facts: fact.NewReader(store, digests, indeterminateFacts(cfg)...), ops: ops, registry: registry, scheduler: sched, fabric: fabric, refs: refs, logger: logger, drainOperations: map[string]string{}}
 	a.contracts = advertisedContracts(digests)
 	return a, nil
 }
@@ -240,6 +244,106 @@ func (a *App) Ready() bool {
 	}
 	return true
 }
+
+func (a *App) managementAccepting() bool {
+	a.mu.RLock()
+	defer a.mu.RUnlock()
+	return !a.managementDraining
+}
+
+func (a *App) ManagedReady() bool {
+	return a.managementAccepting() && a.Ready()
+}
+
+func (a *App) admitExecute() (func(), *contract.ProcessError) {
+	a.mu.Lock()
+	if a.managementDraining {
+		a.mu.Unlock()
+		e := a.ProcessError("SERVICE_DRAINING", "managed-node drain has closed new operation admission")
+		return nil, &e
+	}
+	if a.phase != PhaseReady {
+		a.mu.Unlock()
+		e := a.ProcessError("SERVICE_NOT_READY", "required owner bindings are not ready")
+		return nil, &e
+	}
+	a.active.Add(1)
+	a.mu.Unlock()
+
+	if r, ok := a.scheduler.(binding.BindingReadiness); ok && !r.Ready() {
+		a.active.Add(-1)
+		e := a.ProcessError("SERVICE_NOT_READY", "required owner bindings are not ready")
+		return nil, &e
+	}
+	if r, ok := a.fabric.(binding.BindingReadiness); ok && !r.Ready() {
+		a.active.Add(-1)
+		e := a.ProcessError("SERVICE_NOT_READY", "required owner bindings are not ready")
+		return nil, &e
+	}
+	return func() { a.active.Add(-1) }, nil
+}
+
+func (a *App) managedDrainQuiescent() bool {
+	return a.active.Load() == 0 && a.ops.Journal().PendingAuthoritativeCount() == 0
+}
+
+func (a *App) managedDrainOperation(operationID string) map[string]any {
+	state := "RUNNING"
+	if a.managedDrainQuiescent() {
+		state = "SUCCEEDED"
+	}
+	return map[string]any{
+		"apiVersion":      "sandbox.control/v1alpha1",
+		"kind":            "ManagedNodeOperation",
+		"contractVersion": "managed-node.drain/v1",
+		"spec": map[string]any{
+			"operationId":        operationID,
+			"operationKind":      "DRAIN",
+			"state":              state,
+			"processInstanceRef": a.processInstanceRef,
+		},
+	}
+}
+
+func (a *App) BeginManagedDrain(operationID, expectedProcessInstanceRef string) (map[string]any, string) {
+	if operationID == "" || expectedProcessInstanceRef == "" {
+		return nil, "MALFORMED_REQUEST"
+	}
+	if expectedProcessInstanceRef != a.processInstanceRef {
+		return nil, "PROCESS_INSTANCE_MISMATCH"
+	}
+
+	a.controlMu.Lock()
+	defer a.controlMu.Unlock()
+
+	a.managementMu.Lock()
+	if previous, ok := a.drainOperations[operationID]; ok {
+		if previous != expectedProcessInstanceRef {
+			a.managementMu.Unlock()
+			return nil, "OPERATION_CONFLICT"
+		}
+		a.managementMu.Unlock()
+		return a.managedDrainOperation(operationID), ""
+	}
+	a.drainOperations[operationID] = expectedProcessInstanceRef
+	a.managementMu.Unlock()
+
+	// Closing admission is atomic with Execute admission because both use a.mu.
+	a.mu.Lock()
+	a.managementDraining = true
+	a.mu.Unlock()
+	return a.managedDrainOperation(operationID), ""
+}
+
+func (a *App) ManagedDrainOperation(operationID string) (map[string]any, bool) {
+	a.managementMu.Lock()
+	_, ok := a.drainOperations[operationID]
+	a.managementMu.Unlock()
+	if !ok {
+		return nil, false
+	}
+	return a.managedDrainOperation(operationID), true
+}
 func (a *App) Store() *world.Store          { return a.store }
 func (a *App) Logger() observability.Logger { return a.logger }
 func (a *App) World() contract.World {
@@ -262,7 +366,7 @@ func (a *App) ManagedNodeIdentity() map[string]any {
 		"spec": map[string]any{
 			"componentRef":       "env-5gc-sim",
 			"processInstanceRef": a.processInstanceRef,
-			"extensions":         []string{},
+			"extensions":         []string{"managed-node.drain/v1"},
 		},
 	}
 }
@@ -282,7 +386,9 @@ func (a *App) ManagedNodeHealth() map[string]any {
 
 func (a *App) ManagedNodeReadiness() map[string]any {
 	h := a.Health()
-	checks := make([]any, 0, 2)
+	accepting := a.managementAccepting()
+	ready := h.Spec.Ready && accepting
+	checks := make([]any, 0, 3)
 	for _, name := range []string{"scheduler", "fabric"} {
 		status := h.Spec.Bindings[name]
 		check := map[string]any{
@@ -295,13 +401,24 @@ func (a *App) ManagedNodeReadiness() map[string]any {
 		}
 		checks = append(checks, check)
 	}
+	admissionCheck := map[string]any{
+		"name":     "admission-open",
+		"required": true,
+		"ready":    accepting,
+	}
+	if !accepting {
+		admissionCheck["reasonCode"] = "SERVICE_DRAINING"
+	}
+	checks = append(checks, admissionCheck)
 	spec := map[string]any{
 		"componentRef":       "env-5gc-sim",
 		"processInstanceRef": a.processInstanceRef,
-		"ready":              h.Spec.Ready,
+		"ready":              ready,
 		"checks":             checks,
 	}
-	if h.Spec.ReasonCode != "" {
+	if !accepting {
+		spec["reasonCode"] = "SERVICE_DRAINING"
+	} else if h.Spec.ReasonCode != "" {
 		spec["reasonCode"] = h.Spec.ReasonCode
 	}
 	return map[string]any{
@@ -348,16 +465,21 @@ func (a *App) Read(ctx context.Context, req contract.FactReadRequest) (contract.
 	return a.facts.Read(ctx, fact.AccessContext{AccessClass: fact.Ordinary}, req)
 }
 func (a *App) Execute(ctx context.Context, req contract.OperationRequest) (contract.OperationResult, *contract.OperationAcceptanceError, *contract.ProcessError) {
-	if !a.Ready() {
-		e := a.ProcessError("SERVICE_NOT_READY", "required owner bindings are not ready")
-		return contract.OperationResult{}, nil, &e
+	release, pe := a.admitExecute()
+	if pe != nil {
+		return contract.OperationResult{}, nil, pe
 	}
-	a.active.Add(1)
-	defer a.active.Add(-1)
+	defer release()
 	r, ae := a.ops.Execute(ctx, req)
 	return r, ae, nil
 }
 func (a *App) Reset(ctx context.Context, req contract.WorldResetRequest) (contract.WorldResetResult, *contract.ProcessError) {
+	a.controlMu.Lock()
+	defer a.controlMu.Unlock()
+	if !a.managementAccepting() {
+		e := a.ProcessError("SERVICE_DRAINING", "managed-node drain has closed reset admission")
+		return contract.WorldResetResult{}, &e
+	}
 	if a.active.Load() != 0 {
 		e := a.ProcessError("RESET_BUSY", "accepted operation is active")
 		return contract.WorldResetResult{}, &e
