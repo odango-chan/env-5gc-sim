@@ -72,6 +72,22 @@ func (j *Journal) Terminal(ref string) bool {
 	defer j.mu.RUnlock()
 	return j.entries[ref].Terminal != nil
 }
+
+func (j *Journal) PendingAuthoritativeCount() int {
+	j.mu.RLock()
+	defer j.mu.RUnlock()
+	count := 0
+	for _, entry := range j.entries {
+		if entry.Returned == nil || entry.Terminal != nil {
+			continue
+		}
+		if entry.Returned.Spec.BackendEffectDispatch == "DISPATCHED" &&
+			entry.Returned.Spec.ResultCode == "WAIT_EXPIRED" {
+			count++
+		}
+	}
+	return count
+}
 func (j *Journal) Entry(ref string) (Entry, bool) {
 	j.mu.RLock()
 	defer j.mu.RUnlock()
