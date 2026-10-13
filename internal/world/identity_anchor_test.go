@@ -9,7 +9,7 @@ import (
 )
 
 // Stable joint-Trial SUPI form: exactly the 15-digit value carried by
-// ca-provider-common identities["5gc.supi"] for the same subjectRef.
+// tool-common identities["5gc.supi"] for the same subjectRef.
 const anchorSUPI = "001010000000001"
 const anchorOtherSUPI = "001010000000002"
 

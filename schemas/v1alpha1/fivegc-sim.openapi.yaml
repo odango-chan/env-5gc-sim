@@ -9,7 +9,7 @@ info:
     Naming note: GET /identity is a process/service handshake. It describes the
     ca-5gc-sim process, current world, and supported owner contracts. It does
     NOT resolve user-visible UE names or aliases such as UE-A / UE-B.
-    User-visible subject identity resolution is owned by ca-provider-common
+    User-visible subject identity resolution is owned by tool-common
     through POST /v1/subject-identities/lookup.
 servers:
   - url: http://127.0.0.1
@@ -26,7 +26,7 @@ paths:
 
         This endpoint never performs user-visible name/alias -> SUPI/IMSI
         resolution. That cross-domain identity mapping belongs to
-        ca-provider-common and is exposed there as
+        tool-common and is exposed there as
         POST /v1/subject-identities/lookup.
       responses:
         '200':

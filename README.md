@@ -4,7 +4,7 @@
 
 它将原先内嵌在 `ca-sandbox` 中的 5GC source state / reference behavior 独立出来，并以 Open5GS 的真实 5GC 状态与生命周期语义为重要参考，为后续 modified Open5GS `real_nf` 集成建立可对照的 semantic baseline。
 
-首个 N4/PFCP reference-simulation reliability slice 的 S0～S7 与 C8 evidence 是既有集成基线。当前 Issue #26 local-topology-v1 process baseline 由 P2/P2.5 更新：唯一启动为 `serve`，使用真实 PFCP/UDP 和本地确定性 scheduler，不依赖 C1 scheduler 或 C3 callback 注册。透明 Service Fabric P3 尚未验收。#4 的 SUPI-anchored C2 anchors 与 `ca-provider-common` 用户身份 authority 保持不变。
+首个 N4/PFCP reference-simulation reliability slice 的 S0～S7 与 C8 evidence 是既有集成基线。当前 Issue #26 local-topology-v1 process baseline 由 P2/P2.5 更新：唯一启动为 `serve`，使用真实 PFCP/UDP 和本地确定性 scheduler，不依赖 C1 scheduler 或 C3 callback 注册。透明 Service Fabric P3 尚未验收。#4 的 SUPI-anchored C2 anchors 与 `tool-common` 用户身份 authority 保持不变。
 
 ## 文档入口
 
@@ -86,17 +86,17 @@ C2/C6/process canonical machine schema 与 owner HTTP OpenAPI 入口：[`schemas
 
 `GET /identity` 是 **ca-5gc-sim 进程 / 服务握手接口**：用于说明当前模拟器实例、World 以及它支持的 owner contracts。可以把它理解为“这个模拟器进程是谁、能提供什么”。
 
-它**不负责**把 `UE-A`、`UE-B`、姓名或别名解析成 SUPI/IMSI。用户可见 subject identity 的权威归 `ca-provider-common`：
+它**不负责**把 `UE-A`、`UE-B`、姓名或别名解析成 SUPI/IMSI。用户可见 subject identity 的权威归 `tool-common`：
 
 ```text
 UE-B
-  -> ca-provider-common
+  -> tool-common
   -> POST /v1/subject-identities/lookup
   -> subjectRef + identities["5gc.supi"]
   -> ca-5gc-sim fact / operation
 ```
 
-因此两个仓都可以有 `GET /identity` 作为 owner-process handshake，但真正的 subject/alias lookup 只在 `ca-provider-common`。
+因此两个仓都可以有 `GET /identity` 作为 owner-process handshake，但真正的 subject/alias lookup 只在 `tool-common`。
 
 零背景实施入口：[`docs/migration/implementation-plan.md`](docs/migration/implementation-plan.md)；版本兼容规则：[`docs/design/versioning-and-compatibility.md`](docs/design/versioning-and-compatibility.md)；S0 详细设计：[`docs/design/contract-gate.md`](docs/design/contract-gate.md)；S2 详细设计：[`docs/design/owner-local-core.md`](docs/design/owner-local-core.md)；进程与绑定：[`docs/design/process-and-bindings.md`](docs/design/process-and-bindings.md)；S3～S5：[`docs/design/cross-repo-integration.md`](docs/design/cross-repo-integration.md)；S6：[`docs/design/reliability-e2e.md`](docs/design/reliability-e2e.md)；S7：[`docs/design/legacy-removal.md`](docs/design/legacy-removal.md)；行为验收入口：[`docs/migration/phase-acceptance.md`](docs/migration/phase-acceptance.md)；跨仓阻塞以 [`docs/migration/machine-contract-ledger.md`](docs/migration/machine-contract-ledger.md) 为准。
 

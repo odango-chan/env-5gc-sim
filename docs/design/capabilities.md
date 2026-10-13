@@ -821,16 +821,16 @@ ToolResult != Predicate verdict
 Tool 不拥有事实 authority。
 
 
-## 9A. UE identity lookup is owned by ca-provider-common, not this simulator
+## 9A. UE identity lookup is owned by tool-common, not this simulator
 
 用户可见 name/alias 到执行身份的解析是跨域能力，由
-`ca-provider-common` 拥有（canonical `subject.identity.lookup@v1` +
+`tool-common` 拥有（canonical `subject.identity.lookup@v1` +
 compatibility `ue.identity.lookup@v1`）；它与 registration 内部的
 `ue.identity.resolve@v1` 不是同一个 semantic operation。
 
 ```text
 Agent -> ca-mcp -> RuntimeHost admitted capability
-  -> ProviderBinding -> ca-provider-common provider
+  -> ProviderBinding -> tool-common provider
   -> subjectRef + 5gc.supi + mappingRevision/provenance
   -> ca-5gc-sim C2/C6 (SUPI-anchored domain read/operation)
 ```

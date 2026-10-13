@@ -12,7 +12,7 @@ import (
 	"github.com/odango-chan/ca-5gc-sim/internal/world"
 )
 
-// Joint-Trial SUPI form shared with ca-provider-common 5gc.supi.
+// Joint-Trial SUPI form shared with tool-common 5gc.supi.
 const anchorReaderSUPI = "001010000000001"
 
 func readerFor(t *testing.T, store *world.Store) *fact.Reader {
