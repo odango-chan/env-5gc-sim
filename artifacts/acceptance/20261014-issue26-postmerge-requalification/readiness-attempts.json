@@ -1,0 +1,44 @@
+[
+  {
+    "simulatorHttpStatus": 200,
+    "simulatorReady": true,
+    "fabricHttpStatus": 503,
+    "fabricN4Ready": true,
+    "fabricBody": {
+      "apiVersion": "connectionagent.io/v1alpha1",
+      "contractVersion": "service-fabric.v1alpha1",
+      "kind": "ServiceFabricReadiness",
+      "spec": {
+        "adapters": [
+          {
+            "enabled": true,
+            "interface": "N4",
+            "required": true,
+            "status": "READY"
+          }
+        ],
+        "environmentGeneration": "g1",
+        "environmentRef": "env-issue26-postmerge",
+        "phase": "BINDING",
+        "processInstanceRef": "fabric-process-bfb4e5e151cdb15ad14ace18",
+        "query": {
+          "status": "READY"
+        },
+        "ready": false,
+        "reasonCode": "SCHEDULER_UNAVAILABLE",
+        "recordStore": {
+          "status": "READY"
+        },
+        "schedulerBindingRef": "sched-issue26-unavailable",
+        "service": "ca-service-fabric",
+        "simulatedLane": {
+          "currentRegistrationRefs": [],
+          "enabled": true,
+          "reasonCode": "SCHEDULER_UNAVAILABLE",
+          "requiredEndpointRefs": null,
+          "status": "READY"
+        }
+      }
+    }
+  }
+]

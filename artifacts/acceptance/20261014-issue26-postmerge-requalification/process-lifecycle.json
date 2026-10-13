@@ -1,0 +1,26 @@
+{
+  "processes": {
+    "fabric": {
+      "pid": 511310,
+      "exitCode": 0,
+      "command": [
+        "/home/z00587616/ca-5gc-sim/.agent-tmp/closeout-postmerge/.agent-tmp/bin/ca-service-fabric-dd9f494",
+        "serve",
+        "--config",
+        "/home/z00587616/ca-5gc-sim/.agent-tmp/closeout-postmerge/artifacts/acceptance/20261014-issue26-postmerge-requalification/fabric.json"
+      ]
+    },
+    "simulator": {
+      "pid": 511311,
+      "exitCode": 0,
+      "command": [
+        "/home/z00587616/ca-5gc-sim/.agent-tmp/closeout-postmerge/.agent-tmp/bin/env-5gc-sim-92e062b",
+        "serve",
+        "--config",
+        "/home/z00587616/ca-5gc-sim/.agent-tmp/closeout-postmerge/artifacts/acceptance/20261014-issue26-postmerge-requalification/process.json"
+      ]
+    }
+  },
+  "shutdownSignal": "SIGINT",
+  "allExitZero": true
+}

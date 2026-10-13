@@ -1,0 +1,46 @@
+{
+  "caseId": "ENV-5GC-SIM-ISSUE26-POSTMERGE-REQUALIFICATION",
+  "issue": "odango-chan/env-5gc-sim#26",
+  "result": "PASS",
+  "acceptanceTier": "CROSS_REPO",
+  "sourceShas": {
+    "env-5gc-sim": "92e062bb500e5333f37053ff705d0c084ec6ae91",
+    "ca-service-fabric": "dd9f4940dc75005972caff5748517a24d63ee7a5"
+  },
+  "binarySha256": {
+    "env-5gc-sim": "d60efb7072e4abe1463a209ddd02868b89c949828b4a203f7bb84234166d54df",
+    "ca-service-fabric": "1c4610c6db4bad151c77b55747bc89ba958229c48c8046491fce7d152f9e2aca"
+  },
+  "configArtifacts": [
+    "process.json",
+    "fabric.json"
+  ],
+  "ownerReadiness": "simulator READY; Fabric N4 adapter READY; Fabric global readiness remains scheduler-dependent",
+  "cases": [
+    {
+      "caseId": "P2-08",
+      "result": "PASS",
+      "evidence": "p2-postmerge-evidence.json"
+    },
+    {
+      "caseId": "P2-05",
+      "result": "PASS",
+      "evidence": "p2-late-response-postmerge-12.json"
+    },
+    {
+      "caseId": "P2-INVALID-WAIT",
+      "result": "PASS",
+      "evidence": "p2-invalid-wait-postmerge.json"
+    }
+  ],
+  "error": null,
+  "readinessAttempts": "readiness-attempts.json",
+  "processLifecycle": "process-lifecycle.json",
+  "logs": [
+    "simulator-process.log",
+    "fabric-process.log"
+  ],
+  "writeTimestampUtc": "2026-10-13T19:55:48Z",
+  "commands": "commands.txt",
+  "diagnosticAttempts": "diagnostic-attempts.json"
+}

@@ -1,0 +1,27 @@
+{
+  "attempts": [
+    {
+      "result": "NOT_QUALIFYING",
+      "ownerShas": {
+        "env-5gc-sim": "92e062bb500e5333f37053ff705d0c084ec6ae91",
+        "ca-service-fabric": "467d86576a7338faa5cfd0fb40aa871844427d96"
+      },
+      "case": "P2-05",
+      "observed": "WAIT_EXPIRED followed by late establishment; delay request 6000ms and forwarded timing 6s differed in representation, causing the typed timing assertion to fail",
+      "resolution": "Fabric #11 normalized the configured delay before recording DELAYED; current accepted rerun uses ca-service-fabric dd9f4940dc75005972caff5748517a24d63ee7a5 and records both as 6s",
+      "ownerComment": "https://github.com/odango-chan/ca-service-fabric/issues/11#issuecomment-6153894264"
+    },
+    {
+      "result": "NOT_RUN",
+      "case": "P2-08 baseline",
+      "observed": "Initial no-mutation seed read found the copied example had UE 001010000000002 inactive; the acceptance expected its active/video fixture",
+      "resolution": "Corrected only the isolated process config and reran with fresh owners; final P2-08 is PASS"
+    },
+    {
+      "result": "HARNESS_DIAGNOSTIC",
+      "case": "owner readiness poll",
+      "observed": "Python readiness GET timeout was shorter than Fabric scheduler-unavailable response; no C6 operation was dispatched",
+      "resolution": "Harness now allows five seconds for the explicit scheduler-unavailable response; final owner-stack run is PASS"
+    }
+  ]
+}
