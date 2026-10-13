@@ -19,6 +19,16 @@ type Server struct {
 	mux *http.ServeMux
 }
 
+type managedDrainRequest struct {
+	APIVersion      string `json:"apiVersion"`
+	Kind            string `json:"kind"`
+	ContractVersion string `json:"contractVersion"`
+	Spec            struct {
+		OperationID                string `json:"operationId"`
+		ExpectedProcessInstanceRef string `json:"expectedProcessInstanceRef"`
+	} `json:"spec"`
+}
+
 func New(a *app.App) *Server {
 	s := &Server{
 		app: a,
@@ -34,6 +44,8 @@ func (s *Server) routes() {
 	s.mux.HandleFunc("GET /management/v1/identity", s.managedIdentity)
 	s.mux.HandleFunc("GET /management/v1/healthz", s.managedHealth)
 	s.mux.HandleFunc("GET /management/v1/readyz", s.managedReady)
+	s.mux.HandleFunc("POST /management/v1/drain", s.managedDrain)
+	s.mux.HandleFunc("GET /management/v1/operations/{operationId}", s.managedOperation)
 	s.mux.HandleFunc("GET /v1/world", s.world)
 	s.mux.HandleFunc("POST /v1/facts/read", s.factRead)
 	s.mux.HandleFunc("POST /v1/operations", s.operation)
@@ -84,18 +96,71 @@ func (s *Server) managedHealth(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) managedReady(w http.ResponseWriter, r *http.Request) {
 	status := http.StatusServiceUnavailable
-	if s.app.Ready() {
+	if s.app.ManagedReady() {
 		status = http.StatusOK
 	}
 	writeJSON(w, status, s.app.ManagedNodeReadiness())
+}
+
+func writeManagedNodeError(w http.ResponseWriter, status int, code, summary string) {
+	writeJSON(w, status, map[string]any{
+		"apiVersion":      "sandbox.control/v1alpha1",
+		"kind":            "ManagedNodeError",
+		"contractVersion": "managed-node.drain/v1",
+		"spec": map[string]any{
+			"code":    code,
+			"summary": summary,
+		},
+	})
+}
+
+func (s *Server) managedDrain(w http.ResponseWriter, r *http.Request) {
+	var req managedDrainRequest
+	if err := strictDecode(r, &req); err != nil {
+		writeManagedNodeError(w, http.StatusBadRequest, "MALFORMED_REQUEST", err.Error())
+		return
+	}
+	if req.APIVersion != "sandbox.control/v1alpha1" ||
+		req.Kind != "ManagedNodeDrainRequest" ||
+		req.ContractVersion != "managed-node.drain/v1" ||
+		req.Spec.OperationID == "" ||
+		req.Spec.ExpectedProcessInstanceRef == "" {
+		writeManagedNodeError(w, http.StatusBadRequest, "MALFORMED_REQUEST", "invalid ManagedNodeDrainRequest")
+		return
+	}
+	op, code := s.app.BeginManagedDrain(req.Spec.OperationID, req.Spec.ExpectedProcessInstanceRef)
+	if code != "" {
+		status := http.StatusBadRequest
+		if code == "PROCESS_INSTANCE_MISMATCH" || code == "OPERATION_CONFLICT" {
+			status = http.StatusConflict
+		}
+		writeManagedNodeError(w, status, code, code)
+		return
+	}
+	writeJSON(w, http.StatusAccepted, op)
+}
+
+func (s *Server) managedOperation(w http.ResponseWriter, r *http.Request) {
+	op, ok := s.app.ManagedDrainOperation(r.PathValue("operationId"))
+	if !ok {
+		writeManagedNodeError(w, http.StatusNotFound, "OPERATION_NOT_FOUND", "operation not found")
+		return
+	}
+	writeJSON(w, http.StatusOK, op)
 }
 func (s *Server) world(w http.ResponseWriter, r *http.Request) {
 	s.emit(observability.Event{Level: observability.Debug, Subject: observability.Subject{System: true}, Layer: observability.LayerAPI, Direction: observability.Ingress, Name: "GET /v1/world"})
 	writeJSON(w, http.StatusOK, s.app.World())
 }
 func (s *Server) factRead(w http.ResponseWriter, r *http.Request) {
-	if !s.app.Ready() {
-		writeJSON(w, http.StatusServiceUnavailable, s.app.ProcessError("SERVICE_NOT_READY", "required owner bindings are not ready"))
+	if !s.app.ManagedReady() {
+		code := "SERVICE_NOT_READY"
+		summary := "required owner bindings are not ready"
+		if s.app.ManagementDraining() {
+			code = "SERVICE_DRAINING"
+			summary = "managed-node drain has closed fact admission"
+		}
+		writeJSON(w, http.StatusServiceUnavailable, s.app.ProcessError(code, summary))
 		return
 	}
 	var req contract.FactReadRequest
