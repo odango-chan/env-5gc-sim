@@ -1,6 +1,6 @@
-# ca-5gc-sim
+# env-5gc-sim
 
-`ca-5gc-sim` 是 ConnectionAgent 的 deterministic 5GC reference simulator 仓库。
+`env-5gc-sim` 是 ConnectionAgent 的 deterministic 5GC reference simulator 仓库。
 
 它将原先内嵌在 `ca-sandbox` 中的 5GC source state / reference behavior 独立出来，并以 Open5GS 的真实 5GC 状态与生命周期语义为重要参考，为后续 modified Open5GS `real_nf` 集成建立可对照的 semantic baseline。
 
@@ -8,10 +8,10 @@
 
 ## 快速启动：独立模拟器
 
-只想本地单独启动 `ca-5gc-sim` 时，不需要 Sandbox、Service Fabric、Lab 或 Runtime：
+只想本地单独启动 `env-5gc-sim` 时，不需要 Sandbox、Service Fabric、Lab 或 Runtime：
 
 ```bash
-go run ./cmd/ca-5gc-sim serve-standalone \
+go run ./cmd/env-5gc-sim serve-standalone \
   --config examples/standalone.json
 ```
 
@@ -79,7 +79,7 @@ C2/C6/process canonical machine schema 与 owner HTTP OpenAPI 入口：[`schemas
 
 ### API 名称说明：`GET /identity` 不是 UE 身份查询
 
-`GET /identity` 是 **ca-5gc-sim 进程 / 服务握手接口**：用于说明当前模拟器实例、World 以及它支持的 owner contracts。可以把它理解为“这个模拟器进程是谁、能提供什么”。
+`GET /identity` 是 **env-5gc-sim 进程 / 服务握手接口**：用于说明当前模拟器实例、World 以及它支持的 owner contracts。可以把它理解为“这个模拟器进程是谁、能提供什么”。
 
 它**不负责**把 `UE-A`、`UE-B`、姓名或别名解析成 SUPI/IMSI。用户可见 subject identity 的权威归 `ca-provider-common`：
 
@@ -88,7 +88,7 @@ UE-B
   -> ca-provider-common
   -> POST /v1/subject-identities/lookup
   -> subjectRef + identities["5gc.supi"]
-  -> ca-5gc-sim fact / operation
+  -> env-5gc-sim fact / operation
 ```
 
 因此两个仓都可以有 `GET /identity` 作为 owner-process handshake，但真正的 subject/alias lookup 只在 `ca-provider-common`。
@@ -98,7 +98,7 @@ UE-B
 ## 最短心智模型
 
 ```text
-ca-5gc-sim
+env-5gc-sim
   = simulated 5GC domain state / fact owner
   = deterministic AMF/SMF/UPF-like reference behavior
   = simulated protocol message/envelope source
@@ -138,14 +138,14 @@ ca-provider-5gc
 
 ```text
 Runtime read-only Capability ─┐
-                              ├─> ca-5gc-sim fact/read seam
+                              ├─> env-5gc-sim fact/read seam
 Runtime ObservationSource ────┘
 ```
 
 ### Network Observation
 
 ```text
-ca-5gc-sim simulated endpoint
+env-5gc-sim simulated endpoint
   -> semantic/encoded protocol envelope
   -> ca-service-fabric SIMULATED
   -> FabricEvent / Network Observation
@@ -154,8 +154,8 @@ ca-5gc-sim simulated endpoint
 所以：
 
 ```text
-ca-5gc-sim owns 5GC domain facts.
-ca-5gc-sim does NOT own Network Observation.
+env-5gc-sim owns 5GC domain facts.
+env-5gc-sim does NOT own Network Observation.
 ```
 
 ## 关键可靠性语义

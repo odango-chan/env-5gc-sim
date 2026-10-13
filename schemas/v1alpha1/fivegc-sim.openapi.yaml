@@ -1,13 +1,13 @@
 openapi: 3.1.0
 info:
-  title: ca-5gc-sim Owner API
+  title: env-5gc-sim Owner API
   version: v1alpha1
   description: |
-    Owner HTTP surface for one ca-5gc-sim process serving one live world.
+    Owner HTTP surface for one env-5gc-sim process serving one live world.
     C2/C6 JSON Schema files remain the payload machine authority.
 
     Naming note: GET /identity is a process/service handshake. It describes the
-    ca-5gc-sim process, current world, and supported owner contracts. It does
+    env-5gc-sim process, current world, and supported owner contracts. It does
     NOT resolve user-visible UE names or aliases such as UE-A / UE-B.
     User-visible subject identity resolution is owned by ca-provider-common
     through POST /v1/subject-identities/lookup.
@@ -20,7 +20,7 @@ paths:
       operationId: getProcessIdentity
       summary: Process identity / service handshake
       description: |
-        Returns metadata about this ca-5gc-sim process and the owner contracts
+        Returns metadata about this env-5gc-sim process and the owner contracts
         it supports. Think of this endpoint as "who is this simulator process
         and what does it serve?", not "who is UE-B?".
 

@@ -5,8 +5,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/odango-chan/ca-5gc-sim/internal/contract"
-	"github.com/odango-chan/ca-5gc-sim/internal/pfcp"
+	"github.com/odango-chan/env-5gc-sim/internal/contract"
+	"github.com/odango-chan/env-5gc-sim/internal/pfcp"
 )
 
 func TestConsoleFormatSubjectOrderFieldsAndSingleLine(t *testing.T) {

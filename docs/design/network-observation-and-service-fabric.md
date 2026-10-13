@@ -6,14 +6,14 @@ Date: 2026-09-22
 
 ## 1. 目的
 
-本文定义 `ca-5gc-sim` 如何产生模拟协议交互，以及这些交互如何通过 `ca-service-fabric` 形成统一的 Network Observation 与协议边界故障语义。
+本文定义 `env-5gc-sim` 如何产生模拟协议交互，以及这些交互如何通过 `ca-service-fabric` 形成统一的 Network Observation 与协议边界故障语义。
 
-跨仓完整端到端流程以 `odango-chan/connectionagent/docs/simulation-end-to-end.md` 为 authority；本文只定义 `ca-5gc-sim` 一侧的局部 contract。
+跨仓完整端到端流程以 `odango-chan/connectionagent/docs/simulation-end-to-end.md` 为 authority；本文只定义 `env-5gc-sim` 一侧的局部 contract。
 
 核心原则：
 
 ```text
-ca-5gc-sim owns simulated NF/domain behavior.
+env-5gc-sim owns simulated NF/domain behavior.
 ca-service-fabric owns Network Observation and protocol-boundary fault enforcement.
 ```
 
@@ -21,7 +21,7 @@ ca-service-fabric owns Network Observation and protocol-boundary fault enforceme
 
 ## 2. 两类事实必须分开
 
-`ca-5gc-sim` 直接拥有：
+`env-5gc-sim` 直接拥有：
 
 ```text
 UE registration state
@@ -45,7 +45,7 @@ capture/artifact refs when available
 例如：
 
 ```text
-ca-5gc-sim:
+env-5gc-sim:
   PFCP resource exists = true
 
 Service Fabric:
@@ -76,9 +76,9 @@ transition commits but response is lost
 
 ## 4. Simulated Protocol Message/Envelope
 
-`ca-5gc-sim` 在需要模拟协议交互时，应产生一个稳定的 protocol-message/envelope seam。
+`env-5gc-sim` 在需要模拟协议交互时，应产生一个稳定的 protocol-message/envelope seam。
 
-当前 C3 machine contract 已由 `ca-service-fabric` 发布并被本仓 production adapter 消费：`SimulatedProtocolEnvelope` 属于 `ca-service-fabric` 的 SIMULATED acquisition 输入合同；`ca-5gc-sim` 直接作为 producer 使用 owner contract/fixture，不定义平行 projection。该 contract 至少表达：
+当前 C3 machine contract 已由 `ca-service-fabric` 发布并被本仓 production adapter 消费：`SimulatedProtocolEnvelope` 属于 `ca-service-fabric` 的 SIMULATED acquisition 输入合同；`env-5gc-sim` 直接作为 producer 使用 owner contract/fixture，不定义平行 projection。该 contract 至少表达：
 
 ```text
 source endpoint ref
@@ -105,7 +105,7 @@ semantic payload or encoded payload descriptor
 本文后续出现的“endpoint emits request/response”统一表示：
 
 ```text
-ca-5gc-sim endpoint
+env-5gc-sim endpoint
   -> build internal protocol message candidate
   -> encode owner-owned SimulatedProtocolEnvelope
   -> explicitly submit through C3 to Service Fabric
@@ -114,9 +114,9 @@ ca-5gc-sim endpoint
 不表示：
 
 ```text
-Service Fabric polls ca-5gc-sim for messages
-ca-5gc-sim directly invokes the destination endpoint
-ca-5gc-sim creates FabricEvent / NetworkObservation
+Service Fabric polls env-5gc-sim for messages
+env-5gc-sim directly invokes the destination endpoint
+env-5gc-sim creates FabricEvent / NetworkObservation
 ```
 
 SIMULATED lane 的固定语义是：
@@ -151,7 +151,7 @@ source simulated endpoint
 因此：
 
 ```text
-ca-5gc-sim endpoint
+env-5gc-sim endpoint
   = protocol participant behavior + domain state transition
 
 ca-service-fabric
@@ -221,7 +221,7 @@ simulated SMF
   -> advance SM session state
 ```
 
-Network Observation 来自 Service Fabric；PFCP resource / SM Session facts 来自 `ca-5gc-sim`。
+Network Observation 来自 Service Fabric；PFCP resource / SM Session facts 来自 `env-5gc-sim`。
 
 ## 8. Response-loss Fault
 
@@ -261,7 +261,7 @@ Runtime:
   may become OUTCOME_UNKNOWN
 ```
 
-`ca-5gc-sim` 不应把 Runtime Outcome 写进自己的 world state。
+`env-5gc-sim` 不应把 Runtime Outcome 写进自己的 world state。
 
 ## 9. Fault 分类
 
@@ -314,7 +314,7 @@ Service Fabric acquisitionMode = REAL_INLINE
 
 二者应投影到相同的 semantic Network Observation vocabulary。
 
-`ca-5gc-sim` 不根据 mode 改写自己的业务事实 contract；mode 只影响 protocol-event acquisition/transport/provenance。
+`env-5gc-sim` 不根据 mode 改写自己的业务事实 contract；mode 只影响 protocol-event acquisition/transport/provenance。
 
 ## 11. Fidelity Level
 
@@ -355,7 +355,7 @@ PCAP-like encoded artifacts where meaningful
 
 ## 12. Deterministic Ordering / Time
 
-`ca-5gc-sim` 与 Service Fabric simulated lane 必须共享 Environment-scoped deterministic ordering/scheduler context。
+`env-5gc-sim` 与 Service Fabric simulated lane 必须共享 Environment-scoped deterministic ordering/scheduler context。
 
 本仓至少需要接受/传播：
 
@@ -395,7 +395,7 @@ inspect PDU Session
 inspect PFCP resource
 ```
 
-可以直接走 `ca-5gc-sim fact/read seam`，不要求伪造一条 N11/N4 消息。
+可以直接走 `env-5gc-sim fact/read seam`，不要求伪造一条 N11/N4 消息。
 
 只有 Capability 的业务语义本身要求真正的协议/traffic action，例如 active user-plane probe，才进入对应 Network Observation path。
 
@@ -404,7 +404,7 @@ inspect PFCP resource
 Runtime 可以同时消费：
 
 ```text
-ca-5gc-sim domain fact
+env-5gc-sim domain fact
 +
 Service Fabric Network Observation
 ```
@@ -430,8 +430,8 @@ Domain:
 GroundTruth
   = ca-benchmarks 的 gold expected result
 
-ca-5gc-sim hidden/current world facts
-  = ca-5gc-sim Authoritative Source Facts
+env-5gc-sim hidden/current world facts
+  = env-5gc-sim Authoritative Source Facts
   = evaluator-only when access policy requires
 ~~~
 
@@ -453,19 +453,19 @@ fault match fields
 semantic-only payload availability
 ```
 
-`ca-5gc-sim` 只消费这些 owner contract，不复制成第二套 Fabric authority。后续 encoded-payload / Level 2 fidelity 可以扩展 profile，但不改变本节的 submit/observe/ownership 语义。
+`env-5gc-sim` 只消费这些 owner contract，不复制成第二套 Fabric authority。后续 encoded-payload / Level 2 fidelity 可以扩展 profile，但不改变本节的 submit/observe/ownership 语义。
 
 ## 18. 不变量
 
 ```text
-ca-5gc-sim owns simulated endpoint/domain behavior, not Network Observation.
-SIMULATED protocol traffic enters Fabric only through explicit producer C3 submit; Fabric does not poll ca-5gc-sim.
-ca-5gc-sim never bypasses Fabric by directly delivering a mediated protocol message to the destination endpoint.
+env-5gc-sim owns simulated endpoint/domain behavior, not Network Observation.
+SIMULATED protocol traffic enters Fabric only through explicit producer C3 submit; Fabric does not poll env-5gc-sim.
+env-5gc-sim never bypasses Fabric by directly delivering a mediated protocol message to the destination endpoint.
 Service Fabric owns Network Observation in simulation and real inline modes.
 Network faults are enforced at the Fabric boundary.
 Simulator endpoint/domain commit points are independent from response delivery.
 Response loss does not roll back an already committed domain transition by definition.
 Management fact reads do not need fake protocol traffic.
 Simulation Level 1 uses semantic protocol events; full packet encoding is optional later fidelity.
-Runtime Outcome and Predicate verdict remain outside ca-5gc-sim.
+Runtime Outcome and Predicate verdict remain outside env-5gc-sim.
 ```

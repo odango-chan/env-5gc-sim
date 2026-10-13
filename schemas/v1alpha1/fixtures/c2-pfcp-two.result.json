@@ -18,10 +18,10 @@
       "kind": "FiveGCSimSourceFact",
       "contractVersion": "v1",
       "spec": {
-        "sourceAuthority": "ca-5gc-sim",
+        "sourceAuthority": "env-5gc-sim",
         "factRef": "fact-pfcp-002",
         "schemaRef": "fivegc-sim-source-fact.schema.yaml",
-        "schemaDigest": "sha256:c600ef0d3aed96cfabadd1c242576211e40acbee120f07087842f21a060805d7",
+        "schemaDigest": "sha256:4414fe2c120680fde69fb73bb011690fe52e86587aebb138dc4f3b45b60fe6e4",
         "recordFamily": "5gc.pfcp_resource",
         "recordType": "PfcpResourceFact.v1",
         "worldRef": "world-demo-001",
@@ -54,7 +54,7 @@
             }
           ]
         },
-        "contentDigest": "sha256:535b00448f9fe1b4f4f2efba0ddac4e47a90503aa185413cc6ff56b9fb2b83d6"
+        "contentDigest": "sha256:16ef344fe6ca3bcc8b523535ad82562567bb7a43231ea20e5888ff277c20b5f1"
       }
     },
     "correlationRefs": [

@@ -6,10 +6,10 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/odango-chan/ca-5gc-sim/internal/contract"
-	"github.com/odango-chan/ca-5gc-sim/internal/fact"
-	"github.com/odango-chan/ca-5gc-sim/internal/fixture"
-	"github.com/odango-chan/ca-5gc-sim/internal/world"
+	"github.com/odango-chan/env-5gc-sim/internal/contract"
+	"github.com/odango-chan/env-5gc-sim/internal/fact"
+	"github.com/odango-chan/env-5gc-sim/internal/fixture"
+	"github.com/odango-chan/env-5gc-sim/internal/world"
 )
 
 // Joint-Trial SUPI form shared with ca-provider-common 5gc.supi.
@@ -60,7 +60,7 @@ func TestIdentityAnchor_RegistrationBindsSupiAndFence(t *testing.T) {
 	if sf == nil || sf.Spec.SubjectRef.SUPI != anchorReaderSUPI {
 		t.Fatalf("subject anchor lost in material: %#v", sf)
 	}
-	if sf.Spec.WorldRef != "world-1" || sf.Spec.WorldGeneration != "gen-1" || sf.Spec.SourceAuthority != "ca-5gc-sim" {
+	if sf.Spec.WorldRef != "world-1" || sf.Spec.WorldGeneration != "gen-1" || sf.Spec.SourceAuthority != "env-5gc-sim" {
 		t.Fatalf("provenance fence lost: %#v", sf.Spec)
 	}
 	// Replay is deterministic: same world/revision/query yields same digest.

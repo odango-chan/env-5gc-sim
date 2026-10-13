@@ -9,7 +9,7 @@ import (
 	"net"
 	"os"
 
-	"github.com/odango-chan/ca-5gc-sim/internal/contractcodec"
+	"github.com/odango-chan/env-5gc-sim/internal/contractcodec"
 )
 
 // StandaloneConfig is the caller-facing configuration for the independent
@@ -103,7 +103,7 @@ func MaterializeStandalone(c StandaloneConfig, schemaLock []byte) (Config, error
 			Process: ProcessSpec{Listen: c.Spec.Process.Listen, Profile: ProcessProfileStandalone},
 			World:   WorldSpec{WorldRef: w.WorldRef, WorldGeneration: w.WorldGeneration, SchedulerBindingRef: schedulerRef, SeedProfile: w.SeedProfile, SeedParameters: w.SeedParameters, Behavior: w.Behavior},
 			Bindings: BindingsSpec{
-				Scheduler: SchedulerAdapterSpec{Adapter: "standalone-local", BindingRef: schedulerRef, ConnectionRef: "inproc://standalone-local-scheduler", EnvironmentRef: environmentRef, ConsumerRef: "ca-5gc-sim/serve-standalone"},
+				Scheduler: SchedulerAdapterSpec{Adapter: "standalone-local", BindingRef: schedulerRef, ConnectionRef: "inproc://standalone-local-scheduler", EnvironmentRef: environmentRef, ConsumerRef: "env-5gc-sim/serve-standalone"},
 				Fabric:    FabricAdapterSpec{Adapter: "standalone-local", ConnectionRef: "inproc://standalone-local-fabric", EnvironmentRef: environmentRef},
 			},
 			Contracts: ContractsSpec{APIProfile: "connectionagent.io/v1alpha1", SchemaLockDigest: SchemaLockDigest(schemaLock)},

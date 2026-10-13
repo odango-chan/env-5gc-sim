@@ -1,4 +1,4 @@
-# ca-5gc-sim 文档规范与唯一正文
+# env-5gc-sim 文档规范与唯一正文
 
 Status: Accepted  
 Version: v1.3  
@@ -6,7 +6,7 @@ Date: 2026-09-20
 
 ## 1. 目的
 
-本文定义 `ca-5gc-sim` 的文档治理、目录职责、唯一正文、状态、跨仓引用和清理规则。
+本文定义 `env-5gc-sim` 的文档治理、目录职责、唯一正文、状态、跨仓引用和清理规则。
 
 目标：
 
@@ -147,7 +147,7 @@ Service Fabric 的 `FabricEvent`/Network Observation machine schema 仍由 Servi
 
 ```text
 Open5GS implementation detail
-!= ca-5gc-sim stable domain contract
+!= env-5gc-sim stable domain contract
 ```
 
 文档必须说明哪些语义参考 Open5GS、哪些是 CA reference abstraction、哪些只是 implementation detail。
@@ -157,7 +157,7 @@ Open5GS implementation detail
 ## 7. Cross-repo ownership
 
 ```text
-ca-5gc-sim
+env-5gc-sim
   = simulated 5GC domain state / NF behavior / domain fact source
 
 ca-service-fabric
@@ -200,7 +200,7 @@ odango-chan/connectionagent/docs/simulation-end-to-end.md
 ### 8.1 5GC domain fact
 
 ```text
-simulation -> ca-5gc-sim
+simulation -> env-5gc-sim
 real_nf    -> real 5GC owner through ca-provider-5gc
 ```
 
@@ -213,7 +213,7 @@ simulation -> ca-service-fabric SIMULATED
 real_nf    -> ca-service-fabric REAL_INLINE
 ```
 
-`ca-5gc-sim` 只产生 simulated protocol event/message candidate，不成为 Network Observation owner。
+`env-5gc-sim` 只产生 simulated protocol event/message candidate，不成为 Network Observation owner。
 
 ### 8.3 Environment / intervention / fault facts
 
@@ -240,7 +240,7 @@ Environment Observation 是事实类别，不等于 Sandbox 天然拥有所有�
 Runtime read-only Capability / Tool
   = Agent-facing governed semantic entry
 
-ca-5gc-sim fact/read seam
+env-5gc-sim fact/read seam
   = simulated 5GC fact authority
 
 Service Fabric Network Observation
@@ -283,7 +283,7 @@ network drop/delay/reorder/mutate + BoundaryFaultReceipt
   -> ca-service-fabric
 
 simulated NF reject/resource failure
-  -> ca-5gc-sim endpoint behavior
+  -> env-5gc-sim endpoint behavior
 ```
 
 禁止把 legacy `UnknownDisposition / StateMutation / responseSuppressed` 直接升级成新 simulator public contract。
@@ -360,7 +360,7 @@ protocol-event mapping where relevant
 | Network Observation 经 Service Fabric | `docs/decisions/ADR-0003-network-observation-via-service-fabric.md` | Accepted |
 | One process / one world | `docs/decisions/ADR-0004-one-process-one-world.md` | Accepted |
 | HTTP/JSON owner API / no Agent-facing MCP | `docs/decisions/ADR-0005-http-json-owner-api.md` | Accepted |
-| 仓库边界 | `docs/architecture/ca-5gc-sim-architecture.md` | Accepted |
+| 仓库边界 | `docs/architecture/env-5gc-sim-architecture.md` | Accepted |
 | 5GC domain model | `docs/architecture/domain-model.md` | Accepted / first-slice baseline; broader scope Proposed |
 | Open5GS alignment | `docs/design/open5gs-alignment.md` | Accepted / source-reviewed first-slice baseline; broader parity deferred |
 | state machine | `docs/design/state-machine.md` | Accepted / first-slice baseline; broader scope Proposed |
@@ -432,7 +432,7 @@ WORK is the only current implementation-status authority.
 Architecture owns stable boundaries; design owns concrete simulator semantics.
 Service Fabric machine authority is referenced, not copied.
 Open5GS internal structs are not simulator public contracts.
-ca-5gc-sim owns domain facts, not Network Observation.
+env-5gc-sim owns domain facts, not Network Observation.
 Git history replaces version-copy documents.
 Machine schema field/wire shape outranks prose examples after schema creation.
 OpenAPI route/status/body binding outranks prose examples after OpenAPI creation.

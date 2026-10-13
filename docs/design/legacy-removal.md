@@ -103,7 +103,7 @@ state mutation helpers
 target：
 
 ```text
-ca-5gc-sim typed world/state
+env-5gc-sim typed world/state
 ```
 
 ### 5.2 Network fault shortcut
@@ -132,7 +132,7 @@ generic observation wrapper
 target：
 
 ```text
-C2 ca-5gc-sim
+C2 env-5gc-sim
 C4 ca-service-fabric
 Runtime ObservationSource
 ```
@@ -233,7 +233,7 @@ Runtime Provider失败同理不能 fallback旧 Sandbox provider。
 
 ```text
 Sandbox Environment
--> Lab-managed ca-5gc-sim process
+-> Lab-managed env-5gc-sim process
 -> real C1 scheduler binding
 -> Service Fabric simulated lane
 ```
@@ -259,7 +259,7 @@ new world/fabric refs present
 Runtime目标：
 
 ```text
-mutation -> C7 ProviderBinding -> ca-5gc-sim C6
+mutation -> C7 ProviderBinding -> env-5gc-sim C6
 domain read -> C2
 network observation -> C4
 ```
@@ -362,7 +362,7 @@ Lab -> managed process/resource
 Sandbox -> Environment/control
 Service Fabric -> endpoint registration/lane/lease-owned resources as defined
 Benchmark Engine -> InterventionInstance
-ca-5gc-sim -> live world process state via process teardown/reset
+env-5gc-sim -> live world process state via process teardown/reset
 Runtime -> bound invocation/run state according to owner lifecycle
 ```
 
@@ -565,7 +565,7 @@ AND cleanup/evidence complete
 ## 24. 完成后的目标状态
 
 ```text
-ca-5gc-sim
+env-5gc-sim
   owns simulated 5GC domain state / facts / NF behavior
 
 ca-service-fabric
@@ -610,7 +610,7 @@ formal_case_common.go
   canonical/published case identity + neutral check helpers
 
 formal_ownerstack*.go
-  ca-5gc-sim C2/C6 + Fabric C4/C5 + Runtime owner-stack execution/judgment
+  env-5gc-sim C2/C6 + Fabric C4/C5 + Runtime owner-stack execution/judgment
 
 formal_case_common_test.go
 formal_ownerstack*_test.go

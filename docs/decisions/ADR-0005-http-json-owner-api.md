@@ -6,7 +6,7 @@ Date: 2026-09-18
 
 ## Context
 
-`ca-5gc-sim` 需要为 Runtime、Lab 和受控 host integration 提供跨进程 owner surface。
+`env-5gc-sim` 需要为 Runtime、Lab 和受控 host integration 提供跨进程 owner surface。
 
 当前已有：
 
@@ -39,7 +39,7 @@ POST /v1/operations
 POST /internal/v1/world/reset
 ```
 
-`ca-5gc-sim` 不提供 Agent-facing MCP，也不恢复 legacy Sandbox Provider MCP。
+`env-5gc-sim` 不提供 Agent-facing MCP，也不恢复 legacy Sandbox Provider MCP。
 
 Runtime 通过自己的 admitted Provider/read adapter 调用该 owner API。
 
@@ -62,16 +62,16 @@ Agent
 -> ca-mcp
 -> RuntimeHost / Runtime
 -> admitted Capability / ProviderBinding
--> ca-5gc-sim HTTP owner API
+-> env-5gc-sim HTTP owner API
 ```
 
 因此：
 
 ```text
-ca-5gc-sim HTTP endpoint discovery
+env-5gc-sim HTTP endpoint discovery
 != Agent Tool discovery
 
-ca-5gc-sim operation schema
+env-5gc-sim operation schema
 != request/header.tools
 ```
 
@@ -86,7 +86,7 @@ Runtime 保留：
 - Reconcile；
 - Tool eligibility。
 
-`ca-5gc-sim` 只返回 C2/C6 owner knowledge，不生成 Runtime Outcome。
+`env-5gc-sim` 只返回 C2/C6 owner knowledge，不生成 Runtime Outcome。
 
 ## Host-control consequence
 
@@ -110,7 +110,7 @@ transport timeout
 
 ## Rejected alternatives
 
-### A. ca-5gc-sim 直接提供 Agent-facing MCP
+### A. env-5gc-sim 直接提供 Agent-facing MCP
 
 拒绝。会形成第二 Agent-facing Tool authority，绕过 ca-mcp/Runtime eligibility。
 
@@ -140,7 +140,7 @@ C2/C6 semantic authority remains explicit
 
 ```text
 ca-mcp remains the single Agent-facing MCP.
-ca-5gc-sim exposes owner API, not Agent Tool API.
+env-5gc-sim exposes owner API, not Agent Tool API.
 HTTP status and C2/C6 semantic result stay separate.
 host reset is not a Runtime business capability.
 transport ambiguity never authorizes blind retry.

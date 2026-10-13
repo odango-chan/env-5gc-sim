@@ -1,6 +1,6 @@
 package pfcp
 
-import "github.com/odango-chan/ca-5gc-sim/internal/world"
+import "github.com/odango-chan/env-5gc-sim/internal/world"
 
 type Message interface{ PFCPMessage() }
 

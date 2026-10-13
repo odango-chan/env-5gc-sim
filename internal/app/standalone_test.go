@@ -4,9 +4,9 @@ import (
 	"context"
 	"testing"
 
-	"github.com/odango-chan/ca-5gc-sim/internal/binding"
-	"github.com/odango-chan/ca-5gc-sim/internal/config"
-	"github.com/odango-chan/ca-5gc-sim/internal/contract"
+	"github.com/odango-chan/env-5gc-sim/internal/binding"
+	"github.com/odango-chan/env-5gc-sim/internal/config"
+	"github.com/odango-chan/env-5gc-sim/internal/contract"
 )
 
 func TestStandaloneResetDeterministicallyRepinsLocalBindings(t *testing.T) {
@@ -18,7 +18,7 @@ func TestStandaloneResetDeterministicallyRepinsLocalBindings(t *testing.T) {
 			"networkPolicy": map[string]any{"dnn": "internet", "sst": 1, "sd": "000000", "pduSessionId": 10, "fiveQi": 9},
 		}},
 		Bindings: config.BindingsSpec{
-			Scheduler: config.SchedulerAdapterSpec{Adapter: "standalone-local", BindingRef: "standalone-local-scheduler:g1", ConnectionRef: "inproc://standalone-local-scheduler", EnvironmentRef: "standalone-local-environment:" + worldRef, ConsumerRef: "ca-5gc-sim/serve-standalone"},
+			Scheduler: config.SchedulerAdapterSpec{Adapter: "standalone-local", BindingRef: "standalone-local-scheduler:g1", ConnectionRef: "inproc://standalone-local-scheduler", EnvironmentRef: "standalone-local-environment:" + worldRef, ConsumerRef: "env-5gc-sim/serve-standalone"},
 			Fabric:    config.FabricAdapterSpec{Adapter: "standalone-local", ConnectionRef: "inproc://standalone-local-fabric", EnvironmentRef: "standalone-local-environment:" + worldRef},
 		},
 	}}

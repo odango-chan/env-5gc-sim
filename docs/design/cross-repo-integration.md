@@ -13,7 +13,7 @@ Scope: first N4/PFCP reference-simulation slice
 
 ```text
 S3:
-  ca-5gc-sim 如何消费 C1/C3/C4/C5
+  env-5gc-sim 如何消费 C1/C3/C4/C5
   scheduler/Fabric adapter 在哪里接
   endpoint registration/delivery 如何与 world generation 对齐
   哪些事件/receipt 属于 Fabric，不属于 simulator
@@ -34,7 +34,7 @@ S5:
 本文**不定义** C1/C3/C4/C5/C7 的 wire schema；只定义：
 
 ```text
-ca-5gc-sim consumer obligations
+env-5gc-sim consumer obligations
 adapter seam
 integration order
 fail-closed behavior
@@ -170,7 +170,7 @@ S3-01 的关键不是“两边字符串看起来相同”，而是：
 Sandbox owner record
   -> schedulerBindingRef
 
-ca-5gc-sim verified adapter
+env-5gc-sim verified adapter
   -> same binding identity
 
 Service Fabric verified adapter
@@ -210,7 +210,7 @@ SMF/UPF owner-local endpoint
 
 ### 5.1 Outbound translation
 
-Service Fabric **不会轮询** `ca-5gc-sim` 获取 protocol message。每条需要 mediation 的 SIMULATED 消息都必须由 source endpoint 经 `C3FabricAdapter` 显式 submit；submit 是消息进入 Fabric authority boundary 的唯一 production 路径。producer 只提交 candidate/envelope，不创建 `FabricEvent`，也不能直接调用 destination handler 绕过 Fabric。
+Service Fabric **不会轮询** `env-5gc-sim` 获取 protocol message。每条需要 mediation 的 SIMULATED 消息都必须由 source endpoint 经 `C3FabricAdapter` 显式 submit；submit 是消息进入 Fabric authority boundary 的唯一 production 路径。producer 只提交 candidate/envelope，不创建 `FabricEvent`，也不能直接调用 destination handler 绕过 Fabric。
 
 只翻译：
 
@@ -303,7 +303,7 @@ old registration callback即使晚到，也必须再被 local generation fence�
 
 ## 7. C4 Network Observation Consumption Boundary
 
-ca-5gc-sim不消费 C4 来决定自己的 domain commit。
+env-5gc-sim不消费 C4 来决定自己的 domain commit。
 
 C4主要被：
 
@@ -360,7 +360,7 @@ PFCP response DROPPED
 
 ```text
 Runtime/provider caller
--> ca-5gc-sim C6 create
+-> env-5gc-sim C6 create
 -> session CREATING commit
 -> SMF builds PFCP request candidate
 -> C3FabricAdapter explicitly submits request envelope
@@ -400,7 +400,7 @@ Benchmark Engine
 -> BoundaryFaultReceipt
 ```
 
-ca-5gc-sim：
+env-5gc-sim：
 
 ```text
 does not install protocol fault
@@ -484,7 +484,7 @@ negative proof of second hit for one-shot lease
 
 ```text
 CA Lab managed resources
-  ├─ ca-5gc-sim process
+  ├─ env-5gc-sim process
   ├─ ca-service-fabric process/lane
   └─ required Sandbox scheduler/control resources
 
@@ -512,8 +512,8 @@ Sandbox管理“这些资源是否组成一个可用 Environment”。
 2 allocate environmentRef/generation
 3 materialize scheduler context
 4 materialize Service Fabric resource/lane
-5 materialize ca-5gc-sim process config
-6 start ca-5gc-sim
+5 materialize env-5gc-sim process config
+6 start env-5gc-sim
 7 verify simulator /identity
 8 establish simulator scheduler binding
 9 establish Fabric scheduler binding
@@ -590,7 +590,7 @@ no partial new generation advertised as READY
 Sandbox Environment generation
 Scheduler generation fence
 Fabric registration/message generation fence
-ca-5gc-sim WorldStore generation fence
+env-5gc-sim WorldStore generation fence
 Runtime binding generation fence
 ```
 
@@ -635,7 +635,7 @@ cleanup ownership
 
 ```text
 Runtime ProviderBinding
-  -> ca-5gc-sim Provider adapter
+  -> env-5gc-sim Provider adapter
   -> C6 HTTP
 
 Runtime read-only Capability
@@ -820,7 +820,7 @@ TestS5_05_C2AndC4RemainDistinctEvidenceSources
 TestS5_06_OrdinaryRuntimeCannotReadEvaluatorOnlyFacts
 ```
 
-权威测试主要在 ca-runtime；ca-5gc-sim保留 owner API contract tests。
+权威测试主要在 ca-runtime；env-5gc-sim保留 owner API contract tests。
 
 ## 31. S5 Evidence
 

@@ -12,12 +12,12 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/odango-chan/ca-5gc-sim/internal/app"
-	"github.com/odango-chan/ca-5gc-sim/internal/binding"
-	"github.com/odango-chan/ca-5gc-sim/internal/config"
-	"github.com/odango-chan/ca-5gc-sim/internal/httpapi"
-	"github.com/odango-chan/ca-5gc-sim/internal/observability"
-	schema "github.com/odango-chan/ca-5gc-sim/schemas/v1alpha1"
+	"github.com/odango-chan/env-5gc-sim/internal/app"
+	"github.com/odango-chan/env-5gc-sim/internal/binding"
+	"github.com/odango-chan/env-5gc-sim/internal/config"
+	"github.com/odango-chan/env-5gc-sim/internal/httpapi"
+	"github.com/odango-chan/env-5gc-sim/internal/observability"
+	schema "github.com/odango-chan/env-5gc-sim/schemas/v1alpha1"
 )
 
 func main() {
@@ -28,7 +28,7 @@ func main() {
 }
 func run(args []string) error {
 	if len(args) == 0 {
-		return fmt.Errorf("usage: ca-5gc-sim <serve|serve-standalone|check-config|contract-info>")
+		return fmt.Errorf("usage: env-5gc-sim <serve|serve-standalone|check-config|contract-info>")
 	}
 	switch args[0] {
 	case "check-config":

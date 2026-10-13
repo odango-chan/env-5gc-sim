@@ -3,7 +3,7 @@ package testkit
 import (
 	"context"
 	"fmt"
-	"github.com/odango-chan/ca-5gc-sim/internal/endpoint"
+	"github.com/odango-chan/env-5gc-sim/internal/endpoint"
 	"sync"
 )
 

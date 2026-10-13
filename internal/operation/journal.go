@@ -1,8 +1,8 @@
 package operation
 
 import (
-	"github.com/odango-chan/ca-5gc-sim/internal/contract"
-	"github.com/odango-chan/ca-5gc-sim/internal/smf"
+	"github.com/odango-chan/env-5gc-sim/internal/contract"
+	"github.com/odango-chan/env-5gc-sim/internal/smf"
 	"sync"
 )
 

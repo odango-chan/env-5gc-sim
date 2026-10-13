@@ -1,7 +1,7 @@
 $schema: https://json-schema.org/draft/2020-12/schema
 $id: https://connectionagent.io/schemas/v1alpha1/fivegc-sim-common.schema.yaml
 title: FiveGCSim Common Definitions v1
-description: Shared machine definitions for ca-5gc-sim C2/C6 contracts.
+description: Shared machine definitions for env-5gc-sim C2/C6 contracts.
 $defs:
   opaqueRef:
     type: string

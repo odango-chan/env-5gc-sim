@@ -10,7 +10,7 @@ Scope status: first-slice semantic/observable-view baseline Accepted; QoS flow c
 
 ## 1. 目的
 
-本文定义 `ca-5gc-sim` 如何参考 Open5GS 的 5GC 状态与生命周期语义，同时避免把某个 Open5GS 版本的内部 C struct、pool id、list/hash 组织方式或实现细节直接升级成本仓长期 public contract。
+本文定义 `env-5gc-sim` 如何参考 Open5GS 的 5GC 状态与生命周期语义，同时避免把某个 Open5GS 版本的内部 C struct、pool id、list/hash 组织方式或实现细节直接升级成本仓长期 public contract。
 
 目标关系：
 
@@ -18,7 +18,7 @@ Scope status: first-slice semantic/observable-view baseline Accepted; QoS flow c
 Open5GS real implementation semantics
               │ reference
               ▼
-      ca-5gc-sim domain model
+      env-5gc-sim domain model
               │
               ├─ deterministic reference behavior
               └─ stable ConnectionAgent-facing semantic expectations
@@ -90,7 +90,7 @@ AM policy-related state
 PDU-session references / AMF session contexts
 ```
 
-因此 `ca-5gc-sim` 不把“UE”压成：
+因此 `env-5gc-sim` 不把“UE”压成：
 
 ```text
 registered: bool
@@ -198,7 +198,7 @@ vs
 in-progress authentication/security/initial-context transitions
 ```
 
-这给 `ca-5gc-sim` 一个重要设计参考：
+这给 `env-5gc-sim` 一个重要设计参考：
 
 > 对外稳定 read model 可以是内部复杂 context 的派生视图；不需要把内部 struct 原样暴露。
 
@@ -401,7 +401,7 @@ all Open5GS pool/list/hash identities
 ```text
 Open5GS implementation concept
         ↓ semantic adapter
-ca-5gc-sim stable domain concept
+env-5gc-sim stable domain concept
         ↓ derived read model
 ConnectionAgent Capability / Observation semantics
 ```
@@ -437,7 +437,7 @@ modified Open5GS 可以进一步补充 ConnectionAgent 真正缺少的 read-only
 
 ```text
 real query API schema
-!= ca-5gc-sim internal schema
+!= env-5gc-sim internal schema
 ```
 
 两边应通过 `ca-provider-5gc` / Observation adapter 映射到同一 ConnectionAgent semantic contract。

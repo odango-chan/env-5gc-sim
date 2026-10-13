@@ -1,11 +1,11 @@
 package testkit
 
 import (
-	"github.com/odango-chan/ca-5gc-sim/internal/endpoint"
-	"github.com/odango-chan/ca-5gc-sim/internal/operation"
-	"github.com/odango-chan/ca-5gc-sim/internal/smf"
-	"github.com/odango-chan/ca-5gc-sim/internal/upf"
-	"github.com/odango-chan/ca-5gc-sim/internal/world"
+	"github.com/odango-chan/env-5gc-sim/internal/endpoint"
+	"github.com/odango-chan/env-5gc-sim/internal/operation"
+	"github.com/odango-chan/env-5gc-sim/internal/smf"
+	"github.com/odango-chan/env-5gc-sim/internal/upf"
+	"github.com/odango-chan/env-5gc-sim/internal/world"
 )
 
 type Composition struct {

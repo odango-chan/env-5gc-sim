@@ -4,8 +4,8 @@ import (
 	"context"
 	"testing"
 
-	"github.com/odango-chan/ca-5gc-sim/internal/endpoint"
-	"github.com/odango-chan/ca-5gc-sim/internal/pfcp"
+	"github.com/odango-chan/env-5gc-sim/internal/endpoint"
+	"github.com/odango-chan/env-5gc-sim/internal/pfcp"
 )
 
 type localTestHandler struct {

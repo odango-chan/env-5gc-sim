@@ -10,12 +10,12 @@ Machine status: C2 CANONICAL SCHEMA PRESENT / PRODUCER IMPLEMENTED (including PD
 
 ## 1. 目的
 
-本文定义 `ca-5gc-sim` 的 5GC source facts、Runtime read-only Capability、Runtime Assurance、Service Fabric Network Observation 与离线评测保真的边界。
+本文定义 `env-5gc-sim` 的 5GC source facts、Runtime read-only Capability、Runtime Assurance、Service Fabric Network Observation 与离线评测保真的边界。
 
 核心：
 
 ```text
-ca-5gc-sim owns simulated 5GC domain facts.
+env-5gc-sim owns simulated 5GC domain facts.
 ca-service-fabric owns Network Observation.
 ca-runtime owns observation binding/acquisition governance and Predicate verdict.
 ca-sandbox does not relay ordinary 5GC facts in the target architecture.
@@ -56,7 +56,7 @@ Network Observation != business-state verdict
 
 ## 3. 5GC fact/read seam
 
-`ca-5gc-sim` 应稳定读取：
+`env-5gc-sim` 应稳定读取：
 
 ```text
 UE identity/context summary
@@ -110,7 +110,7 @@ worldGeneration
   = Runtime/evaluator must reject stale material from another generation
 
 worldRevision
-  = monotonic ca-5gc-sim domain-state revision inside one generation
+  = monotonic env-5gc-sim domain-state revision inside one generation
   = advances after committed mutable domain-state change
   != Fabric sequence
   != scheduler sequence
@@ -141,7 +141,7 @@ C2 首版只需要四个 owner-local machine role。这里的名称是设计类�
 
 ```text
 WorldHandle
-  = 当前 ca-5gc-sim world identity / generation / revision view
+  = 当前 env-5gc-sim world identity / generation / revision view
 
 FactReadRequest
   = 对一个明确 world + subject + fact semantic 的只读查询
@@ -179,11 +179,11 @@ KNOWN_NEGATIVE
 首版 machine contract 必须能机械表达：
 
 ```text
-sourceAuthority = ca-5gc-sim
+sourceAuthority = env-5gc-sim
 worldRef
 worldGeneration
 worldRevision
-schedulerBindingRef   # external C1 ref; ca-5gc-sim does not own its semantics
+schedulerBindingRef   # external C1 ref; env-5gc-sim does not own its semantics
 ```
 
 规则：
@@ -443,7 +443,7 @@ world fence reinterpretation
 
 未知 `resolution`、未知 required profile 或无法验证的 schema/profile identity 必须 fail closed；不得把未知值降级成 `FOUND`。
 
-evaluator-only 访问不创建第二套 Source Fact authority。若 evaluator-only material 包含 ordinary profile 没有的 typed record，其 `recordType/schemaProfile` 必须显式不同，但仍属于 `FiveGCSimSourceFact.v1` 的 ca-5gc-sim owner family。
+evaluator-only 访问不创建第二套 Source Fact authority。若 evaluator-only material 包含 ordinary profile 没有的 typed record，其 `recordType/schemaProfile` 必须显式不同，但仍属于 `FiveGCSimSourceFact.v1` 的 env-5gc-sim owner family。
 
 ### 3.11 C2 primitive field typing
 
@@ -475,7 +475,7 @@ ExplicitRef:
   ref: opaque non-empty value
 ```
 
-canonicalization 时按 `(authority, type, ref)` 排序并去重。它只携带 caller/source 已经明确知道的 ref，不允许 ca-5gc-sim 根据时间、payload 相似度或当前默认 Context 推断缺失关联。
+canonicalization 时按 `(authority, type, ref)` 排序并去重。它只携带 caller/source 已经明确知道的 ref，不允许 env-5gc-sim 根据时间、payload 相似度或当前默认 Context 推断缺失关联。
 
 ### 3.12 首片 factSemantic / SubjectRef profile
 
@@ -509,7 +509,7 @@ KNOWN_NEGATIVE
 
 #### 3.12.1 Owner-native Skill prerequisite reads
 
-`ca-sandbox` 不再转发 5GC domain observation（`odango-chan/ca-sandbox#18`，ADR-0002）；`5gc-file-transfer` / `ue-registration` / `ensure-session-qos` 的 prerequisite predicates 需要 `ca-5gc-sim` 以 owner-native fact 表达下表内容。Owner value shape 是本节 authority：
+`ca-sandbox` 不再转发 5GC domain observation（`odango-chan/ca-sandbox#18`，ADR-0002）；`5gc-file-transfer` / `ue-registration` / `ensure-session-qos` 的 prerequisite predicates 需要 `env-5gc-sim` 以 owner-native fact 表达下表内容。Owner value shape 是本节 authority：
 
 | Skill observation ref | owner `factSemantic` | scope | owner value（`SourceFact.spec.value`） |
 |---|---|---|---|
@@ -564,7 +564,7 @@ Schema profile classification (`docs/design/versioning-and-compatibility.md`)：
 
 #### 3.12.2 Owner-native transfer / virtual-group reads
 
-`ca-5gc-sim#12` 已把 5GC file-transfer 所需的 transfer / virtual-group / transfer-QoS 资源迁入本 owner。以下 owner shape 是 `virtual_group.snapshot` / `transfer.qos.boost_state` consumer normalization 的 source authority；Runtime 仍拥有 Observation binding 与 Predicate verdict。
+`env-5gc-sim#12` 已把 5GC file-transfer 所需的 transfer / virtual-group / transfer-QoS 资源迁入本 owner。以下 owner shape 是 `virtual_group.snapshot` / `transfer.qos.boost_state` consumer normalization 的 source authority；Runtime 仍拥有 Observation binding 与 Predicate verdict。
 
 | Skill observation ref | owner `factSemantic` | scope | owner value（`SourceFact.spec.value`） |
 |---|---|---|---|
@@ -576,10 +576,10 @@ Schema profile classification (`docs/design/versioning-and-compatibility.md`)：
 ~~~text
 transferId
   = gateway/business owner 提供的 transfer identity
-  = ca-5gc-sim 原样保留，不重新分配或别名化
+  = env-5gc-sim 原样保留，不重新分配或别名化
 
 groupId
-  = ca-5gc-sim 在 create/reconcile-create 后产生并保持稳定的 owner resource identity
+  = env-5gc-sim 在 create/reconcile-create 后产生并保持稳定的 owner resource identity
 
 groupState
   = owner 当前 VirtualGroup lifecycle state
@@ -623,7 +623,7 @@ virtual_group.snapshot.membersAssigned
   <- VIRTUAL_GROUP.membersAssigned
 ~~~
 
-因此 consumer predicate 应基于 `state / membersAssigned / groupId` 等 canonical normalized fields；不得在 consumer 侧发明 `exists` / `membershipSatisfied` 之类未冻结的 owner value field。是否把这些 normalized fields 组合成某个 Runtime Predicate，仍由 Runtime + frozen Skill PredicateDefinition 决定，不属于 ca-5gc-sim owner truth。
+因此 consumer predicate 应基于 `state / membersAssigned / groupId` 等 canonical normalized fields；不得在 consumer 侧发明 `exists` / `membershipSatisfied` 之类未冻结的 owner value field。是否把这些 normalized fields 组合成某个 Runtime Predicate，仍由 Runtime + frozen Skill PredicateDefinition 决定，不属于 env-5gc-sim owner truth。
 
 ### 3.13 C2 request-acceptance error 与 resolution 分离
 
@@ -678,7 +678,7 @@ KNOWN_ABSENT
 ## 4. Agent read 与 Assurance 共用 domain fact source
 
 ```text
-                         ca-5gc-sim
+                         env-5gc-sim
                       stable fact/read seam
                          ▲         ▲
                          │         │
@@ -709,7 +709,7 @@ policy permits reuse
 Runtime read-only Capability / Tool
   = Agent-facing governed semantic entry
 
-ca-5gc-sim
+env-5gc-sim
   = simulated 5GC business fact authority
 
 Runtime ObservationSource
@@ -834,7 +834,7 @@ Network Observation 不属于本仓。
 Simulation 中：
 
 ```text
-ca-5gc-sim endpoint
+env-5gc-sim endpoint
   -> simulated protocol message/envelope
   -> ca-service-fabric SIMULATED acquisition
   -> FabricEvent / Network Observation
@@ -851,7 +851,7 @@ UE registration state
 user-plane reachability
 ```
 
-属于 `ca-5gc-sim` domain facts。
+属于 `env-5gc-sim` domain facts。
 
 详细见 `network-observation-and-service-fabric.md` 与 ADR-0003。
 
@@ -870,7 +870,7 @@ Domain:
 
 但 source authority 不改变。
 
-Service Fabric 不能从 `response forwarded` 推导 Session ACTIVE；`ca-5gc-sim` 也不能从自己的 domain state 伪造“response observed on network”。
+Service Fabric 不能从 `response forwarded` 推导 Session ACTIVE；`env-5gc-sim` 也不能从自己的 domain state 伪造“response observed on network”。
 
 ## 12. Sandbox 与 intervention/fault owner 还提供什么事实
 
@@ -942,12 +942,12 @@ INVALID_QUERY
 
 ## 15. 离线评测 / typed retention
 
-离线评测需要 5GC domain 事实时，必须保存或冻结 `ca-5gc-sim` 的 **owner-native typed source material**，而不是只保留 Benchmark 的归一化值。
+离线评测需要 5GC domain 事实时，必须保存或冻结 `env-5gc-sim` 的 **owner-native typed source material**，而不是只保留 Benchmark 的归一化值。
 
 每个必要 source fact/read material 至少应可机械确定：
 
 ```text
-sourceAuthority = ca-5gc-sim
+sourceAuthority = env-5gc-sim
 recordFamily / recordType
 schema/profile identity + version/digest
 stable factRef / materialRef
@@ -977,7 +977,7 @@ Benchmark 可以派生 `SemanticEvidenceRecord`：
 
 ```text
 SemanticEvidence
-  -> traceable to original ca-5gc-sim typed fact/material
+  -> traceable to original env-5gc-sim typed fact/material
 ```
 
 如果 live simulator world 在 Environment reset 后会消失，evaluation/retention layer 可以冻结 immutable bytes/content-addressed snapshot；但必须保留原 sourceAuthority、type/schema/ref/world revision/digest。复制 material 不转移 5GC fact authority。
@@ -1000,7 +1000,7 @@ Simulation：
 
 ```text
 5GC domain facts
-  -> ca-5gc-sim
+  -> env-5gc-sim
 
 Network Observation
   -> Service Fabric SIMULATED
@@ -1016,7 +1016,7 @@ Network Observation
 GroundTruth
   = ca-benchmarks 定义的标准答案 / gold expected result
 
-ca-5gc-sim
+env-5gc-sim
   = simulated 5GC Authoritative Source Fact owner
 ```
 
@@ -1034,7 +1034,7 @@ Legacy `ca-sandbox/simulator/observation.go` 中：
 
 ```text
 5GC fact read logic
-  -> move/rewrite into ca-5gc-sim
+  -> move/rewrite into env-5gc-sim
 
 Sandbox observation transport/provenance
   -> keep only for Sandbox-owned facts
@@ -1079,10 +1079,10 @@ C2 MACHINE CONTRACT NOT IMPLEMENTED
 ## 20. 不变量
 
 ```text
-ca-5gc-sim owns simulated 5GC domain facts.
+env-5gc-sim owns simulated 5GC domain facts.
 ca-service-fabric owns Network Observation in simulation and real_nf.
 Runtime may consume both fact classes but remains verdict authority.
-Agent read and Assurance may share one ca-5gc-sim source read.
+Agent read and Assurance may share one env-5gc-sim source read.
 ToolResult is planning input, not Predicate verdict.
 Sandbox is not a universal 5GC Observation relay.
 Known absence is not source unavailability.

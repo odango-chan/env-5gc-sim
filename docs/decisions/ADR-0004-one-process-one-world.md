@@ -6,7 +6,7 @@ Date: 2026-09-18
 
 ## Context
 
-`ca-5gc-sim` 的首个 N4/PFCP reference-simulation slice 需要把 owner-local WorldStore、C2/C6 API、Sandbox Environment、CA Lab process lifecycle 和 Service Fabric endpoint registration 连接起来。
+`env-5gc-sim` 的首个 N4/PFCP reference-simulation slice 需要把 owner-local WorldStore、C2/C6 API、Sandbox Environment、CA Lab process lifecycle 和 Service Fabric endpoint registration 连接起来。
 
 一个进程承载多个 world 虽然可能提高资源密度，但会立即引入：
 
@@ -24,7 +24,7 @@ Date: 2026-09-18
 首个 process profile 采用：
 
 ```text
-one ca-5gc-sim process
+one env-5gc-sim process
   = one live materialized world
   = one WorldStore
   = one worldRef
@@ -43,7 +43,7 @@ seed reapplied
 external bindings revalidated/reregistered
 ```
 
-Environment create/reuse/delete 仍由 Sandbox/Lab owner 管理，`ca-5gc-sim` 不成为 Environment manager。
+Environment create/reuse/delete 仍由 Sandbox/Lab owner 管理，`env-5gc-sim` 不成为 Environment manager。
 
 ## Consequences
 

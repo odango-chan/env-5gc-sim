@@ -3,7 +3,7 @@
   "kind": "FiveGCSimProcessIdentity",
   "contractVersion": "v1",
   "spec": {
-    "service": "ca-5gc-sim",
+    "service": "env-5gc-sim",
     "processInstanceRef": "process-integrated-1",
     "processProfile": "integrated-reference-simulation",
     "configDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",

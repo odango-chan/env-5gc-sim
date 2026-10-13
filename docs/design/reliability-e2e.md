@@ -401,7 +401,7 @@ S6证据必须明确区分：
 
 |类型|Owner|含义|
 |---|---|---|
-|deterministic endpoint/response wait|ca-5gc-sim + C1 scheduler mechanics|C6 backend knowledge deadline|
+|deterministic endpoint/response wait|env-5gc-sim + C1 scheduler mechanics|C6 backend knowledge deadline|
 |Fabric delay/lease time|Service Fabric + shared scheduler|protocol boundary scheduling|
 |Runtime provider/execution deadline|ca-runtime|caller/governed execution lifecycle|
 |HTTP/socket timeout|transport|连接/响应问题|
@@ -439,7 +439,7 @@ ExecutionAttempt/Run
 Runtime:
   dispatch/outcome/reconcile/recovery lineage
 
-ca-5gc-sim:
+env-5gc-sim:
   OperationRequest/Result
   SourceFact
   WorldHandle/revision lineage

@@ -17,10 +17,10 @@
       "kind": "FiveGCSimSourceFact",
       "contractVersion": "v1",
       "spec": {
-        "sourceAuthority": "ca-5gc-sim",
+        "sourceAuthority": "env-5gc-sim",
         "factRef": "fact-reg-001",
         "schemaRef": "https://connectionagent.io/schemas/v1alpha1/fivegc-sim-source-fact.schema.yaml",
-        "schemaDigest": "sha256:f099954539c2cc54ccd1d2e8c155c19a9332562fa81afd924b74696c29132459",
+        "schemaDigest": "sha256:4414fe2c120680fde69fb73bb011690fe52e86587aebb138dc4f3b45b60fe6e4",
         "recordFamily": "5gc.registration",
         "recordType": "RegistrationFact.v1",
         "worldRef": "world-demo-001",
@@ -35,7 +35,7 @@
         "value": {
           "registrationManagementState": "REGISTERED"
         },
-        "contentDigest": "sha256:d673f65fd3491e977fc9b77c491442befafad70bb2496e220cb4955a33014d74",
+        "contentDigest": "sha256:a2fd434ad9c9acbdb7881a7b149bd95ba30cbb08ca9049c4cc4fe4ef3f3d24d8",
         "correlationRefs": [
           {
             "authority": "z-owner",

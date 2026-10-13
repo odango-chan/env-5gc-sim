@@ -17,10 +17,10 @@
       "kind": "FiveGCSimSourceFact",
       "contractVersion": "v1",
       "spec": {
-        "sourceAuthority": "ca-5gc-sim",
+        "sourceAuthority": "env-5gc-sim",
         "factRef": "fact-regctx-001",
         "schemaRef": "fivegc-sim-source-fact.schema.yaml",
-        "schemaDigest": "sha256:c600ef0d3aed96cfabadd1c242576211e40acbee120f07087842f21a060805d7",
+        "schemaDigest": "sha256:4414fe2c120680fde69fb73bb011690fe52e86587aebb138dc4f3b45b60fe6e4",
         "recordFamily": "5gc.registration_context",
         "recordType": "RegistrationContextFact.v1",
         "worldRef": "world-demo-001",
@@ -36,7 +36,7 @@
           "contextState": "READY",
           "consistency": "CONSISTENT"
         },
-        "contentDigest": "sha256:63480e67e5a10e985dc4647729cfd63a799ee91d04a1693814f728395b74a985"
+        "contentDigest": "sha256:4a8a78830d681c3320a64132fce70d8204a703796f5853bc9ee99c897c362626"
       }
     }
   }

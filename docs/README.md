@@ -1,6 +1,6 @@
-# ca-5gc-sim 文档入口
+# env-5gc-sim 文档入口
 
-`ca-5gc-sim` 是 deterministic reference 5GC simulator owner。本文只负责阅读顺序与文档地图；domain model、state machine、Open5GS mapping、contract gate、跨仓集成与验收规则只在对应 canonical 文档维护。
+`env-5gc-sim` 是 deterministic reference 5GC simulator owner。本文只负责阅读顺序与文档地图；domain model、state machine、Open5GS mapping、contract gate、跨仓集成与验收规则只在对应 canonical 文档维护。
 
 当前状态见 [WORK.md](WORK.md)，完整治理与 Canonical Source Map 见 [DOCUMENTATION.md](DOCUMENTATION.md)。对外公开文档来源由 [public-docs.yaml](public-docs.yaml) 显式声明。
 
@@ -8,7 +8,7 @@
 
 1. [WORK.md](WORK.md) — 当前实现/readiness/blocker/next action。
 2. [DOCUMENTATION.md](DOCUMENTATION.md) — 文档治理、ownership、事实 authority、source map。
-3. [architecture/ca-5gc-sim-architecture.md](architecture/ca-5gc-sim-architecture.md) — 仓库边界与稳定架构。
+3. [architecture/env-5gc-sim-architecture.md](architecture/env-5gc-sim-architecture.md) — 仓库边界与稳定架构。
 4. [architecture/domain-model.md](architecture/domain-model.md) — 5GC domain model。
 5. [design/open5gs-alignment.md](design/open5gs-alignment.md) — Open5GS baseline/ref 与语义映射。
 6. [design/state-machine.md](design/state-machine.md) — owner-local state transition semantics。
@@ -50,7 +50,7 @@
 ## 5. Authority shortcuts
 
 ```text
-ca-5gc-sim          = simulated 5GC domain fact / NF behavior
+env-5gc-sim          = simulated 5GC domain fact / NF behavior
 ca-service-fabric   = Network Observation / protocol-boundary enforcement
 ca-sandbox          = Environment / deterministic scheduler / control facts
 ca-lab              = process/resource lifecycle

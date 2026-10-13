@@ -22,7 +22,7 @@ properties:
       - worldGeneration
       - bindings
     properties:
-      service: {const: ca-5gc-sim}
+      service: {const: env-5gc-sim}
       processInstanceRef: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/opaqueRef'}
       phase:
         enum: [BOOTING, BINDING, READY, DRAINING, STOPPED, FAILED]

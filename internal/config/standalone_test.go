@@ -32,7 +32,7 @@ func TestStandaloneConfigStrictDecodeAndMaterialization(t *testing.T) {
 	}
 	if cfg.Spec.Bindings.Scheduler.ConnectionRef != "inproc://standalone-local-scheduler" ||
 		cfg.Spec.Bindings.Fabric.ConnectionRef != "inproc://standalone-local-fabric" ||
-		cfg.Spec.Bindings.Scheduler.ConsumerRef != "ca-5gc-sim/serve-standalone" {
+		cfg.Spec.Bindings.Scheduler.ConsumerRef != "env-5gc-sim/serve-standalone" {
 		t.Fatalf("unexpected internal binding identities: %+v", cfg.Spec.Bindings)
 	}
 	_, digest2, err := LoadStandalone(path, lock)

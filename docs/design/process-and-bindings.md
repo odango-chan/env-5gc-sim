@@ -1,4 +1,4 @@
-# ca-5gc-sim Process and Bindings Design
+# env-5gc-sim Process and Bindings Design
 
 Status: Accepted  
 Version: v0.2  
@@ -7,12 +7,12 @@ Scope: first N4/PFCP reference-simulation slice
 
 ## 1. 目的
 
-本文定义 `ca-5gc-sim` 从 S2 owner-local core 进入真实进程与跨仓集成时的**进程、配置、健康/就绪、C2/C6 transport 与 consumer-side binding 设计**。
+本文定义 `env-5gc-sim` 从 S2 owner-local core 进入真实进程与跨仓集成时的**进程、配置、健康/就绪、C2/C6 transport 与 consumer-side binding 设计**。
 
 它回答：
 
 ```text
-ca-5gc-sim 进程怎么启动
+env-5gc-sim 进程怎么启动
 一个进程承载多少 world
 配置从哪里进入
 何时算 alive，何时才算 ready
@@ -42,7 +42,7 @@ C8 evidence closure                              -> evaluation owners
 首个 process profile 固定：
 
 ```text
-one ca-5gc-sim process
+one env-5gc-sim process
   = one live materialized world
   = one WorldStore
   = one worldRef
@@ -71,7 +71,7 @@ bindings revalidated/reregistered
 4. 单个进程崩溃不影响其他 Environment；
 5. 后续若真需要 multi-world，可以版本化新的 process profile，而不改变 C2/C6 domain contract。
 
-`ca-5gc-sim` 仍然不是 Environment manager。Environment create/reuse/delete 由 Sandbox/Lab 负责。
+`env-5gc-sim` 仍然不是 Environment manager。Environment create/reuse/delete 由 Sandbox/Lab 负责。
 
 ## 3. Owner 分工
 
@@ -86,7 +86,7 @@ Sandbox
   = deterministic scheduler semantic owner
   = Environment reset orchestration
 
-ca-5gc-sim
+env-5gc-sim
   = one world
   = C2 fact authority
   = C6 backend operation authority
@@ -117,7 +117,7 @@ endpoint registered != Fabric proves message delivered
 进入 process/binding implementation 后创建：
 
 ```text
-cmd/ca-5gc-sim/
+cmd/env-5gc-sim/
   main.go
 ```
 
@@ -147,9 +147,9 @@ parse config
 首片保持极小：
 
 ```bash
-ca-5gc-sim serve --config <file>
-ca-5gc-sim serve-standalone --config <file>
-ca-5gc-sim check-config --config <file>
+env-5gc-sim serve --config <file>
+env-5gc-sim serve-standalone --config <file>
+env-5gc-sim check-config --config <file>
 ```
 
 不提供：
@@ -322,7 +322,7 @@ processInstanceRef
 identity 至少包含：
 
 ```text
-service = ca-5gc-sim
+service = env-5gc-sim
 processInstanceRef
 pid?                         # local diagnostic only
 processStartedAt?            # diagnostic only
@@ -656,7 +656,7 @@ Health是 process projection，不是业务事实。
 
 ```json
 {
-  "service": "ca-5gc-sim",
+  "service": "env-5gc-sim",
   "processInstanceRef": "...",
   "phase": "READY",
   "ready": true,
@@ -799,7 +799,7 @@ old generation
 ```text
 Runtime read-only Capability / ObservationSource
 -> C7 admitted binding
--> ca-5gc-sim HTTP adapter
+-> env-5gc-sim HTTP adapter
 -> POST /v1/facts/read
 ```
 
@@ -824,7 +824,7 @@ Agent-facing `ca-mcp` 不直接发现本 HTTP API。
 ```text
 Runtime Capability
 -> ProviderBinding
--> ca-5gc-sim Provider adapter
+-> env-5gc-sim Provider adapter
 -> POST /v1/operations
 -> C6 OperationResult
 -> ProviderKnowledge
@@ -902,14 +902,14 @@ Environment owner高层顺序：
 stop workload
 -> stop new Runtime dispatch
 -> reset/unregister Fabric simulated bindings
--> reset ca-5gc-sim world
+-> reset env-5gc-sim world
 -> establish new scheduler binding
 -> register new Fabric endpoints
 -> invalidate old Runtime bindings/cache
 -> publish new Environment READY
 ```
 
-ca-5gc-sim reset route只负责本仓动作。
+env-5gc-sim reset route只负责本仓动作。
 
 ### 21.1 Reset precondition
 
@@ -1074,7 +1074,7 @@ UNKNOWN_DISPOSITION
 
 ## 27. No Provider-side identity MCP in this repository
 
-ca-5gc-sim **不暴露 Agent-facing MCP**，也不恢复 Sandbox legacy
+env-5gc-sim **不暴露 Agent-facing MCP**，也不恢复 Sandbox legacy
 Provider MCP，且**不拥有**用户可见身份解析 MCP。
 
 2026-09-28 曾为 first-slice 增加独立 Provider-side identity MCP
@@ -1095,14 +1095,14 @@ docs/design/simulated-ue-identity-anchors.md
 ```text
 alias resolution != simulator domain read
 mappingRevision authority = ca-provider-common only
-sim world generation authority = ca-5gc-sim only
+sim world generation authority = env-5gc-sim only
 ```
 
 Agent 仍只经过：
 
 ```text
 Agent -> ca-mcp -> RuntimeHost -> admitted Capability -> ProviderBinding
-  -> ca-provider-common (identity) -> ca-5gc-sim (SUPI-anchored domain)
+  -> ca-provider-common (identity) -> env-5gc-sim (SUPI-anchored domain)
 ```
 
 ## 28. Trust surfaces
@@ -1133,7 +1133,7 @@ Host-only control不进入普通 Runtime Provider surface。
 进入本阶段后新增：
 
 ```text
-cmd/ca-5gc-sim/
+cmd/env-5gc-sim/
   main.go
 
 internal/app/
@@ -1254,7 +1254,7 @@ Lab adapter把 simulator当普通 managed process：
 ```text
 Ensure
   -> write resolved process config
-  -> spawn ca-5gc-sim serve --config ...
+  -> spawn env-5gc-sim serve --config ...
   -> verify /identity
   -> poll /healthz
   -> publish only deployment-approved endpoint relation
@@ -1350,7 +1350,7 @@ generation match
 本阶段实现完成至少要求：
 
 ```text
-cmd/ca-5gc-sim exists
+cmd/env-5gc-sim exists
 strict process config exists and validates `FiveGCSimProcessConfig.v1`
 OpenAPI/JSON Schema contract tests pass
 check-config works
@@ -1429,7 +1429,7 @@ Internal identities are deterministic:
 ```text
 schedulerBindingRef = standalone-local-scheduler:<worldGeneration>
 environmentRef     = standalone-local-environment:<worldRef>
-consumerRef         = ca-5gc-sim/serve-standalone
+consumerRef         = env-5gc-sim/serve-standalone
 scheduler connectionRef = inproc://standalone-local-scheduler
 fabric connectionRef    = inproc://standalone-local-fabric
 ```

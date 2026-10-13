@@ -6,7 +6,7 @@ Date: 2026-09-18
 
 ## 1. 目的
 
-本文定义 `ca-5gc-sim` 的 machine contract、HTTP owner API、process config 与 adapter 的版本/兼容性规则。
+本文定义 `env-5gc-sim` 的 machine contract、HTTP owner API、process config 与 adapter 的版本/兼容性规则。
 
 它回答：
 
@@ -464,7 +464,7 @@ S7规则见 `legacy-removal.md`。
 未来 repository/tag，例如：
 
 ```text
-ca-5gc-sim v0.x / v1.x
+env-5gc-sim v0.x / v1.x
 ```
 
 是软件发布版本。

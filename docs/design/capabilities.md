@@ -7,7 +7,7 @@ Machine status: C6 CANONICAL SCHEMA PRESENT / OWNER-LOCAL PRODUCER IMPLEMENTED /
 
 ## 1. 目的
 
-本文定义 `ca-5gc-sim` 的业务 operation、fact/read operation 与 `ca-runtime` Runtime Capability 的边界，并明确哪些 mutation 会产生 simulated protocol exchange、如何经过 Service Fabric。
+本文定义 `env-5gc-sim` 的业务 operation、fact/read operation 与 `ca-runtime` Runtime Capability 的边界，并明确哪些 mutation 会产生 simulated protocol exchange、如何经过 Service Fabric。
 
 保持：
 
@@ -18,10 +18,10 @@ Runtime Capability
 ProviderBinding
   = Runtime-resolved Capability -> concrete implementation binding
 
-ca-5gc-sim operation
+env-5gc-sim operation
   = deterministic reference backend behavior
 
-ca-5gc-sim fact/read seam
+env-5gc-sim fact/read seam
   = simulated 5GC fact authority
 
 ca-service-fabric
@@ -38,7 +38,7 @@ S2 OperationService/SMF/UPF/PFCP 的 owner-local 实现拓扑与 commit/wait 规
 Agent
   -> ca-mcp read-only Tool
   -> Runtime read-only Capability
-  -> ca-5gc-sim fact/read seam
+  -> env-5gc-sim fact/read seam
   -> Runtime governed ToolResult
 ```
 
@@ -52,16 +52,16 @@ Agent
   -> RuntimeHost
   -> Runtime admitted Capability
   -> ProviderBinding
-  -> ca-5gc-sim operation
+  -> env-5gc-sim operation
 ```
 
 当 operation 需要模拟协议交互时：
 
 ```text
-ca-5gc-sim source endpoint
+env-5gc-sim source endpoint
   -> simulated protocol message
   -> Service Fabric SIMULATED lane
-  -> destination ca-5gc-sim endpoint if delivered
+  -> destination env-5gc-sim endpoint if delivered
 ```
 
 因此高层 Provider call 可以进入 simulator，但 simulator 内部的网络 exchange 不绕过 Fabric。
@@ -71,7 +71,7 @@ ca-5gc-sim source endpoint
 ```text
 Predicate
   -> Runtime ObservationSource
-     ├─ ca-5gc-sim domain facts
+     ├─ env-5gc-sim domain facts
      └─ Service Fabric Network Observation when required
   -> Evidence
   -> PASS / FAIL / UNKNOWN
@@ -228,10 +228,10 @@ OperationRequest
   = one concrete backend invocation against one bound simulator world
 
 OperationResult
-  = ca-5gc-sim 对该 invocation 的 backend knowledge
+  = env-5gc-sim 对该 invocation 的 backend knowledge
 
 BackendOperationRef
-  = ca-5gc-sim-local invocation correlation identity
+  = env-5gc-sim-local invocation correlation identity
   != Runtime requestId
   != Runtime runId
   != Runtime invocationRef
@@ -331,7 +331,7 @@ uses explicit current session/resource state
 does not silently become ensure-absent
 ```
 
-**PDU_SESSION_MODIFY_QOS** (`ca-5gc-sim#19`)
+**PDU_SESSION_MODIFY_QOS** (`env-5gc-sim#19`)
 
 This first slice is an owner-local QoS convergence and is not PFCP Session
 Modification. It requires an existing `ESTABLISHED` PDU Session and a positive
@@ -365,7 +365,7 @@ Runtime authoritative Provider dispatch
   = Runtime 已经调用 concrete Provider
 
 C6 backendEffectDispatch
-  = ca-5gc-sim backend knowledge
+  = env-5gc-sim backend knowledge
   = simulator operation 是否已经把 side-effecting protocol exchange 发往 Service Fabric
 ```
 
@@ -376,7 +376,7 @@ Runtime Provider dispatch = crossed
 C6 backendEffectDispatch = NOT_DISPATCHED
 ```
 
-例如 request 已到达 ca-5gc-sim，但 world generation/pre-state 导致 simulator 没有发出任何 PFCP mutation message。
+例如 request 已到达 env-5gc-sim，但 world generation/pre-state 导致 simulator 没有发出任何 PFCP mutation message。
 
 Runtime adapter 必须同时保留两层事实，不能用 C6 `backendEffectDispatch` 覆盖 Runtime 自己的 authoritative dispatch record。
 
@@ -396,7 +396,7 @@ invalid typed parameter
 
 这些发生在 C6 operation 被正式接受前，不得伪装成 endpoint `REJECTED`。
 
-这里的“接受前”只指 **ca-5gc-sim backend operation acceptance**。Runtime 侧 Provider invocation 可能已经越过自己的 authoritative dispatch barrier；这一事实仍由 Runtime 保留，不能因为 C6 返回 acceptance error 就改写成“Runtime 未 dispatch”。
+这里的“接受前”只指 **env-5gc-sim backend operation acceptance**。Runtime 侧 Provider invocation 可能已经越过自己的 authoritative dispatch barrier；这一事实仍由 Runtime 保留，不能因为 C6 返回 acceptance error 就改写成“Runtime 未 dispatch”。
 
 **INVALID_PRESTATE**：
 
@@ -598,7 +598,7 @@ FiveGCSimOperation.v1
   -> OperationAcceptanceError
 ```
 
-`FiveGCSimOperation.v1` 是 ca-5gc-sim backend contract，不替代 `ProviderContract.v1`。Runtime adapter 将 ProviderContract 的 concrete invocation 映射到本 family。
+`FiveGCSimOperation.v1` 是 env-5gc-sim backend contract，不替代 `ProviderContract.v1`。Runtime adapter 将 ProviderContract 的 concrete invocation 映射到本 family。
 
 兼容规则：
 
@@ -642,7 +642,7 @@ ExplicitRef:
   ref: opaque non-empty value
 ```
 
-canonicalization 时按 `(authority, type, ref)` 排序并去重。这个结构只携带已经存在的显式 ref，**不是** GlobalCorrelation object，也不授权 ca-5gc-sim 推断缺失 ref。
+canonicalization 时按 `(authority, type, ref)` 排序并去重。这个结构只携带已经存在的显式 ref，**不是** GlobalCorrelation object，也不授权 env-5gc-sim 推断缺失 ref。
 
 ### 6.14 First-slice SubjectRef / parameter profile
 
@@ -807,7 +807,7 @@ Read 结果需要支持 source/world identity + revision/fence，使 Runtime 能
 ## 9. Read 与 Observation 共用 source
 
 ```text
-ca-5gc-sim InspectX()
+env-5gc-sim InspectX()
        ├─ Runtime read-only Capability -> ToolResult -> Agent
        └─ Runtime ObservationSource -> NormalizedObservation -> Predicate
 ```
@@ -832,10 +832,10 @@ compatibility `ue.identity.lookup@v1`）；它与 registration 内部的
 Agent -> ca-mcp -> RuntimeHost admitted capability
   -> ProviderBinding -> ca-provider-common provider
   -> subjectRef + 5gc.supi + mappingRevision/provenance
-  -> ca-5gc-sim C2/C6 (SUPI-anchored domain read/operation)
+  -> env-5gc-sim C2/C6 (SUPI-anchored domain read/operation)
 ```
 
-`ca-5gc-sim` 不提供任何 alias lookup surface，不承担
+`env-5gc-sim` 不提供任何 alias lookup surface，不承担
 `mappingRevision` authority。sim 侧稳定的 domain anchor 见
 `docs/design/simulated-ue-identity-anchors.md`：SUPI (+ pduSessionId /
 pfcpResourceRef) + `(worldRef, worldGeneration)` fence。联合 Trial 的
@@ -1017,9 +1017,9 @@ Simulation：
 ```text
 Runtime Capability
   -> ProviderBinding
-  -> ca-5gc-sim
+  -> env-5gc-sim
 
-ca-5gc-sim protocol event
+env-5gc-sim protocol event
   -> Service Fabric SIMULATED
 ```
 
@@ -1041,14 +1041,14 @@ RUNTIME_ONLY
   deterministic Procedure
     -> Runtime Capability
     -> ProviderBinding
-    -> ca-5gc-sim
+    -> env-5gc-sim
 
 AGENT_RUNTIME
   Agent
     -> ca-mcp
     -> same Runtime Capability
     -> same ProviderBinding
-    -> ca-5gc-sim
+    -> env-5gc-sim
 ```
 
 因此以下对象都不进入 simulator public contract：
@@ -1094,13 +1094,13 @@ cross-repo acceptance remains NOT_RUN
 
 ```text
 Simulation operations implement reference backend behavior; Runtime Capability remains CA authority.
-Capability != ProviderBinding != ca-5gc-sim operation.
+Capability != ProviderBinding != env-5gc-sim operation.
 Simulator does not own Context/AgentProfile/Toolset/Tool eligibility.
-Read-only Capability and Assurance may share the same ca-5gc-sim fact read.
+Read-only Capability and Assurance may share the same env-5gc-sim fact read.
 Simulator endpoint behavior and Service Fabric network behavior are separate.
 Protocol-boundary fault is not encoded as a simulator outcome shortcut.
 Endpoint commit is independent from response delivery.
 Primitive action is not silently upgraded into ensure.
 Known absent / negative / unavailable / invalid remain distinct.
-Runtime Outcome remains outside ca-5gc-sim.
+Runtime Outcome remains outside env-5gc-sim.
 ```

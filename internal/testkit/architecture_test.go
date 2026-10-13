@@ -52,7 +52,7 @@ func TestProductionCodeDoesNotImportTestkit(t *testing.T) {
 			if err != nil {
 				return err
 			}
-			if strings.Contains(string(contents), "github.com/odango-chan/ca-5gc-sim/internal/testkit") {
+			if strings.Contains(string(contents), "github.com/odango-chan/env-5gc-sim/internal/testkit") {
 				t.Errorf("production source imports internal/testkit: %s", path)
 			}
 			return nil

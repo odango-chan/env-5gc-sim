@@ -320,8 +320,8 @@ def validate_public_docs_manifest(schemas):
         raise ValueError("public-docs manifest apiVersion must be connectionagent.io/v1alpha1")
     if doc["kind"] != "PublicDocsManifest":
         raise ValueError("public-docs manifest kind must be PublicDocsManifest")
-    if doc["component"] != "ca-5gc-sim":
-        raise ValueError("public-docs manifest component must be ca-5gc-sim")
+    if doc["component"] != "env-5gc-sim":
+        raise ValueError("public-docs manifest component must be env-5gc-sim")
 
     title = doc.get("title")
     if title is not None:

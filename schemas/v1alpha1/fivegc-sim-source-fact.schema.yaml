@@ -25,7 +25,7 @@ properties:
       - resolution
       - accessClass
     properties:
-      sourceAuthority: {const: ca-5gc-sim}
+      sourceAuthority: {const: env-5gc-sim}
       factRef: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/opaqueRef'}
       materialRef: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/opaqueRef'}
       schemaRef: {type: string, minLength: 1}

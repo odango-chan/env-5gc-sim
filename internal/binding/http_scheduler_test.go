@@ -14,7 +14,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/odango-chan/ca-5gc-sim/internal/scheduler"
+	"github.com/odango-chan/env-5gc-sim/internal/scheduler"
 )
 
 const c1TestDigest = "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
@@ -197,7 +197,7 @@ func bindHTTPScheduler(t *testing.T,server *httptest.Server)*HTTPScheduler{
 	err:=s.Bind(context.Background(),Context{
 		WorldRef:"world-1",WorldGeneration:"gen-1",
 		EnvironmentRef:"env-1",EnvironmentGeneration:"gen-1",
-		SchedulerBindingRef:"sched-1",ConnectionRef:server.URL,ConsumerRef:"ca-5gc-sim/test",
+		SchedulerBindingRef:"sched-1",ConnectionRef:server.URL,ConsumerRef:"env-5gc-sim/test",
 	})
 	if err!=nil{t.Fatal(err)}
 	return s
@@ -209,7 +209,7 @@ func TestHTTPSchedulerBindRejectsOwnerBindingDrift(t *testing.T){
 	s:=NewHTTPScheduler("sched-1",server.URL,server.Client())
 	err:=s.Bind(context.Background(),Context{
 		WorldRef:"world-1",WorldGeneration:"gen-1",EnvironmentRef:"env-1",EnvironmentGeneration:"gen-1",
-		SchedulerBindingRef:"sched-1",ConnectionRef:server.URL,ConsumerRef:"ca-5gc-sim/test",
+		SchedulerBindingRef:"sched-1",ConnectionRef:server.URL,ConsumerRef:"env-5gc-sim/test",
 	})
 	if !errors.Is(err,ErrC1BindingMismatch){t.Fatalf("err=%v",err)}
 }
@@ -220,7 +220,7 @@ func TestHTTPSchedulerRebindAcrossGenerationRotation(t *testing.T){
 	rotated:=Context{
 		WorldRef:"world-1",WorldGeneration:"gen-2",
 		EnvironmentRef:"env-1",EnvironmentGeneration:"gen-2",
-		SchedulerBindingRef:"sched-2",ConnectionRef:server.URL,ConsumerRef:"ca-5gc-sim/test",
+		SchedulerBindingRef:"sched-2",ConnectionRef:server.URL,ConsumerRef:"env-5gc-sim/test",
 	}
 	if err:=s.Bind(context.Background(),rotated);!errors.Is(err,ErrC1BindingMismatch){
 		t.Fatalf("steady-state rotation unexpectedly accepted: %v",err)
@@ -260,7 +260,7 @@ func TestHTTPSchedulerScheduleRunsOnlyAfterDueClaimAndCompletes(t *testing.T){
 		if owner.stateForWork("pfcp-response:establishment:tx-1").State=="COMPLETED"{break}
 		time.Sleep(time.Millisecond)
 	}
-	if got:=owner.stateForWork("pfcp-response:establishment:tx-1");got.State!="COMPLETED"||got.ClaimedBy!="ca-5gc-sim/test"{
+	if got:=owner.stateForWork("pfcp-response:establishment:tx-1");got.State!="COMPLETED"||got.ClaimedBy!="env-5gc-sim/test"{
 		t.Fatalf("ticket=%+v",got)
 	}
 	if calls.Load()!=1{t.Fatalf("calls=%d",calls.Load())}

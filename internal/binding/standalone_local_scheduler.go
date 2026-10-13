@@ -5,12 +5,12 @@ import (
 	"fmt"
 	"sync"
 
-	"github.com/odango-chan/ca-5gc-sim/internal/scheduler"
+	"github.com/odango-chan/env-5gc-sim/internal/scheduler"
 )
 
 const (
 	standaloneSchedulerConnection = "inproc://standalone-local-scheduler"
-	standaloneSchedulerConsumer   = "ca-5gc-sim/serve-standalone"
+	standaloneSchedulerConsumer   = "env-5gc-sim/serve-standalone"
 )
 
 // StandaloneLocalScheduler binds the deterministic local scheduler to one

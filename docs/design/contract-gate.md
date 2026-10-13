@@ -6,7 +6,7 @@ Date: 2026-09-18
 
 ## 1. 目的
 
-本文定义 `ca-5gc-sim` 首个实施阶段 **S0 Contract Gate** 的可执行设计。
+本文定义 `env-5gc-sim` 首个实施阶段 **S0 Contract Gate** 的可执行设计。
 
 S0 不实现 5GC simulator 业务行为。它只做一件事：
 
@@ -75,7 +75,7 @@ S0 是第一个需要可执行 contract tooling 的阶段，因此 **Go module �
 固定 module path：
 
 ```text
-github.com/odango-chan/ca-5gc-sim
+github.com/odango-chan/env-5gc-sim
 ```
 
 仓库 profile：
@@ -91,7 +91,7 @@ pkg/             = forbidden
 
 ```text
 connectionagent/configs/go-repository-layout.json
-ca-5gc-sim/AGENTS.md if profile changes
+env-5gc-sim/AGENTS.md if profile changes
 ```
 
 并执行中央 Gate：
@@ -104,7 +104,7 @@ Go directive 跟随 ConnectionAgent 当前构建/CI 支持版本；本文不长�
 
 ### 3.2 S0 不创建业务 binary
 
-S0 不要求 `cmd/ca-5gc-sim` 已经可运行。
+S0 不要求 `cmd/env-5gc-sim` 已经可运行。
 
 允许：
 
@@ -118,7 +118,7 @@ schemas/**
 S2 开始 production simulator composition 后再创建：
 
 ```text
-cmd/ca-5gc-sim/
+cmd/env-5gc-sim/
 internal/world/
 internal/fact/
 internal/operation/

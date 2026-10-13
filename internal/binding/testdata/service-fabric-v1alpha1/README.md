@@ -17,7 +17,7 @@ They are **not** a second schema authority. The canonical JSON Schema/OpenAPI re
 
 Snapshot purpose:
 
-- prove that ca-5gc-sim can decode the owner C3 delivery contract;
+- prove that env-5gc-sim can decode the owner C3 delivery contract;
 - prove Environment/world generation mapping and scheduler fence checks;
 - prove ACK replay identity;
 - detect consumer breakage when the owner fixture is intentionally refreshed.

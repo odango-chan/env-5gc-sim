@@ -1,8 +1,8 @@
-# ca-5gc-sim 仓库协作规则
+# env-5gc-sim 仓库协作规则
 
 ## Scope
 
-`ca-5gc-sim` 是 deterministic reference 5GC simulator owner，负责模拟 5GC domain state / NF behavior / domain fact source。它不是 Runtime、Benchmark、Sandbox、Service Fabric 或真实 5GC Provider 的第二 authority。
+`env-5gc-sim` 是 deterministic reference 5GC simulator owner，负责模拟 5GC domain state / NF behavior / domain fact source。它不是 Runtime、Benchmark、Sandbox、Service Fabric 或真实 5GC Provider 的第二 authority。
 
 ## Mandatory reading
 
@@ -46,7 +46,7 @@ Open5GS 是语义参考，不是源码模板。
 
 1. 核对实际 upstream source/docs；
 2. 在 `docs/design/open5gs-alignment.md` 记录 baseline/ref 与映射；
-3. 区分 upstream implementation detail 与 ca-5gc-sim stable domain concept；
+3. 区分 upstream implementation detail 与 env-5gc-sim stable domain concept；
 4. 对 intentional simplification/divergence 明确记录；
 5. 不凭记忆发明字段或状态。
 

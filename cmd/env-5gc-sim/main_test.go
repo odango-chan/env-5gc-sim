@@ -13,12 +13,12 @@ import (
 	"testing"
 	"time"
 
-	"github.com/odango-chan/ca-5gc-sim/internal/app"
-	"github.com/odango-chan/ca-5gc-sim/internal/config"
-	"github.com/odango-chan/ca-5gc-sim/internal/contract"
-	"github.com/odango-chan/ca-5gc-sim/internal/httpapi"
-	"github.com/odango-chan/ca-5gc-sim/internal/observability"
-	schema "github.com/odango-chan/ca-5gc-sim/schemas/v1alpha1"
+	"github.com/odango-chan/env-5gc-sim/internal/app"
+	"github.com/odango-chan/env-5gc-sim/internal/config"
+	"github.com/odango-chan/env-5gc-sim/internal/contract"
+	"github.com/odango-chan/env-5gc-sim/internal/httpapi"
+	"github.com/odango-chan/env-5gc-sim/internal/observability"
+	schema "github.com/odango-chan/env-5gc-sim/schemas/v1alpha1"
 )
 
 func TestRetryEstablishRecoversAfterOwnerReadiness(t *testing.T) {
@@ -228,7 +228,7 @@ func TestIntegratedServeStillRequiresExternalBindings(t *testing.T) {
 		Process: config.ProcessSpec{Listen: "127.0.0.1:0"},
 		World:   config.WorldSpec{WorldRef: "world-integrated", WorldGeneration: "g1", SchedulerBindingRef: "sched-g1", SeedProfile: config.SeedProfileFirstSliceRegisteredUE, SeedParameters: map[string]any{"supi": "001010000000001"}},
 		Bindings: config.BindingsSpec{
-			Scheduler: config.SchedulerAdapterSpec{Adapter: "c1-owner", BindingRef: "sched-g1", ConnectionRef: "http://127.0.0.1:1", EnvironmentRef: "env-1", ConsumerRef: "ca-5gc-sim/test"},
+			Scheduler: config.SchedulerAdapterSpec{Adapter: "c1-owner", BindingRef: "sched-g1", ConnectionRef: "http://127.0.0.1:1", EnvironmentRef: "env-1", ConsumerRef: "env-5gc-sim/test"},
 			Fabric:    config.FabricAdapterSpec{Adapter: "c3-owner", ConnectionRef: "http://127.0.0.1:1", EnvironmentRef: "env-1"},
 		},
 	}}
@@ -269,7 +269,7 @@ func TestCheckConfigDoesNotDependOnWorkingDirectory(t *testing.T) {
 		"spec": map[string]any{
 			"process":   map[string]any{"listen": "127.0.0.1:0"},
 			"world":     map[string]any{"worldRef": "w", "worldGeneration": "g1", "schedulerBindingRef": "sched", "seedProfile": "first-slice-registered-ue-v1", "seedParameters": map[string]any{"supi": "imsi-001"}},
-			"bindings":  map[string]any{"scheduler": map[string]any{"adapter": "c1-owner", "bindingRef": "sched", "connectionRef": "http://127.0.0.1:8788", "environmentRef": "env-1", "consumerRef": "ca-5gc-sim/test"}, "fabric": map[string]any{"adapter": "c3-owner", "connectionRef": "http://127.0.0.1:8788", "environmentRef": "env-1"}},
+			"bindings":  map[string]any{"scheduler": map[string]any{"adapter": "c1-owner", "bindingRef": "sched", "connectionRef": "http://127.0.0.1:8788", "environmentRef": "env-1", "consumerRef": "env-5gc-sim/test"}, "fabric": map[string]any{"adapter": "c3-owner", "connectionRef": "http://127.0.0.1:8788", "environmentRef": "env-1"}},
 			"contracts": map[string]any{"apiProfile": "connectionagent.io/v1alpha1", "schemaLockDigest": config.SchemaLockDigest(schema.SchemaLock)},
 		},
 	}

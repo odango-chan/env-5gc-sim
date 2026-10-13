@@ -12,9 +12,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/odango-chan/ca-5gc-sim/internal/endpoint"
-	"github.com/odango-chan/ca-5gc-sim/internal/pfcp"
-	"github.com/odango-chan/ca-5gc-sim/internal/world"
+	"github.com/odango-chan/env-5gc-sim/internal/endpoint"
+	"github.com/odango-chan/env-5gc-sim/internal/pfcp"
+	"github.com/odango-chan/env-5gc-sim/internal/world"
 )
 
 type httpDoer interface {
@@ -355,7 +355,7 @@ func encodeC3Envelope(candidate endpoint.MessageCandidate, b Context, profileDig
 	payload["supi"] = supi
 	payload["pduSessionId"] = pduSessionID
 	payload["pfcpResourceRef"] = resourceRef
-	spec["producerCandidateRef"] = "ca-5gc-sim:" + backendOperationRef + ":" + transactionRef + ":" + messageKind
+	spec["producerCandidateRef"] = "env-5gc-sim:" + backendOperationRef + ":" + transactionRef + ":" + messageKind
 	switch m := candidate.Message.(type) {
 	case pfcp.SessionEstablishmentRequest:
 		spec["runtimeInvocationRef"] = m.RuntimeInvocationRef
@@ -369,7 +369,7 @@ func encodeC3Envelope(candidate endpoint.MessageCandidate, b Context, profileDig
 	spec["messageKind"] = messageKind
 	spec["direction"] = direction
 	spec["transactionRef"] = transactionRef
-	spec["subjectRefs"] = []c3ExplicitRef{{Authority: "ca-5gc-sim", Type: "pdu-session", Ref: fmt.Sprintf("%s/%d", supi, pduSessionID)}}
+	spec["subjectRefs"] = []c3ExplicitRef{{Authority: "env-5gc-sim", Type: "pdu-session", Ref: fmt.Sprintf("%s/%d", supi, pduSessionID)}}
 	spec["semanticPayload"] = payload
 	return c3Document[map[string]any]{APIVersion: C3APIVersion, Kind: "SimulatedProtocolEnvelope", ContractVersion: C3ContractVersion, Spec: spec}, nil
 }

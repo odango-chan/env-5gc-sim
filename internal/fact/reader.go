@@ -10,9 +10,9 @@ import (
 	"sort"
 	"strconv"
 
-	"github.com/odango-chan/ca-5gc-sim/internal/contract"
-	"github.com/odango-chan/ca-5gc-sim/internal/contractcodec"
-	"github.com/odango-chan/ca-5gc-sim/internal/world"
+	"github.com/odango-chan/env-5gc-sim/internal/contract"
+	"github.com/odango-chan/env-5gc-sim/internal/contractcodec"
+	"github.com/odango-chan/env-5gc-sim/internal/world"
 )
 
 type AccessClass string
@@ -232,7 +232,7 @@ func (r *Reader) Read(ctx context.Context, access AccessContext, req contract.Fa
 	if !ok {
 		return contract.FactReadResult{}, r.err(req, "MALFORMED_REQUEST", "source-fact schema digest unavailable")
 	}
-	sf := contract.SourceFact{APIVersion: contract.APIVersion, Kind: "FiveGCSimSourceFact", ContractVersion: contract.ContractVersion, Spec: contract.SourceFactSpec{SourceAuthority: "ca-5gc-sim", FactRef: factRef, SchemaRef: "fivegc-sim-source-fact.schema.yaml", SchemaDigest: digest, RecordFamily: family, RecordType: recordType, WorldRef: snap.Handle.WorldRef, WorldGeneration: snap.Handle.WorldGeneration, WorldRevision: rev, SubjectRef: req.Spec.SubjectRef, Resolution: resolution, AccessClass: string(access.AccessClass), Value: value, CorrelationRefs: canonicalRefs(req.Spec.CorrelationRefs)}}
+	sf := contract.SourceFact{APIVersion: contract.APIVersion, Kind: "FiveGCSimSourceFact", ContractVersion: contract.ContractVersion, Spec: contract.SourceFactSpec{SourceAuthority: "env-5gc-sim", FactRef: factRef, SchemaRef: "fivegc-sim-source-fact.schema.yaml", SchemaDigest: digest, RecordFamily: family, RecordType: recordType, WorldRef: snap.Handle.WorldRef, WorldGeneration: snap.Handle.WorldGeneration, WorldRevision: rev, SubjectRef: req.Spec.SubjectRef, Resolution: resolution, AccessClass: string(access.AccessClass), Value: value, CorrelationRefs: canonicalRefs(req.Spec.CorrelationRefs)}}
 	b, _ := json.Marshal(sf)
 	parsed, _ := contractcodec.ParseJSON(b)
 	cd, _ := contractcodec.SourceFactContentDigest(parsed)

@@ -21,7 +21,7 @@ properties:
       - worldGeneration
       - supportedContracts
     properties:
-      service: {const: ca-5gc-sim}
+      service: {const: env-5gc-sim}
       processInstanceRef: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/opaqueRef'}
       pid: {type: integer, minimum: 1}
       processStartedAt: {type: string, format: date-time}

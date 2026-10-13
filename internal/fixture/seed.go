@@ -2,7 +2,7 @@ package fixture
 
 import (
 	"fmt"
-	"github.com/odango-chan/ca-5gc-sim/internal/world"
+	"github.com/odango-chan/env-5gc-sim/internal/world"
 )
 
 type RegistrationSeed struct {

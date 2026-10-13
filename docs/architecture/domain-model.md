@@ -7,7 +7,7 @@ Scope status: N4/PFCP first-slice baseline Accepted; broader 5GC expansion remai
 
 ## 1. 目的
 
-本文定义 `ca-5gc-sim` 的 5GC reference domain model 方向。
+本文定义 `env-5gc-sim` 的 5GC reference domain model 方向。
 
 目标不是完整复制 Open5GS，也不是把当前 `ca-sandbox/simulator` 的 `registered bool` / `session ACTIVE` 直接搬过来，而是建立一个：
 
@@ -52,7 +52,7 @@ full real_nf/Open5GS parity qualification
 
 5GC 的注册和会话事实分散在不同 NF / protocol context 中。
 
-因此 `ca-5gc-sim` 不采用：
+因此 `env-5gc-sim` 不采用：
 
 ```text
 UE.Registered bool
@@ -137,7 +137,7 @@ PEI when relevant
 
 ```text
 Open5GS internal object id
-!= ca-5gc-sim public UE identity
+!= env-5gc-sim public UE identity
 ```
 
 ## 5. AMF UE Context
@@ -394,7 +394,7 @@ UNKNOWN / NOT OBSERVABLE
 
 不能用一个 `NOT_FOUND` 同时表达“明确不存在”和“无法观察”。
 
-Source-query resolution 的 machine 语义由 ca-5gc-sim C2 fact/read contract 冻结；Runtime ObservationSource 可以再做受治理归一，但不能抹掉这种信息差异。
+Source-query resolution 的 machine 语义由 env-5gc-sim C2 fact/read contract 冻结；Runtime ObservationSource 可以再做受治理归一，但不能抹掉这种信息差异。
 
 ## 13. 单一 source of truth
 

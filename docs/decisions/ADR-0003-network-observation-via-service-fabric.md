@@ -6,7 +6,7 @@ Date: 2026-09-18
 
 ## Context
 
-`ca-5gc-sim` 拆出后同时涉及两类事实：
+`env-5gc-sim` 拆出后同时涉及两类事实：
 
 ```text
 5GC domain fact
@@ -25,7 +25,7 @@ Network Observation
 Simulation 中的 Network Observation 继续由 `ca-service-fabric` 统一拥有。
 
 ```text
-ca-5gc-sim
+env-5gc-sim
   = simulated NF/domain behavior
   = simulated protocol message/event source
 
@@ -53,7 +53,7 @@ Service Fabric `SIMULATED` 与真实环境 `REAL_INLINE` acquisition 投影到�
 
 ```text
 5GC Domain Observation
-  Runtime -> ca-5gc-sim fact/read seam
+  Runtime -> env-5gc-sim fact/read seam
 
 Network Observation
   Runtime -> ca-service-fabric
@@ -62,7 +62,7 @@ Network Observation
 因此 simulation 下 Runtime 可以同时读取：
 
 ```text
-ca-5gc-sim:
+env-5gc-sim:
   PFCP resource exists
 
 ca-service-fabric:
@@ -84,7 +84,7 @@ message-level mutate/corrupt where supported
 
 由 Service Fabric 执行。
 
-ca-benchmarks owns authored FaultProfile；ca-benchmark-engine owns intervention orchestration / executor binding；Service Fabric owns executable boundary lease、concrete boundary enforcement、Network Observation 与 BoundaryFaultReceipt；`ca-5gc-sim` owns endpoint/domain effects after a delivered message。对于 Fabric-local intervention，Sandbox/Lab 不作为事件后的 relay。
+ca-benchmarks owns authored FaultProfile；ca-benchmark-engine owns intervention orchestration / executor binding；Service Fabric owns executable boundary lease、concrete boundary enforcement、Network Observation 与 BoundaryFaultReceipt；`env-5gc-sim` owns endpoint/domain effects after a delivered message。对于 Fabric-local intervention，Sandbox/Lab 不作为事件后的 relay。
 
 Simulator 可以保留 deterministic endpoint failure fixture，例如 NF reject、资源不足或 policy failure，但不得把它伪装成“network response dropped”。
 
@@ -127,13 +127,13 @@ fault-match semantic fields
 
 ## Ordering consequence
 
-`ca-5gc-sim` 和 Service Fabric simulated lane 必须绑定同一 Environment-scoped deterministic ordering/scheduler domain，避免多个组件各自用 wall clock 推导 delay/reorder/causality。
+`env-5gc-sim` 和 Service Fabric simulated lane 必须绑定同一 Environment-scoped deterministic ordering/scheduler domain，避免多个组件各自用 wall clock 推导 delay/reorder/causality。
 
 具体 scheduler machine contract 后续冻结。
 
 ## Rejected alternatives
 
-### A. ca-5gc-sim directly publishes Network Observation
+### A. env-5gc-sim directly publishes Network Observation
 
 拒绝。会建立 simulation-only network authority，与 real Service Fabric 分叉。
 
@@ -148,7 +148,7 @@ fault-match semantic fields
 ## Invariants
 
 ```text
-ca-5gc-sim owns domain/NF behavior, not Network Observation.
+env-5gc-sim owns domain/NF behavior, not Network Observation.
 ca-service-fabric owns Network Observation in simulation and real_nf.
 Protocol-boundary faults are enforced by Service Fabric.
 5GC domain facts remain fact-owner direct to Runtime.

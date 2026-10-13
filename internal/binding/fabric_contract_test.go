@@ -7,8 +7,8 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/odango-chan/ca-5gc-sim/internal/pfcp"
-	"github.com/odango-chan/ca-5gc-sim/internal/world"
+	"github.com/odango-chan/env-5gc-sim/internal/pfcp"
+	"github.com/odango-chan/env-5gc-sim/internal/world"
 )
 
 const serviceFabricC3FixtureCommit = "b4e544a2741512da3b813d87546a65ab6cf9af88"

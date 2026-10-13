@@ -3,7 +3,7 @@
   "kind": "FiveGCSimProcessIdentity",
   "contractVersion": "v1",
   "spec": {
-    "service": "ca-5gc-sim",
+    "service": "env-5gc-sim",
     "processInstanceRef": "process-standalone-1",
     "processProfile": "standalone-deterministic-simulator",
     "configDigest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",

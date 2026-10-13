@@ -1,6 +1,6 @@
-# ca-5gc-sim Machine Schemas
+# env-5gc-sim Machine Schemas
 
-本目录只保存 `ca-5gc-sim` owning 的 canonical machine schema。长期语义仍由对应 Accepted design 解释；schema 一旦存在，则字段/enum/wire shape 的 machine authority 高于 prose 示例。
+本目录只保存 `env-5gc-sim` owning 的 canonical machine schema。长期语义仍由对应 Accepted design 解释；schema 一旦存在，则字段/enum/wire shape 的 machine authority 高于 prose 示例。
 
 S0 schema validation、transitive schema profile digest、canonical JSON、fixture manifest 与 cross-record invariant 的详细实现设计见 `docs/design/contract-gate.md`。
 
@@ -9,7 +9,7 @@ S0 schema validation、transitive schema profile digest、canonical JSON、fixtu
 ```text
 wire apiVersion = connectionagent.io/v1alpha1
 contractVersion = v1
-semantic owner = ca-5gc-sim
+semantic owner = env-5gc-sim
 producer implementation = NOT IMPLEMENTED
 consumer integration = NOT IMPLEMENTED
 ```

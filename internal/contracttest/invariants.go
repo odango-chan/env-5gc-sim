@@ -7,7 +7,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/odango-chan/ca-5gc-sim/internal/contractcodec"
+	"github.com/odango-chan/env-5gc-sim/internal/contractcodec"
 )
 
 type LockLookup interface {

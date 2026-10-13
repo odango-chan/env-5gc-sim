@@ -1,0 +1,24 @@
+{
+  "caseId": "ENV-RENAME-OWNER-LOCAL-01",
+  "issue": "odango-chan/env-5gc-sim#34",
+  "baseRef": "e2644c353abc759217be8606d58ed9d9a4ca1869",
+  "scope": "Phase B component identity rename; no domain behavior change",
+  "commands": [
+    {"command": "GOWORK=off go mod tidy -diff", "result": "PASS"},
+    {"command": "GOWORK=off go build ./...", "result": "PASS"},
+    {"command": "GOWORK=off go vet ./...", "result": "PASS"},
+    {"command": "GOWORK=off go test ./...", "result": "PASS"},
+    {"command": "GOWORK=off go test -race ./...", "result": "PASS"},
+    {"command": "python3 scripts/contract_gate.py", "result": "PASS (16 schemas)"},
+    {"command": "git diff --check", "result": "PASS"},
+    {"command": "GOWORK=off go build -o .agent-tmp/env-5gc-sim ./cmd/env-5gc-sim && .agent-tmp/env-5gc-sim contract-info", "result": "PASS"}
+  ],
+  "binary": "env-5gc-sim",
+  "contractInfo": {
+    "apiProfile": "connectionagent.io/v1alpha1",
+    "contractVersion": "v1",
+    "schemaLockDigest": "sha256:507fdd326e673dfea44f9de3604fdedcdb74edcb62bc2ec51f63aea2a5640f98"
+  },
+  "consumerCutover": "IN_PROGRESS",
+  "historicalArtifactsRewritten": false
+}

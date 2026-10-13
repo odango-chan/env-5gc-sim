@@ -29,13 +29,13 @@ simulated UE/registration/session state
 建立独立仓：
 
 ```text
-odango-chan/ca-5gc-sim
+odango-chan/env-5gc-sim
 ```
 
 长期职责：
 
 ```text
-ca-5gc-sim
+env-5gc-sim
   = deterministic 5GC reference simulator
   = simulated 5GC source-state owner
   = deterministic 5GC reference behavior owner
@@ -73,11 +73,11 @@ Predicate verdict
 Tool eligibility
 ```
 
-Agent-facing MCP 仍由 `ca-mcp` 统一提供；不会在 `ca-5gc-sim` 重建 MCP Server。
+Agent-facing MCP 仍由 `ca-mcp` 统一提供；不会在 `env-5gc-sim` 重建 MCP Server。
 
 ## Open5GS relationship
 
-`ca-5gc-sim` 的 domain model 参考 Open5GS 的真实 5GC 状态和生命周期语义，但：
+`env-5gc-sim` 的 domain model 参考 Open5GS 的真实 5GC 状态和生命周期语义，但：
 
 ```text
 semantic alignment != implementation mirroring
@@ -92,7 +92,7 @@ same ConnectionAgent semantic expectation
               │
         ┌─────┴─────┐
         ▼           ▼
-  ca-5gc-sim    ca-provider-5gc
+  env-5gc-sim    ca-provider-5gc
                     │
                     ▼
              modified Open5GS

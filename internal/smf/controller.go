@@ -4,10 +4,10 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/odango-chan/ca-5gc-sim/internal/endpoint"
-	"github.com/odango-chan/ca-5gc-sim/internal/observability"
-	"github.com/odango-chan/ca-5gc-sim/internal/pfcp"
-	"github.com/odango-chan/ca-5gc-sim/internal/world"
+	"github.com/odango-chan/env-5gc-sim/internal/endpoint"
+	"github.com/odango-chan/env-5gc-sim/internal/observability"
+	"github.com/odango-chan/env-5gc-sim/internal/pfcp"
+	"github.com/odango-chan/env-5gc-sim/internal/world"
 )
 
 type TerminalKind string

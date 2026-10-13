@@ -7,11 +7,11 @@ Tracking: #4
 
 ## 1. Purpose
 
-Freeze the stable simulated-domain identity anchors that `ca-5gc-sim`
+Freeze the stable simulated-domain identity anchors that `env-5gc-sim`
 owns, and record why user-visible name/alias resolution lives in
 `ca-provider-common` instead of this repository.
 
-Issue #4 was originally created under the assumption that `ca-5gc-sim`
+Issue #4 was originally created under the assumption that `env-5gc-sim`
 should own a `name/alias -> IMSI` directory. That assumption is
 superseded by the frozen Common Provider contract
 (`ca-provider-common/docs/design/subject-identity-provider.md`,
@@ -29,12 +29,12 @@ A. User-visible identity
 
 B. Logical subject identity
    subjectRef (e.g. receiver-b / ue-a)
-   owner: ca-provider-common mapping; ca-5gc-sim carries it as
+   owner: ca-provider-common mapping; env-5gc-sim carries it as
    opaque correlation on domain state, never mints it
 
 C. 5GC domain execution identity
    SUPI / PDU Session ID / PFCP resource & session identity
-   owner: ca-5gc-sim (this repository)
+   owner: env-5gc-sim (this repository)
 ```
 
 Correct path:
@@ -45,11 +45,11 @@ user-visible identity
         v
 ca-provider-common  (Alice -> subjectRef-A -> 5gc.supi-A)
         |
-        +---> Runtime -> ca-5gc-sim C2/C6 (SUPI-anchored domain behavior)
+        +---> Runtime -> env-5gc-sim C2/C6 (SUPI-anchored domain behavior)
         +---> Runtime -> ca-provider-5gc  (real 5GC domain behavior)
 ```
 
-`ca-5gc-sim` never answers "who is Alice?". It answers, for a
+`env-5gc-sim` never answers "who is Alice?". It answers, for a
 caller-supplied SUPI-anchored subject:
 
 ```text
@@ -89,7 +89,7 @@ SUPI = opaque non-empty owner-local string (schema: minLength 1)
 Joint Trial join rule (trusted setup MUST guarantee):
 
 ```text
-ca-5gc-sim seed supi
+env-5gc-sim seed supi
   == ca-provider-common identities["5gc.supi"]   (exactly 15 decimal digits)
   == ca-benchmarks ExecutionIdentityBinding IMSI for the same subjectRef
 ```
@@ -150,7 +150,7 @@ worldRevision               = monotonic uint inside one generation
   residue independently:
   - sim reset clears registrations, sessions, PFCP resources;
   - provider reset clears alias entries (provider-owned).
-- `ca-5gc-sim` owns `sim world generation / sim state revision`, never
+- `env-5gc-sim` owns `sim world generation / sim state revision`, never
   `identity mapping revision`. There is exactly one mapping-revision
   authority: `ca-provider-common`.
 
@@ -214,18 +214,18 @@ Two alias authorities cannot coexist; the simulator side lost.
 ```text
 trusted setup (Lab / Benchmark Engine materializer)
   +--> ca-provider-common control : SeedOrReplace / Reset (full mapping)
-  +--> ca-5gc-sim seed            : supi + worldGeneration (domain state)
+  +--> env-5gc-sim seed            : supi + worldGeneration (domain state)
 
 Agent "send to Alice"
   -> ca-mcp -> RuntimeHost admitted capability
   -> ca-provider-common provider : subjectRef-A + 5gc.supi-A + revision
-  -> ca-5gc-sim C2/C6            : SUPI-A registration/session/PFCP
+  -> env-5gc-sim C2/C6            : SUPI-A registration/session/PFCP
 ```
 
 Runtime binding: `ca-runtime#98` (binds the Common Provider, not the
 simulator). Lab lifecycle: `ca-lab#4`. Benchmark bindings:
 `ca-benchmarks#27`. Cross-repo acceptance: `ca-provider-common#5`.
-No new ca-5gc-sim surface is required by any of them.
+No new env-5gc-sim surface is required by any of them.
 
 ## 11. Non-goals restated
 
@@ -237,9 +237,9 @@ concurrent Trial isolation, no new transport/auth framework.
 ## 12. Ten questions (doc self-check)
 
 1. Alice -> IMSI: `ca-provider-common`.
-2. subjectRef: `ca-provider-common` mints; `ca-5gc-sim` carries as
+2. subjectRef: `ca-provider-common` mints; `env-5gc-sim` carries as
    opaque correlation.
-3. `ca-5gc-sim` owns: SUPI/session/resource-anchored simulated 5GC
+3. `env-5gc-sim` owns: SUPI/session/resource-anchored simulated 5GC
    domain state.
 4. IMSI/SUPI binds a simulated UE by trusted seed equality with the
    provider's `5gc.supi` (15 digits).

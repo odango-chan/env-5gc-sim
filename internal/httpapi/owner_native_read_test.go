@@ -5,8 +5,8 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/odango-chan/ca-5gc-sim/internal/contract"
-	"github.com/odango-chan/ca-5gc-sim/internal/testkit"
+	"github.com/odango-chan/env-5gc-sim/internal/contract"
+	"github.com/odango-chan/env-5gc-sim/internal/testkit"
 )
 
 func factReadBody(semantic, subjectJSON, generation string) string {

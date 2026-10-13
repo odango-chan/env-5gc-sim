@@ -11,17 +11,17 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/odango-chan/ca-5gc-sim/internal/binding"
-	"github.com/odango-chan/ca-5gc-sim/internal/config"
-	"github.com/odango-chan/ca-5gc-sim/internal/contract"
-	"github.com/odango-chan/ca-5gc-sim/internal/endpoint"
-	"github.com/odango-chan/ca-5gc-sim/internal/fact"
-	"github.com/odango-chan/ca-5gc-sim/internal/fixture"
-	"github.com/odango-chan/ca-5gc-sim/internal/observability"
-	"github.com/odango-chan/ca-5gc-sim/internal/operation"
-	"github.com/odango-chan/ca-5gc-sim/internal/smf"
-	"github.com/odango-chan/ca-5gc-sim/internal/upf"
-	"github.com/odango-chan/ca-5gc-sim/internal/world"
+	"github.com/odango-chan/env-5gc-sim/internal/binding"
+	"github.com/odango-chan/env-5gc-sim/internal/config"
+	"github.com/odango-chan/env-5gc-sim/internal/contract"
+	"github.com/odango-chan/env-5gc-sim/internal/endpoint"
+	"github.com/odango-chan/env-5gc-sim/internal/fact"
+	"github.com/odango-chan/env-5gc-sim/internal/fixture"
+	"github.com/odango-chan/env-5gc-sim/internal/observability"
+	"github.com/odango-chan/env-5gc-sim/internal/operation"
+	"github.com/odango-chan/env-5gc-sim/internal/smf"
+	"github.com/odango-chan/env-5gc-sim/internal/upf"
+	"github.com/odango-chan/env-5gc-sim/internal/world"
 )
 
 type Phase string
@@ -353,7 +353,7 @@ func (a *App) Store() *world.Store          { return a.store }
 func (a *App) Logger() observability.Logger { return a.logger }
 func (a *App) World() contract.World {
 	h := a.store.Handle()
-	return contract.World{APIVersion: contract.APIVersion, Kind: "FiveGCSimWorld", ContractVersion: contract.ContractVersion, Spec: contract.WorldSpec{SourceAuthority: "ca-5gc-sim", WorldRef: h.WorldRef, WorldGeneration: h.WorldGeneration, WorldRevision: strconv.FormatUint(h.WorldRevision, 10), SchedulerBindingRef: h.SchedulerBindingRef}}
+	return contract.World{APIVersion: contract.APIVersion, Kind: "FiveGCSimWorld", ContractVersion: contract.ContractVersion, Spec: contract.WorldSpec{SourceAuthority: "env-5gc-sim", WorldRef: h.WorldRef, WorldGeneration: h.WorldGeneration, WorldRevision: strconv.FormatUint(h.WorldRevision, 10), SchedulerBindingRef: h.SchedulerBindingRef}}
 }
 func (a *App) Identity() contract.ProcessIdentity {
 	h := a.store.Handle()
@@ -361,7 +361,7 @@ func (a *App) Identity() contract.ProcessIdentity {
 	if profile == "" {
 		profile = config.ProcessProfileIntegratedReference
 	}
-	return contract.ProcessIdentity{APIVersion: contract.APIVersion, Kind: "FiveGCSimProcessIdentity", ContractVersion: contract.ContractVersion, Spec: contract.ProcessIdentitySpec{Service: "ca-5gc-sim", ProcessInstanceRef: a.processInstanceRef, PID: os.Getpid(), ProcessStartedAt: a.startedAt.Format(time.RFC3339Nano), ProcessProfile: profile, ConfigDigest: a.configDigest, WorldRef: h.WorldRef, WorldGeneration: h.WorldGeneration, SupportedContracts: append([]contract.SupportedContract(nil), a.contracts...)}}
+	return contract.ProcessIdentity{APIVersion: contract.APIVersion, Kind: "FiveGCSimProcessIdentity", ContractVersion: contract.ContractVersion, Spec: contract.ProcessIdentitySpec{Service: "env-5gc-sim", ProcessInstanceRef: a.processInstanceRef, PID: os.Getpid(), ProcessStartedAt: a.startedAt.Format(time.RFC3339Nano), ProcessProfile: profile, ConfigDigest: a.configDigest, WorldRef: h.WorldRef, WorldGeneration: h.WorldGeneration, SupportedContracts: append([]contract.SupportedContract(nil), a.contracts...)}}
 }
 func (a *App) ManagedNodeIdentity() map[string]any {
 	return map[string]any{
@@ -459,7 +459,7 @@ func (a *App) Health() contract.ProcessHealth {
 	if fabricReady {
 		fabricStatus = "READY"
 	}
-	return contract.ProcessHealth{APIVersion: contract.APIVersion, Kind: "FiveGCSimProcessHealth", ContractVersion: contract.ContractVersion, Spec: contract.ProcessHealthSpec{Service: "ca-5gc-sim", ProcessInstanceRef: a.processInstanceRef, Phase: string(projectedPhase), Ready: ready, ReasonCode: reason, ConfigDigest: a.configDigest, WorldRef: h.WorldRef, WorldGeneration: h.WorldGeneration, Bindings: map[string]contract.BindingStatus{"scheduler": {Status: schedulerStatus, ReasonCode: reason, BindingRef: h.SchedulerBindingRef}, "fabric": {Status: fabricStatus, ReasonCode: reason}}}}
+	return contract.ProcessHealth{APIVersion: contract.APIVersion, Kind: "FiveGCSimProcessHealth", ContractVersion: contract.ContractVersion, Spec: contract.ProcessHealthSpec{Service: "env-5gc-sim", ProcessInstanceRef: a.processInstanceRef, Phase: string(projectedPhase), Ready: ready, ReasonCode: reason, ConfigDigest: a.configDigest, WorldRef: h.WorldRef, WorldGeneration: h.WorldGeneration, Bindings: map[string]contract.BindingStatus{"scheduler": {Status: schedulerStatus, ReasonCode: reason, BindingRef: h.SchedulerBindingRef}, "fabric": {Status: fabricStatus, ReasonCode: reason}}}}
 }
 func (a *App) ProcessError(code, summary string) contract.ProcessError {
 	h := a.store.Handle()

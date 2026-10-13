@@ -19,7 +19,7 @@
     "direction": "REQUEST",
     "subjectRefs": [
       {
-        "authority": "ca-5gc-sim",
+        "authority": "env-5gc-sim",
         "type": "pdu-session",
         "ref": "imsi-001/10"
       }

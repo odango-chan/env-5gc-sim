@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"github.com/odango-chan/ca-5gc-sim/internal/scheduler"
+	"github.com/odango-chan/env-5gc-sim/internal/scheduler"
 )
 
 func standaloneSchedulerContext(generation, ref string) Context {

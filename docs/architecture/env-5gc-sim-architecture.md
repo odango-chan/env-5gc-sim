@@ -1,4 +1,4 @@
-# ca-5gc-sim 架构与仓库边界
+# env-5gc-sim 架构与仓库边界
 
 Status: Accepted  
 Version: v0.6  
@@ -6,7 +6,7 @@ Date: 2026-09-18
 
 ## 1. 目的
 
-本文定义 `ca-5gc-sim` 的目标定位、ownership、跨仓边界和长期依赖方向。
+本文定义 `env-5gc-sim` 的目标定位、ownership、跨仓边界和长期依赖方向。
 
 当前目标是把 `ca-sandbox` 内嵌的 5GC reference simulation 抽离成独立的 deterministic 5GC reference world，并与后续 modified Open5GS 建立可验证的 semantic parity。
 
@@ -15,7 +15,7 @@ Date: 2026-09-18
 ## 2. 一句话定位
 
 ```text
-ca-5gc-sim
+env-5gc-sim
   = ConnectionAgent deterministic 5GC reference world implementation
   = simulated 5GC domain-state authority
   = simulated 5GC fact/read source
@@ -49,7 +49,7 @@ Observation / GroundTruth / Control
                                    │
                     ┌──────────────┴──────────────┐
                     ▼                             ▼
-                ca-5gc-sim                 ca-provider-5gc
+                env-5gc-sim                 ca-provider-5gc
            deterministic reference           real adapter
                   world                           │
                                                   ▼
@@ -58,7 +58,7 @@ Observation / GroundTruth / Control
 
 目标是 semantic parity，不是复制 Open5GS 内部实现。
 
-## 4. ca-5gc-sim owns
+## 4. env-5gc-sim owns
 
 ```text
 5GC simulated domain state
@@ -91,7 +91,7 @@ Evaluator-only Source Fact read seam
 
 具体字段、状态和值域由 domain/state/design 正文冻结，不能把 legacy Go struct 直接当 public contract。
 
-## 5. ca-5gc-sim does not own
+## 5. env-5gc-sim does not own
 
 ```text
 Agent-facing MCP
@@ -138,7 +138,7 @@ ca-benchmark-engine
   = Intervention orchestration
   = Oracle / Validity / Verdict
 
-ca-5gc-sim
+env-5gc-sim
   = simulated 5GC world/state
   = simulated NF behavior
   = 5GC operation + fact/read source
@@ -146,17 +146,17 @@ ca-5gc-sim
 
 ### 6.1 Environment lifecycle
 
-Sandbox owns the Environment generation/reset semantics；ca-lab materializes/process-hosts the required resources，并由 composition attach `ca-5gc-sim` world：
+Sandbox owns the Environment generation/reset semantics；ca-lab materializes/process-hosts the required resources，并由 composition attach `env-5gc-sim` world：
 
 ```text
 Environment
   -> owns lifecycle/composition
-  -> binds ca-5gc-sim world/instance
+  -> binds env-5gc-sim world/instance
   -> binds Service Fabric simulation lane
   -> binds Runtime Provider/read/ObservationSource
 ```
 
-`ca-5gc-sim` 不升级成平台 Environment manager。
+`env-5gc-sim` 不升级成平台 Environment manager。
 
 ### 6.2 5GC facts 不经 Sandbox relay
 
@@ -164,7 +164,7 @@ Environment
 
 ```text
 Runtime read-only Capability ─┐
-                              ├─> ca-5gc-sim fact/read seam
+                              ├─> env-5gc-sim fact/read seam
 Runtime ObservationSource ────┘
 ```
 
@@ -180,7 +180,7 @@ Sandbox 继续发布自己拥有的 Environment/control Source Facts，但不复
 ca-benchmarks GroundTruth
   = gold expected result
 
-ca-5gc-sim evaluator-only Source Fact
+env-5gc-sim evaluator-only Source Fact
   = restricted owner-native actual fact
 
 ca-benchmark-engine
@@ -194,7 +194,7 @@ ca-benchmark-engine
 这是 simulation 架构中的关键边界。
 
 ```text
-ca-5gc-sim
+env-5gc-sim
   = simulated protocol participant / message source
 
 ca-service-fabric
@@ -215,7 +215,7 @@ source simulated NF
   -> destination simulated NF when delivered
 ```
 
-`ca-5gc-sim` 不发布第二套 `FabricEvent` / `NetworkObservation`。
+`env-5gc-sim` 不发布第二套 `FabricEvent` / `NetworkObservation`。
 
 详细局部设计见 `docs/design/network-observation-and-service-fabric.md`，架构决策见 `ADR-0003`。
 
@@ -223,7 +223,7 @@ source simulated NF
 
 ```text
 Simulation:
-ca-5gc-sim -> Service Fabric SIMULATED
+env-5gc-sim -> Service Fabric SIMULATED
 
 Real NF:
 modified Open5GS -> Service Fabric REAL_INLINE
@@ -301,7 +301,7 @@ Tool eligibility
 Agent
   -> ca-mcp
   -> Runtime read-only Capability
-  -> ca-5gc-sim fact/read seam
+  -> env-5gc-sim fact/read seam
   -> ToolResult
 ```
 
@@ -317,7 +317,7 @@ Agent
   -> RuntimeHost
   -> Runtime admitted Capability
   -> ProviderBinding
-  -> ca-5gc-sim business operation
+  -> env-5gc-sim business operation
 ```
 
 若 operation 内含被建模的 N2/N3/N4/N11 exchange，则具体 simulated message 必须经过 Service Fabric simulation lane，而不是 endpoint 之间直接跳状态。
@@ -327,7 +327,7 @@ Agent
 ```text
 Predicate
   -> Runtime ObservationSource
-     ├─ ca-5gc-sim 5GC domain facts
+     ├─ env-5gc-sim 5GC domain facts
      └─ ca-service-fabric Network Observation when required
   -> Evidence
   -> PASS / FAIL / UNKNOWN
@@ -343,12 +343,12 @@ Runtime 不读取 simulator private memory，也不把 simulator internal struct
 Agent-facing MCP = ca-mcp
 ```
 
-`ca-5gc-sim` 不建立 MCP Server。Agent 只看到 Runtime admitted Capability 经 ca-mcp 映射后的 Tool。
+`env-5gc-sim` 不建立 MCP Server。Agent 只看到 Runtime admitted Capability 经 ca-mcp 映射后的 Tool。
 
 ## 11. 与 ca-provider-5gc / modified Open5GS 的关系
 
 ```text
-ca-5gc-sim
+env-5gc-sim
   = reference simulated backend + fact source
 
 ca-provider-5gc
@@ -365,14 +365,14 @@ same Runtime semantic Capability / Predicate expectation
                  │
           ┌──────┴──────┐
           ▼             ▼
-     ca-5gc-sim   ca-provider-5gc -> Open5GS
+     env-5gc-sim   ca-provider-5gc -> Open5GS
 ```
 
 切换 simulation / real_nf 尽量只改变 Provider/ObservationSource/Fabric acquisition binding，不改变 Skill、Predicate 和 Agent-facing Tool 语义。
 
 ## 12. Deterministic ordering / scheduler
 
-ca-sandbox 拥有 reference-simulation deterministic scheduler/clock 语义；ca-lab 负责相应资源 materialization。Simulation Environment 必须为 `ca-5gc-sim` 与 Service Fabric simulated lane 绑定同一 scheduler domain。
+ca-sandbox 拥有 reference-simulation deterministic scheduler/clock 语义；ca-lab 负责相应资源 materialization。Simulation Environment 必须为 `env-5gc-sim` 与 Service Fabric simulated lane 绑定同一 scheduler domain。
 
 需要支持：
 
@@ -469,7 +469,7 @@ protocol-event FaultReceipt
 
 ```text
 Sandbox Environment composition + scheduler binding
-   -> ca-5gc-sim lifecycle/seed/evaluator-only Source Fact seams
+   -> env-5gc-sim lifecycle/seed/evaluator-only Source Fact seams
 
 ca-lab
    -> process/resource materialization
@@ -478,17 +478,17 @@ ca-benchmark-engine
    -> pre-resolved intervention binding
    -> ca-service-fabric executable boundary lease
 
-ca-5gc-sim protocol candidate
+env-5gc-sim protocol candidate
    -> ca-service-fabric simulated acquisition
 
 Runtime Provider/read adapter
-   -> ca-5gc-sim stable operation/fact contract
+   -> env-5gc-sim stable operation/fact contract
 
 Runtime ObservationSource
-   -> ca-5gc-sim domain facts
+   -> env-5gc-sim domain facts
    -> ca-service-fabric Network Observation
 
-ca-5gc-sim
+env-5gc-sim
    -X-> ca-runtime internals
    -X-> ca-mcp
    -X-> Agent Host
@@ -503,11 +503,11 @@ ca-5gc-sim
 本仓拥有：
 
 ```text
-C2 ca-5gc-sim world identity / generation / revision + typed fact/read
+C2 env-5gc-sim world identity / generation / revision + typed fact/read
    -> DESIGN FROZEN
    -> canonical schema / implementation OPEN
 
-C6 ca-5gc-sim operation contract
+C6 env-5gc-sim operation contract
    -> DESIGN FROZEN
    -> canonical schema / implementation OPEN
 
@@ -535,8 +535,8 @@ C8 typed evidence closure / retention requirements
 ## 18. 不变量
 
 ```text
-ca-5gc-sim owns simulated 5GC domain state and NF behavior.
-ca-5gc-sim does not own Network Observation.
+env-5gc-sim owns simulated 5GC domain state and NF behavior.
+env-5gc-sim does not own Network Observation.
 ca-service-fabric owns Network Observation for simulated and real acquisition.
 Protocol-boundary faults are enforced at Service Fabric, not by editing simulator outcome.
 5GC domain facts remain direct from the actual fact owner to Runtime.
@@ -545,7 +545,7 @@ Runtime owns Assurance/Outcome/Reconcile/Tool eligibility.
 ca-sandbox owns Environment generation and deterministic scheduler semantics.
 ca-lab owns process/resource materialization.
 First process profile is one process / one live world; same-world reset changes worldGeneration.
-ca-5gc-sim owner transport is HTTP/JSON; ca-mcp remains the only Agent-facing MCP.
+env-5gc-sim owner transport is HTTP/JSON; ca-mcp remains the only Agent-facing MCP.
 ca-benchmarks owns Benchmark Case/GroundTruth/FaultProfile authoring.
 ca-benchmark-engine owns intervention orchestration and Oracle/Validity/Verdict.
 GroundTruth is Benchmark-authored gold truth; evaluator-only Source Fact is a restricted access policy.
@@ -556,7 +556,7 @@ Open5GS is a semantic reference, not a struct-copy template.
 
 ```text
 GroundTruth = ca-benchmarks 标准答案 / gold expected result
-ca-5gc-sim = simulated 5GC Authoritative Source Fact owner
+env-5gc-sim = simulated 5GC Authoritative Source Fact owner
 evaluator-only = Source Fact access policy
 ```
 

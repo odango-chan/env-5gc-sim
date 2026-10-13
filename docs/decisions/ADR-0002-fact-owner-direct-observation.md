@@ -14,7 +14,7 @@ Date: 2026-09-18
   -> Runtime ObservationSource
 ```
 
-随着 5GC reference world 抽离到 `ca-5gc-sim`，继续保留这条路径会让 Sandbox 成为纯中转层，并制造不必要的事实 ownership 模糊。
+随着 5GC reference world 抽离到 `env-5gc-sim`，继续保留这条路径会让 Sandbox 成为纯中转层，并制造不必要的事实 ownership 模糊。
 
 同时真实 5GC 目标是改造后的 Open5GS；真实 UE/Session/QoS/connectivity 状态也不会天然属于 Sandbox。
 
@@ -25,7 +25,7 @@ Date: 2026-09-18
 Simulation：
 
 ```text
-ca-5gc-sim
+env-5gc-sim
   = simulated 5GC fact owner
 ```
 
@@ -128,7 +128,7 @@ Environment Observation
 同类事实可以来自：
 
 ```text
-ca-5gc-sim
+env-5gc-sim
 modified Open5GS through ca-provider-5gc
 other admitted environment fact owners
 ```
@@ -143,7 +143,7 @@ GroundTruth 与 actual Source Fact 必须分离：
 GroundTruth
   = ca-benchmarks authored gold expected result
 
-ca-5gc-sim hidden/current world fact
+env-5gc-sim hidden/current world fact
   = Authoritative Source Fact
   = evaluator-only when access policy requires
 
@@ -151,14 +151,14 @@ Oracle / Verdict
   = ca-benchmark-engine
 ```
 
-`ca-5gc-sim` 可以提供 evaluator-only Source Fact seam，但不提供 private GroundTruth/Oracle。该 seam 不自动进入 Runtime ordinary ObservationSource，也不成为 Agent Tool。
+`env-5gc-sim` 可以提供 evaluator-only Source Fact seam，但不提供 private GroundTruth/Oracle。该 seam 不自动进入 Runtime ordinary ObservationSource，也不成为 Agent Tool。
 
 ## Migration consequence
 
 目标迁移：
 
 ```text
-1. freeze ca-5gc-sim stable fact/read contract
+1. freeze env-5gc-sim stable fact/read contract
 2. Runtime read-only Capability binds directly to it
 3. Runtime ObservationSource binds directly to it
 4. Sandbox keeps only Sandbox-owned Environment/control Source Facts

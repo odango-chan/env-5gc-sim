@@ -1,6 +1,6 @@
 apiVersion: connectionagent.io/v1alpha1
 kind: PublicDocsManifest
-component: ca-5gc-sim
+component: env-5gc-sim
 title:
   zh: 5GC 模拟器
   en: 5GC simulator

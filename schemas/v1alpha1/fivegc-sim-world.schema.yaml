@@ -13,7 +13,7 @@ properties:
     additionalProperties: false
     required: [sourceAuthority, worldRef, worldGeneration, worldRevision, schedulerBindingRef]
     properties:
-      sourceAuthority: {const: ca-5gc-sim}
+      sourceAuthority: {const: env-5gc-sim}
       worldRef: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/opaqueRef'}
       worldGeneration: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/opaqueRef'}
       worldRevision: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/worldRevision'}

@@ -72,5 +72,5 @@ to the other.
 The formatter/event model is in `internal/observability`. HTTP semantic
 ingress/terminal events are emitted by `internal/httpapi`; owner-state
 operation events by `internal/operation`; PFCP send rows by the SMF/UPF
-message-dispatch seams; process rows by `cmd/ca-5gc-sim` and reset handling by
+message-dispatch seams; process rows by `cmd/env-5gc-sim` and reset handling by
 `internal/app`.

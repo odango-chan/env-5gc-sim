@@ -7,7 +7,7 @@ Scope: N4/PFCP first slice only
 
 ## 1. 目的
 
-本文是 `ca-5gc-sim` **S2 Owner-local Core** 的可执行施工图。
+本文是 `env-5gc-sim` **S2 Owner-local Core** 的可执行施工图。
 
 它回答：
 
@@ -46,7 +46,7 @@ S0-04 PASS
 S0-05 PASS
 
 go.mod exists
-central Go layout profile includes ca-5gc-sim
+central Go layout profile includes env-5gc-sim
 schema.lock is current
 C2/C6 fixture manifest is complete for S0 scope
 contractcodec/canonical/digest gate is green
@@ -85,7 +85,7 @@ component acceptance tests
 ### 3.2 S2 不实现
 
 ```text
-ca-5gc-sim HTTP/gRPC/MCP server
+env-5gc-sim HTTP/gRPC/MCP server
 production process lifecycle/readiness
 Sandbox Environment binding API
 C1 scheduler wire contract
@@ -176,7 +176,7 @@ internal/
     └── evidence.go
 ```
 
-### 4.1 S2 暂不创建 `cmd/ca-5gc-sim`
+### 4.1 S2 暂不创建 `cmd/env-5gc-sim`
 
 S2 是 owner-local production core，不是 process integration 阶段。
 
@@ -303,7 +303,7 @@ S2 不建立全局 WorldManager。
 
 ```text
 world.Store
-  = exactly one materialized ca-5gc-sim world
+  = exactly one materialized env-5gc-sim world
 ```
 
 Environment -> process -> world registry 属 process/binding 层。
@@ -894,7 +894,7 @@ S2-09 必须证明：
 
 1. FactReadRequest 无字段可以请求 elevation；
 2. ordinary reader 永远不能因 payload/correlationRef 变成 EVALUATOR_ONLY；
-3. evaluator reader 产生的 SourceFact 仍是 `sourceAuthority=ca-5gc-sim`，不是第二 authority。
+3. evaluator reader 产生的 SourceFact 仍是 `sourceAuthority=env-5gc-sim`，不是第二 authority。
 
 首片 evaluator-only 可以返回与 ordinary 相同 typed business value；S2 的目标先锁住**访问边界与 provenance**，不需要为了测试凭空增加 hidden business field。
 
@@ -2022,7 +2022,7 @@ WAIT_EXPIRED携带 committed/notCommitted/retrySafe
 
 S2 的成功标准是：
 
-> **在没有真实 Sandbox/Fabric/Runtime 的情况下，ca-5gc-sim 自己拥有的 domain state、fact/read、operation 与 endpoint commit 语义已经确定、可并发验证、可 reset、可复现，并且后续跨仓 adapter 只能“接上去”，不能重新解释 owner-local semantics。**
+> **在没有真实 Sandbox/Fabric/Runtime 的情况下，env-5gc-sim 自己拥有的 domain state、fact/read、operation 与 endpoint commit 语义已经确定、可并发验证、可 reset、可复现，并且后续跨仓 adapter 只能“接上去”，不能重新解释 owner-local semantics。**
 
 
 ## 42. Shared-Environment subject concurrency note

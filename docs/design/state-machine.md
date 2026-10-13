@@ -7,7 +7,7 @@ Scope status: N4/PFCP first-slice state-machine baseline Accepted; broader regis
 
 ## 1. 目的
 
-本文定义 `ca-5gc-sim` 首版状态机建模规则。
+本文定义 `env-5gc-sim` 首版状态机建模规则。
 
 它不是 Open5GS FSM 的逐状态复制，也不是 3GPP 全流程模拟器；目标是保留 ConnectionAgent Skill、Harness、故障恢复与 Benchmark 所需要的关键 domain/intermediate state，使同一可靠性问题可在 reference simulation 与 modified Open5GS 上语义对照。
 
@@ -304,7 +304,7 @@ SMF-sim does not receive it
 因此可以同时成立：
 
 ```text
-ca-5gc-sim domain fact:
+env-5gc-sim domain fact:
   PFCP resource = ESTABLISHED
 
 Service Fabric Network Observation:
@@ -519,20 +519,20 @@ shared deterministic scheduler/time inputs
 必须得到相同：
 
 ```text
-ca-5gc-sim domain transition sequence
+env-5gc-sim domain transition sequence
 Service Fabric Network-event ordering/dispositions
 public backend results
 evaluator-only Source Fact inputs
 ```
 
-`ca-5gc-sim` 与 Service Fabric simulated lane 必须共享 Environment-scoped deterministic ordering/scheduler domain。
+`env-5gc-sim` 与 Service Fabric simulated lane 必须共享 Environment-scoped deterministic ordering/scheduler domain。
 
 本地 wall clock 不能决定 authoritative business/network outcome。
 
 ## 14. State machine 与 Network Observation 的边界
 
 ```text
-ca-5gc-sim state machine
+env-5gc-sim state machine
   -> owns what each endpoint does when it receives an input
   -> owns endpoint commit point / domain state
 
