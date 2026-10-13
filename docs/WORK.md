@@ -17,7 +17,7 @@ Updated: 2026-10-13
 | Operation backend | IMPLEMENTED | PASS | — |
 | Service Fabric SIMULATED lane | IMPLEMENTED | PASS | — |
 | Sandbox/Lab composition | IMPLEMENTED | PASS | current-head Lab S4 rerun also validates startup binding retry and Service Fabric identity compatibility |
-| Managed Node Base v1 control projection | IMPLEMENTED (wire projection + tests authored) | NOT_RUN — repo gate pending | ca-lab#27; management liveness is separated from readiness; owner-native `/healthz` retained during migration |
+| Managed Node Base v1 + Drain v1 control projection | IMPLEMENTED (identity/liveness/readiness + fenced/idempotent drain; drain quiescence waits active admissions and returned-but-authoritatively-pending backend work) | NOT_RUN — current-head repo/live gate pending | ca-lab#27; management liveness is separated from readiness; owner-native `/healthz` retained during migration; Control stop path now drains simulator before termination |
 | Runtime UNKNOWN/Reconcile integration | IMPLEMENTED | PASS | — |
 | S0～S6 | IMPLEMENTED | PASS | — |
 | S7 legacy removal | IMPLEMENTED | VERIFIED | — |
