@@ -57,6 +57,28 @@ func TestProcessConfigRejectsNonCanonicalYAMLFeatures(t *testing.T) {
 	}
 }
 
+func TestProcessConfigYAMLDigestIgnoresMappingOrderAndFormatting(t *testing.T) {
+	profiles := []string{
+		"apiVersion: connectionagent.io/v1alpha1\nkind: FiveGCSimProcessConfig\ncontractVersion: v3\nspec:\n  process:\n    providerListen: 127.0.0.1:8080\n    controlListen: 127.0.0.1:8081\n  world:\n    worldRef: w\n    worldGeneration: g1\n    seedProfile: first-slice-registered-ue-v1\n    seedParameters:\n      supi: '001010000000001'\n  n4:\n    smf:\n      local: 127.0.0.1:28805\n      peer: 127.0.0.1:38805\n    upf:\n      local: 127.0.0.1:38805\n    responseTimeout: 5s\n",
+		"# formatting and mapping order do not change semantic identity\ncontractVersion: v3\nkind: FiveGCSimProcessConfig\napiVersion: connectionagent.io/v1alpha1\nspec:\n  n4:\n    responseTimeout: 5s\n    upf:\n      local: 127.0.0.1:38805\n    smf:\n      peer: 127.0.0.1:38805\n      local: 127.0.0.1:28805\n  world:\n    seedParameters:\n      supi: '001010000000001'\n    seedProfile: first-slice-registered-ue-v1\n    worldGeneration: g1\n    worldRef: w\n  process:\n    controlListen: 127.0.0.1:8081\n    providerListen: 127.0.0.1:8080\n",
+	}
+	digests := make([]string, 0, len(profiles))
+	for _, raw := range profiles {
+		path := filepath.Join(t.TempDir(), "config.yaml")
+		if err := os.WriteFile(path, []byte(raw), 0600); err != nil {
+			t.Fatal(err)
+		}
+		_, digest, err := LoadProcess(path, []byte("schema-lock"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		digests = append(digests, digest)
+	}
+	if digests[0] != digests[1] {
+		t.Fatalf("semantic digests differ: %q != %q", digests[0], digests[1])
+	}
+}
+
 func TestRegisteredActivePDUSessionSeedParametersFailClosed(t *testing.T) {
 	tests := []struct {
 		name    string
