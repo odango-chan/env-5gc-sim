@@ -1,6 +1,6 @@
 # ca-5gc-sim 当前工作状态
 
-Updated: 2026-10-12
+Updated: 2026-10-13
 
 ## 1. Overall
 
@@ -17,6 +17,7 @@ Updated: 2026-10-12
 | Operation backend | IMPLEMENTED | PASS | — |
 | Service Fabric SIMULATED lane | IMPLEMENTED | PASS | — |
 | Sandbox/Lab composition | IMPLEMENTED | PASS | current-head Lab S4 rerun also validates startup binding retry and Service Fabric identity compatibility |
+| Managed Node Base v1 control projection | IMPLEMENTED (wire projection + tests authored) | NOT_RUN — repo gate pending | ca-lab#27; management liveness is separated from readiness; owner-native `/healthz` retained during migration |
 | Runtime UNKNOWN/Reconcile integration | IMPLEMENTED | PASS | — |
 | S0～S6 | IMPLEMENTED | PASS | — |
 | S7 legacy removal | IMPLEMENTED | VERIFIED | — |
