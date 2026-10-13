@@ -1,0 +1,133 @@
+{
+  "caseId": "MANAGED-NODE-DRAIN-PFCP-UNRESOLVED",
+  "result": "NOT_RUN",
+  "acceptanceTier": "CROSS_REPO",
+  "simulatorConfig": "artifacts/acceptance/20261014-issue30-postmerge-attempt05/process-config.yaml",
+  "fabricConfig": "artifacts/acceptance/20261014-issue30-postmerge-attempt05/fabric-config.json",
+  "addresses": {
+    "provider": "127.0.0.1:18891",
+    "control": "127.0.0.1:18892",
+    "smf": "10.30.20.4:8805",
+    "upf": "10.30.20.7:8805",
+    "fabric": "10.30.30.1:18805"
+  },
+  "fabricHealth": {
+    "apiVersion": "connectionagent.io/v1alpha1",
+    "contractVersion": "service-fabric.v1alpha1",
+    "kind": "ServiceFabricProcessHealth",
+    "spec": {
+      "phase": "BINDING",
+      "processInstanceRef": "fabric-process-9a7a5cf5e40d0a9d41640c20",
+      "service": "ca-service-fabric"
+    }
+  },
+  "fabricReadinessHTTP": 503,
+  "fabricReadiness": {
+    "apiVersion": "connectionagent.io/v1alpha1",
+    "contractVersion": "service-fabric.v1alpha1",
+    "kind": "ServiceFabricReadiness",
+    "spec": {
+      "adapters": [
+        {
+          "enabled": true,
+          "interface": "N4",
+          "required": true,
+          "status": "READY"
+        }
+      ],
+      "environmentGeneration": "g1",
+      "environmentRef": "issue30-postmerge-yaml-20261014",
+      "phase": "BINDING",
+      "processInstanceRef": "fabric-process-9a7a5cf5e40d0a9d41640c20",
+      "query": {
+        "status": "READY"
+      },
+      "ready": false,
+      "reasonCode": "SCHEDULER_UNAVAILABLE",
+      "recordStore": {
+        "status": "READY"
+      },
+      "schedulerBindingRef": "sched-unavailable-issue30-final",
+      "service": "ca-service-fabric",
+      "simulatedLane": {
+        "currentRegistrationRefs": [],
+        "enabled": true,
+        "reasonCode": "SCHEDULER_UNAVAILABLE",
+        "requiredEndpointRefs": null,
+        "status": "READY"
+      }
+    }
+  },
+  "processIdentity": {
+    "apiVersion": "sandbox.control/v1alpha1",
+    "contractVersion": "managed-node.v1",
+    "kind": "ManagedNodeIdentity",
+    "spec": {
+      "componentRef": "env-5gc-sim",
+      "extensions": [
+        "managed-node.drain/v1"
+      ],
+      "processInstanceRef": "process-08485001d8880ee1f05d51dd"
+    }
+  },
+  "healthBefore": {
+    "apiVersion": "sandbox.control/v1alpha1",
+    "contractVersion": "managed-node.v1",
+    "kind": "ManagedNodeHealth",
+    "spec": {
+      "alive": true,
+      "componentRef": "env-5gc-sim",
+      "processInstanceRef": "process-08485001d8880ee1f05d51dd"
+    }
+  },
+  "readinessBefore": {
+    "apiVersion": "sandbox.control/v1alpha1",
+    "contractVersion": "managed-node.v1",
+    "kind": "ManagedNodeReadiness",
+    "spec": {
+      "checks": [
+        {
+          "name": "scheduler",
+          "ready": true,
+          "required": true
+        },
+        {
+          "name": "n4",
+          "ready": true,
+          "required": true
+        },
+        {
+          "name": "admission-open",
+          "ready": true,
+          "required": true
+        }
+      ],
+      "componentRef": "env-5gc-sim",
+      "processInstanceRef": "process-08485001d8880ee1f05d51dd",
+      "ready": true
+    }
+  },
+  "worldBefore": {
+    "apiVersion": "connectionagent.io/v1alpha1",
+    "kind": "FiveGCSimWorld",
+    "contractVersion": "v1",
+    "spec": {
+      "sourceAuthority": "env-5gc-sim",
+      "worldRef": "issue30-postmerge-yaml-20261014",
+      "worldGeneration": "g1",
+      "worldRevision": "0",
+      "schedulerBindingRef": "simulator-local:g1"
+    }
+  },
+  "error": "AssertionError((409, {'apiVersion': 'connectionagent.io/v1alpha1', 'kind': 'ServiceFabricError', 'contractVersion': 'service-fabric.v1alpha1', 'spec': {'code': 'SCHEDULER_BINDING_MISMATCH', 'reasonText': 'lease scheduler binding mismatch'}}))",
+  "processes": [
+    {
+      "pid": 527115,
+      "exitCode": 0
+    },
+    {
+      "pid": 527107,
+      "exitCode": 0
+    }
+  ]
+}

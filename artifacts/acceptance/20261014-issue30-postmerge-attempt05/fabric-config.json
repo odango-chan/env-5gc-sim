@@ -1,0 +1,59 @@
+{
+  "apiVersion": "connectionagent.io/v1alpha1",
+  "kind": "ServiceFabricProcessConfig",
+  "contractVersion": "service-fabric.v1alpha1",
+  "spec": {
+    "ownerApi": {
+      "listen": "127.0.0.1:18890"
+    },
+    "storage": {
+      "mode": "MEMORY",
+      "durabilityProfile": "VOLATILE"
+    },
+    "retention": {
+      "profile": "acceptance"
+    },
+    "simulated": {
+      "enabled": true,
+      "environmentRef": "issue30-postmerge-yaml-20261014",
+      "environmentGeneration": "g1",
+      "schedulerBindingRef": "sched-unavailable-issue30-final",
+      "requiredEndpointRefs": [],
+      "schedulerOwnerApi": "http://127.0.0.1:65534",
+      "schedulerConsumerRef": "env-5gc-sim/issue30-postmerge-yaml-20261014"
+    },
+    "realInline": {
+      "n2": {
+        "enabled": false,
+        "required": false
+      },
+      "n3": {
+        "enabled": false,
+        "required": false
+      },
+      "n4": {
+        "enabled": true,
+        "required": true,
+        "listen": "10.30.30.1:18805",
+        "backend": "10.30.20.7:8805",
+        "protocolProfileRef": "pfcp-semantic-v1",
+        "protocolProfileDigest": "sha256:3dc9182dfd03a8a88c2af6b66d25ad8cbf1a80b06e738a17104b9946e8e620db"
+      },
+      "n11": {
+        "enabled": false,
+        "required": false
+      }
+    },
+    "capture": {
+      "enabled": false
+    },
+    "limits": {
+      "maxPendingDeliveries": 128,
+      "maxActiveLeases": 32,
+      "maxQueryPageSize": 100
+    },
+    "readiness": {
+      "policy": "ALL_REQUIRED"
+    }
+  }
+}

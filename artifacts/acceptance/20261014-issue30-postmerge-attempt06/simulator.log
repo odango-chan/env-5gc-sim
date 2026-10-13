@@ -1,0 +1,10 @@
+04:02:05.042 SYSTEM SIM ! LEGACY_SEED_DEFAULT profile=registered-active-pdu-sessions-v1 policyRef=ca-5gc-sim/legacy-pre-policy-default@v0
+04:02:05.068 SYSTEM SIM ✓ READY mode=process-local-n4 listen=127.0.0.1:18891,127.0.0.1:18892 world=issue30-postmerge-yaml-20261014-002 generation=g1
+04:02:05.097 001010000000001 API -> PDU_SESSION_ACTIVITY factSemantic=PDU_SESSION_ACTIVITY resolution=FOUND duration=79.422µs supi=001010000000001 pduSessionId=10 rev=0
+04:02:05.100 001010000000001 API <- PDU_SESSION_CREATE pdu=20 dnn=internet sst=1 sd=000001 5qi=8
+04:02:05.100 001010000000001 N4 -> PFCP SessionEstablishmentRequest route=smf->upf pdu=20 tx=pfcp-transaction-000002 pfcp=pfcp-resource-000003
+04:02:05.101 001010000000001 N4 <- PFCP SessionEstablishmentResponse route=upf->smf pdu=20 tx=pfcp-transaction-000002 pfcp=pfcp-resource-000003 accepted=true
+04:02:10.105 001010000000001 API ! PDU_SESSION_CREATE result=WAIT_EXPIRED rev=0->2 reason=PROTOCOL_RESPONSE_DEADLINE_EXPIRED
+04:02:10.115 001010000000001 API <- PDU_SESSION_CREATE pdu=21 dnn=internet sst=1 sd=000001 5qi=8
+04:02:10.115 001010000000001 API ! PDU_SESSION_CREATE result=REJECTED reason=SERVICE_DRAINING
+04:02:11.115 SYSTEM SIM ! STOPPING reason=SIGNAL
