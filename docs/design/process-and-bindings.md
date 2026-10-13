@@ -114,7 +114,7 @@ endpoint registered != Fabric proves message delivered
 
 ## 4. Binary 与 composition
 
-`cmd/env-5gc-sim/main.go` is executable composition only: strict v2 config, schema profile, one WorldStore, FactReader, deterministic process scheduler, endpoint registry, independent PFCP UDP transport, OperationService, owner HTTP server, readiness and managed shutdown. Domain transitions remain in owner-local packages.
+`cmd/env-5gc-sim/main.go` is executable composition only: strict v3 YAML config, schema profile, one WorldStore, FactReader, deterministic process scheduler, endpoint registry, independent PFCP UDP transport, OperationService, owner HTTP server, readiness and managed shutdown. Domain transitions remain in owner-local packages.
 
 ## 5. CLI surface
 
@@ -128,7 +128,7 @@ env-5gc-sim contract-info
 
 ## 6. Process configuration
 
-The operator supplies only `--config FILE`; parsing is strict and performed once at startup. The canonical input is `FiveGCSimProcessConfig.v3`, with `process`, `world`, and `n4` sections. `process.providerListen` and `process.controlListen` are distinct explicit HTTP listener addresses. `n4.smf.local`, `n4.smf.peer`, and `n4.upf.local` are explicit IPv4 socket addresses; response timeout is positive and bounded. `world` contains the world identity and an explicitly validated seed profile. The process scheduler ref is derived as `simulator-local:<worldGeneration>`.
+The operator supplies only `--config FILE`; strict block-style YAML parsing and semantic validation complete before listeners or UDP sockets open. The canonical input is `FiveGCSimProcessConfig.v3`, with `process`, `world`, and `n4` sections. JSON-shaped input, multiple documents, duplicate keys, unknown fields, YAML aliases/anchors, non-string mapping keys, and scalar types outside JSON are rejected. The resulting value is decoded against the sole `ProcessConfig` structure with unknown fields disabled; its digest is SHA-256 over canonical JSON for that decoded profile. The checked-in JSON Schema remains the field/wire-shape authority. `process.providerListen` and `process.controlListen` are distinct explicit HTTP listener addresses. `n4.smf.local`, `n4.smf.peer`, and `n4.upf.local` are explicit IPv4 socket addresses; response timeout is positive and bounded. `world` contains the world identity and an explicitly validated seed profile. The process scheduler ref is derived as `simulator-local:<worldGeneration>`.
 
 `n4.smf.peer` is the semantic UPF endpoint. Fabric is not configured as a protocol peer; where required, it transparently mediates the topology/network path. Process config does not copy C1/C3 owner DTOs or create a second authority for Network Observation.
 
@@ -136,7 +136,7 @@ Seed profile parameters remain explicitly validated. `registered-active-pdu-sess
 
 ## 7. Config validation
 
-`check-config` strictly decodes the v3 JSON profile, validates the canonical schema and lock, world identity, seed parameters, explicit IPv4 socket addresses, and positive response timeout. It does not start a server, open UDP sockets, mutate WorldStore, contact Runtime, or configure Fabric. Socket bind/readiness is checked by `serve`.
+`check-config` strictly decodes the v3 YAML profile, validates the canonical schema and lock, world identity, seed parameters, explicit IPv4 socket addresses, and positive response timeout. It does not start a server, open UDP sockets, mutate WorldStore, contact Runtime, or configure Fabric. Socket bind/readiness is checked by `serve`.
 
 ## 8. Listen 与端口
 

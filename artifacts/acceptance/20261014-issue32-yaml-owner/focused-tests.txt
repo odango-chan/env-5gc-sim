@@ -1,0 +1,2 @@
+ok  	github.com/odango-chan/env-5gc-sim/internal/config	0.005s
+ok  	github.com/odango-chan/env-5gc-sim/cmd/env-5gc-sim	0.506s

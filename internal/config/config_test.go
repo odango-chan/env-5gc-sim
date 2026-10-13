@@ -7,7 +7,7 @@ import (
 	"testing"
 )
 
-func TestProcessConfigV2MaterializesLocalSchedulerAndN4(t *testing.T) {
+func TestProcessConfigV3MaterializesLocalSchedulerAndN4(t *testing.T) {
 	input := ProcessConfig{APIVersion: "connectionagent.io/v1alpha1", Kind: "FiveGCSimProcessConfig", ContractVersion: ProcessConfigContractVersion, Spec: ProcessConfigSpec{
 		Process: ProcessSpec{ProviderListen: "127.0.0.1:0", ControlListen: "127.0.0.1:1"},
 		World:   ProcessWorld{WorldRef: "w", WorldGeneration: "g1", SeedProfile: SeedProfileFirstSliceRegisteredUE, SeedParameters: map[string]any{"supi": "001010000000001"}},
@@ -22,19 +22,60 @@ func TestProcessConfigV2MaterializesLocalSchedulerAndN4(t *testing.T) {
 	}
 }
 
-func TestProcessConfigV2RejectsUnknownFieldsAndInvalidN4(t *testing.T) {
+func TestProcessConfigV3RejectsUnknownFieldsAndInvalidN4(t *testing.T) {
 	for _, raw := range []string{
-		`{"apiVersion":"connectionagent.io/v1alpha1","kind":"FiveGCSimProcessConfig","contractVersion":"v3","spec":{"process":{"providerListen":"127.0.0.1:0","controlListen":"127.0.0.1:1","unexpected":true}}}`,
-		`{"apiVersion":"connectionagent.io/v1alpha1","kind":"FiveGCSimProcessConfig","contractVersion":"v3","spec":{"process":{"providerListen":"127.0.0.1:8080","controlListen":"127.0.0.1:8081"},"world":{"worldRef":"w","worldGeneration":"g1","seedProfile":"first-slice-registered-ue-v1","seedParameters":{"supi":"001010000000001"}},"n4":{"smf":{"local":"127.0.0.1:28805","peer":"127.0.0.1:38805"},"upf":{"local":"127.0.0.1:38805"},"responseTimeout":"0s"}}}`,
+		"apiVersion: connectionagent.io/v1alpha1\nkind: FiveGCSimProcessConfig\ncontractVersion: v3\nspec:\n  process:\n    providerListen: 127.0.0.1:0\n    controlListen: 127.0.0.1:1\n    unexpected: true\n",
+		"apiVersion: connectionagent.io/v1alpha1\nkind: FiveGCSimProcessConfig\ncontractVersion: v3\nspec:\n  process:\n    providerListen: 127.0.0.1:8080\n    controlListen: 127.0.0.1:8081\n  world:\n    worldRef: w\n    worldGeneration: g1\n    seedProfile: first-slice-registered-ue-v1\n    seedParameters:\n      supi: 001010000000001\n  n4:\n    smf:\n      local: 127.0.0.1:28805\n      peer: 127.0.0.1:38805\n    upf:\n      local: 127.0.0.1:38805\n    responseTimeout: 0s\n",
 	} {
 		d := t.TempDir()
-		path := filepath.Join(d, "config.json")
+		path := filepath.Join(d, "config.yaml")
 		if err := os.WriteFile(path, []byte(raw), 0600); err != nil {
 			t.Fatal(err)
 		}
 		if _, _, err := LoadProcess(path, []byte("schema-lock")); err == nil {
 			t.Fatalf("invalid config accepted: %s", raw)
 		}
+	}
+}
+
+func TestProcessConfigRejectsNonCanonicalYAMLFeatures(t *testing.T) {
+	for name, raw := range map[string]string{
+		"duplicate key":      "apiVersion: connectionagent.io/v1alpha1\napiVersion: connectionagent.io/v1alpha1\n",
+		"multiple documents": "apiVersion: connectionagent.io/v1alpha1\n---\nkind: FiveGCSimProcessConfig\n",
+		"alias":              "defaults: &defaults {x: y}\napiVersion: *defaults\n",
+		"json input":         `{"apiVersion":"connectionagent.io/v1alpha1"}`,
+	} {
+		t.Run(name, func(t *testing.T) {
+			path := filepath.Join(t.TempDir(), "config.yaml")
+			if err := os.WriteFile(path, []byte(raw), 0600); err != nil {
+				t.Fatal(err)
+			}
+			if _, _, err := LoadProcess(path, []byte("schema-lock")); err == nil {
+				t.Fatalf("accepted %s", name)
+			}
+		})
+	}
+}
+
+func TestProcessConfigYAMLDigestIgnoresMappingOrderAndFormatting(t *testing.T) {
+	profiles := []string{
+		"apiVersion: connectionagent.io/v1alpha1\nkind: FiveGCSimProcessConfig\ncontractVersion: v3\nspec:\n  process:\n    providerListen: 127.0.0.1:8080\n    controlListen: 127.0.0.1:8081\n  world:\n    worldRef: w\n    worldGeneration: g1\n    seedProfile: first-slice-registered-ue-v1\n    seedParameters:\n      supi: '001010000000001'\n  n4:\n    smf:\n      local: 127.0.0.1:28805\n      peer: 127.0.0.1:38805\n    upf:\n      local: 127.0.0.1:38805\n    responseTimeout: 5s\n",
+		"# formatting and mapping order do not change semantic identity\ncontractVersion: v3\nkind: FiveGCSimProcessConfig\napiVersion: connectionagent.io/v1alpha1\nspec:\n  n4:\n    responseTimeout: 5s\n    upf:\n      local: 127.0.0.1:38805\n    smf:\n      peer: 127.0.0.1:38805\n      local: 127.0.0.1:28805\n  world:\n    seedParameters:\n      supi: '001010000000001'\n    seedProfile: first-slice-registered-ue-v1\n    worldGeneration: g1\n    worldRef: w\n  process:\n    controlListen: 127.0.0.1:8081\n    providerListen: 127.0.0.1:8080\n",
+	}
+	digests := make([]string, 0, len(profiles))
+	for _, raw := range profiles {
+		path := filepath.Join(t.TempDir(), "config.yaml")
+		if err := os.WriteFile(path, []byte(raw), 0600); err != nil {
+			t.Fatal(err)
+		}
+		_, digest, err := LoadProcess(path, []byte("schema-lock"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		digests = append(digests, digest)
+	}
+	if digests[0] != digests[1] {
+		t.Fatalf("semantic digests differ: %q != %q", digests[0], digests[1])
 	}
 }
 

@@ -1,0 +1,11 @@
+03:16:48.163 SYSTEM SIM ! LEGACY_SEED_DEFAULT profile=registered-active-pdu-sessions-v1 policyRef=ca-5gc-sim/legacy-pre-policy-default@v0
+03:16:48.189 SYSTEM SIM ✓ READY mode=process-local-n4 listen=127.0.0.1:8787,127.0.0.1:8788 world=local-example generation=g1
+03:16:48.679 001010000000001 API <- PDU_SESSION_CREATE pdu=11 dnn=internet sst=1 sd=000001 5qi=8
+03:16:48.679 001010000000001 N4 -> PFCP SessionEstablishmentRequest route=smf->upf pdu=11 tx=pfcp-transaction-000002 pfcp=pfcp-resource-000003
+03:16:48.679 001010000000001 N4 <- PFCP SessionEstablishmentResponse route=upf->smf pdu=11 tx=pfcp-transaction-000002 pfcp=pfcp-resource-000003 accepted=true
+03:16:48.680 001010000000001 API -> PDU_SESSION_CREATE result=COMPLETED rev=0->3
+03:16:48.682 001010000000001 API <- PDU_SESSION_RELEASE pdu=11
+03:16:48.682 001010000000001 N4 -> PFCP SessionDeletionRequest route=smf->upf pdu=11 tx=pfcp-transaction-000005 pfcp=pfcp-resource-000003
+03:16:48.682 001010000000001 N4 <- PFCP SessionDeletionResponse route=upf->smf pdu=11 tx=pfcp-transaction-000005 pfcp=pfcp-resource-000003 accepted=true
+03:16:48.683 001010000000001 API -> PDU_SESSION_RELEASE result=COMPLETED rev=3->6
+03:16:48.684 SYSTEM SIM ! STOPPING reason=SIGNAL

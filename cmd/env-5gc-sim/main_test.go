@@ -90,16 +90,8 @@ func mustSchemaLock(t *testing.T) *config.SchemaLock {
 
 func TestCheckConfigDoesNotDependOnWorkingDirectory(t *testing.T) {
 	d := t.TempDir()
-	cfg := map[string]any{
-		"apiVersion": "connectionagent.io/v1alpha1", "kind": "FiveGCSimProcessConfig", "contractVersion": "v3",
-		"spec": map[string]any{
-			"process": map[string]any{"providerListen": "127.0.0.1:0", "controlListen": "127.0.0.1:1"},
-			"world":   map[string]any{"worldRef": "w", "worldGeneration": "g1", "seedProfile": "first-slice-registered-ue-v1", "seedParameters": map[string]any{"supi": "imsi-001"}},
-			"n4":      map[string]any{"smf": map[string]any{"local": "127.0.0.1:28805", "peer": "127.0.0.1:38805"}, "upf": map[string]any{"local": "127.0.0.1:38805"}, "responseTimeout": "5s"},
-		},
-	}
-	raw, _ := json.Marshal(cfg)
-	path := filepath.Join(d, "config.json")
+	path := filepath.Join(d, "config.yaml")
+	raw := []byte("apiVersion: connectionagent.io/v1alpha1\nkind: FiveGCSimProcessConfig\ncontractVersion: v3\nspec:\n  process:\n    providerListen: 127.0.0.1:0\n    controlListen: 127.0.0.1:1\n  world:\n    worldRef: w\n    worldGeneration: g1\n    seedProfile: first-slice-registered-ue-v1\n    seedParameters:\n      supi: imsi-001\n  n4:\n    smf:\n      local: 127.0.0.1:28805\n      peer: 127.0.0.1:38805\n    upf:\n      local: 127.0.0.1:38805\n    responseTimeout: 5s\n")
 	if err := os.WriteFile(path, raw, 0600); err != nil {
 		t.Fatal(err)
 	}

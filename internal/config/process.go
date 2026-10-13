@@ -6,12 +6,14 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"io"
 	"net"
 	"os"
 	"strconv"
 	"time"
 
 	"github.com/odango-chan/env-5gc-sim/internal/contractcodec"
+	"gopkg.in/yaml.v3"
 )
 
 // ProcessConfig is the sole operator supplied process profile. Bindings are
@@ -52,10 +54,14 @@ func LoadProcess(path string, schemaLock []byte) (Config, string, error) {
 	if err != nil {
 		return Config{}, "", err
 	}
-	if _, err := contractcodec.ParseJSON(raw); err != nil {
+	jsonRaw, err := strictYAMLToJSON(raw)
+	if err != nil {
+		return Config{}, "", fmt.Errorf("strict process config YAML: %w", err)
+	}
+	if _, err := contractcodec.ParseJSON(jsonRaw); err != nil {
 		return Config{}, "", fmt.Errorf("strict process config JSON: %w", err)
 	}
-	dec := json.NewDecoder(bytes.NewReader(raw))
+	dec := json.NewDecoder(bytes.NewReader(jsonRaw))
 	dec.DisallowUnknownFields()
 	var input ProcessConfig
 	if err := dec.Decode(&input); err != nil {
@@ -74,6 +80,80 @@ func LoadProcess(path string, schemaLock []byte) (Config, string, error) {
 	}
 	sum := sha256.Sum256(canonical)
 	return cfg, "sha256:" + hex.EncodeToString(sum[:]), nil
+}
+
+// strictYAMLToJSON accepts the YAML representation of the canonical process
+// profile while rejecting YAML features that have no JSON contract equivalent.
+func strictYAMLToJSON(raw []byte) ([]byte, error) {
+	dec := yaml.NewDecoder(bytes.NewReader(raw))
+	var doc yaml.Node
+	if err := dec.Decode(&doc); err != nil {
+		return nil, err
+	}
+	if len(doc.Content) != 1 {
+		return nil, fmt.Errorf("expected one YAML document")
+	}
+	if doc.Content[0].Kind != yaml.MappingNode || doc.Content[0].Style&yaml.FlowStyle != 0 {
+		return nil, fmt.Errorf("process config must be a block-style YAML mapping")
+	}
+	value, err := yamlJSONValue(doc.Content[0])
+	if err != nil {
+		return nil, err
+	}
+	var extra yaml.Node
+	if err := dec.Decode(&extra); err != io.EOF {
+		if err != nil {
+			return nil, err
+		}
+		return nil, fmt.Errorf("multiple YAML documents are not allowed")
+	}
+	return json.Marshal(value)
+}
+
+func yamlJSONValue(n *yaml.Node) (any, error) {
+	if n.Anchor != "" || n.Kind == yaml.AliasNode {
+		return nil, fmt.Errorf("YAML anchors and aliases are not allowed")
+	}
+	switch n.Kind {
+	case yaml.MappingNode:
+		out := make(map[string]any, len(n.Content)/2)
+		for i := 0; i < len(n.Content); i += 2 {
+			k := n.Content[i]
+			if k.Kind != yaml.ScalarNode || k.Tag != "!!str" {
+				return nil, fmt.Errorf("mapping keys must be strings")
+			}
+			if _, exists := out[k.Value]; exists {
+				return nil, fmt.Errorf("duplicate mapping key %q", k.Value)
+			}
+			v, err := yamlJSONValue(n.Content[i+1])
+			if err != nil {
+				return nil, err
+			}
+			out[k.Value] = v
+		}
+		return out, nil
+	case yaml.SequenceNode:
+		out := make([]any, 0, len(n.Content))
+		for _, child := range n.Content {
+			v, err := yamlJSONValue(child)
+			if err != nil {
+				return nil, err
+			}
+			out = append(out, v)
+		}
+		return out, nil
+	case yaml.ScalarNode:
+		if n.Tag != "!!str" && n.Tag != "!!bool" && n.Tag != "!!int" && n.Tag != "!!float" && n.Tag != "!!null" {
+			return nil, fmt.Errorf("unsupported YAML scalar tag %q", n.Tag)
+		}
+		var value any
+		if err := n.Decode(&value); err != nil {
+			return nil, err
+		}
+		return value, nil
+	default:
+		return nil, fmt.Errorf("unsupported YAML node kind %d", n.Kind)
+	}
 }
 
 func MaterializeProcess(input ProcessConfig, schemaLock []byte) (Config, error) {

@@ -62,6 +62,12 @@ Issue-specific qualifications may add stable IDs without changing the frozen S0-
 |---|---|---|---|
 |HTTP-SURFACE-LISTENER-ISOLATION|OWNER_LOCAL|启动两个 listener 并分别读取各自 OpenAPI/docs、Provider business 与 Control lifecycle routes|Provider 无 management/internal route；Control 无 C2/C6 business route；两边均无 root aliases 或 `/internal/fabric/delivery`；process config 拒绝相同 listener address|
 
+## Issue #32 YAML operator configuration qualification
+
+|编号|最低层级|场景与操作|必须观察到|
+|---|---|---|---|
+|PROCESS-CONFIG-YAML-STRICT|OWNER_LOCAL|`check-config` 读取 canonical v3 YAML 与重复键、多文档、别名、未知字段、JSON-shaped 输入|合法 YAML 通过；非法输入均 fail closed；校验阶段不绑定 Provider/Control TCP 或 PFCP UDP socket；digest 对同一语义 profile 稳定|
+
 ## 4. Issue #26 N4/Fabric qualification
 
 |编号|最低层级|场景与操作|必须观察到|

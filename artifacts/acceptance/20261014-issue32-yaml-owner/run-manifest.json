@@ -1,0 +1,64 @@
+{
+  "schemaVersion": "ca-5gc-sim.acceptance-run/v1",
+  "runId": "20261014-issue32-yaml-owner",
+  "simulatorCommit": "432a57676c704ffba9902dfd705f5289f2b60949",
+  "caseId": "PROCESS-CONFIG-YAML-STRICT",
+  "acceptanceTier": "OWNER_LOCAL",
+  "result": "PASS",
+  "contract": "FiveGCSimProcessConfig.v3 YAML rendering of schemas/v1alpha1/fivegc-sim-process-config.schema.yaml",
+  "commands": [
+    {
+      "command": "GOWORK=off go test ./internal/config ./cmd/env-5gc-sim -count=1",
+      "result": "PASS",
+      "evidence": "focused-tests.txt"
+    },
+    {
+      "command": "GOWORK=off go test ./... -count=1",
+      "result": "PASS",
+      "evidence": "go-test.txt"
+    },
+    {
+      "command": "GOWORK=off go build ./...",
+      "result": "PASS",
+      "evidence": "go-build.txt"
+    },
+    {
+      "command": "GOWORK=off go vet ./...",
+      "result": "PASS",
+      "evidence": "go-vet.txt"
+    },
+    {
+      "command": "GOWORK=off go test -race ./internal/... -count=1",
+      "result": "PASS",
+      "evidence": "go-race.txt"
+    },
+    {
+      "command": "python3 scripts/contract_gate.py",
+      "result": "PASS",
+      "evidence": "contract-gate.txt"
+    },
+    {
+      "command": "GOWORK=off go mod tidy -diff",
+      "result": "PASS",
+      "evidence": "go-mod-tidy.txt"
+    },
+    {
+      "command": "GOWORK=off go run ./cmd/env-5gc-sim check-config --config configs/examples/local-topology-v1.yaml",
+      "result": "PASS",
+      "evidence": "check-config.txt"
+    },
+    {
+      "command": "git diff --check",
+      "result": "PASS",
+      "evidence": "diff-check.txt"
+    },
+    {
+      "command": "GOWORK=off go build -o .agent-tmp/env-5gc-sim-yaml-smoke ./cmd/env-5gc-sim && GOWORK=off python3 artifacts/acceptance/20261014-issue32-yaml-owner/run-canonical-process.py",
+      "result": "PASS",
+      "evidence": "canonical-process-manifest.json and process.log"
+    }
+  ],
+  "crossRepoEvidence": "ca-lab:artifacts/acceptance/20261014-issue32-s4-yaml-attempt04/run-manifest.json",
+  "limitations": [],
+  "realProcessEvidence": "canonical-process-manifest.json"
+}

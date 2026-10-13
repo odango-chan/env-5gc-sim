@@ -100,6 +100,13 @@ required, distinct `process.providerListen` and `process.controlListen` socket
 addresses. This breaking operator profile change enforces the Provider/Control
 listener boundary; v2 is not accepted by `serve` or `check-config`.
 
+The v3 operator file is block-style YAML. The JSON Schema remains the canonical
+field and value-shape contract; JSON-encoded files are not accepted. YAML aliases,
+duplicate keys, multiple documents, unknown fields, and values outside the JSON
+data model fail closed before listeners or UDP sockets are opened. The process
+config digest is SHA-256 over canonical JSON of the validated v3 profile, so YAML
+key order and formatting do not alter semantic identity.
+
 
 ### 2.4 HTTP route family
 

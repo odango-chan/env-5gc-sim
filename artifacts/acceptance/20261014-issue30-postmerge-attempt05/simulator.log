@@ -1,0 +1,4 @@
+04:01:44.357 SYSTEM SIM ! LEGACY_SEED_DEFAULT profile=registered-active-pdu-sessions-v1 policyRef=ca-5gc-sim/legacy-pre-policy-default@v0
+04:01:44.386 SYSTEM SIM ✓ READY mode=process-local-n4 listen=127.0.0.1:18891,127.0.0.1:18892 world=issue30-postmerge-yaml-20261014 generation=g1
+04:01:45.392 001010000000001 API -> PDU_SESSION_ACTIVITY factSemantic=PDU_SESSION_ACTIVITY resolution=FOUND duration=119.987µs supi=001010000000001 pduSessionId=10 rev=0
+04:01:45.396 SYSTEM SIM ! STOPPING reason=SIGNAL
