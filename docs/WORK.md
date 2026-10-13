@@ -1,6 +1,6 @@
 # ca-5gc-sim 当前工作状态
 
-Updated: 2026-10-12
+Updated: 2026-10-13
 
 ## 1. Overall
 
@@ -47,7 +47,7 @@ Updated: 2026-10-12
 - #18 — the former second process profile was removed by P2.5. Its P1 evidence remains historical; current startup and config authority are recorded under #26 P2.5.
 - #19 — owner-local PDU QoS convergence passes changed, repeat/idempotency, absent and non-established prestate, mutation-isolation, HTTP, and C2 readback checks. It adds no PFCP modification path.
 - #21 — stable one-line INFO console output applies to the canonical `serve` process. Historical process smoke evidence remains at `artifacts/acceptance/20261009-console-observability/`; P2.5 adds current binary startup evidence under `artifacts/acceptance/20261012-local-topology-v1-p2-cleanup/`.
-- #26 P2 PFCP/UDP and local correlation PASS: `artifacts/acceptance/20261012-local-topology-v1-p2/run-manifest.json`. P2.5 canonical `serve` and config-v2 cleanup PASS: `artifacts/acceptance/20261012-local-topology-v1-p2-cleanup/run-manifest.json`. `serve-standalone` and standalone config are REMOVED; external C1 scheduler and C3 callback startup binding are SUPERSEDED for this path. Semantic-address host smoke is BLOCKED because this host does not own `10.30.20.1/4/7`. Transparent Fabric P3 is NOT_RUN under `ca-service-fabric#11`.
+- #26 P2 PFCP/UDP and local correlation PASS: `artifacts/acceptance/20261012-local-topology-v1-p2/run-manifest.json`. P2.5 canonical `serve` and config-v2 cleanup PASS: `artifacts/acceptance/20261012-local-topology-v1-p2-cleanup/run-manifest.json`. `serve-standalone` and standalone config are REMOVED; external C1 scheduler and C3 callback startup binding are SUPERSEDED for this path. Semantic `/32` local-route and bidirectional UDP host smoke PASS; routing evidence: `odango-chan/ca-service-fabric:artifacts/acceptance/20261013-local-topology-v1-route-audit-001/run-manifest.json`. Integrated current-commit P2/P3 qualification remains tracked by `ca-service-fabric#11` and `ca-planning-mock#40`.
 - Broader protocol/domain expansion is future scope and should start with a new owner Issue/acceptance contract, not by growing this WORK.
 
 - #24 — `docs/public-docs.yaml` now explicitly declares which Owner API/OpenAPI/JSON Schema/implementation-summary inputs CA Docs may consume. Public field summaries are closed by declared local `$ref` coverage; private source text is not itself a public artifact. Owner-local validation is part of `scripts/contract_gate.py`; CA Docs consumer migration is tracked in `odango-chan/ca-docs#1`.
