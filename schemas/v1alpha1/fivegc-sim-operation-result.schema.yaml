@@ -32,6 +32,9 @@ properties:
           - {$ref: 'fivegc-sim-common.schema.yaml#/$defs/pfcpResourceSubjectRef'}
           - {$ref: 'fivegc-sim-common.schema.yaml#/$defs/transferSubjectRef'}
           - {$ref: 'fivegc-sim-common.schema.yaml#/$defs/virtualGroupSubjectRef'}
+      # On a dispatched create this is the exact owner-generated handle for
+      # that attempt. It does not assert that C2 currently materializes it.
+      pfcpResourceRef: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/opaqueRef'}
       worldRef: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/opaqueRef'}
       worldGeneration: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/opaqueRef'}
       startWorldRevision: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/worldRevision'}
@@ -80,6 +83,28 @@ properties:
         then:
           properties:
             subjectRef: {$ref: 'fivegc-sim-common.schema.yaml#/$defs/pduSessionSubjectRef'}
+      - if:
+          required: [operationSemantic, backendEffectDispatch]
+          properties:
+            operationSemantic: {const: PDU_SESSION_CREATE}
+            backendEffectDispatch: {const: DISPATCHED}
+        then:
+          required: [pfcpResourceRef]
+      - if:
+          required: [operationSemantic]
+          properties:
+            operationSemantic: {not: {const: PDU_SESSION_CREATE}}
+        then:
+          properties:
+            pfcpResourceRef: false
+      - if:
+          required: [operationSemantic, backendEffectDispatch]
+          properties:
+            operationSemantic: {const: PDU_SESSION_CREATE}
+            backendEffectDispatch: {const: NOT_DISPATCHED}
+        then:
+          properties:
+            pfcpResourceRef: false
       - if:
           properties: {backendEffectDispatch: {const: DISPATCHED}}
         then:

@@ -1,0 +1,10 @@
+{
+  "deterministic": true,
+  "handle": {
+    "WorldRef": "world-1",
+    "WorldGeneration": "gen-1",
+    "WorldRevision": 0,
+    "SchedulerBindingRef": "sched-1"
+  },
+  "isolated": true
+}

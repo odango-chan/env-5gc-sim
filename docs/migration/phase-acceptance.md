@@ -131,6 +131,7 @@ S2 的测试不需要 C3/C4 wire contract；它证明本仓 owner-local semantic
 |---|---|---|---|
 |S2-18|COMPONENT|对已建立 Session 执行 `PDU_SESSION_MODIFY_QOS`，并重复相同请求|只修改目标 Session 的 `RequiredFiveQI` 与 QFI 1；其他 flows、Sessions、PFCP resources 不变；重复请求 `COMPLETED` 且 revision 不变|
 |S2-19|COMPONENT|对 absent、非 `ESTABLISHED` Session 执行 QoS modify，并读取成功后的 C2 fact|无效前置条件 `INVALID_PRESTATE+NOT_DISPATCHED` 且无 mutation；C2 返回 established=true、required/resolved 5QI 相同、qosSatisfied=true|
+|S2-20|COMPONENT|dispatched `PDU_SESSION_CREATE` result 与当前 owner world|C6 带 exact generated `pfcpResourceRef`；该 handle 与已创建 resource 一致，可用于 exact cleanup|
 
 ## P1 — Historical, superseded standalone process profile
 

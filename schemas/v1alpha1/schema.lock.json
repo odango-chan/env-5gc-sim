@@ -35,7 +35,7 @@
     {
       "id": "https://connectionagent.io/schemas/v1alpha1/fivegc-sim-operation-result.schema.yaml",
       "path": "fivegc-sim-operation-result.schema.yaml",
-      "digest": "sha256:c8de1c7853834e71b0c7dd5a07b7f4089d2643b38407de1ea8cefc2bb8ee0bcc"
+      "digest": "sha256:acbe9d2dd0a8d6b15ac160a795e3aebf42754ed01954dbd7bac77ffc88512353"
     },
     {
       "id": "https://connectionagent.io/schemas/v1alpha1/fivegc-sim-process-config.schema.yaml",

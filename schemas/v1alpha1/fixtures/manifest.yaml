@@ -345,6 +345,11 @@ fixtures:
     schema: ../fivegc-sim-operation-result.schema.yaml
     expect: INVALID_SCHEMA
     cases: [S0-02]
+  - id: invalid-dispatched-create-without-pfcp-resource-ref.result
+    file: invalid/dispatched-create-without-pfcp-resource-ref.result.json
+    schema: ../fivegc-sim-operation-result.schema.yaml
+    expect: INVALID_SCHEMA
+    cases: [S0-02, S2-15]
 
   - id: c2-pdu-session-activity-video.result
     file: c2-pdu-session-activity-video.result.json

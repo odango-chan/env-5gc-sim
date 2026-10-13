@@ -222,6 +222,7 @@ type OperationResultSpec struct {
 	BackendOperationRef     string                `json:"backendOperationRef"`
 	OperationSemantic       string                `json:"operationSemantic"`
 	SubjectRef              SubjectRef            `json:"subjectRef"`
+	PFCPResourceRef         string                `json:"pfcpResourceRef,omitempty"`
 	WorldRef                string                `json:"worldRef"`
 	WorldGeneration         string                `json:"worldGeneration"`
 	StartWorldRevision      string                `json:"startWorldRevision"`

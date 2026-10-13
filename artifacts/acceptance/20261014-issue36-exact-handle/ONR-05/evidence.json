@@ -1,0 +1,8 @@
+{
+  "resolution": "KNOWN_ABSENT",
+  "semantics": [
+    "PDU_SESSION",
+    "USER_PLANE_CONNECTIVITY",
+    "PFCP_RESOURCE"
+  ]
+}

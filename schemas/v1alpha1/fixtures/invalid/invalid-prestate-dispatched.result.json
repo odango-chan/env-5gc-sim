@@ -10,6 +10,7 @@
       "supi": "imsi-001010000000001",
       "pduSessionId": 10
     },
+    "pfcpResourceRef": "pfcp-resource-fixture",
     "worldRef": "world-demo-001",
     "worldGeneration": "gen-001",
     "startWorldRevision": "30",

@@ -1,0 +1,10 @@
+{
+  "resource": {
+    "PFCPResourceRef": "pfcp-direct",
+    "SUPI": "imsi-001",
+    "PDUSessionID": 10,
+    "Lifecycle": "ESTABLISHED"
+  },
+  "revision": 1,
+  "transactionRef": "tx-direct"
+}

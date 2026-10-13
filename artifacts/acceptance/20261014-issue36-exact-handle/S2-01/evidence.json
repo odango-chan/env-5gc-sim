@@ -1,0 +1,15 @@
+{
+  "after": {
+    "WorldRef": "world-1",
+    "WorldGeneration": "gen-2",
+    "WorldRevision": 0,
+    "SchedulerBindingRef": "sched-2"
+  },
+  "before": {
+    "WorldRef": "world-1",
+    "WorldGeneration": "gen-2",
+    "WorldRevision": 0,
+    "SchedulerBindingRef": "sched-2"
+  },
+  "error": "WORLD_GENERATION_MISMATCH"
+}

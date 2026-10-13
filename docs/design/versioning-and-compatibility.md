@@ -89,7 +89,11 @@ ProcessIdentity and ProcessHealth also use v2 to identify the local-topology
 process and `scheduler`/`n4` readiness. C2/C6 payload families retain v1; the
 optional `protocolTransactions` detail records only actual PFCP wire identity,
 while existing `protocolTransactionRefs` retain their current correlation-ref
-semantics.
+semantics. The C6 `pfcpResourceRef` field is a conditional exact-profile
+addition: dispatched `PDU_SESSION_CREATE` results carry the owner-generated
+cleanup handle even when C2 currently resolves the resource as absent. It does
+not assert materialization and is not PFCP wire identity. Strict consumers must
+admit the matching schema profile before consuming this result shape.
 
 `FiveGCSimProcessConfig.v3` replaces the former single `process.listen` with
 required, distinct `process.providerListen` and `process.controlListen` socket
