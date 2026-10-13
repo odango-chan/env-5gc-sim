@@ -383,6 +383,45 @@ GET /healthz
 
 Body 为 `FiveGCSimProcessHealth.v1`（`fivegc-sim-process-health.schema.yaml`）。不要返回“HTTP 200 + ready=false”。
 
+上述 `/healthz` 是当前 owner-native 兼容 surface，首轮迁移暂不改变其 body/status 语义。
+
+面向未来 `control` 的公共管理面改为独立 `managed-node.v1` Base surface：
+
+```text
+GET /management/v1/identity
+GET /management/v1/healthz
+GET /management/v1/readyz
+```
+
+canonical contract 由 `odango-chan/ca-lab/docs/design/managed-node-contract.md` owning（目标仓名：`control`）。
+
+公共投影只包含跨组件同义的管理事实：
+
+```text
+componentRef = env-5gc-sim
+processInstanceRef
+alive
+ready
+scheduler/fabric readiness checks
+```
+
+其中：
+
+```text
+GET /management/v1/healthz
+  -> process management plane alive
+  -> 不受 scheduler/Fabric readiness 阻断
+  -> 200
+
+GET /management/v1/readyz
+  -> normal work admission
+  -> ready=true  为 200
+  -> ready=false 为 503
+```
+
+worldRef/worldGeneration、owner phase、reset 状态仍只属于 5GC owner contract，不进入 Managed Node Base v1。
+
+
 ### 11.3 WorldHandle
 
 ```http
