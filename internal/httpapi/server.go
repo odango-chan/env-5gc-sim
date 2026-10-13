@@ -31,6 +31,9 @@ func (s *Server) Handler() http.Handler { return s.mux }
 func (s *Server) routes() {
 	s.mux.HandleFunc("GET /identity", s.identity)
 	s.mux.HandleFunc("GET /healthz", s.health)
+	s.mux.HandleFunc("GET /management/v1/identity", s.managedIdentity)
+	s.mux.HandleFunc("GET /management/v1/healthz", s.managedHealth)
+	s.mux.HandleFunc("GET /management/v1/readyz", s.managedReady)
 	s.mux.HandleFunc("GET /v1/world", s.world)
 	s.mux.HandleFunc("POST /v1/facts/read", s.factRead)
 	s.mux.HandleFunc("POST /v1/operations", s.operation)
@@ -69,6 +72,22 @@ func (s *Server) health(w http.ResponseWriter, r *http.Request) {
 		status = http.StatusOK
 	}
 	writeJSON(w, status, h)
+}
+
+func (s *Server) managedIdentity(w http.ResponseWriter, r *http.Request) {
+	writeJSON(w, http.StatusOK, s.app.ManagedNodeIdentity())
+}
+
+func (s *Server) managedHealth(w http.ResponseWriter, r *http.Request) {
+	writeJSON(w, http.StatusOK, s.app.ManagedNodeHealth())
+}
+
+func (s *Server) managedReady(w http.ResponseWriter, r *http.Request) {
+	status := http.StatusServiceUnavailable
+	if s.app.Ready() {
+		status = http.StatusOK
+	}
+	writeJSON(w, status, s.app.ManagedNodeReadiness())
 }
 func (s *Server) world(w http.ResponseWriter, r *http.Request) {
 	s.emit(observability.Event{Level: observability.Debug, Subject: observability.Subject{System: true}, Layer: observability.LayerAPI, Direction: observability.Ingress, Name: "GET /v1/world"})
