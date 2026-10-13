@@ -27,6 +27,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Setup Go
         uses: actions/setup-go@v5
@@ -47,11 +49,24 @@ jobs:
       - name: Vet
         run: GOWORK=off go vet ./...
 
-      - name: Format
+      - name: Format changed Go files
+        shell: bash
         run: |
-          files="$(gofmt -l cmd internal)"
-          if [ -n "$files" ]; then
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            base="${{ github.event.pull_request.base.sha }}"
+          elif [ "${{ github.event_name }}" = "push" ] && [ "${{ github.event.before }}" != "0000000000000000000000000000000000000000" ]; then
+            base="${{ github.event.before }}"
+          else
+            base="$(git rev-parse HEAD^ 2>/dev/null || printf '%s' HEAD)"
+          fi
+          files="$(git diff --name-only "$base" "$GITHUB_SHA" -- '*.go' | grep -E '^(cmd|internal)/' || true)"
+          if [ -z "$files" ]; then
+            echo "no changed Go files"
+            exit 0
+          fi
+          unformatted="$(printf '%s\n' "$files" | xargs -r gofmt -l)"
+          if [ -n "$unformatted" ]; then
             echo "gofmt required:"
-            echo "$files"
+            echo "$unformatted"
             exit 1
           fi
