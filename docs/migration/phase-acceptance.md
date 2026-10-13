@@ -221,18 +221,7 @@ S6 是首片最终行为 Gate。一次 happy path 不能替代 S6-03～S6-08。
 
 # S7 — Migration / Legacy Removal
 
-Canonical local runner:
-
-```bash
-python3 scripts/s7-cutover.py precutover
-# review run-manifest.json; S7-01/S7-02 must be PASS
-
-python3 scripts/s7-remove-engine-legacy-formal.py \
-  --precutover-evidence <precutover-evidence-dir>
-# this applies the Engine deletion patch locally and invokes postremoval gates
-```
-
-The destructive runner never commits automatically. It refuses removal unless the precutover manifest is PASS, all repository refs match exactly, and worktrees are clean. Postremoval evidence includes the digest of the uncommitted Engine deletion patch.
+S7 is a completed migration phase. Keep S7-01..05 as stable case identifiers for interpreting the retained post-removal evidence; do not rerun the retired one-shot cutover tooling. Current implementation and evidence locators are in [`../TRACEABILITY.md`](../TRACEABILITY.md) and [`../WORK.md`](../WORK.md).
 
 |编号|最低层级|场景与操作|必须观察到|
 |---|---|---|---|
@@ -241,6 +230,20 @@ The destructive runner never commits automatically. It refuses removal unless th
 |S7-03|CONTRACT|全仓/相关仓 hidden-consumer import/search|旧 5GC state、UnknownDisposition/responseSuppressed shortcut、legacy relay 无 REQUIRED consumer|
 |S7-04|CROSS_REPO|删除/禁用迁移范围内 legacy path 后重跑 S4～S6|required cases 仍 PASS；没有 fallback 偷跑旧实现|
 |S7-05|CROSS_REPO|执行 cleanup/close/reset 并检查任务创建的对象|无本 case 遗留的 world/endpoint registration/lease/pending work；不清理其他 Environment 对象|
+
+
+# Release hardening acceptance
+
+以下 case 只适用于 #33 owner release hardening；跨仓 S4/F01–F03 的验收仍由对应 owner case 与其 manifest 定义。
+
+|编号|最低层级|Gate|必须观察到|
+|---|---|---|---|
+|REL-01|OWNER_LOCAL|Go package boundary|`go list ./...` 只暴露 `cmd/**` executable 与 `internal/**` implementation；`schemas/**` 不产生 Go package|
+|REL-02|OWNER_LOCAL|Embedded contract assets|internal embedded lock/OpenAPI bytes 与 `schemas/v1alpha1` canonical files 完全相同，S0 contract gate PASS|
+|REL-03|OWNER_LOCAL|Owner release verification|tidy、build、vet、full tests、internal race tests、全量 gofmt、diff check 均 PASS|
+|REL-04|OWNER_LOCAL|Documentation and naming audit|WORK/TRACEABILITY locators resolve；当前 README、AGENTS 与 active docs 不含旧 repo/module/CLI 名；historical migration docs 明确标记，不取代当前状态 authority|
+|REL-05|OWNER_LOCAL|Real YAML process smoke|checked-in YAML 启动真实进程；Provider/Control 分离；Managed Node identity/ready、C2 read、C6 PFCP create/release、KNOWN_ABSENT、reset、SIGTERM zero-exit，且日志不虚构 N11/N2/N3，全都 PASS|
+
 
 ## 4. 阶段完成公式
 

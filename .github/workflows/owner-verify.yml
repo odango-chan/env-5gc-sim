@@ -5,17 +5,33 @@ on:
     paths:
       - 'cmd/**'
       - 'internal/**'
+      - 'schemas/**'
+      - 'scripts/**'
+      - 'configs/**'
+      - 'docs/public-docs.yaml'
       - 'go.mod'
       - 'go.sum'
       - '.github/workflows/owner-verify.yml'
+      - '.github/workflows/contract-gate.yml'
+      - 'README.md'
+      - 'docs/**'
+      - 'AGENTS.md'
   push:
     branches: [main]
     paths:
       - 'cmd/**'
       - 'internal/**'
+      - 'schemas/**'
+      - 'scripts/**'
+      - 'configs/**'
+      - 'docs/public-docs.yaml'
       - 'go.mod'
       - 'go.sum'
       - '.github/workflows/owner-verify.yml'
+      - '.github/workflows/contract-gate.yml'
+      - 'README.md'
+      - 'docs/**'
+      - 'AGENTS.md'
   workflow_dispatch:
 
 permissions:
@@ -43,13 +59,34 @@ jobs:
       - name: Install contract-gate dependencies
         run: python -m pip install --disable-pip-version-check PyYAML jsonschema referencing
 
+      - name: Contract and package boundary gates
+        run: |
+          python scripts/contract_gate.py
+          python scripts/package_boundary.py
+          python scripts/embedded_contract_assets.py
+
       - name: Test
         run: GOWORK=off go test ./...
 
       - name: Vet
         run: GOWORK=off go vet ./...
 
-      - name: Format changed Go files
+      - name: Race tests
+        run: GOWORK=off go test -race ./internal/...
+
+      - name: Real YAML process smoke
+        run: |
+          GOWORK=off go build -o "$RUNNER_TEMP/env-5gc-sim" ./cmd/env-5gc-sim
+          python scripts/process_smoke.py --binary "$RUNNER_TEMP/env-5gc-sim" --evidence-dir "$RUNNER_TEMP/env-5gc-sim-process-evidence"
+
+      - name: Upload process smoke evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: env-5gc-sim-process-smoke
+          path: ${{ runner.temp }}/env-5gc-sim-process-evidence
+
+      - name: Check whitespace
         shell: bash
         run: |
           if [ "${{ github.event_name }}" = "pull_request" ]; then
@@ -57,16 +94,9 @@ jobs:
           elif [ "${{ github.event_name }}" = "push" ] && [ "${{ github.event.before }}" != "0000000000000000000000000000000000000000" ]; then
             base="${{ github.event.before }}"
           else
-            base="$(git rev-parse HEAD^ 2>/dev/null || printf '%s' HEAD)"
+            base="$(git rev-parse HEAD^)"
           fi
-          files="$(git diff --name-only --diff-filter=ACMRT "$base" "$GITHUB_SHA" -- '*.go' | grep -E '^(cmd|internal)/' || true)"
-          if [ -z "$files" ]; then
-            echo "no changed Go files"
-            exit 0
-          fi
-          unformatted="$(printf '%s\n' "$files" | xargs -r gofmt -l)"
-          if [ -n "$unformatted" ]; then
-            echo "gofmt required:"
-            echo "$unformatted"
-            exit 1
-          fi
+          git diff --check "$base" "$GITHUB_SHA"
+
+      - name: Format all Go files
+        run: test -z "$(gofmt -l $(find cmd internal -type f -name '*.go'))"

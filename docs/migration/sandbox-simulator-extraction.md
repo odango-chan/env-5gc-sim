@@ -1,3 +1,5 @@
+> **RETIRED: historical extraction plan.** The first-slice migration is complete; current ownership and evidence are indexed by `../WORK.md` and `../TRACEABILITY.md`. This document remains for migration history.
+
 # ca-sandbox 5GC Simulator 抽取迁移
 
 Status: Accepted  

@@ -1,0 +1,81 @@
+{
+  "algorithm": "ca-schema-profile-sha256/v1",
+  "profile": "connectionagent.io/v1alpha1",
+  "roots": [
+    {
+      "id": "https://connectionagent.io/schemas/v1alpha1/fivegc-sim-common.schema.yaml",
+      "path": "fivegc-sim-common.schema.yaml",
+      "digest": "sha256:46b846c47fdcb821a2fadfa574b2aa15fd5ba3131e95d18680a9946a94fe9f3c"
+    },
+    {
+      "id": "https://connectionagent.io/schemas/v1alpha1/fivegc-sim-fact-read-error.schema.yaml",
+      "path": "fivegc-sim-fact-read-error.schema.yaml",
+      "digest": "sha256:39c8aa8446c50a366149235c109f4723f03038908664db3157806c1df0e3beca"
+    },
+    {
+      "id": "https://connectionagent.io/schemas/v1alpha1/fivegc-sim-fact-read-request.schema.yaml",
+      "path": "fivegc-sim-fact-read-request.schema.yaml",
+      "digest": "sha256:07cc7de248a30225d7b228f6e5bc8a37f00c9df0b0026a2bb621604ed1afd4a8"
+    },
+    {
+      "id": "https://connectionagent.io/schemas/v1alpha1/fivegc-sim-fact-read-result.schema.yaml",
+      "path": "fivegc-sim-fact-read-result.schema.yaml",
+      "digest": "sha256:0158c6e6440a3443002d0013bf3e2e123280abc6e391d06f1ac01b8610886071"
+    },
+    {
+      "id": "https://connectionagent.io/schemas/v1alpha1/fivegc-sim-operation-error.schema.yaml",
+      "path": "fivegc-sim-operation-error.schema.yaml",
+      "digest": "sha256:69fb963650aa36981cfb27c39dd5185d96acb8a0cf0b7df8706da1f3bad350f7"
+    },
+    {
+      "id": "https://connectionagent.io/schemas/v1alpha1/fivegc-sim-operation-request.schema.yaml",
+      "path": "fivegc-sim-operation-request.schema.yaml",
+      "digest": "sha256:5bac8544ef49ae24f231b481af989ce75498fa9be0a326846f0e9e2b104af6dd"
+    },
+    {
+      "id": "https://connectionagent.io/schemas/v1alpha1/fivegc-sim-operation-result.schema.yaml",
+      "path": "fivegc-sim-operation-result.schema.yaml",
+      "digest": "sha256:acbe9d2dd0a8d6b15ac160a795e3aebf42754ed01954dbd7bac77ffc88512353"
+    },
+    {
+      "id": "https://connectionagent.io/schemas/v1alpha1/fivegc-sim-process-config.schema.yaml",
+      "path": "fivegc-sim-process-config.schema.yaml",
+      "digest": "sha256:7272f3ba77cff76190678985ae02ebb3688dc38c74a51ab6114d4bc024451e8c"
+    },
+    {
+      "id": "https://connectionagent.io/schemas/v1alpha1/fivegc-sim-process-error.schema.yaml",
+      "path": "fivegc-sim-process-error.schema.yaml",
+      "digest": "sha256:b48696109fa72f31e37928097180ae69c832124bc2dce435e1b2301e4ac63214"
+    },
+    {
+      "id": "https://connectionagent.io/schemas/v1alpha1/fivegc-sim-process-health.schema.yaml",
+      "path": "fivegc-sim-process-health.schema.yaml",
+      "digest": "sha256:0bdbc343153122fa6f46e8a6242ec1d4709801eb12aed24b249891381f41cdbb"
+    },
+    {
+      "id": "https://connectionagent.io/schemas/v1alpha1/fivegc-sim-process-identity.schema.yaml",
+      "path": "fivegc-sim-process-identity.schema.yaml",
+      "digest": "sha256:bcacd3fdebd30bce285e6c0122829e408f573e245fe8d6555bde091e6e0ca5ab"
+    },
+    {
+      "id": "https://connectionagent.io/schemas/v1alpha1/fivegc-sim-source-fact.schema.yaml",
+      "path": "fivegc-sim-source-fact.schema.yaml",
+      "digest": "sha256:4414fe2c120680fde69fb73bb011690fe52e86587aebb138dc4f3b45b60fe6e4"
+    },
+    {
+      "id": "https://connectionagent.io/schemas/v1alpha1/fivegc-sim-world-reset-request.schema.yaml",
+      "path": "fivegc-sim-world-reset-request.schema.yaml",
+      "digest": "sha256:a0f5629d7b93792568a890e5175f490e6aad95241705b4a25cca274599d0d24f"
+    },
+    {
+      "id": "https://connectionagent.io/schemas/v1alpha1/fivegc-sim-world-reset-result.schema.yaml",
+      "path": "fivegc-sim-world-reset-result.schema.yaml",
+      "digest": "sha256:dad5591eb36820d3710fdc0f789891b40e03918770780be6e5ab2feb3fa4a7d7"
+    },
+    {
+      "id": "https://connectionagent.io/schemas/v1alpha1/fivegc-sim-world.schema.yaml",
+      "path": "fivegc-sim-world.schema.yaml",
+      "digest": "sha256:6ad8bc13c2468bca95c85742f9768cabb4ee311c30a14b80eeaaa9dd26d0b7bd"
+    }
+  ]
+}

@@ -37,10 +37,10 @@ func TestTransferResourceLifecycleIsOwnerLocalAndReconcilable(t *testing.T) {
 
 	create := transferReq("VIRTUAL_GROUP_CREATE", contract.SubjectRef{Kind: "TRANSFER", TransferID: transferID})
 	create.Spec.Params = &contract.OperationParams{
-		SenderSUPI: "001019876543210",
-		ReceiverSUPIs: []string{"001019876543211"},
+		SenderSUPI:      "001019876543210",
+		ReceiverSUPIs:   []string{"001019876543211"},
 		DurationSeconds: 3600,
-		FiveQI: 7,
+		FiveQI:          7,
 	}
 	created, ae := c.Operations.Execute(context.Background(), create)
 	if ae != nil || created.Spec.ResultCode != "COMPLETED" || created.Spec.Output == nil || created.Spec.Output.GroupID == "" {

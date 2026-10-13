@@ -9,12 +9,12 @@ Tracking: #4
 
 Freeze the stable simulated-domain identity anchors that `env-5gc-sim`
 owns, and record why user-visible name/alias resolution lives in
-`ca-provider-common` instead of this repository.
+`tool-common` instead of this repository.
 
 Issue #4 was originally created under the assumption that `env-5gc-sim`
 should own a `name/alias -> IMSI` directory. That assumption is
 superseded by the frozen Common Provider contract
-(`ca-provider-common/docs/design/subject-identity-provider.md`,
+(`tool-common/docs/design/subject-identity-provider.md`,
 `subject.identity.lookup@v1` + compatibility `ue.identity.lookup@v1`).
 The duplicate directory briefly implemented here
 (`internal/identity`, `internal/identitymcp`, removed 2026-09-29) was
@@ -25,11 +25,11 @@ implementation drift and has been deleted; Git history retains it.
 ```text
 A. User-visible identity
    Alice / Bob / phone-01 / device alias
-   owner: ca-provider-common (subject.identity.lookup@v1)
+   owner: tool-common (subject.identity.lookup@v1)
 
 B. Logical subject identity
    subjectRef (e.g. receiver-b / ue-a)
-   owner: ca-provider-common mapping; env-5gc-sim carries it as
+   owner: tool-common mapping; env-5gc-sim carries it as
    opaque correlation on domain state, never mints it
 
 C. 5GC domain execution identity
@@ -43,7 +43,7 @@ Correct path:
 user-visible identity
         |
         v
-ca-provider-common  (Alice -> subjectRef-A -> 5gc.supi-A)
+tool-common  (Alice -> subjectRef-A -> 5gc.supi-A)
         |
         +---> Runtime -> env-5gc-sim C2/C6 (SUPI-anchored domain behavior)
         +---> Runtime -> ca-provider-5gc  (real 5GC domain behavior)
@@ -90,7 +90,7 @@ Joint Trial join rule (trusted setup MUST guarantee):
 
 ```text
 env-5gc-sim seed supi
-  == ca-provider-common identities["5gc.supi"]   (exactly 15 decimal digits)
+  == tool-common identities["5gc.supi"]   (exactly 15 decimal digits)
   == ca-benchmarks ExecutionIdentityBinding IMSI for the same subjectRef
 ```
 
@@ -152,7 +152,7 @@ worldRevision               = monotonic uint inside one generation
   - provider reset clears alias entries (provider-owned).
 - `env-5gc-sim` owns `sim world generation / sim state revision`, never
   `identity mapping revision`. There is exactly one mapping-revision
-  authority: `ca-provider-common`.
+  authority: `tool-common`.
 
 ## 7. Fail-closed answers (Issue #4 audit questions)
 
@@ -197,7 +197,7 @@ parallel contract and is deleted, not extended.
 
 ## 9. Why no alias directory here (recorded divergence)
 
-| Aspect | ca-provider-common (owner) | removed sim directory (drift) |
+| Aspect | tool-common (owner) | removed sim directory (drift) |
 |---|---|---|
 | Matching | trim + exact case-sensitive | lowercasing normalize (lossy) |
 | Vocabulary | `5gc.supi` required, `5gc.imsi` optional-equal, unknown ns rejected | bare `imsi` string, no namespaces |
@@ -213,18 +213,18 @@ Two alias authorities cannot coexist; the simulator side lost.
 
 ```text
 trusted setup (Lab / Benchmark Engine materializer)
-  +--> ca-provider-common control : SeedOrReplace / Reset (full mapping)
+  +--> tool-common control : SeedOrReplace / Reset (full mapping)
   +--> env-5gc-sim seed            : supi + worldGeneration (domain state)
 
 Agent "send to Alice"
   -> ca-mcp -> RuntimeHost admitted capability
-  -> ca-provider-common provider : subjectRef-A + 5gc.supi-A + revision
+  -> tool-common provider : subjectRef-A + 5gc.supi-A + revision
   -> env-5gc-sim C2/C6            : SUPI-A registration/session/PFCP
 ```
 
 Runtime binding: `ca-runtime#98` (binds the Common Provider, not the
 simulator). Lab lifecycle: `ca-lab#4`. Benchmark bindings:
-`ca-benchmarks#27`. Cross-repo acceptance: `ca-provider-common#5`.
+`ca-benchmarks#27`. Cross-repo acceptance: `tool-common#5`.
 No new env-5gc-sim surface is required by any of them.
 
 ## 11. Non-goals restated
@@ -236,8 +236,8 @@ concurrent Trial isolation, no new transport/auth framework.
 
 ## 12. Ten questions (doc self-check)
 
-1. Alice -> IMSI: `ca-provider-common`.
-2. subjectRef: `ca-provider-common` mints; `env-5gc-sim` carries as
+1. Alice -> IMSI: `tool-common`.
+2. subjectRef: `tool-common` mints; `env-5gc-sim` carries as
    opaque correlation.
 3. `env-5gc-sim` owns: SUPI/session/resource-anchored simulated 5GC
    domain state.

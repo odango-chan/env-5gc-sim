@@ -1,0 +1,62 @@
+{
+  "env-5gc-sim": {
+    "repository": "git@github.com:odango-chan/env-5gc-sim.git",
+    "commit": "51230e92a32368aa1a25fc955ebba0b69af1789f"
+  },
+  "ca-runtime": {
+    "repository": "git@github.com:odango-chan/ca-runtime.git",
+    "commit": "b46263dc903c1d2df11c3c30a8f6a8b59b5107ff"
+  },
+  "ca-lab": {
+    "repository": "git@github.com:odango-chan/ca-lab.git",
+    "commit": "fa8c9b9ae60504a525281044a400bb75502f6163"
+  },
+  "ca-planning-mock": {
+    "repository": "git@github.com:odango-chan/ca-planning-mock.git",
+    "commit": "c1229932738136cfabcf9522f402962096e937ee"
+  },
+  "ca-service-fabric": {
+    "repository": "git@github.com:odango-chan/ca-service-fabric.git",
+    "commit": "60b0fd82a556aac28734af4a7d3af80dc42e8544"
+  },
+  "ca-sandbox": {
+    "repository": "git@github.com:odango-chan/ca-sandbox.git",
+    "commit": "6474049b22a8b8871e3ad2b27b4e5e79b7d9a19d"
+  },
+  "tool-common": {
+    "repository": "git@github.com:odango-chan/tool-common.git",
+    "commit": "59f5ce0e38688b07494923b73034c7c9e4fcb57a"
+  },
+  "connectionagent": {
+    "repository": "git@github.com:odango-chan/connectionagent.git",
+    "commit": "24b5087c56a398f167247860f42ce20aff5bca8d"
+  },
+  "ca-benchmark-engine": {
+    "repository": "git@github.com:odango-chan/ca-benchmark-engine.git",
+    "commit": "bdac0d3735796152384a90c0107807fe0cef293b"
+  },
+  "ca-benchmarks": {
+    "repository": "git@github.com:odango-chan/ca-benchmarks.git",
+    "commit": "a14450e614ad160682a2961e777c015e2e0e7646"
+  },
+  "ca-console": {
+    "repository": "git@github.com:odango-chan/ca-console.git",
+    "commit": "a1ec1ed472559d9b7218247fb2d7fa12677aec0f"
+  },
+  "ca-mcp": {
+    "repository": "git@github.com:odango-chan/ca-mcp.git",
+    "commit": "00d2cc87197a6228e9f6b768f0de1af1f8d3b29f"
+  },
+  "ca-skill-toolchain": {
+    "repository": "git@github.com:odango-chan/ca-skill-toolchain.git",
+    "commit": "07a8ee41ca456265e116812ff0ad31fe74333451"
+  },
+  "ca-skills": {
+    "repository": "git@github.com:odango-chan/ca-skills.git",
+    "commit": "29eeb650fe570c910affe5af99b94e1baaa7f5f0"
+  },
+  "nodus": {
+    "repository": "git@github.com:odango-chan/nodus.git",
+    "commit": "6c7e974d6dcface1bb44d31bc9c43d9ce8a2a405"
+  }
+}

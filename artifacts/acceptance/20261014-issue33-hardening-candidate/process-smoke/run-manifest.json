@@ -1,0 +1,413 @@
+{
+  "caseId": "REL-05",
+  "repository": "odango-chan/env-5gc-sim",
+  "sourceBaseCommit": "51230e92a32368aa1a25fc955ebba0b69af1789f",
+  "config": "configs/examples/local-topology-v1.yaml",
+  "requests": {
+    "create": {
+      "apiVersion": "connectionagent.io/v1alpha1",
+      "kind": "FiveGCSimOperationRequest",
+      "contractVersion": "v1",
+      "spec": {
+        "worldRef": "local-example",
+        "worldGeneration": "g1",
+        "expectedWorldRevision": "0",
+        "operationSemantic": "PDU_SESSION_CREATE",
+        "subjectRef": {
+          "kind": "PDU_SESSION",
+          "supi": "001010000000001",
+          "pduSessionId": 11
+        },
+        "responseWaitBudget": {
+          "schedulerBindingRef": "simulator-local:g1",
+          "logicalDuration": "5s"
+        },
+        "params": {
+          "dnn": "internet",
+          "sNssai": {
+            "sst": 1,
+            "sd": "000000"
+          }
+        }
+      }
+    },
+    "fact-found": {
+      "apiVersion": "connectionagent.io/v1alpha1",
+      "kind": "FiveGCSimFactReadRequest",
+      "contractVersion": "v1",
+      "spec": {
+        "worldRef": "local-example",
+        "worldGeneration": "g1",
+        "factSemantic": "PDU_SESSION",
+        "subjectRef": {
+          "kind": "PDU_SESSION",
+          "supi": "001010000000001",
+          "pduSessionId": 11
+        },
+        "readMode": {
+          "mode": "CURRENT"
+        }
+      }
+    },
+    "release": {
+      "apiVersion": "connectionagent.io/v1alpha1",
+      "kind": "FiveGCSimOperationRequest",
+      "contractVersion": "v1",
+      "spec": {
+        "worldRef": "local-example",
+        "worldGeneration": "g1",
+        "expectedWorldRevision": "3",
+        "operationSemantic": "PDU_SESSION_RELEASE",
+        "subjectRef": {
+          "kind": "PDU_SESSION",
+          "supi": "001010000000001",
+          "pduSessionId": 11
+        },
+        "responseWaitBudget": {
+          "schedulerBindingRef": "simulator-local:g1",
+          "logicalDuration": "5s"
+        }
+      }
+    },
+    "reset": {
+      "apiVersion": "connectionagent.io/v1alpha1",
+      "kind": "FiveGCSimWorldResetRequest",
+      "contractVersion": "v1",
+      "spec": {
+        "expectedWorldRef": "local-example",
+        "expectedWorldGeneration": "g1",
+        "newWorldGeneration": "g2",
+        "newSchedulerBindingRef": "simulator-local:g2",
+        "seedProfile": "registered-active-pdu-sessions-v1",
+        "seedParameters": {
+          "supis": [
+            "001010000000001",
+            "001010000000002"
+          ],
+          "sessionActivities": [
+            {
+              "supi": "001010000000001",
+              "pduSessionId": 10,
+              "active": true,
+              "serviceClass": "video"
+            },
+            {
+              "supi": "001010000000002",
+              "pduSessionId": 10,
+              "active": false
+            }
+          ]
+        }
+      }
+    }
+  },
+  "responses": {
+    "readyz": {
+      "apiVersion": "sandbox.control/v1alpha1",
+      "contractVersion": "managed-node.v1",
+      "kind": "ManagedNodeReadiness",
+      "spec": {
+        "checks": [
+          {
+            "name": "scheduler",
+            "ready": true,
+            "required": true
+          },
+          {
+            "name": "n4",
+            "ready": true,
+            "required": true
+          },
+          {
+            "name": "admission-open",
+            "ready": true,
+            "required": true
+          }
+        ],
+        "componentRef": "env-5gc-sim",
+        "processInstanceRef": "process-483a91aa9031d1c31f0b50f7",
+        "ready": true
+      }
+    },
+    "identity": {
+      "apiVersion": "sandbox.control/v1alpha1",
+      "contractVersion": "managed-node.v1",
+      "kind": "ManagedNodeIdentity",
+      "spec": {
+        "componentRef": "env-5gc-sim",
+        "extensions": [
+          "managed-node.drain/v1"
+        ],
+        "processInstanceRef": "process-483a91aa9031d1c31f0b50f7"
+      }
+    },
+    "world-before": {
+      "apiVersion": "connectionagent.io/v1alpha1",
+      "kind": "FiveGCSimWorld",
+      "contractVersion": "v1",
+      "spec": {
+        "sourceAuthority": "env-5gc-sim",
+        "worldRef": "local-example",
+        "worldGeneration": "g1",
+        "worldRevision": "0",
+        "schedulerBindingRef": "simulator-local:g1"
+      }
+    },
+    "create": {
+      "apiVersion": "connectionagent.io/v1alpha1",
+      "kind": "FiveGCSimOperationResult",
+      "contractVersion": "v1",
+      "spec": {
+        "backendOperationRef": "backend-operation-000001",
+        "operationSemantic": "PDU_SESSION_CREATE",
+        "subjectRef": {
+          "kind": "PDU_SESSION",
+          "supi": "001010000000001",
+          "pduSessionId": 11
+        },
+        "pfcpResourceRef": "pfcp-resource-000003",
+        "worldRef": "local-example",
+        "worldGeneration": "g1",
+        "startWorldRevision": "0",
+        "endWorldRevision": "3",
+        "resultCode": "COMPLETED",
+        "backendEffectDispatch": "DISPATCHED",
+        "protocolTransactionRefs": [
+          "pfcp-transaction-000002"
+        ],
+        "protocolTransactions": [
+          {
+            "protocolTransactionRef": "pfcp:000001:request",
+            "protocol": "PFCP",
+            "messageKind": "SESSION_ESTABLISHMENT_REQUEST",
+            "direction": "REQUEST",
+            "sequenceNumber": 1,
+            "sourceEndpoint": "127.0.0.1:28805",
+            "destinationEndpoint": "127.0.0.1:38805"
+          },
+          {
+            "protocolTransactionRef": "pfcp:000001:response",
+            "protocol": "PFCP",
+            "messageKind": "SESSION_ESTABLISHMENT_RESPONSE",
+            "direction": "RESPONSE",
+            "sequenceNumber": 1,
+            "sourceEndpoint": "127.0.0.1:38805",
+            "destinationEndpoint": "127.0.0.1:28805"
+          }
+        ]
+      }
+    },
+    "fact-found": {
+      "apiVersion": "connectionagent.io/v1alpha1",
+      "kind": "FiveGCSimFactReadResult",
+      "contractVersion": "v1",
+      "spec": {
+        "worldRef": "local-example",
+        "worldGeneration": "g1",
+        "factSemantic": "PDU_SESSION",
+        "subjectRef": {
+          "kind": "PDU_SESSION",
+          "supi": "001010000000001",
+          "pduSessionId": 11
+        },
+        "resolution": "FOUND",
+        "evaluatedWorldRevision": "3",
+        "sourceFact": {
+          "apiVersion": "connectionagent.io/v1alpha1",
+          "kind": "FiveGCSimSourceFact",
+          "contractVersion": "v1",
+          "spec": {
+            "sourceAuthority": "env-5gc-sim",
+            "factRef": "fact-15460b58b5b556ba25093d806e50e82d",
+            "schemaRef": "fivegc-sim-source-fact.schema.yaml",
+            "schemaDigest": "sha256:4414fe2c120680fde69fb73bb011690fe52e86587aebb138dc4f3b45b60fe6e4",
+            "recordFamily": "5gc.pdu_session",
+            "recordType": "PduSessionFact.v1",
+            "worldRef": "local-example",
+            "worldGeneration": "g1",
+            "worldRevision": "3",
+            "subjectRef": {
+              "kind": "PDU_SESSION",
+              "supi": "001010000000001",
+              "pduSessionId": 11
+            },
+            "resolution": "FOUND",
+            "accessClass": "ORDINARY",
+            "value": {
+              "supi": "001010000000001",
+              "pduSessionId": 11,
+              "smLifecycle": "ESTABLISHED",
+              "dnn": "internet",
+              "sNssai": {
+                "sst": 1,
+                "sd": "000000"
+              },
+              "upConnectionState": "ACTIVATED",
+              "established": true,
+              "qosSatisfied": false
+            },
+            "contentDigest": "sha256:3f1baf28e95d2e8ff8592b678f499c3300936857f22a28aa913a4a8c6ed1102d"
+          }
+        }
+      }
+    },
+    "release": {
+      "apiVersion": "connectionagent.io/v1alpha1",
+      "kind": "FiveGCSimOperationResult",
+      "contractVersion": "v1",
+      "spec": {
+        "backendOperationRef": "backend-operation-000004",
+        "operationSemantic": "PDU_SESSION_RELEASE",
+        "subjectRef": {
+          "kind": "PDU_SESSION",
+          "supi": "001010000000001",
+          "pduSessionId": 11
+        },
+        "worldRef": "local-example",
+        "worldGeneration": "g1",
+        "startWorldRevision": "3",
+        "endWorldRevision": "6",
+        "resultCode": "COMPLETED",
+        "backendEffectDispatch": "DISPATCHED",
+        "protocolTransactionRefs": [
+          "pfcp-transaction-000005"
+        ],
+        "protocolTransactions": [
+          {
+            "protocolTransactionRef": "pfcp:000002:request",
+            "protocol": "PFCP",
+            "messageKind": "SESSION_DELETION_REQUEST",
+            "direction": "REQUEST",
+            "sequenceNumber": 2,
+            "sourceEndpoint": "127.0.0.1:28805",
+            "destinationEndpoint": "127.0.0.1:38805"
+          },
+          {
+            "protocolTransactionRef": "pfcp:000002:response",
+            "protocol": "PFCP",
+            "messageKind": "SESSION_DELETION_RESPONSE",
+            "direction": "RESPONSE",
+            "sequenceNumber": 2,
+            "sourceEndpoint": "127.0.0.1:38805",
+            "destinationEndpoint": "127.0.0.1:28805"
+          }
+        ]
+      }
+    },
+    "fact-absent": {
+      "apiVersion": "connectionagent.io/v1alpha1",
+      "kind": "FiveGCSimFactReadResult",
+      "contractVersion": "v1",
+      "spec": {
+        "worldRef": "local-example",
+        "worldGeneration": "g1",
+        "factSemantic": "PDU_SESSION",
+        "subjectRef": {
+          "kind": "PDU_SESSION",
+          "supi": "001010000000001",
+          "pduSessionId": 11
+        },
+        "resolution": "KNOWN_ABSENT",
+        "evaluatedWorldRevision": "6",
+        "sourceFact": {
+          "apiVersion": "connectionagent.io/v1alpha1",
+          "kind": "FiveGCSimSourceFact",
+          "contractVersion": "v1",
+          "spec": {
+            "sourceAuthority": "env-5gc-sim",
+            "factRef": "fact-cf6d15ed6341c8acfef0f3c4f1a1e5aa",
+            "schemaRef": "fivegc-sim-source-fact.schema.yaml",
+            "schemaDigest": "sha256:4414fe2c120680fde69fb73bb011690fe52e86587aebb138dc4f3b45b60fe6e4",
+            "recordFamily": "5gc.pdu_session",
+            "recordType": "PduSessionFact.v1",
+            "worldRef": "local-example",
+            "worldGeneration": "g1",
+            "worldRevision": "6",
+            "subjectRef": {
+              "kind": "PDU_SESSION",
+              "supi": "001010000000001",
+              "pduSessionId": 11
+            },
+            "resolution": "KNOWN_ABSENT",
+            "accessClass": "ORDINARY",
+            "contentDigest": "sha256:ab33c9dbe69a4e4c7b8047b603b884fbfb2b950bd4fe3624cabc19042e72b408"
+          }
+        }
+      }
+    },
+    "reset": {
+      "apiVersion": "connectionagent.io/v1alpha1",
+      "kind": "FiveGCSimWorldResetResult",
+      "contractVersion": "v1",
+      "spec": {
+        "previousWorldGeneration": "g1",
+        "world": {
+          "apiVersion": "connectionagent.io/v1alpha1",
+          "kind": "FiveGCSimWorld",
+          "contractVersion": "v1",
+          "spec": {
+            "sourceAuthority": "env-5gc-sim",
+            "worldRef": "local-example",
+            "worldGeneration": "g2",
+            "worldRevision": "0",
+            "schedulerBindingRef": "simulator-local:g2"
+          }
+        },
+        "health": {
+          "apiVersion": "connectionagent.io/v1alpha1",
+          "kind": "FiveGCSimProcessHealth",
+          "contractVersion": "v2",
+          "spec": {
+            "service": "env-5gc-sim",
+            "processInstanceRef": "process-483a91aa9031d1c31f0b50f7",
+            "phase": "READY",
+            "ready": true,
+            "configDigest": "sha256:bbc28c72690f6556929987cfb2d3d62047bf69723c5614cd634a1440e00855ac",
+            "worldRef": "local-example",
+            "worldGeneration": "g2",
+            "bindings": {
+              "n4": {
+                "status": "READY"
+              },
+              "scheduler": {
+                "status": "READY",
+                "bindingRef": "simulator-local:g2"
+              }
+            }
+          }
+        }
+      }
+    },
+    "readyz-after-reset": {
+      "apiVersion": "sandbox.control/v1alpha1",
+      "contractVersion": "managed-node.v1",
+      "kind": "ManagedNodeReadiness",
+      "spec": {
+        "checks": [
+          {
+            "name": "scheduler",
+            "ready": true,
+            "required": true
+          },
+          {
+            "name": "n4",
+            "ready": true,
+            "required": true
+          },
+          {
+            "name": "admission-open",
+            "ready": true,
+            "required": true
+          }
+        ],
+        "componentRef": "env-5gc-sim",
+        "processInstanceRef": "process-483a91aa9031d1c31f0b50f7",
+        "ready": true
+      }
+    }
+  },
+  "status": "PASS",
+  "shutdown": "SIGTERM",
+  "processExitCode": 0,
+  "processLog": "05:55:35.621 SYSTEM SIM ! LEGACY_SEED_DEFAULT profile=registered-active-pdu-sessions-v1 policyRef=ca-5gc-sim/legacy-pre-policy-default@v0\n05:55:35.651 SYSTEM SIM \u2713 READY mode=process-local-n4 listen=127.0.0.1:8787,127.0.0.1:8788 world=local-example generation=g1\n05:55:36.154 001010000000001 API <- PDU_SESSION_CREATE pdu=11 dnn=internet sst=1 sd=000000\n05:55:36.154 001010000000001 N4 -> PFCP SessionEstablishmentRequest route=smf->upf pdu=11 tx=pfcp-transaction-000002 pfcp=pfcp-resource-000003\n05:55:36.155 001010000000001 N4 <- PFCP SessionEstablishmentResponse route=upf->smf pdu=11 tx=pfcp-transaction-000002 pfcp=pfcp-resource-000003 accepted=true\n05:55:36.155 001010000000001 API -> PDU_SESSION_CREATE result=COMPLETED rev=0->3\n05:55:36.161 001010000000001 API <- PDU_SESSION_RELEASE pdu=11\n05:55:36.161 001010000000001 N4 -> PFCP SessionDeletionRequest route=smf->upf pdu=11 tx=pfcp-transaction-000005 pfcp=pfcp-resource-000003\n05:55:36.161 001010000000001 N4 <- PFCP SessionDeletionResponse route=upf->smf pdu=11 tx=pfcp-transaction-000005 pfcp=pfcp-resource-000003 accepted=true\n05:55:36.161 001010000000001 API -> PDU_SESSION_RELEASE result=COMPLETED rev=3->6\n05:55:36.167 SYSTEM API <- WORLD_RESET generation=g1->g2\n05:55:36.167 SYSTEM SIM ! LEGACY_SEED_DEFAULT profile=registered-active-pdu-sessions-v1 policyRef=ca-5gc-sim/legacy-pre-policy-default@v0\n05:55:36.170 SYSTEM SIM \u2713 WORLD_RESET generation=g1->g2\n05:55:36.170 SYSTEM API -> WORLD_RESET result=COMPLETED generation=g1->g2\n05:55:36.175 SYSTEM SIM ! STOPPING reason=SIGNAL\n"
+}

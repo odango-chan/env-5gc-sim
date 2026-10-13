@@ -1,3 +1,5 @@
+> **RETIRED: completed historical audit.** Current state and traceability live only in `../WORK.md` and `../TRACEABILITY.md`.
+
 # WORK v2 内容归位审计
 
 **Status: Accepted**  

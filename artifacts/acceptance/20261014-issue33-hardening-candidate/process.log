@@ -1,0 +1,3 @@
+05:51:33.490 SYSTEM SIM ! LEGACY_SEED_DEFAULT profile=registered-active-pdu-sessions-v1 policyRef=ca-5gc-sim/legacy-pre-policy-default@v0
+05:51:33.519 SYSTEM SIM ✓ READY mode=process-local-n4 listen=127.0.0.1:8787,127.0.0.1:8788 world=local-example generation=g1
+05:51:40.456 SYSTEM SIM ! STOPPING reason=SIGNAL

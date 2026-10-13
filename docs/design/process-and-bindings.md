@@ -667,7 +667,7 @@ Provider MCP，且**不拥有**用户可见身份解析 MCP。
 2026-09-28 曾为 first-slice 增加独立 Provider-side identity MCP
 （`/provider/mcp/identity` + `/internal/mcp/identity-control`），但该
 ownership 假设已被 Issue #4 修正：alias 解析 authority 唯一属于
-`ca-provider-common`（canonical `subject.identity.lookup@v1`）。本仓的
+`tool-common`（canonical `subject.identity.lookup@v1`）。本仓的
 重复实现（`internal/identity`、`internal/identitymcp`、对应设计文档）
 已于 2026-09-29 删除，Git 历史保留记录。
 
@@ -681,7 +681,7 @@ docs/design/simulated-ue-identity-anchors.md
 
 ```text
 alias resolution != simulator domain read
-mappingRevision authority = ca-provider-common only
+mappingRevision authority = tool-common only
 sim world generation authority = env-5gc-sim only
 ```
 
@@ -689,7 +689,7 @@ Agent 仍只经过：
 
 ```text
 Agent -> ca-mcp -> RuntimeHost -> admitted Capability -> ProviderBinding
-  -> ca-provider-common (identity) -> env-5gc-sim (SUPI-anchored domain)
+  -> tool-common (identity) -> env-5gc-sim (SUPI-anchored domain)
 ```
 
 ## 28. Trust surfaces

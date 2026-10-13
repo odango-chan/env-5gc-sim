@@ -11,8 +11,8 @@ import (
 
 	"github.com/odango-chan/env-5gc-sim/internal/app"
 	"github.com/odango-chan/env-5gc-sim/internal/contract"
+	schemas "github.com/odango-chan/env-5gc-sim/internal/contractschema"
 	"github.com/odango-chan/env-5gc-sim/internal/observability"
-	schemas "github.com/odango-chan/env-5gc-sim/schemas/v1alpha1"
 )
 
 type Server struct {

@@ -1,3 +1,5 @@
+> **RETIRED SNAPSHOT: accepted first-slice dependency record.** It is not a current cross-repository readiness source; consult the contract owning repository and `../WORK.md` for current status. Kept to interpret retained first-slice evidence.
+
 # ca-5gc-sim Machine Contract Dependency Ledger
 
 Status: Accepted  

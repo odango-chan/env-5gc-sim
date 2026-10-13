@@ -1,0 +1,34 @@
+{
+  "repositories": [
+    "env-5gc-sim",
+    "ca-runtime",
+    "ca-lab",
+    "ca-planning-mock",
+    "ca-service-fabric",
+    "ca-sandbox",
+    "tool-common",
+    "connectionagent",
+    "ca-benchmark-engine",
+    "ca-benchmarks",
+    "ca-console",
+    "ca-mcp",
+    "ca-skill-toolchain",
+    "ca-skills",
+    "nodus"
+  ],
+  "patterns": [
+    "github.com/odango-chan/ca-5gc-sim",
+    "odango-chan/ca-5gc-sim",
+    "cmd/ca-5gc-sim",
+    "ca-5gc-sim serve",
+    "ca-5gc-sim check-config"
+  ],
+  "excluded": [
+    "artifacts/**",
+    "docs/migration/**",
+    ".git/**",
+    ".agent-tmp/**"
+  ],
+  "matchCount": 0,
+  "matches": []
+}

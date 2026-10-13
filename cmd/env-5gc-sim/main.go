@@ -15,9 +15,9 @@ import (
 	"github.com/odango-chan/env-5gc-sim/internal/app"
 	"github.com/odango-chan/env-5gc-sim/internal/binding"
 	"github.com/odango-chan/env-5gc-sim/internal/config"
+	schema "github.com/odango-chan/env-5gc-sim/internal/contractschema"
 	"github.com/odango-chan/env-5gc-sim/internal/httpapi"
 	"github.com/odango-chan/env-5gc-sim/internal/observability"
-	schema "github.com/odango-chan/env-5gc-sim/schemas/v1alpha1"
 )
 
 func main() {

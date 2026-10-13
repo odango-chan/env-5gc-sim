@@ -239,7 +239,10 @@ Runtime OUTCOME_UNKNOWN record
 world/generation/revision lineage
 ```
 
-## 16. Issue #21 console observability evidence
+## 16. Issue #21 console observability evidence (historical profile)
+
+> This section records the closed standalone-profile evidence format. The `serve-standalone` command has been retired. For current process acceptance use REL-05 in [phase-acceptance.md](phase-acceptance.md) and `scripts/process_smoke.py`.
+
 
 Issue #21 is an owner-local console/logging acceptance, separate from the S0-S7
 cross-repository lifecycle cases. Its run directory must preserve:
@@ -252,13 +255,10 @@ console.log                  captured process stdout/stderr
 run-manifest.json            commit, commands, A1-A13 results and evidence locators
 ```
 
-The smoke must run the built `serve-standalone` process and prove health, world
-read, successful PDU create, C2 readback, and successful release. The console
-must show one API ingress, one PFCP request, one PFCP response, and one API
-terminal row for each protocol-backed operation, in order with matching
-transaction refs. Owner-state-only operations must show the owner-state
-execution label and no invented protocol row. These rows are simulator-local
-dispatch evidence and never stand in for a Service Fabric Network Observation.
+The retained historical smoke ran the built `serve-standalone` process and proved health, world
+read, successful PDU create, C2 readback, and successful release. Its console
+rows show simulator-local dispatch evidence; they never stand in for a Service
+Fabric Network Observation.
 
 这些记录必须来自各自 owner。不得合成一个 `responseLoss=true` JSON 代替。
 
