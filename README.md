@@ -12,7 +12,7 @@
 
 ```bash
 go run ./cmd/env-5gc-sim serve \
-  --config examples/process.json
+  --config configs/examples/local-topology-v1.yaml
 ```
 
 示例的 Provider/Control 分别监听 `127.0.0.1:8787` 与 `127.0.0.1:8788`，以本机 UDP sockets 演示 SMF→UPF PFCP 请求/响应；它不会生成 Fabric Network Observation。
