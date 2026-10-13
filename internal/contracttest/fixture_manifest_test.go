@@ -126,7 +126,8 @@ func invariantFamilyForCases(cases []string) string {
 	return ""
 }
 
-func validateDeclaredInvariant(family string, value any, lock LockLookup) error {	switch family {
+func validateDeclaredInvariant(family string, value any, lock LockLookup) error {
+	switch family {
 	case "":
 		return nil
 	case "C2":

@@ -20,10 +20,10 @@ type handlerFunc func(context.Context, pfcp.Message) error
 func (f handlerFunc) Handle(ctx context.Context, m pfcp.Message) error { return f(ctx, m) }
 
 type fakeFabricOwner struct {
-	mu          sync.Mutex
+	mu            sync.Mutex
 	registrations map[string]map[string]any
-	submits     []map[string]any
-	deletes     int
+	submits       []map[string]any
+	deletes       int
 	profileDigest string
 }
 
@@ -36,13 +36,13 @@ func newFakeFabricOwner(t *testing.T) (*fakeFabricOwner, *httptest.Server) {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /identity", func(w http.ResponseWriter, r *http.Request) {
 		writeTestJSON(w, map[string]any{
-			"apiVersion": C3APIVersion,
-			"kind": "ServiceFabricProcessIdentity",
+			"apiVersion":      C3APIVersion,
+			"kind":            "ServiceFabricProcessIdentity",
 			"contractVersion": C3ContractVersion,
 			"spec": map[string]any{
-				"service": "ca-service-fabric",
-				"processInstanceRef": "fabric-process-1",
-				"serviceVersion": "test",
+				"service":                   "ca-service-fabric",
+				"processInstanceRef":        "fabric-process-1",
+				"serviceVersion":            "test",
 				"supportedContractVersions": []string{C3ContractVersion},
 				"supportedAcquisitionModes": []string{"SIMULATED"},
 				"supportedProtocolProfiles": []map[string]any{{
@@ -55,7 +55,9 @@ func newFakeFabricOwner(t *testing.T) (*fakeFabricOwner, *httptest.Server) {
 	})
 	mux.HandleFunc("POST /v1/sim/endpoints", func(w http.ResponseWriter, r *http.Request) {
 		var req map[string]any
-		if err := json.NewDecoder(r.Body).Decode(&req); err != nil { t.Fatal(err) }
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+			t.Fatal(err)
+		}
 		spec := req["spec"].(map[string]any)
 		endpointRef := spec["endpointRef"].(string)
 		regRef := "reg-" + endpointRef
@@ -65,16 +67,16 @@ func newFakeFabricOwner(t *testing.T) (*fakeFabricOwner, *httptest.Server) {
 		writeTestJSON(w, map[string]any{
 			"apiVersion": C3APIVersion, "kind": "SimulatedEndpointRegistration", "contractVersion": C3ContractVersion,
 			"spec": map[string]any{
-				"registrationRef": regRef,
-				"registrationRevision": "1",
-				"environmentRef": spec["environmentRef"],
+				"registrationRef":       regRef,
+				"registrationRevision":  "1",
+				"environmentRef":        spec["environmentRef"],
 				"environmentGeneration": spec["environmentGeneration"],
-				"schedulerBindingRef": spec["schedulerBindingRef"],
-				"endpointRef": endpointRef,
-				"capabilities": spec["capabilities"],
-				"deliveryCallback": spec["deliveryCallback"],
-				"deliveryReplayPolicy": spec["deliveryReplayPolicy"],
-				"status": "ACTIVE",
+				"schedulerBindingRef":   spec["schedulerBindingRef"],
+				"endpointRef":           endpointRef,
+				"capabilities":          spec["capabilities"],
+				"deliveryCallback":      spec["deliveryCallback"],
+				"deliveryReplayPolicy":  spec["deliveryReplayPolicy"],
+				"status":                "ACTIVE",
 			},
 		})
 	})
@@ -82,40 +84,47 @@ func newFakeFabricOwner(t *testing.T) (*fakeFabricOwner, *httptest.Server) {
 		regRef := r.PathValue("registrationRef")
 		state.mu.Lock()
 		spec, ok := state.registrations[regRef]
-		if ok { delete(state.registrations, regRef) }
+		if ok {
+			delete(state.registrations, regRef)
+		}
 		state.deletes++
 		state.mu.Unlock()
-		if !ok { w.WriteHeader(http.StatusNotFound); return }
+		if !ok {
+			w.WriteHeader(http.StatusNotFound)
+			return
+		}
 		writeTestJSON(w, map[string]any{
 			"apiVersion": C3APIVersion, "kind": "SimulatedEndpointRegistration", "contractVersion": C3ContractVersion,
 			"spec": map[string]any{
-				"registrationRef": regRef,
-				"registrationRevision": "2",
-				"environmentRef": spec["environmentRef"],
+				"registrationRef":       regRef,
+				"registrationRevision":  "2",
+				"environmentRef":        spec["environmentRef"],
 				"environmentGeneration": spec["environmentGeneration"],
-				"schedulerBindingRef": spec["schedulerBindingRef"],
-				"endpointRef": spec["endpointRef"],
-				"capabilities": spec["capabilities"],
-				"deliveryCallback": spec["deliveryCallback"],
-				"deliveryReplayPolicy": spec["deliveryReplayPolicy"],
-				"status": "INVALIDATED",
+				"schedulerBindingRef":   spec["schedulerBindingRef"],
+				"endpointRef":           spec["endpointRef"],
+				"capabilities":          spec["capabilities"],
+				"deliveryCallback":      spec["deliveryCallback"],
+				"deliveryReplayPolicy":  spec["deliveryReplayPolicy"],
+				"status":                "INVALIDATED",
 			},
 		})
 	})
 	mux.HandleFunc("POST /v1/sim/messages", func(w http.ResponseWriter, r *http.Request) {
 		var req map[string]any
-		if err := json.NewDecoder(r.Body).Decode(&req); err != nil { t.Fatal(err) }
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+			t.Fatal(err)
+		}
 		state.mu.Lock()
 		state.submits = append(state.submits, req)
 		state.mu.Unlock()
 		writeTestJSON(w, map[string]any{
 			"apiVersion": C3APIVersion, "kind": "SimulatedMessageSubmitResult", "contractVersion": C3ContractVersion,
 			"spec": map[string]any{
-				"messageRef": "msg-owner-1",
+				"messageRef":             "msg-owner-1",
 				"observedFabricEventRef": "evt-owner-1",
-				"acceptedDisposition": "FORWARDED",
-				"deliveryAttemptRef": "attempt-owner-1",
-				"latestFabricEventRef": "evt-owner-2",
+				"acceptedDisposition":    "FORWARDED",
+				"deliveryAttemptRef":     "attempt-owner-1",
+				"latestFabricEventRef":   "evt-owner-2",
 			},
 		})
 	})
@@ -133,18 +142,24 @@ func TestHTTPFabricBindRegistersEndpointsAndSendUsesOwnerProfile(t *testing.T) {
 
 	registry := endpoint.NewRegistry()
 	noop := handlerFunc(func(context.Context, pfcp.Message) error { return nil })
-	if err := registry.Register("smf", noop); err != nil { t.Fatal(err) }
-	if err := registry.Register("upf", noop); err != nil { t.Fatal(err) }
+	if err := registry.Register("smf", noop); err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.Register("upf", noop); err != nil {
+		t.Fatal(err)
+	}
 
 	fabric := NewHTTPFabric(server.URL, server.Client())
 	b := Context{
 		WorldRef: "world-1", WorldGeneration: "gen-1",
 		EnvironmentRef: "env-1", EnvironmentGeneration: "gen-1",
 		SchedulerBindingRef: "sched-1",
-		ConnectionRef: server.URL,
-		CallbackEndpoint: "http://127.0.0.1:9901/internal/fabric/delivery",
+		ConnectionRef:       server.URL,
+		CallbackEndpoint:    "http://127.0.0.1:9901/internal/fabric/delivery",
 	}
-	if err := fabric.Bind(context.Background(), b, registry); err != nil { t.Fatal(err) }
+	if err := fabric.Bind(context.Background(), b, registry); err != nil {
+		t.Fatal(err)
+	}
 
 	owner.mu.Lock()
 	if len(owner.registrations) != 2 {
@@ -166,15 +181,17 @@ func TestHTTPFabricBindRegistersEndpointsAndSendUsesOwnerProfile(t *testing.T) {
 	msg := pfcp.SessionEstablishmentRequest{
 		TransactionRef: "tx-1", BackendOperationRef: "op-1",
 		RuntimeInvocationRef: "invocation-1",
-		Fence: world.Fence{WorldRef: "world-1", WorldGeneration: "gen-1"},
-		SUPI: "imsi-001", PDUSessionID: 10, PFCPResourceRef: "pfcp-1",
+		Fence:                world.Fence{WorldRef: "world-1", WorldGeneration: "gen-1"},
+		SUPI:                 "imsi-001", PDUSessionID: 10, PFCPResourceRef: "pfcp-1",
 	}
 	if err := fabric.Send(context.Background(), endpoint.MessageCandidate{SourceRef: "smf", DestinationRef: "upf", Message: msg}); err != nil {
 		t.Fatal(err)
 	}
 
 	owner.mu.Lock()
-	if len(owner.submits) != 1 { t.Fatalf("expected one submit, got %d", len(owner.submits)) }
+	if len(owner.submits) != 1 {
+		t.Fatalf("expected one submit, got %d", len(owner.submits))
+	}
 	spec := owner.submits[0]["spec"].(map[string]any)
 	payload := spec["semanticPayload"].(map[string]any)
 	if spec["protocolProfileDigest"] != owner.profileDigest ||
@@ -189,7 +206,9 @@ func TestHTTPFabricBindRegistersEndpointsAndSendUsesOwnerProfile(t *testing.T) {
 	}
 	owner.mu.Unlock()
 
-	if err := fabric.Unbind(context.Background()); err != nil { t.Fatal(err) }
+	if err := fabric.Unbind(context.Background()); err != nil {
+		t.Fatal(err)
+	}
 	owner.mu.Lock()
 	defer owner.mu.Unlock()
 	if owner.deletes != 2 || len(owner.registrations) != 0 {
@@ -203,10 +222,14 @@ func TestHTTPFabricDeliveryConcurrentReplayRunsHandlerOnce(t *testing.T) {
 	started := make(chan struct{})
 	release := make(chan struct{})
 	if err := registry.Register("upf-sim", handlerFunc(func(context.Context, pfcp.Message) error {
-		if calls.Add(1) == 1 { close(started) }
+		if calls.Add(1) == 1 {
+			close(started)
+		}
 		<-release
 		return nil
-	})); err != nil { t.Fatal(err) }
+	})); err != nil {
+		t.Fatal(err)
+	}
 
 	fabric := NewHTTPFabric("http://127.0.0.1:1", nil)
 	fabric.mu.Lock()
@@ -220,7 +243,10 @@ func TestHTTPFabricDeliveryConcurrentReplayRunsHandlerOnce(t *testing.T) {
 	fabric.mu.Unlock()
 
 	raw := readFixture(t, "c3-delivery.valid.json")
-	type result struct { ack []byte; err error }
+	type result struct {
+		ack []byte
+		err error
+	}
 	results := make(chan result, 2)
 	for i := 0; i < 2; i++ {
 		go func() {
@@ -232,9 +258,15 @@ func TestHTTPFabricDeliveryConcurrentReplayRunsHandlerOnce(t *testing.T) {
 	close(release)
 	a := <-results
 	b := <-results
-	if a.err != nil || b.err != nil { t.Fatalf("delivery errors: %v %v", a.err, b.err) }
-	if string(a.ack) != string(b.ack) { t.Fatalf("replayed ACK changed: %s vs %s", a.ack, b.ack) }
-	if calls.Load() != 1 { t.Fatalf("handler executed %d times", calls.Load()) }
+	if a.err != nil || b.err != nil {
+		t.Fatalf("delivery errors: %v %v", a.err, b.err)
+	}
+	if string(a.ack) != string(b.ack) {
+		t.Fatalf("replayed ACK changed: %s vs %s", a.ack, b.ack)
+	}
+	if calls.Load() != 1 {
+		t.Fatalf("handler executed %d times", calls.Load())
+	}
 
 	mutated := strings.Replace(string(raw), `"messageRef": "msg-1"`, `"messageRef": "msg-other"`, 1)
 	if _, err := fabric.HandleDelivery(context.Background(), []byte(mutated)); err == nil {

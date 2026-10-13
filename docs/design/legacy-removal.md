@@ -1,3 +1,5 @@
+> **HISTORICAL DESIGN: S7 removal phase completed.** Stable case semantics remain here for interpreting evidence; current status and implementation locators are in [`../WORK.md`](../WORK.md) and [`../TRACEABILITY.md`](../TRACEABILITY.md). The one-shot runner has been retired.
+
 # S7 Legacy Removal Design
 
 Status: Accepted  
@@ -619,36 +621,13 @@ formal_ownerstack*_test.go
 
 This split matters because deleting the legacy unit must not delete case identity, verdict shape, or owner-stack coverage.
 
-### 16.2 Local authoritative sequence
+### 16.2 Historical execution sequence
 
-```bash
-# 1. clean sibling current-main checkouts
-python3 scripts/s7-cutover.py precutover
-
-# 2. inspect run-manifest.json
-#    S7-01 / S7-02 must be PASS and cleanup must be PASS
-
-# 3. apply the narrow Engine deletion patch and run all post-removal gates
-python3 scripts/s7-remove-engine-legacy-formal.py \
-  --precutover-evidence <precutover-evidence-dir>
-```
-
-The removal tool:
-
-```text
-requires exact repository refs from precutover evidence
-requires clean worktrees
-disables no-binding formal fallback
-deletes only the four Engine legacy files above
-runs Engine test/vet/race/diff gates
-runs S7 postremoval orchestrator
-records the Engine working-tree patch digest
-does not commit automatically
-```
+The one-shot S7 runners were retired after the migration completed. Their final committed results remain in [`20260922-s7-current-head-final-postremoval-v7`](../../artifacts/acceptance/20260922-s7-current-head-final-postremoval-v7/run-manifest.json). S7 case identities and expected outcomes remain normative for interpreting that evidence; current implementation locators are indexed in [`TRACEABILITY.md`](../TRACEABILITY.md). The former runner source names are retained in archived manifests only and are not executable instructions.
 
 ### 16.3 Hidden-consumer classification
 
-`scripts/s7-hidden-consumer-scan.py` scans source/config/script surfaces for migrated legacy terms and symbols.
+The retired hidden-consumer scan classified source/config/script matches in the preserved S7 evidence; it is not a current tool.
 
 It distinguishes:
 

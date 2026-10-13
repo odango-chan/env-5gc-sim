@@ -1,3 +1,5 @@
+> **RETIRED: historical recovery record.** Current state and traceability live only in `../WORK.md` and `../TRACEABILITY.md`.
+
 # WORK v2 精简前内容恢复
 
 **Status: Accepted**  

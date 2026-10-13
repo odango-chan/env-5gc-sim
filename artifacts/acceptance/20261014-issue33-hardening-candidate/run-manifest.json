@@ -1,0 +1,80 @@
+{
+  "schemaVersion": "env-5gc-sim.release-hardening-run/v1",
+  "issue": "odango-chan/env-5gc-sim#33",
+  "status": "OWNER_LOCAL_PASS",
+  "source": {
+    "repository": "odango-chan/env-5gc-sim",
+    "baseCommit": "51230e92a32368aa1a25fc955ebba0b69af1789f",
+    "stagedPatchSha256": "1ac44dafcaa1e9b8b4b5937cf058be420fca6bc65fdd4ee76ba2af1a81807b0b"
+  },
+  "ownerGates": {
+    "commands": [
+      "python3 scripts/contract_gate.py",
+      "python3 scripts/package_boundary.py",
+      "python3 scripts/embedded_contract_assets.py",
+      "GOWORK=off go mod tidy -diff",
+      "GOWORK=off go build ./...",
+      "GOWORK=off go vet ./...",
+      "GOWORK=off go test ./... -count=1",
+      "GOWORK=off go test -race ./internal/...",
+      "gofmt audit across cmd/** and internal/**",
+      "git diff --cached --check"
+    ],
+    "result": "PASS",
+    "contractLog": "contract-gates.log",
+    "ownerLog": "owner-gates.log"
+  },
+  "realProcess": {
+    "caseId": "REL-05",
+    "result": "PASS",
+    "evidence": "process-smoke/run-manifest.json",
+    "checks": [
+      "checked-in YAML",
+      "Provider/Control route separation",
+      "Managed Node identity and readiness",
+      "C2 current read",
+      "PFCP UDP create and release",
+      "KNOWN_ABSENT readback",
+      "world reset generation rotation",
+      "SIGTERM shutdown exit 0",
+      "no fabricated N11/N2/N3 logs"
+    ]
+  },
+  "legacyNameAudit": {
+    "repositories": [
+      "env-5gc-sim",
+      "ca-runtime",
+      "ca-lab",
+      "ca-planning-mock",
+      "ca-service-fabric",
+      "ca-sandbox",
+      "tool-common",
+      "connectionagent",
+      "ca-benchmark-engine",
+      "ca-benchmarks",
+      "ca-console",
+      "ca-mcp",
+      "ca-skill-toolchain",
+      "ca-skills",
+      "nodus"
+    ],
+    "patterns": [
+      "github.com/odango-chan/ca-5gc-sim",
+      "odango-chan/ca-5gc-sim",
+      "cmd/ca-5gc-sim",
+      "ca-5gc-sim serve",
+      "ca-5gc-sim check-config"
+    ],
+    "matchCount": 0,
+    "evidence": "active-name-audit.json"
+  },
+  "currentMainRefs": "consumer-refs.json",
+  "notRun": {
+    "joinedS4": "fresh final-candidate CROSS_REPO requalification pending",
+    "F01": "fresh final-candidate CROSS_REPO qualification pending",
+    "F02": "fresh final-candidate CROSS_REPO qualification pending",
+    "F03": "fresh final-candidate CROSS_REPO qualification pending",
+    "linuxReleaseArtifact": "NOT_RUN",
+    "windowsReleaseArtifactAndNativeSmoke": "NOT_RUN"
+  }
+}

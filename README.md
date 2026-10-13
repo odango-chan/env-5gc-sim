@@ -4,7 +4,7 @@
 
 它将原先内嵌在 `ca-sandbox` 中的 5GC source state / reference behavior 独立出来，并以 Open5GS 的真实 5GC 状态与生命周期语义为重要参考，为后续 modified Open5GS `real_nf` 集成建立可对照的 semantic baseline。
 
-首个 N4/PFCP reference-simulation reliability slice 已完成 S0～S7：owner-local core、真实 C1/C3/C4/C5/C7 跨仓链、Lab composition/reset、Runtime mutation/Observation、response-loss→OUTCOME_UNKNOWN→Reconcile→recovery/replay 与 legacy cutover 均已有 committed acceptance evidence，62/62 cases PASS。C8 N4/PFCP typed-evidence first slice 也已完成真实 owner stack retained/offline qualification。#4 已确认现有 SUPI-anchored C2 identity anchors 足够，并移除重复 alias→IMSI directory；用户可见 identity mapping authority 仅属于 `ca-provider-common`。broader 5GC 与 real_nf/Open5GS parity 仍按后续 scope 推进。
+首个 N4/PFCP reference-simulation reliability slice 已完成 S0～S7：owner-local core、真实 C1/C3/C4/C5/C7 跨仓链、Lab composition/reset、Runtime mutation/Observation、response-loss→OUTCOME_UNKNOWN→Reconcile→recovery/replay 与 legacy cutover 均已有 committed acceptance evidence，62/62 cases PASS。C8 N4/PFCP typed-evidence first slice 也已完成真实 owner stack retained/offline qualification。#4 已确认现有 SUPI-anchored C2 identity anchors 足够，并移除重复 alias→IMSI directory；用户可见 identity mapping authority 仅属于 `tool-common`。broader 5GC 与 real_nf/Open5GS parity 仍按后续 scope 推进。
 
 ## 快速启动：PFCP/UDP reference process
 
@@ -44,42 +44,11 @@ odango-chan/connectionagent/docs/simulation-end-to-end.md
 
 ## 当前状态
 
-```text
-Documentation governance              ACCEPTED
-Simulator extraction decision         ACCEPTED
-Fact-owner direct Observation ADR     ACCEPTED
-Network Observation via Fabric ADR    ACCEPTED
-One-process-one-world ADR              ACCEPTED
-HTTP/JSON owner API ADR                ACCEPTED
-Repository boundary design            ACCEPTED
-5GC domain/state model                ACCEPTED / first-slice baseline; broader scope open
-Open5GS semantic alignment            ACCEPTED / source-reviewed first-slice baseline
-C2 world / typed fact-read           IMPLEMENTED FIRST-SLICE / S2 COMPONENT PASS
-C6 operation                         IMPLEMENTED FIRST-SLICE / S2 COMPONENT PASS
-Simulated Network/Fabric design       IMPLEMENTED / S3 CROSS_REPO VERIFIED
-Sandbox simulator migration           S1 VERIFIED / S7 LEGACY REMOVAL VERIFIED
-Implementation plan                   S0～S7 EXECUTED / VERIFIED
-S0 Contract Gate                      PASS / FRESH FULL-REPO
-S1 Legacy Characterization            PASS / S1-01..05
-S2 Owner-local Core                   PASS / S2-01..17 / COMPONENT
-S3 Fabric Lane                        PASS / S3-01..11 / CROSS_REPO
-S4 Sandbox Composition                PASS / S4-01..05 / CROSS_REPO
-S5 Runtime Integration                PASS / S5-01..06 / CROSS_REPO
-S6 Reliability E2E                    PASS / S6-01..08 / SYSTEM_E2E
-S7 Legacy Removal                     PASS / S7-01..05 / VERIFIED
-Acceptance matrix                     62 cases / 62 PASS
-Machine-contract dependency ledger    ACCEPTED / S0～S7 closure recorded
-First-slice reliability execution     VERIFIED THROUGH S7
-Implementation                        FIRST-SLICE CLOSED / no active implementation blocker
-```
+首个 N4/PFCP reference-simulation slice 的 S0–S7 验收已完成。当前变更、owner gate 与跨仓验收状态以 [`docs/WORK.md`](docs/WORK.md) 为准；实现追溯从 [`docs/TRACEABILITY.md`](docs/TRACEABILITY.md) 进入。契约以 [`schemas/README.md`](schemas/README.md) 及其 schema/OpenAPI 为准。
 
-具体状态以 [`docs/WORK.md`](docs/WORK.md) 为准。
+Provider 和 Control 分别监听 `127.0.0.1:8787` 与 `127.0.0.1:8788`。Managed Node identity 位于 `/management/v1/identity`；用户可见 subject identity 由 `tool-common` 解析。
 
-C2/C6/process canonical machine schema 与 owner HTTP OpenAPI 入口：[`schemas/README.md`](schemas/README.md)。
-
-Provider routes and their OpenAPI are served at `http://127.0.0.1:8787`; Control lifecycle routes and their OpenAPI are served at `http://127.0.0.1:8788`. Root `/identity` and `/healthz` aliases are absent. Managed Node process identity is available at `/management/v1/identity`; user-visible subject identity resolution remains owned by `ca-provider-common`.
-
-零背景实施入口：[`docs/migration/implementation-plan.md`](docs/migration/implementation-plan.md)；版本兼容规则：[`docs/design/versioning-and-compatibility.md`](docs/design/versioning-and-compatibility.md)；S0 详细设计：[`docs/design/contract-gate.md`](docs/design/contract-gate.md)；S2 详细设计：[`docs/design/owner-local-core.md`](docs/design/owner-local-core.md)；进程与绑定：[`docs/design/process-and-bindings.md`](docs/design/process-and-bindings.md)；S3～S5：[`docs/design/cross-repo-integration.md`](docs/design/cross-repo-integration.md)；S6：[`docs/design/reliability-e2e.md`](docs/design/reliability-e2e.md)；S7：[`docs/design/legacy-removal.md`](docs/design/legacy-removal.md)；行为验收入口：[`docs/migration/phase-acceptance.md`](docs/migration/phase-acceptance.md)；跨仓阻塞以 [`docs/migration/machine-contract-ledger.md`](docs/migration/machine-contract-ledger.md) 为准。
+开发入口：[文档地图](docs/README.md)、[治理规则](docs/DOCUMENTATION.md)、[进程与绑定设计](docs/design/process-and-bindings.md)、[验收矩阵](docs/migration/phase-acceptance.md)。
 
 ## 最短心智模型
 

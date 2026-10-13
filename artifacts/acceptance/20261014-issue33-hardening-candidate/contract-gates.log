@@ -1,0 +1,3 @@
+S0 schema/openapi/fixture/public-docs gate PASS: 15 schemas
+Go package boundary PASS
+Embedded contract asset equality PASS

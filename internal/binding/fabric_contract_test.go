@@ -36,12 +36,12 @@ func TestC3ConsumerSnapshotMapsPFCPDelivery(t *testing.T) {
 		t.Fatal("owner fixture commit must be pinned")
 	}
 	expected := Context{
-		WorldRef: "world-1",
-		WorldGeneration: "gen-1",
-		EnvironmentRef: "env-1",
+		WorldRef:              "world-1",
+		WorldGeneration:       "gen-1",
+		EnvironmentRef:        "env-1",
 		EnvironmentGeneration: "gen-1",
-		SchedulerBindingRef: "sched-1",
-		ConnectionRef: "fabric-conn-1",
+		SchedulerBindingRef:   "sched-1",
+		ConnectionRef:         "fabric-conn-1",
 	}
 	meta, candidate, err := DecodeC3Delivery(readFixture(t, "c3-delivery.valid.json"), expected)
 	if err != nil {
@@ -70,11 +70,11 @@ func TestC3ConsumerSnapshotMapsPFCPDelivery(t *testing.T) {
 
 func TestC3ConsumerRejectsEnvironmentFenceMismatch(t *testing.T) {
 	expected := Context{
-		WorldRef: "world-1",
-		WorldGeneration: "gen-1",
-		EnvironmentRef: "env-other",
+		WorldRef:              "world-1",
+		WorldGeneration:       "gen-1",
+		EnvironmentRef:        "env-other",
 		EnvironmentGeneration: "gen-1",
-		SchedulerBindingRef: "sched-1",
+		SchedulerBindingRef:   "sched-1",
 	}
 	if _, _, err := DecodeC3Delivery(readFixture(t, "c3-delivery.valid.json"), expected); err == nil {
 		t.Fatal("Environment ref mismatch unexpectedly accepted")
@@ -141,8 +141,8 @@ func TestC3AckReplayCacheKeepsFirstAck(t *testing.T) {
 
 func TestFabricBindingContextKeepsWorldAndEnvironmentDistinct(t *testing.T) {
 	h := world.Handle{
-		WorldRef: "world-1",
-		WorldGeneration: "gen-7",
+		WorldRef:            "world-1",
+		WorldGeneration:     "gen-7",
 		SchedulerBindingRef: "sched-7",
 	}
 	got := FabricBindingContext(h, "env-1", "gen-7", "fabric-conn", "http://127.0.0.1:9901/internal/fabric/delivery")

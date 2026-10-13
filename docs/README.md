@@ -6,14 +6,11 @@
 
 ## 1. 第一次进入仓库
 
-1. [WORK.md](WORK.md) — 当前实现/readiness/blocker/next action。
-2. [DOCUMENTATION.md](DOCUMENTATION.md) — 文档治理、ownership、事实 authority、source map。
-3. [architecture/env-5gc-sim-architecture.md](architecture/env-5gc-sim-architecture.md) — 仓库边界与稳定架构。
-4. [architecture/domain-model.md](architecture/domain-model.md) — 5GC domain model。
-5. [design/open5gs-alignment.md](design/open5gs-alignment.md) — Open5GS baseline/ref 与语义映射。
-6. [design/state-machine.md](design/state-machine.md) — owner-local state transition semantics。
-7. [migration/implementation-plan.md](migration/implementation-plan.md) — S0～S7 实施顺序。
-8. [migration/phase-acceptance.md](migration/phase-acceptance.md) — 稳定 caseId 与验收要求。
+1. [WORK.md](WORK.md) — 当前状态。
+2. [README.md](README.md) — canonical source map。
+3. [DOCUMENTATION.md](DOCUMENTATION.md) — 文档治理与 ownership。
+4. [TRACEABILITY.md](TRACEABILITY.md) — contract 到代码、测试和证据的索引。
+4. 按变更选择下方对应架构、设计或验收文档；Open5GS 状态变更先读 [design/open5gs-alignment.md](design/open5gs-alignment.md)。
 
 ## 2. Core design
 
@@ -40,12 +37,12 @@
 
 ## 4. Migration / acceptance
 
-- [migration/implementation-plan.md](migration/implementation-plan.md) — stages / package map / DoR / DoD。
-- [migration/machine-contract-ledger.md](migration/machine-contract-ledger.md) — owner dependency / machine readiness / allowed implementation depth。
+- [migration/implementation-plan.md](migration/implementation-plan.md) — retired historical first-slice plan。
+- [migration/machine-contract-ledger.md](migration/machine-contract-ledger.md) — retired first-slice dependency snapshot; resolve live readiness from each owner.
 - [migration/phase-acceptance.md](migration/phase-acceptance.md) — numbered behavior acceptance。
 - [migration/acceptance-evidence.md](migration/acceptance-evidence.md) — evidence manifest / negative evidence / cleanup。
-- [migration/sandbox-simulator-extraction.md](migration/sandbox-simulator-extraction.md) — legacy extraction mapping。
-- [migration/legacy-characterization.md](migration/legacy-characterization.md) — legacy baseline inventory。
+- [migration/sandbox-simulator-extraction.md](migration/sandbox-simulator-extraction.md) — retired completed extraction plan.
+- [migration/legacy-characterization.md](migration/legacy-characterization.md) — historical S1 inventory.
 
 ## 5. Authority shortcuts
 

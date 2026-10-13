@@ -364,22 +364,22 @@ protocol-event mapping where relevant
 | 5GC domain model | `docs/architecture/domain-model.md` | Accepted / first-slice baseline; broader scope Proposed |
 | Open5GS alignment | `docs/design/open5gs-alignment.md` | Accepted / source-reviewed first-slice baseline; broader parity deferred |
 | state machine | `docs/design/state-machine.md` | Accepted / first-slice baseline; broader scope Proposed |
-| C6 operation semantics | `docs/design/capabilities.md` | Accepted / canonical schema and owner-local producer implemented; Runtime consumer remains external |
-| C2 domain fact/read semantics | `docs/design/observations.md` | Accepted / canonical schema present; implementation open |
+| C6 operation semantics | `docs/design/capabilities.md` | Accepted / owner-local producer and current Runtime consumer implemented |
+| C2 domain fact/read semantics | `docs/design/observations.md` | Accepted / canonical schema and owner-local read implementation present |
 | simulated protocol / Service Fabric | `docs/design/network-observation-and-service-fabric.md` | Accepted / semantic baseline |
 | Versioning / Compatibility | `docs/design/versioning-and-compatibility.md` | Accepted |
-| S0 Contract Gate | `docs/design/contract-gate.md` | Accepted / implementation not started |
-| S2 Owner-local Core | `docs/design/owner-local-core.md` | Accepted / starts after S0 PASS |
-| Process / Bindings | `docs/design/process-and-bindings.md` | Accepted / integrated and standalone process profiles implemented; cross-repo qualification remains separately gated |
-| S3～S5 Cross-repo Integration | `docs/design/cross-repo-integration.md` | Accepted design / owner contract gated |
-| S6 Reliability E2E | `docs/design/reliability-e2e.md` | Accepted design / execution blocked by owner chain |
-| S7 Legacy Removal | `docs/design/legacy-removal.md` | Accepted design / destructive phase gated |
-| 实施顺序 / package map / DoR-DoD | `docs/migration/implementation-plan.md` | Accepted |
-| Machine contract 依赖台账 | `docs/migration/machine-contract-ledger.md` | Accepted status ledger |
+| S0 Contract Gate | `docs/design/contract-gate.md` | Accepted / implemented and PASS; CI contract gate active |
+| S2 Owner-local Core | `docs/design/owner-local-core.md` | Accepted / implemented; owner-local component acceptance PASS |
+| Process / Bindings | `docs/design/process-and-bindings.md` | Accepted / canonical YAML process implemented; the former standalone profile is historical |
+| S3～S5 Cross-repo Integration | `docs/design/cross-repo-integration.md` | Accepted / first-slice CROSS_REPO cases PASS; changed candidates still require fresh owner acceptance |
+| S6 Reliability E2E | `docs/design/reliability-e2e.md` | Accepted / first-slice SYSTEM_E2E evidence PASS |
+| S7 Legacy Removal | `docs/design/legacy-removal.md` | Historical stable case semantics / phase complete and retained evidence PASS |
+| 实施顺序 / package map / DoR-DoD | `docs/migration/implementation-plan.md` | RETIRED historical first-slice execution plan |
+| Machine contract 依赖台账 | `docs/migration/machine-contract-ledger.md` | RETIRED historical dependency snapshot; resolve live readiness from owning repositories |
 | 行为验收编号 | `docs/migration/phase-acceptance.md` | Accepted |
 | 验收证据规范 | `docs/migration/acceptance-evidence.md` | Accepted |
-| Sandbox extraction migration | `docs/migration/sandbox-simulator-extraction.md` | Accepted migration baseline / not executed |
-| Legacy characterization | `docs/migration/legacy-characterization.md` | Accepted migration inventory / S1 partial |
+| Sandbox extraction migration | `docs/migration/sandbox-simulator-extraction.md` | RETIRED completed first-slice migration plan; broader scope is future work |
+| Legacy characterization | `docs/migration/legacy-characterization.md` | Historical S1 inventory; completed evidence is retained under artifacts/acceptance |
 
 ## 14. 实施与验收文档规则
 

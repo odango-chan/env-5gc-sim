@@ -12,8 +12,8 @@ import (
 	"time"
 
 	"github.com/odango-chan/env-5gc-sim/internal/config"
+	schema "github.com/odango-chan/env-5gc-sim/internal/contractschema"
 	"github.com/odango-chan/env-5gc-sim/internal/observability"
-	schema "github.com/odango-chan/env-5gc-sim/schemas/v1alpha1"
 )
 
 func TestRetryEstablishRecoversAfterOwnerReadiness(t *testing.T) {

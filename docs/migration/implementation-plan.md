@@ -1,3 +1,5 @@
+> **RETIRED: historical first-slice execution plan.** S0–S7 completed acceptance is recorded in `../WORK.md` and `../TRACEABILITY.md`; keep this file only to interpret the original execution sequence and preserved manifests. Do not use it as a current implementation queue.
+
 # ca-5gc-sim 实施与验收计划
 
 Status: Accepted  

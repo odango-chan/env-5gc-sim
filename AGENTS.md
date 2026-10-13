@@ -6,20 +6,14 @@
 
 ## Mandatory reading
 
-非纯格式化任务按顺序读：
+每项非纯格式化工作都先读：
 
-1. `docs/WORK.md`
-2. `docs/README.md`
-3. `docs/DOCUMENTATION.md`
-4. 当前任务对应的 canonical architecture/design/migration
-5. machine contract 变更：`docs/design/versioning-and-compatibility.md`
-6. S0：`docs/design/contract-gate.md`
-7. S2：`docs/design/owner-local-core.md`
-8. process/binding：`docs/design/process-and-bindings.md`
-9. S3～S5：`docs/design/cross-repo-integration.md`
-10. S6：`docs/design/reliability-e2e.md`
-11. S7：`docs/design/legacy-removal.md`
-12. 实施/验收：`docs/migration/implementation-plan.md`、`machine-contract-ledger.md`、`phase-acceptance.md`、`acceptance-evidence.md`
+1. `docs/WORK.md` — 当前状态与已知限制；
+2. `docs/README.md` — canonical source map；
+3. `docs/DOCUMENTATION.md` — 文档治理与 ownership；
+4. `docs/TRACEABILITY.md` — 本仓 scope 到 contract/code/test/acceptance/evidence 的索引。
+
+再读当前改动直接涉及的 architecture/design/schema/acceptance 文档。修改 machine contract 时必须读 `docs/design/versioning-and-compatibility.md` 与 `docs/design/contract-gate.md`；修改 process/binding、owner core、跨仓集成或可靠性时，分别读对应的 `process-and-bindings.md`、`owner-local-core.md`、`cross-repo-integration.md`、`reliability-e2e.md`。S7 仅在迁移/删除范围内参考 `legacy-removal.md`。验收时查 `phase-acceptance.md` 和 `acceptance-evidence.md`。已完成迁移计划与依赖快照是历史资料，当前状态不从中推断。
 
 canonical 文档与代码冲突时，先判断 design drift / implementation drift / migration intermediate state，再修正确 owner；不要自行选一边成为新 authority。
 
@@ -86,7 +80,7 @@ schema present != producer implemented != consumer integrated != VERIFIED
 
 ## Implementation gates
 
-实现默认按 S0～S7 顺序推进。跨仓 adapter 前先检查 `machine-contract-ledger.md`。
+实现默认按 S0～S7 顺序推进。跨仓 adapter 前检查 `machine-contract-ledger.md` 中冻结的 contract 边界；它是历史快照，live readiness 必须向 owning repo 确认。
 
 依赖为 `BLOCKED` 时可以写 owner-neutral port/interface、adapter skeleton 和 component tests；不可以：
 
