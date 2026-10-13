@@ -1,0 +1,14 @@
+{
+  "schemaVersion": "env-5gc-sim.rename-cutover-audit/v1",
+  "issue": "odango-chan/env-5gc-sim#34",
+  "status": "PASS",
+  "ownerCurrentMain": "c21fada0a82d289c2264fefb0437d2bdfc43b164",
+  "consumerBranches": "default branches at the recorded commits in consumer-refs.json",
+  "activeLegacyNameScan": {
+    "matchCount": 0,
+    "result": "PASS",
+    "artifact": "active-name-audit.json"
+  },
+  "references": "consumer-refs.json",
+  "historicalArtifactsPreserved": true
+}
