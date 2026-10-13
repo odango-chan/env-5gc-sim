@@ -1,0 +1,12 @@
+{
+  "apiVersion": "sandbox.control/v1alpha1",
+  "contractVersion": "managed-node.v1",
+  "kind": "ManagedNodeIdentity",
+  "spec": {
+    "componentRef": "env-5gc-sim",
+    "extensions": [
+      "managed-node.drain/v1"
+    ],
+    "processInstanceRef": "process-bdcac8534ea93e49ae528d48"
+  }
+}

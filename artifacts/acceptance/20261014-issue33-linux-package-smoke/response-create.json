@@ -1,0 +1,44 @@
+{
+  "apiVersion": "connectionagent.io/v1alpha1",
+  "kind": "FiveGCSimOperationResult",
+  "contractVersion": "v1",
+  "spec": {
+    "backendOperationRef": "backend-operation-000001",
+    "operationSemantic": "PDU_SESSION_CREATE",
+    "subjectRef": {
+      "kind": "PDU_SESSION",
+      "supi": "001010000000001",
+      "pduSessionId": 11
+    },
+    "pfcpResourceRef": "pfcp-resource-000003",
+    "worldRef": "local-example",
+    "worldGeneration": "g1",
+    "startWorldRevision": "0",
+    "endWorldRevision": "3",
+    "resultCode": "COMPLETED",
+    "backendEffectDispatch": "DISPATCHED",
+    "protocolTransactionRefs": [
+      "pfcp-transaction-000002"
+    ],
+    "protocolTransactions": [
+      {
+        "protocolTransactionRef": "pfcp:000001:request",
+        "protocol": "PFCP",
+        "messageKind": "SESSION_ESTABLISHMENT_REQUEST",
+        "direction": "REQUEST",
+        "sequenceNumber": 1,
+        "sourceEndpoint": "127.0.0.1:28805",
+        "destinationEndpoint": "127.0.0.1:38805"
+      },
+      {
+        "protocolTransactionRef": "pfcp:000001:response",
+        "protocol": "PFCP",
+        "messageKind": "SESSION_ESTABLISHMENT_RESPONSE",
+        "direction": "RESPONSE",
+        "sequenceNumber": 1,
+        "sourceEndpoint": "127.0.0.1:38805",
+        "destinationEndpoint": "127.0.0.1:28805"
+      }
+    ]
+  }
+}
