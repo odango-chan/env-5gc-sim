@@ -1,0 +1,275 @@
+{
+  "caseId": "MANAGED-NODE-DRAIN-PFCP-UNRESOLVED",
+  "result": "NOT_RUN",
+  "acceptanceTier": "CROSS_REPO",
+  "simulatorConfig": "artifacts/acceptance/20261014-issue30-final-yaml/process-config.yaml",
+  "fabricConfig": "artifacts/acceptance/20261014-issue30-final-yaml/fabric-config.json",
+  "addresses": {
+    "provider": "127.0.0.1:18891",
+    "control": "127.0.0.1:18892",
+    "smf": "10.30.20.4:8805",
+    "upf": "10.30.20.7:8805",
+    "fabric": "10.30.30.1:18805"
+  },
+  "fabricHealth": {
+    "apiVersion": "connectionagent.io/v1alpha1",
+    "contractVersion": "service-fabric.v1alpha1",
+    "kind": "ServiceFabricProcessHealth",
+    "spec": {
+      "phase": "BINDING",
+      "processInstanceRef": "fabric-process-4b0f6e3b4ade41d937c9ef50",
+      "service": "ca-service-fabric"
+    }
+  },
+  "fabricReadinessHTTP": 503,
+  "fabricReadiness": {
+    "apiVersion": "connectionagent.io/v1alpha1",
+    "contractVersion": "service-fabric.v1alpha1",
+    "kind": "ServiceFabricReadiness",
+    "spec": {
+      "adapters": [
+        {
+          "enabled": true,
+          "interface": "N4",
+          "required": true,
+          "status": "READY"
+        }
+      ],
+      "environmentGeneration": "g1",
+      "environmentRef": "issue30-final-yaml-20261014",
+      "phase": "BINDING",
+      "processInstanceRef": "fabric-process-4b0f6e3b4ade41d937c9ef50",
+      "query": {
+        "status": "READY"
+      },
+      "ready": false,
+      "reasonCode": "SCHEDULER_UNAVAILABLE",
+      "recordStore": {
+        "status": "READY"
+      },
+      "schedulerBindingRef": "sched-unavailable-issue30-final",
+      "service": "ca-service-fabric",
+      "simulatedLane": {
+        "currentRegistrationRefs": [],
+        "enabled": true,
+        "reasonCode": "SCHEDULER_UNAVAILABLE",
+        "requiredEndpointRefs": null,
+        "status": "READY"
+      }
+    }
+  },
+  "processIdentity": {
+    "apiVersion": "sandbox.control/v1alpha1",
+    "contractVersion": "managed-node.v1",
+    "kind": "ManagedNodeIdentity",
+    "spec": {
+      "componentRef": "env-5gc-sim",
+      "extensions": [
+        "managed-node.drain/v1"
+      ],
+      "processInstanceRef": "process-67c5f147f86e78a44cb20d62"
+    }
+  },
+  "healthBefore": {
+    "apiVersion": "sandbox.control/v1alpha1",
+    "contractVersion": "managed-node.v1",
+    "kind": "ManagedNodeHealth",
+    "spec": {
+      "alive": true,
+      "componentRef": "env-5gc-sim",
+      "processInstanceRef": "process-67c5f147f86e78a44cb20d62"
+    }
+  },
+  "readinessBefore": {
+    "apiVersion": "sandbox.control/v1alpha1",
+    "contractVersion": "managed-node.v1",
+    "kind": "ManagedNodeReadiness",
+    "spec": {
+      "checks": [
+        {
+          "name": "scheduler",
+          "ready": true,
+          "required": true
+        },
+        {
+          "name": "n4",
+          "ready": true,
+          "required": true
+        },
+        {
+          "name": "admission-open",
+          "ready": true,
+          "required": true
+        }
+      ],
+      "componentRef": "env-5gc-sim",
+      "processInstanceRef": "process-67c5f147f86e78a44cb20d62",
+      "ready": true
+    }
+  },
+  "worldBefore": {
+    "apiVersion": "connectionagent.io/v1alpha1",
+    "kind": "FiveGCSimWorld",
+    "contractVersion": "v1",
+    "spec": {
+      "sourceAuthority": "env-5gc-sim",
+      "worldRef": "issue30-final-yaml-20261014",
+      "worldGeneration": "g1",
+      "worldRevision": "0",
+      "schedulerBindingRef": "simulator-local:g1"
+    }
+  },
+  "lease": {
+    "apiVersion": "connectionagent.io/v1alpha1",
+    "kind": "ExecutableBoundaryLease",
+    "contractVersion": "service-fabric.v1alpha1",
+    "spec": {
+      "leaseRef": "lease-000001",
+      "interventionRef": "issue30-final-yaml-response-delay",
+      "environmentRef": "issue30-final-yaml-20261014",
+      "environmentGeneration": "g1",
+      "schedulerBindingRef": "sched-unavailable-issue30-final",
+      "triggerSelector": {
+        "disposition": "OBSERVED"
+      },
+      "matchConstraints": {
+        "interface": "N4",
+        "protocol": "PFCP",
+        "messageKind": "PFCP_SESSION_ESTABLISHMENT_RESPONSE",
+        "direction": "RESPONSE"
+      },
+      "effect": {
+        "kind": "DELAY",
+        "logicalDuration": "6000ms"
+      },
+      "maxHitCount": 1,
+      "hitCount": 0,
+      "profileRef": "pfcp-semantic-v1",
+      "profileDigest": "sha256:3dc9182dfd03a8a88c2af6b66d25ad8cbf1a80b06e738a17104b9946e8e620db",
+      "status": "ACTIVE"
+    }
+  },
+  "c6Result": {
+    "apiVersion": "connectionagent.io/v1alpha1",
+    "kind": "FiveGCSimOperationResult",
+    "contractVersion": "v1",
+    "spec": {
+      "backendOperationRef": "backend-operation-000001",
+      "operationSemantic": "PDU_SESSION_CREATE",
+      "subjectRef": {
+        "kind": "PDU_SESSION",
+        "supi": "001010000000001",
+        "pduSessionId": 20
+      },
+      "pfcpResourceRef": "pfcp-resource-000003",
+      "worldRef": "issue30-final-yaml-20261014",
+      "worldGeneration": "g1",
+      "startWorldRevision": "0",
+      "endWorldRevision": "2",
+      "resultCode": "WAIT_EXPIRED",
+      "backendEffectDispatch": "DISPATCHED",
+      "reasonCode": "PROTOCOL_RESPONSE_DEADLINE_EXPIRED",
+      "protocolTransactionRefs": [
+        "pfcp-transaction-000002"
+      ],
+      "protocolTransactions": [
+        {
+          "protocolTransactionRef": "pfcp:000001:request",
+          "protocol": "PFCP",
+          "messageKind": "SESSION_ESTABLISHMENT_REQUEST",
+          "direction": "REQUEST",
+          "sequenceNumber": 1,
+          "sourceEndpoint": "10.30.20.4:8805",
+          "destinationEndpoint": "10.30.30.1:18805"
+        }
+      ]
+    }
+  },
+  "c6StartedAt": 1791919486.0332165,
+  "c6ReturnedAt": 1791919491.0407393,
+  "c6WaitSeconds": 5.007522821426392,
+  "drainRequest": {
+    "apiVersion": "sandbox.control/v1alpha1",
+    "kind": "ManagedNodeDrainRequest",
+    "contractVersion": "managed-node.drain/v1",
+    "spec": {
+      "operationId": "issue30-final-yaml-drain-001",
+      "expectedProcessInstanceRef": "process-67c5f147f86e78a44cb20d62"
+    }
+  },
+  "drainStart": {
+    "apiVersion": "sandbox.control/v1alpha1",
+    "contractVersion": "managed-node.drain/v1",
+    "kind": "ManagedNodeOperation",
+    "spec": {
+      "operationId": "issue30-final-yaml-drain-001",
+      "operationKind": "DRAIN",
+      "processInstanceRef": "process-67c5f147f86e78a44cb20d62",
+      "state": "RUNNING"
+    }
+  },
+  "drainWhileUnresolved": {
+    "apiVersion": "sandbox.control/v1alpha1",
+    "contractVersion": "managed-node.drain/v1",
+    "kind": "ManagedNodeOperation",
+    "spec": {
+      "operationId": "issue30-final-yaml-drain-001",
+      "operationKind": "DRAIN",
+      "processInstanceRef": "process-67c5f147f86e78a44cb20d62",
+      "state": "RUNNING"
+    }
+  },
+  "readinessDuringDrain": {
+    "apiVersion": "sandbox.control/v1alpha1",
+    "contractVersion": "managed-node.v1",
+    "kind": "ManagedNodeReadiness",
+    "spec": {
+      "checks": [
+        {
+          "name": "scheduler",
+          "ready": true,
+          "required": true
+        },
+        {
+          "name": "n4",
+          "ready": true,
+          "required": true
+        },
+        {
+          "name": "admission-open",
+          "ready": false,
+          "reasonCode": "SERVICE_DRAINING",
+          "required": true
+        }
+      ],
+      "componentRef": "env-5gc-sim",
+      "processInstanceRef": "process-67c5f147f86e78a44cb20d62",
+      "ready": false,
+      "reasonCode": "SERVICE_DRAINING"
+    }
+  },
+  "blockedNewOperation": {
+    "apiVersion": "connectionagent.io/v1alpha1",
+    "kind": "FiveGCSimProcessError",
+    "contractVersion": "v1",
+    "spec": {
+      "code": "SERVICE_DRAINING",
+      "summary": "managed-node drain has closed new operation admission",
+      "processInstanceRef": "process-67c5f147f86e78a44cb20d62",
+      "worldRef": "issue30-final-yaml-20261014",
+      "worldGeneration": "g1",
+      "phase": "READY"
+    }
+  },
+  "error": "AssertionError({'apiVersion': 'sandbox.control/v1alpha1', 'contractVersion': 'managed-node.drain/v1', 'kind': 'ManagedNodeOperation', 'spec': {'operationId': 'issue30-final-yaml-drain-001', 'operationKind': 'DRAIN', 'processInstanceRef': 'process-67c5f147f86e78a44cb20d62', 'state': 'RUNNING'}})",
+  "processes": [
+    {
+      "pid": 458169,
+      "exitCode": 0
+    },
+    {
+      "pid": 458160,
+      "exitCode": 0
+    }
+  ]
+}
