@@ -14,6 +14,7 @@
       {"authority":"ca-runtime","type":"invocationRef","ref":"inv-demo-001"},
       {"authority":"ca-runtime","type":"runId","ref":"run-demo-001"}
     ],
-    "protocolTransactionRefs":["pfcp-tx-demo-001"]
+    "protocolTransactionRefs":["pfcp-tx-demo-001"],
+    "protocolTransactions":[{"protocolTransactionRef":"pfcp-tx-demo-001","protocol":"PFCP","messageKind":"PFCP_SESSION_ESTABLISHMENT_REQUEST","direction":"REQUEST","sequenceNumber":17,"sourceEndpoint":"10.30.20.4:8805","destinationEndpoint":"10.30.20.7:8805"}]
   }
 }

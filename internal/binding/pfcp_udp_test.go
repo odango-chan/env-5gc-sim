@@ -69,6 +69,17 @@ func TestPFCPUdpWireContainsNoSimulatorPrivateCorrelation(t *testing.T) {
 	if !ok || body.CPFSEID == nil || len(body.CreatePDR) == 0 || len(body.CreateFAR) == 0 {
 		t.Fatalf("missing standard session material: %#v", decoded.Body)
 	}
+	transactions := f.ProtocolTransactions(request.BackendOperationRef)
+	if len(transactions) != 1 {
+		t.Fatalf("protocol transaction evidence count=%d want 1", len(transactions))
+	}
+	transaction := transactions[0]
+	if transaction.ProtocolTransactionRef != request.TransactionRef || transaction.Protocol != "PFCP" ||
+		transaction.MessageKind != "PFCP_SESSION_ESTABLISHMENT_REQUEST" || transaction.Direction != "REQUEST" ||
+		transaction.SequenceNumber != decoded.Header.SequenceNumber ||
+		transaction.SourceEndpoint != f.smfConn.LocalAddr().String() || transaction.DestinationEndpoint != peer.LocalAddr().String() {
+		t.Fatalf("protocol transaction evidence does not match emitted datagram: %+v decoded=%+v", transaction, decoded.Header)
+	}
 	for _, secret := range []string{request.TransactionRef, request.BackendOperationRef, request.RuntimeInvocationRef, request.Fence.WorldRef, request.Fence.WorldGeneration, request.SUPI, request.PFCPResourceRef} {
 		if bytes.Contains(wire, []byte(secret)) {
 			t.Fatalf("simulator-private value leaked to PFCP bytes: %q", secret)

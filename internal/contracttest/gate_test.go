@@ -103,7 +103,7 @@ func TestS0_04C6CrossRecordInvariants(t *testing.T) {
 			t.Errorf("%s: %v", f, err)
 		}
 	}
-	bad := []string{"c6-revision-regression.result.json", "c6-already-absent-revision-change.result.json", "c6-sourcefactrefs-order.result.json", "c6-correlation-order.result.json"}
+	bad := []string{"c6-revision-regression.result.json", "c6-already-absent-revision-change.result.json", "c6-sourcefactrefs-order.result.json", "c6-correlation-order.result.json", "c6-protocol-transaction-unreferenced.result.json"}
 	for _, f := range bad {
 		if err := ValidateC6(parseFixture(t, filepath.Join("invalid", f))); err == nil {
 			t.Errorf("%s unexpectedly passed", f)

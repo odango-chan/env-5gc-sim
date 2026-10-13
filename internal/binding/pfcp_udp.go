@@ -55,6 +55,7 @@ type PFCPUdp struct {
 	byTransaction               map[string]*localPFCPTransaction
 	sessions                    map[string]localPFCPSession
 	completed                   map[string]bool
+	protocolTransactions        map[string][]endpoint.ProtocolTransaction
 }
 
 func NewPFCPUdp(smfLocal, smfPeer, upfLocal, responseTimeout string, loggers ...observability.Logger) (*PFCPUdp, error) {
@@ -78,7 +79,7 @@ func NewPFCPUdp(smfLocal, smfPeer, upfLocal, responseTimeout string, loggers ...
 		logger = loggers[0]
 	}
 	return &PFCPUdp{smfLocal: smfLocal, smfPeer: smfPeer, upfLocal: upfLocal, peerAddr: resolved["SMF peer"], responseTimeout: timeout, logger: logger,
-		pending: map[uint32]*localPFCPTransaction{}, pendingResponses: map[responseKey]*localPFCPTransaction{}, byTransaction: map[string]*localPFCPTransaction{}, sessions: map[string]localPFCPSession{}, completed: map[string]bool{}}, nil
+		pending: map[uint32]*localPFCPTransaction{}, pendingResponses: map[responseKey]*localPFCPTransaction{}, byTransaction: map[string]*localPFCPTransaction{}, sessions: map[string]localPFCPSession{}, completed: map[string]bool{}, protocolTransactions: map[string][]endpoint.ProtocolTransaction{}}, nil
 }
 
 func (f *PFCPUdp) Bind(ctx context.Context, b Context, registry *endpoint.Registry) error {
@@ -149,6 +150,7 @@ func (f *PFCPUdp) Unbind(ctx context.Context) error {
 	}
 	f.sessions = map[string]localPFCPSession{}
 	f.completed = map[string]bool{}
+	f.protocolTransactions = map[string][]endpoint.ProtocolTransaction{}
 	f.mu.Unlock()
 	cancel()
 	_ = smfConn.Close()
@@ -272,6 +274,7 @@ func (f *PFCPUdp) sendEstablishment(ctx context.Context, c endpoint.MessageCandi
 		f.drop(tx)
 		return err
 	}
+	f.recordProtocolTransaction(tx, conn, peer, "PFCP_SESSION_ESTABLISHMENT_REQUEST")
 	f.emitPFCP(c.Message, observability.Egress, tx.sequence, 0, 0, "smf->upf")
 	return nil
 }
@@ -294,8 +297,39 @@ func (f *PFCPUdp) sendDeletion(ctx context.Context, c endpoint.MessageCandidate,
 		f.drop(tx)
 		return err
 	}
+	f.recordProtocolTransaction(tx, conn, peer, "PFCP_SESSION_DELETION_REQUEST")
 	f.emitPFCP(c.Message, observability.Egress, tx.sequence, session.upSEID, 0, "smf->upf")
 	return nil
+}
+
+func (f *PFCPUdp) recordProtocolTransaction(tx *localPFCPTransaction, conn *net.UDPConn, peer *net.UDPAddr, messageKind string) {
+	local, ok := conn.LocalAddr().(*net.UDPAddr)
+	if !ok || local == nil || peer == nil {
+		return
+	}
+	backend := operationBackend(tx.request.Message)
+	if backend == "" {
+		return
+	}
+	evidence := endpoint.ProtocolTransaction{
+		ProtocolTransactionRef: transactionRef(tx.request.Message),
+		Protocol:               "PFCP",
+		MessageKind:            messageKind,
+		Direction:              "REQUEST",
+		SequenceNumber:         tx.sequence,
+		SourceEndpoint:         local.String(),
+		DestinationEndpoint:    peer.String(),
+	}
+	f.mu.Lock()
+	f.protocolTransactions[backend] = append(f.protocolTransactions[backend], evidence)
+	f.mu.Unlock()
+}
+
+func (f *PFCPUdp) ProtocolTransactions(backend string) []endpoint.ProtocolTransaction {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	items := f.protocolTransactions[backend]
+	return append([]endpoint.ProtocolTransaction(nil), items...)
 }
 func (f *PFCPUdp) drop(tx *localPFCPTransaction) {
 	f.mu.Lock()
@@ -623,3 +657,4 @@ func (f *PFCPUdp) emitPFCP(message pfcp.Message, direction observability.Directi
 
 var _ endpoint.MessageTransport = (*PFCPUdp)(nil)
 var _ endpoint.OperationWaiter = (*PFCPUdp)(nil)
+var _ endpoint.ProtocolTransactionReporter = (*PFCPUdp)(nil)

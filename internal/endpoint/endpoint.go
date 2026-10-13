@@ -62,3 +62,21 @@ type MessageTransport interface {
 type OperationWaiter interface {
 	WaitOperation(context.Context, string, string) (bool, error)
 }
+
+// ProtocolTransaction is protocol-native identity emitted by a real transport.
+// It deliberately excludes simulator-only correlation metadata.
+type ProtocolTransaction struct {
+	ProtocolTransactionRef string
+	Protocol               string
+	MessageKind            string
+	Direction              string
+	SequenceNumber         uint32
+	SourceEndpoint         string
+	DestinationEndpoint    string
+}
+
+// ProtocolTransactionReporter exposes the wire identity associated with one
+// dispatched backend operation, including operations whose response expired.
+type ProtocolTransactionReporter interface {
+	ProtocolTransactions(string) []ProtocolTransaction
+}

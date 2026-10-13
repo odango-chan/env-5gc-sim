@@ -286,6 +286,8 @@ fresh repo Gate    PASS
 
 C6 owner-local producer、fresh repository verification、真实 Runtime dispatch integration 与 S5/S6 acceptance 已闭合；当前只保留 contract/regression 与后续更宽业务 scope。
 
+The local-topology F02 slice adds optional `protocolTransactions` to the C6 result as an exact-profile change. The real PFCP/UDP producer records the protocol transaction ref, PFCP establishment/deletion request identity, sequence, and actual source/destination socket tuple. This owner-local mapping is component-tested and contract-gated; it is not by itself F02 CROSS_REPO evidence or an Outcome decision.
+
 ### 关键不变量
 
 ```text

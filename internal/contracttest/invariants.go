@@ -156,6 +156,36 @@ func ValidateC6(value any) error {
 	if dispatch == "NOT_DISPATCHED" && hasTx {
 		return fmt.Errorf("NOT_DISPATCHED result must not contain protocolTransactionRefs")
 	}
+	if raw, exists := spec["protocolTransactions"]; exists {
+		mappings, ok := raw.([]any)
+		if !ok {
+			return fmt.Errorf("protocolTransactions must be an array")
+		}
+		refs := map[string]struct{}{}
+		for _, item := range txs {
+			if ref, ok := item.(string); ok {
+				refs[ref] = struct{}{}
+			}
+		}
+		seen := map[string]struct{}{}
+		for _, item := range mappings {
+			mapping, ok := item.(map[string]any)
+			if !ok {
+				return fmt.Errorf("protocolTransactions item must be an object")
+			}
+			ref, ok := mapping["protocolTransactionRef"].(string)
+			if !ok || ref == "" {
+				return fmt.Errorf("protocolTransactions item needs protocolTransactionRef")
+			}
+			if _, ok := refs[ref]; !ok {
+				return fmt.Errorf("protocolTransactions ref %q is not in protocolTransactionRefs", ref)
+			}
+			if _, ok := seen[ref]; ok {
+				return fmt.Errorf("duplicate protocolTransactions ref %q", ref)
+			}
+			seen[ref] = struct{}{}
+		}
+	}
 	if result == "INVALID_PRESTATE" && dispatch != "NOT_DISPATCHED" {
 		return fmt.Errorf("INVALID_PRESTATE must be NOT_DISPATCHED")
 	}

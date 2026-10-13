@@ -48,6 +48,21 @@ properties:
         minItems: 1
         uniqueItems: true
         items: {type: string, minLength: 1}
+      protocolTransactions:
+        type: array
+        items:
+          type: object
+          additionalProperties: false
+          required: [protocolTransactionRef, protocol, messageKind, direction, sequenceNumber, sourceEndpoint, destinationEndpoint]
+          properties:
+            protocolTransactionRef: {type: string, minLength: 1}
+            protocol: {const: PFCP}
+            messageKind:
+              enum: [PFCP_SESSION_ESTABLISHMENT_REQUEST, PFCP_SESSION_DELETION_REQUEST]
+            direction: {const: REQUEST}
+            sequenceNumber: {type: integer, minimum: 1, maximum: 16777215}
+            sourceEndpoint: {type: string, minLength: 1}
+            destinationEndpoint: {type: string, minLength: 1}
       sourceFactRefs:
         type: array
         uniqueItems: true

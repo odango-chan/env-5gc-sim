@@ -357,7 +357,20 @@ func (s *Service) authorizedControlledRetry(req contract.OperationRequest, key w
 }
 
 func (s *Service) result(req contract.OperationRequest, backend string, start, end uint64, code, dispatch, reason string, txs []string) contract.OperationResult {
-	return contract.OperationResult{APIVersion: contract.APIVersion, Kind: "FiveGCSimOperationResult", ContractVersion: contract.ContractVersion, Spec: contract.OperationResultSpec{BackendOperationRef: backend, OperationSemantic: req.Spec.OperationSemantic, SubjectRef: req.Spec.SubjectRef, WorldRef: req.Spec.WorldRef, WorldGeneration: req.Spec.WorldGeneration, StartWorldRevision: strconv.FormatUint(start, 10), EndWorldRevision: strconv.FormatUint(end, 10), ResultCode: code, BackendEffectDispatch: dispatch, ReasonCode: reason, CallerCorrelationRefs: canonicalRefs(req.Spec.CallerCorrelationRefs), ProtocolTransactionRefs: append([]string(nil), txs...)}}
+	transactions := s.smf.ProtocolTransactions(backend)
+	protocolTransactions := make([]contract.OperationProtocolTransaction, 0, len(transactions))
+	for _, transaction := range transactions {
+		protocolTransactions = append(protocolTransactions, contract.OperationProtocolTransaction{
+			ProtocolTransactionRef: transaction.ProtocolTransactionRef,
+			Protocol:               transaction.Protocol,
+			MessageKind:            transaction.MessageKind,
+			Direction:              transaction.Direction,
+			SequenceNumber:         transaction.SequenceNumber,
+			SourceEndpoint:         transaction.SourceEndpoint,
+			DestinationEndpoint:    transaction.DestinationEndpoint,
+		})
+	}
+	return contract.OperationResult{APIVersion: contract.APIVersion, Kind: "FiveGCSimOperationResult", ContractVersion: contract.ContractVersion, Spec: contract.OperationResultSpec{BackendOperationRef: backend, OperationSemantic: req.Spec.OperationSemantic, SubjectRef: req.Spec.SubjectRef, WorldRef: req.Spec.WorldRef, WorldGeneration: req.Spec.WorldGeneration, StartWorldRevision: strconv.FormatUint(start, 10), EndWorldRevision: strconv.FormatUint(end, 10), ResultCode: code, BackendEffectDispatch: dispatch, ReasonCode: reason, CallerCorrelationRefs: canonicalRefs(req.Spec.CallerCorrelationRefs), ProtocolTransactionRefs: append([]string(nil), txs...), ProtocolTransactions: protocolTransactions}}
 }
 
 func canonicalRefs(in []contract.ExplicitRef) []contract.ExplicitRef {

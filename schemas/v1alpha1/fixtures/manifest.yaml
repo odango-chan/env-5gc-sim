@@ -230,6 +230,11 @@ fixtures:
     schema: ../fivegc-sim-operation-result.schema.yaml
     expect: INVALID_INVARIANT
     cases: [S0-04]
+  - id: invariant-c6-protocol-transaction-unreferenced.result
+    file: invalid/c6-protocol-transaction-unreferenced.result.json
+    schema: ../fivegc-sim-operation-result.schema.yaml
+    expect: INVALID_INVARIANT
+    cases: [S0-04]
   - id: invariant-c6-revision-regression.result
     file: invalid/c6-revision-regression.result.json
     schema: ../fivegc-sim-operation-result.schema.yaml

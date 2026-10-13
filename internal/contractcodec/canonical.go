@@ -193,11 +193,37 @@ func normalize(v any, key string) (any, error) {
 			if err := rejectDuplicateStrings(out); err != nil {
 				return nil, err
 			}
+		case "protocolTransactions":
+			if err := sortProtocolTransactions(out); err != nil {
+				return nil, err
+			}
 		}
 		return out, nil
 	default:
 		return x, nil
 	}
+}
+
+func sortProtocolTransactions(items []any) error {
+	seen := map[string]struct{}{}
+	for _, item := range items {
+		m, ok := item.(map[string]any)
+		if !ok {
+			return fmt.Errorf("protocol transaction must be object")
+		}
+		ref, ok := m["protocolTransactionRef"].(string)
+		if !ok || ref == "" {
+			return fmt.Errorf("protocol transaction ref missing")
+		}
+		if _, exists := seen[ref]; exists {
+			return fmt.Errorf("duplicate protocol transaction ref %q", ref)
+		}
+		seen[ref] = struct{}{}
+	}
+	sort.Slice(items, func(i, j int) bool {
+		return items[i].(map[string]any)["protocolTransactionRef"].(string) < items[j].(map[string]any)["protocolTransactionRef"].(string)
+	})
+	return nil
 }
 
 func sortExplicitRefs(items []any) error {

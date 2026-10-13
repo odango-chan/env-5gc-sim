@@ -70,6 +70,16 @@ func (c *Controller) WaitOperation(ctx context.Context, backend, duration string
 	return terminal, err, true
 }
 
+// ProtocolTransactions reports exact protocol-native identities retained by
+// the transport for this backend operation.
+func (c *Controller) ProtocolTransactions(backend string) []endpoint.ProtocolTransaction {
+	reporter, ok := c.fabric.(endpoint.ProtocolTransactionReporter)
+	if !ok {
+		return nil
+	}
+	return reporter.ProtocolTransactions(backend)
+}
+
 func (c *Controller) Handle(ctx context.Context, msg pfcp.Message) error {
 	switch m := msg.(type) {
 	case pfcp.SessionEstablishmentResponse:
