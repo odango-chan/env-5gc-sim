@@ -251,6 +251,10 @@ func (a *App) managementAccepting() bool {
 	return !a.managementDraining
 }
 
+func (a *App) ManagementDraining() bool {
+	return !a.managementAccepting()
+}
+
 func (a *App) ManagedReady() bool {
 	return a.managementAccepting() && a.Ready()
 }
