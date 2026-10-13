@@ -1,0 +1,2 @@
+PASS: REL-05 built binary, strict YAML process, isolated Provider/Control routes, Managed Node readiness/reset, C2 read, C6 create/QoS modify/release, PFCP establishment/deletion, QoS C2 readback, graceful SIGTERM exit 0.
+PASS: contract gate, package boundary, embedded contract equality, go mod tidy -diff, go test ./..., go vet ./..., go test -race ./internal/..., all-source gofmt, check-config, YAML workflow parse, git diff --check.

@@ -1,0 +1,193 @@
+name: Component Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install --disable-pip-version-check PyYAML jsonschema referencing
+      - name: Contract and layout gates
+        run: |
+          python scripts/contract_gate.py
+          python scripts/package_boundary.py
+          python scripts/embedded_contract_assets.py
+      - name: Go tests, vet, and race
+        run: |
+          GOWORK=off go test ./...
+          GOWORK=off go vet ./...
+          GOWORK=off go test -race ./internal/...
+      - name: Build and real-process smoke
+        run: |
+          GOWORK=off go build -o "$RUNNER_TEMP/env-5gc-sim" ./cmd/env-5gc-sim
+          "$RUNNER_TEMP/env-5gc-sim" check-config --config configs/examples/local-topology-v1.yaml
+          "$RUNNER_TEMP/env-5gc-sim" contract-info
+          python scripts/process_smoke.py --binary "$RUNNER_TEMP/env-5gc-sim" --evidence-dir "$RUNNER_TEMP/process-smoke"
+      - name: Verify formatting and whitespace
+        run: |
+          test -z "$(gofmt -l $(find cmd internal -type f -name '*.go'))"
+          git diff --check HEAD^ HEAD
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: release-linux-process-smoke
+          path: ${{ runner.temp }}/process-smoke
+
+  build-linux:
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Build Linux asset
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="${GITHUB_REF_NAME#v}"
+          stage="env-5gc-sim-v${version}-linux-amd64"
+          mkdir -p "$stage/configs/examples"
+          GOWORK=off CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o "$stage/env-5gc-sim" ./cmd/env-5gc-sim
+          cp README.md "$stage/README.md"
+          cp configs/examples/local-topology-v1.yaml "$stage/configs/examples/local-topology-v1.yaml"
+          printf '%s\n' "$GITHUB_SHA" > "$stage/SOURCE_COMMIT"
+          tar -czf "${stage}.tar.gz" "$stage"
+          sha256sum "${stage}.tar.gz" > "${stage}.tar.gz.sha256"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package-linux
+          path: env-5gc-sim-v*.tar.gz*
+
+  build-windows:
+    needs: verify
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build and smoke native Windows executable
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $env:GOWORK = 'off'
+          $version = $env:GITHUB_REF_NAME.Substring(1)
+          $stage = "env-5gc-sim-v$version-windows-amd64"
+          New-Item -ItemType Directory -Force -Path "$stage/configs/examples" | Out-Null
+          go build -trimpath -ldflags='-s -w' -o "$stage/env-5gc-sim.exe" ./cmd/env-5gc-sim
+          & "$stage/env-5gc-sim.exe" check-config --config configs/examples/local-topology-v1.yaml
+          & "$stage/env-5gc-sim.exe" contract-info
+          python scripts/process_smoke.py --binary "$stage/env-5gc-sim.exe" --evidence-dir "$env:RUNNER_TEMP/process-smoke"
+          Copy-Item README.md "$stage/README.md"
+          Copy-Item configs/examples/local-topology-v1.yaml "$stage/configs/examples/local-topology-v1.yaml"
+          Set-Content -NoNewline "$stage/SOURCE_COMMIT" $env:GITHUB_SHA
+          Compress-Archive -Path $stage -DestinationPath "$stage.zip"
+          $hash = (Get-FileHash -Algorithm SHA256 "$stage.zip").Hash.ToLowerInvariant()
+          Set-Content -NoNewline "$stage.zip.sha256" "$hash  $stage.zip`n"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package-windows
+          path: env-5gc-sim-v*.zip*
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: release-windows-process-smoke
+          path: ${{ runner.temp }}/process-smoke
+
+  publish:
+    needs: [build-linux, build-windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: package-*
+          path: dist
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          name: env-5gc-sim ${{ github.ref_name }}
+          generate_release_notes: true
+          body: |
+            `env-5gc-sim` is a deterministic reference simulator for 5GC domain state and NF behavior. It is not a production 5GC network function or conformance claim. The checked-in YAML config demonstrates loopback PFCP/UDP; Fabric Network Observation is provided by `ca-service-fabric` when configured in the network path.
+          files: dist/*
+
+  smoke-linux-download:
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Download and smoke the published Linux asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --pattern '*linux-amd64.tar.gz'
+          archive=$(find . -maxdepth 1 -name '*linux-amd64.tar.gz' -print -quit)
+          sha_file="$archive.sha256"
+          sha256sum -c "$sha_file"
+          mkdir extracted
+          tar -xzf "$archive" -C extracted
+          bundle=$(find extracted -mindepth 1 -maxdepth 1 -type d -print -quit)
+          binary="$bundle/env-5gc-sim"
+          config="$bundle/configs/examples/local-topology-v1.yaml"
+          "$binary" contract-info
+          "$binary" check-config --config "$config"
+          python scripts/process_smoke.py --binary "$binary" --config "$config" --evidence-dir "$RUNNER_TEMP/downloaded-linux-smoke"
+
+  smoke-windows-download:
+    needs: publish
+    runs-on: windows-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Download and smoke the published Windows asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          gh release download $env:GITHUB_REF_NAME --repo $env:GITHUB_REPOSITORY --pattern '*windows-amd64.zip'
+          $archive = Get-ChildItem '*windows-amd64.zip' | Select-Object -First 1
+          $expected = (Get-Content "$($archive.FullName).sha256" -Raw).Split(' ')[0]
+          $actual = (Get-FileHash -Algorithm SHA256 $archive.FullName).Hash.ToLowerInvariant()
+          if ($actual -ne $expected) { throw 'Windows release asset SHA-256 mismatch' }
+          Expand-Archive $archive.FullName downloaded
+          $binary = Get-ChildItem downloaded -Filter env-5gc-sim.exe -Recurse | Select-Object -First 1
+          $config = Get-ChildItem downloaded -Filter local-topology-v1.yaml -Recurse | Select-Object -First 1
+          & $binary.FullName contract-info
+          & $binary.FullName check-config --config $config.FullName
+          python scripts/process_smoke.py --binary $binary.FullName --config $config.FullName --evidence-dir "$env:RUNNER_TEMP/downloaded-windows-smoke"

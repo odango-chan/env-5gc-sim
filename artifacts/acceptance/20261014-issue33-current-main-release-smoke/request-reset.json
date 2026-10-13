@@ -1,0 +1,31 @@
+{
+  "apiVersion": "connectionagent.io/v1alpha1",
+  "kind": "FiveGCSimWorldResetRequest",
+  "contractVersion": "v1",
+  "spec": {
+    "expectedWorldRef": "local-example",
+    "expectedWorldGeneration": "g1",
+    "newWorldGeneration": "g2",
+    "newSchedulerBindingRef": "simulator-local:g2",
+    "seedProfile": "registered-active-pdu-sessions-v1",
+    "seedParameters": {
+      "supis": [
+        "001010000000001",
+        "001010000000002"
+      ],
+      "sessionActivities": [
+        {
+          "supi": "001010000000001",
+          "pduSessionId": 10,
+          "active": true,
+          "serviceClass": "video"
+        },
+        {
+          "supi": "001010000000002",
+          "pduSessionId": 10,
+          "active": false
+        }
+      ]
+    }
+  }
+}

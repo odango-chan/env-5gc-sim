@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -46,12 +47,14 @@ def fact_request(generation: str, session_id: int) -> dict:
         "subjectRef": {"kind": "PDU_SESSION", "supi": SUPI, "pduSessionId": session_id}, "readMode": {"mode": "CURRENT"}}}
 
 
-def operation(generation: str, revision: str, semantic: str, session_id: int) -> dict:
+def operation(generation: str, revision: str, semantic: str, session_id: int, five_qi: int | None = None) -> dict:
     spec = {"worldRef": "local-example", "worldGeneration": generation, "expectedWorldRevision": revision,
             "operationSemantic": semantic, "subjectRef": {"kind": "PDU_SESSION", "supi": SUPI, "pduSessionId": session_id},
             "responseWaitBudget": {"schedulerBindingRef": f"simulator-local:{generation}", "logicalDuration": "5s"}}
     if semantic == "PDU_SESSION_CREATE":
         spec["params"] = {"dnn": "internet", "sNssai": {"sst": 1, "sd": "000000"}}
+    elif semantic == "PDU_SESSION_MODIFY_QOS":
+        spec["params"] = {"fiveQi": five_qi}
     return {"apiVersion": "connectionagent.io/v1alpha1", "kind": "FiveGCSimOperationRequest", "contractVersion": "v1", "spec": spec}
 
 
@@ -63,13 +66,30 @@ def assert_true(condition: bool, message: str) -> None:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--binary", required=True, type=Path)
+    parser.add_argument("--config", type=Path, default=CONFIG)
     parser.add_argument("--evidence-dir", type=Path)
     args = parser.parse_args()
     env = dict(os.environ, GOWORK="off", NO_PROXY="127.0.0.1,localhost", no_proxy="127.0.0.1,localhost")
     source_commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
-    evidence: dict[str, object] = {"caseId": "REL-05", "repository": "odango-chan/env-5gc-sim", "sourceBaseCommit": source_commit, "config": "configs/examples/local-topology-v1.yaml", "requests": {}, "responses": {}}
-    process = subprocess.Popen([str(args.binary), "serve", "--config", str(CONFIG)], cwd=ROOT,
-                               env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    try:
+        config_locator = args.config.resolve().relative_to(ROOT).as_posix()
+    except ValueError:
+        config_locator = "release-asset:configs/examples/local-topology-v1.yaml"
+    binary_bytes = args.binary.read_bytes()
+    config_bytes = args.config.read_bytes()
+    harness_bytes = Path(__file__).read_bytes()
+    evidence: dict[str, object] = {
+        "caseId": "REL-05", "repository": "odango-chan/env-5gc-sim",
+        "sourceBaseCommit": source_commit, "config": config_locator,
+        "binarySha256": hashlib.sha256(binary_bytes).hexdigest(),
+        "configSha256": hashlib.sha256(config_bytes).hexdigest(),
+        "harnessSha256": hashlib.sha256(harness_bytes).hexdigest(),
+        "requests": {}, "responses": {},
+    }
+    creationflags = subprocess.CREATE_NEW_PROCESS_GROUP if os.name == "nt" else 0
+    process = subprocess.Popen([str(args.binary), "serve", "--config", str(args.config)], cwd=ROOT,
+                               env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                               creationflags=creationflags)
     try:
         ready = None
         deadline = time.monotonic() + 15
@@ -101,13 +121,21 @@ def main() -> int:
         assert_true(created["spec"]["resultCode"] == "COMPLETED", "PDU create did not complete")
         tx = created["spec"].get("protocolTransactions", [])
         assert_true([item["messageKind"] for item in tx] == ["SESSION_ESTABLISHMENT_REQUEST", "SESSION_ESTABLISHMENT_RESPONSE"], "PFCP establishment exchange missing")
+        qos_req = operation("g1", created["spec"]["endWorldRevision"], "PDU_SESSION_MODIFY_QOS", 11, five_qi=7)
+        evidence["requests"]["qos-modify"] = qos_req
+        _, qos_modified = request(f"{PROVIDER}/v1/operations", qos_req)
+        evidence["responses"]["qos-modify"] = qos_modified
+        assert_true(qos_modified["spec"]["resultCode"] == "COMPLETED", "PDU QoS modify did not complete")
         read_req = fact_request("g1", 11)
         evidence["requests"]["fact-found"] = read_req
         _, found = request(f"{PROVIDER}/v1/facts/read", read_req)
         evidence["responses"]["fact-found"] = found
         assert_true(found["spec"]["resolution"] == "FOUND", "created PDU session not readable")
+        qos_value = found["spec"]["sourceFact"]["spec"]["value"]
+        assert_true(qos_value.get("required5qi") == 7 and qos_value.get("qosFlows", [{}])[0].get("fiveQi") == 7,
+                    "C2 did not read back the changed 5QI")
 
-        release_req = operation("g1", created["spec"]["endWorldRevision"], "PDU_SESSION_RELEASE", 11)
+        release_req = operation("g1", qos_modified["spec"]["endWorldRevision"], "PDU_SESSION_RELEASE", 11)
         evidence["requests"]["release"] = release_req
         _, released = request(f"{PROVIDER}/v1/operations", release_req)
         evidence["responses"]["release"] = released
@@ -138,7 +166,12 @@ def main() -> int:
         raise
     finally:
         if process.poll() is None:
-            process.send_signal(signal.SIGTERM)
+            if os.name == "nt":
+                process.send_signal(signal.CTRL_BREAK_EVENT)
+                evidence["shutdownSignal"] = "CTRL_BREAK"
+            else:
+                process.send_signal(signal.SIGTERM)
+                evidence["shutdownSignal"] = "SIGTERM"
         try:
             output, _ = process.communicate(timeout=8)
         except subprocess.TimeoutExpired:
@@ -147,7 +180,7 @@ def main() -> int:
             evidence["shutdown"] = "TIMEOUT_KILLED"
             evidence["status"] = "FAIL"
         else:
-            evidence["shutdown"] = "SIGTERM"
+            evidence["shutdown"] = evidence.get("shutdownSignal", "SIGTERM")
             evidence["processExitCode"] = process.returncode
             if process.returncode != 0:
                 evidence["status"] = "FAIL"

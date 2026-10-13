@@ -13,6 +13,7 @@ on:
       - 'go.sum'
       - '.github/workflows/owner-verify.yml'
       - '.github/workflows/contract-gate.yml'
+      - '.github/workflows/release.yml'
       - 'README.md'
       - 'docs/**'
       - 'AGENTS.md'
@@ -29,6 +30,7 @@ on:
       - 'go.sum'
       - '.github/workflows/owner-verify.yml'
       - '.github/workflows/contract-gate.yml'
+      - '.github/workflows/release.yml'
       - 'README.md'
       - 'docs/**'
       - 'AGENTS.md'
@@ -99,4 +101,34 @@ jobs:
           git diff --check "$base" "$GITHUB_SHA"
 
       - name: Format all Go files
+        shell: bash
         run: test -z "$(gofmt -l $(find cmd internal -type f -name '*.go'))"
+
+  windows-process-smoke:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build and exercise the real Windows process
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $env:GOWORK = 'off'
+          go build -o "$env:RUNNER_TEMP/env-5gc-sim.exe" ./cmd/env-5gc-sim
+          & "$env:RUNNER_TEMP/env-5gc-sim.exe" check-config --config configs/examples/local-topology-v1.yaml
+          & "$env:RUNNER_TEMP/env-5gc-sim.exe" contract-info
+          python scripts/process_smoke.py --binary "$env:RUNNER_TEMP/env-5gc-sim.exe" --evidence-dir "$env:RUNNER_TEMP/process-smoke"
+      - name: Upload Windows process smoke evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: env-5gc-sim-windows-process-smoke
+          path: ${{ runner.temp }}/process-smoke
