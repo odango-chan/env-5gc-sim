@@ -12,6 +12,7 @@ import (
 	"github.com/odango-chan/ca-5gc-sim/internal/endpoint"
 	"github.com/odango-chan/ca-5gc-sim/internal/fixture"
 	"github.com/odango-chan/ca-5gc-sim/internal/scheduler"
+	"github.com/odango-chan/ca-5gc-sim/internal/smf"
 	"github.com/odango-chan/ca-5gc-sim/internal/world"
 )
 
@@ -217,6 +218,99 @@ func TestProcessDrainRemovesReadiness(t *testing.T) {
 	h := a.Health()
 	if h.Spec.Ready || h.Spec.Phase != "STOPPED" {
 		t.Fatalf("bad drained health %+v", h.Spec)
+	}
+}
+
+
+func managedDrainState(t *testing.T, op map[string]any) string {
+	t.Helper()
+	spec, ok := op["spec"].(map[string]any)
+	if !ok {
+		t.Fatalf("operation spec=%#v", op["spec"])
+	}
+	state, _ := spec["state"].(string)
+	return state
+}
+
+func TestManagedDrainClosesAdmissionWithoutStoppingOwner(t *testing.T) {
+	a := newReady(t)
+	processRef := a.Identity().Spec.ProcessInstanceRef
+	op, code := a.BeginManagedDrain("drain-1", processRef)
+	if code != "" {
+		t.Fatalf("begin drain code=%q", code)
+	}
+	if state := managedDrainState(t, op); state != "SUCCEEDED" {
+		t.Fatalf("empty drain state=%q", state)
+	}
+	if a.ManagedReady() {
+		t.Fatal("managed readiness remained true after drain")
+	}
+	if !a.Ready() {
+		t.Fatal("generic drain changed owner readiness/phase")
+	}
+	_, _, pe := a.Execute(context.Background(), contract.OperationRequest{})
+	if pe == nil || pe.Spec.Code != "SERVICE_DRAINING" {
+		t.Fatalf("new operation was not rejected as draining: %#v", pe)
+	}
+	_, pe = a.Reset(context.Background(), contract.WorldResetRequest{})
+	if pe == nil || pe.Spec.Code != "SERVICE_DRAINING" {
+		t.Fatalf("reset was not rejected as draining: %#v", pe)
+	}
+	if phase, _ := a.Phase(); phase != PhaseReady {
+		t.Fatalf("generic drain changed owner phase: %s", phase)
+	}
+}
+
+func TestManagedDrainWaitsForReturnedDispatchedWorkUntilTerminal(t *testing.T) {
+	a := newReady(t)
+	journal := a.ops.Journal()
+	journal.Start("backend-pending")
+	journal.SetReturned("backend-pending", contract.OperationResult{
+		Spec: contract.OperationResultSpec{
+			BackendOperationRef:   "backend-pending",
+			ResultCode:            "WAIT_EXPIRED",
+			BackendEffectDispatch: "DISPATCHED",
+		},
+	})
+
+	processRef := a.Identity().Spec.ProcessInstanceRef
+	op, code := a.BeginManagedDrain("drain-pending", processRef)
+	if code != "" {
+		t.Fatal(code)
+	}
+	if state := managedDrainState(t, op); state != "RUNNING" {
+		t.Fatalf("drain falsely quiescent with pending backend: %q", state)
+	}
+	if a.active.Load() != 0 {
+		t.Fatalf("test requires no active Execute calls, got %d", a.active.Load())
+	}
+
+	journal.ObserveTerminal(smf.TerminalEvent{BackendOperationRef: "backend-pending"})
+	op, ok := a.ManagedDrainOperation("drain-pending")
+	if !ok {
+		t.Fatal("drain operation disappeared")
+	}
+	if state := managedDrainState(t, op); state != "SUCCEEDED" {
+		t.Fatalf("terminal backend did not release drain: %q", state)
+	}
+}
+
+func TestManagedDrainFenceAndReplaySemantics(t *testing.T) {
+	a := newReady(t)
+	processRef := a.Identity().Spec.ProcessInstanceRef
+	if _, code := a.BeginManagedDrain("stale", "old-process"); code != "PROCESS_INSTANCE_MISMATCH" {
+		t.Fatalf("stale fence code=%q", code)
+	}
+	first, code := a.BeginManagedDrain("drain-replay", processRef)
+	if code != "" {
+		t.Fatal(code)
+	}
+	replay, code := a.BeginManagedDrain("drain-replay", processRef)
+	if code != "" || managedDrainState(t, replay) != managedDrainState(t, first) {
+		t.Fatalf("replay code=%q first=%v replay=%v", code, first, replay)
+	}
+	if _, code := a.BeginManagedDrain("drain-replay", "different-process"); code != "OPERATION_CONFLICT" {
+		t.Fatalf("operation conflict code=%q", code)
 	}
 }
 
