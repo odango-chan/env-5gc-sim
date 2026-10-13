@@ -1,0 +1,27 @@
+{
+  "apiVersion": "sandbox.control/v1alpha1",
+  "contractVersion": "managed-node.v1",
+  "kind": "ManagedNodeReadiness",
+  "spec": {
+    "checks": [
+      {
+        "name": "scheduler",
+        "ready": true,
+        "required": true
+      },
+      {
+        "name": "n4",
+        "ready": true,
+        "required": true
+      },
+      {
+        "name": "admission-open",
+        "ready": true,
+        "required": true
+      }
+    ],
+    "componentRef": "env-5gc-sim",
+    "processInstanceRef": "process-bb04268df102e963b0e6f1ab",
+    "ready": true
+  }
+}
