@@ -84,6 +84,68 @@ func TestHTTPHealthUses503UntilReady(t *testing.T) {
 		t.Fatalf("got %d", w.Code)
 	}
 }
+
+func TestManagedNodeBaseV1SeparatesLivenessAndReadiness(t *testing.T) {
+	h := New(testApp(t, false)).Handler()
+
+	idw := do(h, "GET", "/management/v1/identity", "")
+	if idw.Code != http.StatusOK {
+		t.Fatalf("managed identity=%d %s", idw.Code, idw.Body.String())
+	}
+	hw := do(h, "GET", "/management/v1/healthz", "")
+	if hw.Code != http.StatusOK {
+		t.Fatalf("managed health=%d %s", hw.Code, hw.Body.String())
+	}
+	rw := do(h, "GET", "/management/v1/readyz", "")
+	if rw.Code != http.StatusServiceUnavailable {
+		t.Fatalf("managed ready=%d %s", rw.Code, rw.Body.String())
+	}
+
+	var id, health, ready map[string]any
+	if err := json.Unmarshal(idw.Body.Bytes(), &id); err != nil {
+		t.Fatal(err)
+	}
+	if err := json.Unmarshal(hw.Body.Bytes(), &health); err != nil {
+		t.Fatal(err)
+	}
+	if err := json.Unmarshal(rw.Body.Bytes(), &ready); err != nil {
+		t.Fatal(err)
+	}
+	idSpec := id["spec"].(map[string]any)
+	healthSpec := health["spec"].(map[string]any)
+	readySpec := ready["spec"].(map[string]any)
+	if id["contractVersion"] != "managed-node.v1" || idSpec["componentRef"] != "env-5gc-sim" {
+		t.Fatalf("bad managed identity: %v", id)
+	}
+	if healthSpec["alive"] != true {
+		t.Fatalf("managed health is not liveness-only: %v", health)
+	}
+	if readySpec["ready"] != false {
+		t.Fatalf("unestablished sim reported ready: %v", ready)
+	}
+	ref := idSpec["processInstanceRef"]
+	if ref == "" || healthSpec["processInstanceRef"] != ref || readySpec["processInstanceRef"] != ref {
+		t.Fatalf("managed projections do not share incarnation: id=%v health=%v ready=%v", id, health, ready)
+	}
+}
+
+func TestManagedNodeBaseV1ReadyProjection(t *testing.T) {
+	h := New(testApp(t, true)).Handler()
+	if w := do(h, "GET", "/management/v1/healthz", ""); w.Code != http.StatusOK {
+		t.Fatalf("managed health=%d %s", w.Code, w.Body.String())
+	}
+	w := do(h, "GET", "/management/v1/readyz", "")
+	if w.Code != http.StatusOK {
+		t.Fatalf("managed ready=%d %s", w.Code, w.Body.String())
+	}
+	var ready map[string]any
+	if err := json.Unmarshal(w.Body.Bytes(), &ready); err != nil {
+		t.Fatal(err)
+	}
+	if ready["spec"].(map[string]any)["ready"] != true {
+		t.Fatalf("ready sim projected not-ready: %v", ready)
+	}
+}
 func TestHTTPIdentityWorldAndFactRead(t *testing.T) {
 	a := testApp(t, true)
 	h := New(a).Handler()
