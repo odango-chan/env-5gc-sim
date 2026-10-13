@@ -221,7 +221,6 @@ func TestProcessDrainRemovesReadiness(t *testing.T) {
 	}
 }
 
-
 func managedDrainState(t *testing.T, op map[string]any) string {
 	t.Helper()
 	spec, ok := op["spec"].(map[string]any)
