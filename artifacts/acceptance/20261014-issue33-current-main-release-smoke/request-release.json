@@ -1,0 +1,20 @@
+{
+  "apiVersion": "connectionagent.io/v1alpha1",
+  "kind": "FiveGCSimOperationRequest",
+  "contractVersion": "v1",
+  "spec": {
+    "worldRef": "local-example",
+    "worldGeneration": "g1",
+    "expectedWorldRevision": "4",
+    "operationSemantic": "PDU_SESSION_RELEASE",
+    "subjectRef": {
+      "kind": "PDU_SESSION",
+      "supi": "001010000000001",
+      "pduSessionId": 11
+    },
+    "responseWaitBudget": {
+      "schedulerBindingRef": "simulator-local:g1",
+      "logicalDuration": "5s"
+    }
+  }
+}

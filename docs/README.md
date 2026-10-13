@@ -4,6 +4,8 @@
 
 当前状态见 [WORK.md](WORK.md)，完整治理与 Canonical Source Map 见 [DOCUMENTATION.md](DOCUMENTATION.md)。对外公开文档来源由 [public-docs.yaml](public-docs.yaml) 显式声明。
 
+组件发布 gate、Linux/Windows asset 和下载后 smoke 见 [release.md](release.md)。
+
 ## 1. 第一次进入仓库
 
 1. [WORK.md](WORK.md) — 当前状态。

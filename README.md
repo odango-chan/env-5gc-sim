@@ -27,6 +27,8 @@ curl http://127.0.0.1:8788/management/v1/readyz
 
 ## 文档入口
 
+组件版本发布与 asset 验证流程见 [`docs/release.md`](docs/release.md)。
+
 开发或评审前：
 
 1. [`docs/WORK.md`](docs/WORK.md) — 当前真实进度、已冻结事项和 blocker；
