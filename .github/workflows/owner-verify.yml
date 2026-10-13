@@ -33,6 +33,14 @@ jobs:
         with:
           go-version-file: go.mod
 
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install contract-gate dependencies
+        run: python -m pip install --disable-pip-version-check PyYAML jsonschema referencing
+
       - name: Test
         run: GOWORK=off go test ./...
 
@@ -40,4 +48,10 @@ jobs:
         run: GOWORK=off go vet ./...
 
       - name: Format
-        run: test -z "$(gofmt -l cmd internal 2>/dev/null || true)"
+        run: |
+          files="$(gofmt -l cmd internal)"
+          if [ -n "$files" ]; then
+            echo "gofmt required:"
+            echo "$files"
+            exit 1
+          fi
