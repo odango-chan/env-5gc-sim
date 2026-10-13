@@ -1,0 +1,17 @@
+Build and config gates (source worktrees pinned to the run manifest):
+  GOWORK=off go build -o .agent-tmp/bin/env-5gc-sim-92e062b ./cmd/env-5gc-sim
+  env-5gc-sim-92e062b check-config --config artifacts/acceptance/20261014-issue26-postmerge-requalification/process.json
+  GOWORK=off go build -o .agent-tmp/bin/ca-service-fabric-dd9f494 ./cmd/ca-service-fabric
+  ca-service-fabric-dd9f494 check-config --config artifacts/acceptance/20261014-issue26-postmerge-requalification/fabric.json
+
+Fresh owner-stack acceptance:
+  NO_PROXY=127.0.0.1,localhost no_proxy=127.0.0.1,localhost python3 artifacts/acceptance/20261014-issue26-postmerge-requalification/run-owner-stack.py
+
+Owner-local gates on env-5gc-sim SHA 92e062bb500e5333f37053ff705d0c084ec6ae91:
+  GOWORK=off go test ./... -count=1
+  GOWORK=off go vet ./...
+  GOWORK=off go test -race ./internal/...
+  GOWORK=off go build ./...
+  GOWORK=off go mod tidy -diff
+  python3 scripts/contract_gate.py
+  git diff --check

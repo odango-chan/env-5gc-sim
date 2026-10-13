@@ -1,0 +1,135 @@
+{
+  "caseId": "P2-INVALID-WAIT-PREVALIDATION-POSTMERGE",
+  "issue": "odango-chan/env-5gc-sim#26",
+  "sourceShas": {
+    "env-5gc-sim": "92e062bb500e5333f37053ff705d0c084ec6ae91",
+    "ca-service-fabric": "dd9f4940dc75005972caff5748517a24d63ee7a5"
+  },
+  "result": "PASS",
+  "acceptanceTier": "CROSS_REPO",
+  "command": "python3 run-p2-invalid-wait.py",
+  "request": {
+    "apiVersion": "connectionagent.io/v1alpha1",
+    "kind": "FiveGCSimOperationRequest",
+    "contractVersion": "v1",
+    "spec": {
+      "worldRef": "issue26-postmerge-20261014-001",
+      "worldGeneration": "g1",
+      "operationSemantic": "PDU_SESSION_CREATE",
+      "subjectRef": {
+        "kind": "PDU_SESSION",
+        "supi": "001010000000001",
+        "pduSessionId": 16
+      },
+      "params": {
+        "dnn": "internet",
+        "sNssai": {
+          "sst": 1,
+          "sd": "000001"
+        },
+        "fiveQi": 8
+      },
+      "responseWaitBudget": {
+        "schedulerBindingRef": "simulator-local:g1",
+        "logicalDuration": "normal"
+      }
+    }
+  },
+  "httpStatus": 400,
+  "rejection": {
+    "apiVersion": "connectionagent.io/v1alpha1",
+    "kind": "FiveGCSimOperationAcceptanceError",
+    "contractVersion": "v1",
+    "spec": {
+      "code": "INVALID_PARAMETER",
+      "worldRef": "issue26-postmerge-20261014-001",
+      "worldGeneration": "g1",
+      "operationSemantic": "PDU_SESSION_CREATE",
+      "summary": "invalid response wait duration"
+    }
+  },
+  "ownerFactBefore": {
+    "apiVersion": "connectionagent.io/v1alpha1",
+    "kind": "FiveGCSimFactReadResult",
+    "contractVersion": "v1",
+    "spec": {
+      "worldRef": "issue26-postmerge-20261014-001",
+      "worldGeneration": "g1",
+      "factSemantic": "PDU_SESSION",
+      "subjectRef": {
+        "kind": "PDU_SESSION",
+        "supi": "001010000000001",
+        "pduSessionId": 16
+      },
+      "resolution": "KNOWN_ABSENT",
+      "evaluatedWorldRevision": "9",
+      "sourceFact": {
+        "apiVersion": "connectionagent.io/v1alpha1",
+        "kind": "FiveGCSimSourceFact",
+        "contractVersion": "v1",
+        "spec": {
+          "sourceAuthority": "env-5gc-sim",
+          "factRef": "fact-0b8a977424220c5c2a99c0bae85d0f42",
+          "schemaRef": "fivegc-sim-source-fact.schema.yaml",
+          "schemaDigest": "sha256:4414fe2c120680fde69fb73bb011690fe52e86587aebb138dc4f3b45b60fe6e4",
+          "recordFamily": "5gc.pdu_session",
+          "recordType": "PduSessionFact.v1",
+          "worldRef": "issue26-postmerge-20261014-001",
+          "worldGeneration": "g1",
+          "worldRevision": "9",
+          "subjectRef": {
+            "kind": "PDU_SESSION",
+            "supi": "001010000000001",
+            "pduSessionId": 16
+          },
+          "resolution": "KNOWN_ABSENT",
+          "accessClass": "ORDINARY",
+          "contentDigest": "sha256:61ac4fc0ad39fe815ce0d67a05cc623593658513dd7a76821138515482cd21bf"
+        }
+      }
+    }
+  },
+  "ownerFactAfter": {
+    "apiVersion": "connectionagent.io/v1alpha1",
+    "kind": "FiveGCSimFactReadResult",
+    "contractVersion": "v1",
+    "spec": {
+      "worldRef": "issue26-postmerge-20261014-001",
+      "worldGeneration": "g1",
+      "factSemantic": "PDU_SESSION",
+      "subjectRef": {
+        "kind": "PDU_SESSION",
+        "supi": "001010000000001",
+        "pduSessionId": 16
+      },
+      "resolution": "KNOWN_ABSENT",
+      "evaluatedWorldRevision": "9",
+      "sourceFact": {
+        "apiVersion": "connectionagent.io/v1alpha1",
+        "kind": "FiveGCSimSourceFact",
+        "contractVersion": "v1",
+        "spec": {
+          "sourceAuthority": "env-5gc-sim",
+          "factRef": "fact-0b8a977424220c5c2a99c0bae85d0f42",
+          "schemaRef": "fivegc-sim-source-fact.schema.yaml",
+          "schemaDigest": "sha256:4414fe2c120680fde69fb73bb011690fe52e86587aebb138dc4f3b45b60fe6e4",
+          "recordFamily": "5gc.pdu_session",
+          "recordType": "PduSessionFact.v1",
+          "worldRef": "issue26-postmerge-20261014-001",
+          "worldGeneration": "g1",
+          "worldRevision": "9",
+          "subjectRef": {
+            "kind": "PDU_SESSION",
+            "supi": "001010000000001",
+            "pduSessionId": 16
+          },
+          "resolution": "KNOWN_ABSENT",
+          "accessClass": "ORDINARY",
+          "contentDigest": "sha256:61ac4fc0ad39fe815ce0d67a05cc623593658513dd7a76821138515482cd21bf"
+        }
+      }
+    }
+  },
+  "fabricObservationCountBefore": 13,
+  "fabricObservationCountAfter": 13
+}

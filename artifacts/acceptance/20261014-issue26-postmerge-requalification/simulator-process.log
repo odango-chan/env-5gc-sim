@@ -1,0 +1,20 @@
+03:55:40.499 SYSTEM SIM ! LEGACY_SEED_DEFAULT profile=registered-active-pdu-sessions-v1 policyRef=ca-5gc-sim/legacy-pre-policy-default@v0
+03:55:40.528 SYSTEM SIM ✓ READY mode=process-local-n4 listen=127.0.0.1:18891,127.0.0.1:18892 world=issue26-postmerge-20261014-001 generation=g1
+03:55:42.611 001010000000002 API -> PDU_SESSION_ACTIVITY factSemantic=PDU_SESSION_ACTIVITY resolution=FOUND duration=247.54µs supi=001010000000002 pduSessionId=10 rev=0
+03:55:42.614 001010000000002 API <- PDU_SESSION_CREATE pdu=11 dnn=internet sst=1 sd=000000 5qi=9
+03:55:42.614 001010000000002 N4 -> PFCP SessionEstablishmentRequest route=smf->upf pdu=11 tx=pfcp-transaction-000002 pfcp=pfcp-resource-000003
+03:55:42.615 001010000000002 N4 <- PFCP SessionEstablishmentResponse route=upf->smf pdu=11 tx=pfcp-transaction-000002 pfcp=pfcp-resource-000003 accepted=true
+03:55:42.616 001010000000002 API -> PDU_SESSION_CREATE result=COMPLETED rev=0->3
+03:55:42.619 001010000000002 API -> PDU_SESSION_ACTIVITY factSemantic=PDU_SESSION_ACTIVITY resolution=FOUND duration=257.132µs supi=001010000000002 pduSessionId=10 rev=3
+03:55:42.620 001010000000002 API <- PDU_SESSION_RELEASE pdu=11 dnn=internet sst=1 sd=000000 5qi=9
+03:55:42.621 001010000000002 N4 -> PFCP SessionDeletionRequest route=smf->upf pdu=11 tx=pfcp-transaction-000005 pfcp=pfcp-resource-000003
+03:55:42.621 001010000000002 N4 <- PFCP SessionDeletionResponse route=upf->smf pdu=11 tx=pfcp-transaction-000005 pfcp=pfcp-resource-000003 accepted=true
+03:55:42.622 001010000000002 API -> PDU_SESSION_RELEASE result=COMPLETED rev=3->6
+03:55:42.625 001010000000002 API -> PDU_SESSION_ACTIVITY factSemantic=PDU_SESSION_ACTIVITY resolution=FOUND duration=75.193µs supi=001010000000002 pduSessionId=10 rev=6
+03:55:42.723 001010000000001 API <- PDU_SESSION_CREATE pdu=12 dnn=internet sst=1 sd=000001 5qi=8
+03:55:42.723 001010000000001 N4 -> PFCP SessionEstablishmentRequest route=smf->upf pdu=12 tx=pfcp-transaction-000007 pfcp=pfcp-resource-000008
+03:55:42.724 001010000000001 N4 <- PFCP SessionEstablishmentResponse route=upf->smf pdu=12 tx=pfcp-transaction-000007 pfcp=pfcp-resource-000008 accepted=true
+03:55:47.727 001010000000001 API ! PDU_SESSION_CREATE result=WAIT_EXPIRED rev=6->8 reason=PROTOCOL_RESPONSE_DEADLINE_EXPIRED
+03:55:48.804 001010000000001 API <- PDU_SESSION_CREATE pdu=16 dnn=internet sst=1 sd=000001 5qi=8
+03:55:48.804 001010000000001 API ! PDU_SESSION_CREATE result=REJECTED reason=INVALID_PARAMETER
+03:55:48.824 SYSTEM SIM ! STOPPING reason=SIGNAL

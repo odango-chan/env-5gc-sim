@@ -1,0 +1,20 @@
+[
+  {
+    "caseId": "P2-08",
+    "command": "python3 run-p2-postmerge.py",
+    "exitCode": 0,
+    "output": "{\n  \"result\": \"PASS\",\n  \"create\": \"COMPLETED\",\n  \"release\": \"COMPLETED\",\n  \"fabricEventCount\": 8,\n  \"fabricReadinessHttpStatus\": 503\n}\n"
+  },
+  {
+    "caseId": "P2-05",
+    "command": "python3 run-late-postmerge.py 12",
+    "exitCode": 0,
+    "output": "{\n  \"result\": \"PASS\",\n  \"operationResult\": \"WAIT_EXPIRED\",\n  \"lateOwnerState\": \"ESTABLISHED\",\n  \"resourceResolution\": \"FOUND\",\n  \"sequence\": \"3\",\n  \"delaySummary\": \"sourceAuthority=ca-service-fabric sha256=sha256:021840edea2c582fa051927e09b39d873c0bee339d2884a03ba61091018bc2ba bytes=47 observedAt=2026-10-13T19:55:42.724428123Z seid=3 cause=1 parse=DECODED delayRequested=6s delayElapsed=6.0006952s\",\n  \"receiptRef\": \"boundary-fault-receipt-000001\"\n}\n"
+  },
+  {
+    "caseId": "P2-INVALID-WAIT",
+    "command": "python3 run-invalid-wait-postmerge.py",
+    "exitCode": 0,
+    "output": "{\n  \"result\": \"PASS\",\n  \"code\": \"INVALID_PARAMETER\",\n  \"ownerFact\": \"KNOWN_ABSENT\",\n  \"fabricObservations\": 13\n}\n"
+  }
+]
