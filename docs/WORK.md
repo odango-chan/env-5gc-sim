@@ -11,7 +11,7 @@ Updated: 2026-10-14
 | Scope | Implementation | Acceptance | Tracking |
 | --- | --- | --- | --- |
 | Repository / documentation / contract gate | IMPLEMENTED | PASS | — |
-| #34 Phase B component rename | IMPLEMENTED | PASS (owner + active consumer cutover) | Closed · owner and consumer commits/evidence listed in `env-5gc-sim#34`; owner manifest `artifacts/acceptance/20261013-issue-34-rename/run-manifest.json` |
+| #34 Phase B component rename | IMPLEMENTED (owner repository/module/binary/process identity) | Owner-local rename PASS; active consumer cutover remains PARTIAL while Planning#41, Lab#32/#33, and Runtime#141/#144 are open; final active-name audit NOT_RUN | Open · `env-5gc-sim#34`; owner manifest `artifacts/acceptance/20261013-issue-34-rename/run-manifest.json`; current consumer refs are the named owning PRs |
 | #26 canonical single process + real PFCP/UDP | IMPLEMENTED | Merged at `92e062bb500e5333f37053ff705d0c084ec6ae91`; post-merge owner-local gates and fresh P2-08 create/release, P2-05 late response, and invalid-wait no-dispatch all PASS CROSS_REPO; fresh Fabric source `ca-service-fabric@dd9f4940dc75005972caff5748517a24d63ee7a5`; task-owned processes exit 0 | `artifacts/acceptance/20261014-issue26-postmerge-requalification/run-manifest.json`; P2 evidence and gate logs in the same directory; earlier joined exact cleanup/reset evidence `ca-service-fabric:artifacts/acceptance/20261014-issue36-fabric-recovery-attempt07/summary.json` |
 | #24 Public docs manifest / CA Docs export boundary | IMPLEMENTED | PASS (owner-local contract gate) | `docs/public-docs.yaml`; explicit publish allowlist; local ref closure checked by `scripts/contract_gate.py` |
 | 5GC domain model / Open5GS alignment first slice | IMPLEMENTED | PASS | — |
