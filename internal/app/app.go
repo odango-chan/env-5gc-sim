@@ -313,9 +313,6 @@ func (a *App) BeginManagedDrain(operationID, expectedProcessInstanceRef string) 
 	if operationID == "" || expectedProcessInstanceRef == "" {
 		return nil, "MALFORMED_REQUEST"
 	}
-	if expectedProcessInstanceRef != a.processInstanceRef {
-		return nil, "PROCESS_INSTANCE_MISMATCH"
-	}
 
 	a.controlMu.Lock()
 	defer a.controlMu.Unlock()
@@ -328,6 +325,10 @@ func (a *App) BeginManagedDrain(operationID, expectedProcessInstanceRef string) 
 		}
 		a.managementMu.Unlock()
 		return a.managedDrainOperation(operationID), ""
+	}
+	if expectedProcessInstanceRef != a.processInstanceRef {
+		a.managementMu.Unlock()
+		return nil, "PROCESS_INSTANCE_MISMATCH"
 	}
 	a.drainOperations[operationID] = expectedProcessInstanceRef
 	a.managementMu.Unlock()
