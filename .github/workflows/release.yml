@@ -149,7 +149,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release download "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --pattern '*linux-amd64.tar.gz'
+          gh release download "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --pattern '*linux-amd64.tar.gz*'
           archive=$(find . -maxdepth 1 -name '*linux-amd64.tar.gz' -print -quit)
           sha_file="$archive.sha256"
           sha256sum -c "$sha_file"
@@ -181,7 +181,7 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          gh release download $env:GITHUB_REF_NAME --repo $env:GITHUB_REPOSITORY --pattern '*windows-amd64.zip'
+          gh release download $env:GITHUB_REF_NAME --repo $env:GITHUB_REPOSITORY --pattern '*windows-amd64.zip*'
           $archive = Get-ChildItem '*windows-amd64.zip' | Select-Object -First 1
           $expected = (Get-Content "$($archive.FullName).sha256" -Raw).Split(' ')[0]
           $actual = (Get-FileHash -Algorithm SHA256 $archive.FullName).Hash.ToLowerInvariant()
