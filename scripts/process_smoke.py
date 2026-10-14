@@ -63,6 +63,28 @@ def assert_true(condition: bool, message: str) -> None:
         raise RuntimeError(message)
 
 
+def assert_pfcp_exchange(transactions: list[dict], request_kind: str, response_kind: str) -> None:
+    """Validate one PFCP exchange by wire identity, independent of observation order."""
+    requests = [item for item in transactions if item.get("direction") == "REQUEST"]
+    responses = [item for item in transactions if item.get("direction") == "RESPONSE"]
+    assert_true(len(requests) == 1 and len(responses) == 1 and len(transactions) == 2,
+                "PFCP exchange must contain exactly one request and one response")
+    request_item, response_item = requests[0], responses[0]
+    sequence = request_item.get("sequenceNumber")
+    assert_true(isinstance(sequence, int) and response_item.get("sequenceNumber") == sequence,
+                "PFCP exchange sequence mismatch")
+    assert_true(request_item.get("protocol") == "PFCP" and response_item.get("protocol") == "PFCP",
+                "PFCP exchange protocol mismatch")
+    assert_true(request_item.get("messageKind") == request_kind and response_item.get("messageKind") == response_kind,
+                "PFCP exchange message kind mismatch")
+    assert_true(request_item.get("protocolTransactionRef") == f"pfcp:{sequence:06x}:request" and
+                response_item.get("protocolTransactionRef") == f"pfcp:{sequence:06x}:response",
+                "PFCP exchange transaction reference mismatch")
+    assert_true(request_item.get("sourceEndpoint") == response_item.get("destinationEndpoint") and
+                request_item.get("destinationEndpoint") == response_item.get("sourceEndpoint"),
+                "PFCP exchange endpoints do not reverse for the response")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--binary", required=True, type=Path)
@@ -120,7 +142,7 @@ def main() -> int:
         evidence["responses"]["create"] = created
         assert_true(created["spec"]["resultCode"] == "COMPLETED", "PDU create did not complete")
         tx = created["spec"].get("protocolTransactions", [])
-        assert_true([item["messageKind"] for item in tx] == ["SESSION_ESTABLISHMENT_REQUEST", "SESSION_ESTABLISHMENT_RESPONSE"], "PFCP establishment exchange missing")
+        assert_pfcp_exchange(tx, "SESSION_ESTABLISHMENT_REQUEST", "SESSION_ESTABLISHMENT_RESPONSE")
         qos_req = operation("g1", created["spec"]["endWorldRevision"], "PDU_SESSION_MODIFY_QOS", 11, five_qi=7)
         evidence["requests"]["qos-modify"] = qos_req
         _, qos_modified = request(f"{PROVIDER}/v1/operations", qos_req)
@@ -141,7 +163,7 @@ def main() -> int:
         evidence["responses"]["release"] = released
         assert_true(released["spec"]["resultCode"] == "COMPLETED", "PDU release did not complete")
         tx = released["spec"].get("protocolTransactions", [])
-        assert_true([item["messageKind"] for item in tx] == ["SESSION_DELETION_REQUEST", "SESSION_DELETION_RESPONSE"], "PFCP deletion exchange missing")
+        assert_pfcp_exchange(tx, "SESSION_DELETION_REQUEST", "SESSION_DELETION_RESPONSE")
         _, absent = request(f"{PROVIDER}/v1/facts/read", read_req)
         evidence["responses"]["fact-absent"] = absent
         assert_true(absent["spec"]["resolution"] == "KNOWN_ABSENT", "released session not known absent")
