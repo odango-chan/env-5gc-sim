@@ -6,7 +6,7 @@ Date: 2026-09-22
 
 ## 1. 目的
 
-本文定义 `ca-5gc-sim` 如何产生模拟协议交互，以及这些交互如何通过 `ca-service-fabric` 形成统一的 Network Observation 与协议边界故障语义。
+本文定义 `ca-5gc-sim` 如何产生模拟协议交互，以及这些交互如何通过 `env-fabric` 形成统一的 Network Observation 与协议边界故障语义。
 
 跨仓完整端到端流程以 `odango-chan/connectionagent/docs/simulation-end-to-end.md` 为 authority；本文只定义 `ca-5gc-sim` 一侧的局部 contract。
 
@@ -14,7 +14,7 @@ Date: 2026-09-22
 
 ```text
 ca-5gc-sim owns simulated NF/domain behavior.
-ca-service-fabric owns Network Observation and protocol-boundary fault enforcement.
+env-fabric owns Network Observation and protocol-boundary fault enforcement.
 ```
 
 因此本仓不创建第二套 `FabricEvent` / `NetworkObservation` authority。
@@ -78,7 +78,7 @@ transition commits but response is lost
 
 `ca-5gc-sim` 在需要模拟协议交互时，应产生一个稳定的 protocol-message/envelope seam。
 
-当前 C3 machine contract 已由 `ca-service-fabric` 发布并被本仓 production adapter 消费：`SimulatedProtocolEnvelope` 属于 `ca-service-fabric` 的 SIMULATED acquisition 输入合同；`ca-5gc-sim` 直接作为 producer 使用 owner contract/fixture，不定义平行 projection。该 contract 至少表达：
+当前 C3 machine contract 已由 `env-fabric` 发布并被本仓 production adapter 消费：`SimulatedProtocolEnvelope` 属于 `env-fabric` 的 SIMULATED acquisition 输入合同；`ca-5gc-sim` 直接作为 producer 使用 owner contract/fixture，不定义平行 projection。该 contract 至少表达：
 
 ```text
 source endpoint ref
@@ -154,7 +154,7 @@ source simulated endpoint
 ca-5gc-sim endpoint
   = protocol participant behavior + domain state transition
 
-ca-service-fabric
+env-fabric
   = protocol boundary mediation + Network Observation + boundary fault
 ```
 

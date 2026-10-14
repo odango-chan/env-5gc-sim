@@ -108,7 +108,7 @@ ca-5gc-sim
   = deterministic AMF/SMF/UPF-like reference behavior
   = simulated protocol message/envelope source
 
-ca-service-fabric
+env-fabric
   = Network Observation owner
   = protocol-boundary mediation / network-fault enforcement
   = SIMULATED + REAL_INLINE acquisition
@@ -152,7 +152,7 @@ Runtime ObservationSource ────┘
 ```text
 ca-5gc-sim simulated endpoint
   -> semantic/encoded protocol envelope
-  -> ca-service-fabric SIMULATED
+  -> env-fabric SIMULATED
   -> FabricEvent / Network Observation
 ```
 

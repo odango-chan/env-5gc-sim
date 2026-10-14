@@ -536,7 +536,7 @@ ca-5gc-sim state machine
   -> owns what each endpoint does when it receives an input
   -> owns endpoint commit point / domain state
 
-ca-service-fabric
+env-fabric
   -> owns whether/when a protocol message reaches that endpoint
   -> owns Network Observation and boundary fault evidence
 ```

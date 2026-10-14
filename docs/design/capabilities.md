@@ -24,7 +24,7 @@ ca-5gc-sim operation
 ca-5gc-sim fact/read seam
   = simulated 5GC fact authority
 
-ca-service-fabric
+env-fabric
   = Network Observation / protocol-boundary fault authority
 ```
 
