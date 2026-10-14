@@ -16,7 +16,7 @@ Machine status: C2 CANONICAL SCHEMA PRESENT / PRODUCER IMPLEMENTED (including PD
 
 ```text
 env-5gc-sim owns simulated 5GC domain facts.
-ca-service-fabric owns Network Observation.
+env-fabric owns Network Observation.
 ca-runtime owns observation binding/acquisition governance and Predicate verdict.
 ca-sandbox does not relay ordinary 5GC facts in the target architecture.
 ```
@@ -836,7 +836,7 @@ Simulation 中：
 ```text
 env-5gc-sim endpoint
   -> simulated protocol message/envelope
-  -> ca-service-fabric SIMULATED acquisition
+  -> env-fabric SIMULATED acquisition
   -> FabricEvent / Network Observation
 ```
 
@@ -893,7 +893,7 @@ ca-benchmarks
 ca-benchmark-engine
   -> InterventionInstance / orchestration facts
 
-ca-service-fabric
+env-fabric
   -> ExecutableBoundaryLease / BoundaryFaultReceipt / Network Observation
 ```
 
@@ -1040,7 +1040,7 @@ Sandbox observation transport/provenance
   -> keep only for Sandbox-owned facts
 
 Network-message/fault evidence
-  -> target ca-service-fabric
+  -> target env-fabric
 ```
 
 不得把 legacy mixed Observation API 原样搬进新仓，也不得为了离线评测再建立一个 generic simulator trajectory/evidence API。
@@ -1080,7 +1080,7 @@ C2 MACHINE CONTRACT NOT IMPLEMENTED
 
 ```text
 env-5gc-sim owns simulated 5GC domain facts.
-ca-service-fabric owns Network Observation in simulation and real_nf.
+env-fabric owns Network Observation in simulation and real_nf.
 Runtime may consume both fact classes but remains verdict authority.
 Agent read and Assurance may share one env-5gc-sim source read.
 ToolResult is planning input, not Predicate verdict.

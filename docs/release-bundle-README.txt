@@ -22,7 +22,7 @@ Validate the configuration without starting listeners:
 
 The process exposes separate Provider HTTP and Control HTTP surfaces and
 SMF/UPF PFCP/UDP endpoints. The configured N4 path can use transparent
-ca-service-fabric forwarding and Network Observation. The included loopback
+env-fabric forwarding and Network Observation. The included loopback
 configuration exercises the simulator directly.
 
 The simulator owns deterministic reference 5GC domain state and NF behavior.

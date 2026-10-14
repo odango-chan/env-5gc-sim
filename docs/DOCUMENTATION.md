@@ -160,7 +160,7 @@ Open5GS implementation detail
 env-5gc-sim
   = simulated 5GC domain state / NF behavior / domain fact source
 
-ca-service-fabric
+env-fabric
   = Network Observation / protocol-boundary mediation / network-fault enforcement
 
 ca-sandbox
@@ -209,8 +209,8 @@ Runtime read-only Capability 与 ObservationSource 可直接消费事实 owner�
 ### 8.2 Network Observation
 
 ```text
-simulation -> ca-service-fabric SIMULATED
-real_nf    -> ca-service-fabric REAL_INLINE
+simulation -> env-fabric SIMULATED
+real_nf    -> env-fabric REAL_INLINE
 ```
 
 `env-5gc-sim` 只产生 simulated protocol event/message candidate，不成为 Network Observation owner。
@@ -226,7 +226,7 @@ ca-sandbox
 ca-benchmark-engine
   = InterventionInstance / orchestration lifecycle
 
-ca-service-fabric
+env-fabric
   = ExecutableBoundaryLease
   = BoundaryFaultReceipt
   = protocol-boundary enforcement facts
@@ -280,7 +280,7 @@ Intervention orchestration / binding
   -> ca-benchmark-engine
 
 network drop/delay/reorder/mutate + BoundaryFaultReceipt
-  -> ca-service-fabric
+  -> env-fabric
 
 simulated NF reject/resource failure
   -> env-5gc-sim endpoint behavior
@@ -318,7 +318,7 @@ Architecture/domain boundary 变化至少检查：
 docs/README.md
 docs/WORK.md
 related design / ADR / migration
-connectionagent / ca-sandbox / ca-runtime / ca-service-fabric / ca-provider-5gc
+connectionagent / ca-sandbox / ca-runtime / env-fabric / ca-provider-5gc
 ```
 
 State/fact/protocol behavior 变化至少检查：

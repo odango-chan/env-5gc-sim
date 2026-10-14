@@ -1062,7 +1062,7 @@ Engine intervention orchestration
 ca-benchmarks       case/fault authoring
 ca-benchmark-engine intervention/evaluation
 ca-runtime          Outcome/Reconcile
-ca-service-fabric   drop/evidence
+env-fabric   drop/evidence
 ca-sandbox/lab      Environment/reset
 ca-5gc-sim          domain facts/backend operation
 ```

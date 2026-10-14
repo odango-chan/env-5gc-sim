@@ -189,7 +189,7 @@ ca-benchmark-engine
 
 因此 evaluator-only Source Fact 不是 private GroundTruth，也不是 Oracle。
 
-## 7. 与 ca-service-fabric 的边界
+## 7. 与 env-fabric 的边界
 
 这是 simulation 架构中的关键边界。
 
@@ -197,7 +197,7 @@ ca-benchmark-engine
 env-5gc-sim
   = simulated protocol participant / message source
 
-ca-service-fabric
+env-fabric
   = protocol-boundary mediation
   = Network Observation owner
   = protocol-boundary fault enforcement
@@ -328,7 +328,7 @@ Agent
 Predicate
   -> Runtime ObservationSource
      ├─ env-5gc-sim 5GC domain facts
-     └─ ca-service-fabric Network Observation when required
+     └─ env-fabric Network Observation when required
   -> Evidence
   -> PASS / FAIL / UNKNOWN
 ```
@@ -476,17 +476,17 @@ ca-lab
 
 ca-benchmark-engine
    -> pre-resolved intervention binding
-   -> ca-service-fabric executable boundary lease
+   -> env-fabric executable boundary lease
 
 env-5gc-sim protocol candidate
-   -> ca-service-fabric simulated acquisition
+   -> env-fabric simulated acquisition
 
 Runtime Provider/read adapter
    -> env-5gc-sim stable operation/fact contract
 
 Runtime ObservationSource
    -> env-5gc-sim domain facts
-   -> ca-service-fabric Network Observation
+   -> env-fabric Network Observation
 
 env-5gc-sim
    -X-> ca-runtime internals
@@ -537,7 +537,7 @@ C8 typed evidence closure / retention requirements
 ```text
 env-5gc-sim owns simulated 5GC domain state and NF behavior.
 env-5gc-sim does not own Network Observation.
-ca-service-fabric owns Network Observation for simulated and real acquisition.
+env-fabric owns Network Observation for simulated and real acquisition.
 Protocol-boundary faults are enforced at Service Fabric, not by editing simulator outcome.
 5GC domain facts remain direct from the actual fact owner to Runtime.
 Response delivery is separate from destination-side domain commit.

@@ -60,7 +60,7 @@ env-5gc-sim
   = deterministic AMF/SMF/UPF-like reference behavior
   = simulated protocol message/envelope source
 
-ca-service-fabric
+env-fabric
   = Network Observation owner
   = protocol-boundary mediation / network-fault enforcement
   = SIMULATED + REAL_INLINE acquisition

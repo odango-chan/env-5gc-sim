@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "env-5gc-sim.identity-consumer-acceptance/v1",
+  "runId": "20261014-env-fabric-consumer-identity",
+  "issue": "https://github.com/odango-chan/env-5gc-sim/issues/57",
+  "result": "PASS",
+  "acceptanceTier": "OWNER_LOCAL",
+  "baseCommit": "ee06fc2823470e553a399bf5e5a32a134aea85ec",
+  "scope": "Refresh current env-fabric identity references and C3 consumer comparison. No C3 or Network Observation semantics changed.",
+  "checks": [
+    {"command": "GOWORK=off go test ./...", "result": "PASS", "evidence": "go-test.log"},
+    {"command": "GOWORK=off go vet ./...", "result": "PASS", "evidence": "go-vet.log"},
+    {"command": "python3 scripts/contract_gate.py", "result": "PASS", "detail": "15 schemas", "evidence": "contract-gate.log"},
+    {"command": "git diff --check", "result": "PASS"},
+    {"command": "active source/docs scan for ca-service-fabric", "result": "PASS", "detail": "No hits outside retained historical artifacts, ADRs, and explicitly historical migration records."}
+  ],
+  "consumerContract": {
+    "identityKind": "ServiceFabricProcessIdentity",
+    "identitySpecService": "env-fabric",
+    "focusedTest": "internal/binding/http_fabric_test.go::TestHTTPFabricBindRegistersEndpointsAndSendUsesOwnerProfile"
+  },
+  "historicalEvidence": "Historical ADRs, immutable artifacts, legacy characterization, simulator extraction snapshots, and work-v2 precompact archive were unchanged."
+}
