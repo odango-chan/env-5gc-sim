@@ -126,6 +126,10 @@ jobs:
           & "$env:RUNNER_TEMP/env-5gc-sim.exe" check-config --config configs/examples/local-topology-v1.yaml
           & "$env:RUNNER_TEMP/env-5gc-sim.exe" contract-info
           python scripts/process_smoke.py --binary "$env:RUNNER_TEMP/env-5gc-sim.exe" --evidence-dir "$env:RUNNER_TEMP/process-smoke"
+          & scripts/write_sha256.ps1 -ArchivePath "$env:RUNNER_TEMP/env-5gc-sim.exe"
+          $actualHash = (Get-FileHash -Algorithm SHA256 -LiteralPath "$env:RUNNER_TEMP/env-5gc-sim.exe").Hash.ToLowerInvariant()
+          $checksum = (Get-Content -Raw -LiteralPath "$env:RUNNER_TEMP/env-5gc-sim.exe.sha256").Trim()
+          if ($checksum -ne "$actualHash  env-5gc-sim.exe") { throw 'Windows SHA-256 sidecar mismatch' }
       - name: Upload Windows process smoke evidence
         if: always()
         uses: actions/upload-artifact@v4

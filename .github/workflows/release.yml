@@ -102,8 +102,7 @@ jobs:
           Copy-Item configs/examples/local-topology-v1.yaml "$stage/configs/examples/local-topology-v1.yaml"
           Set-Content -NoNewline "$stage/SOURCE_COMMIT" $env:GITHUB_SHA
           Compress-Archive -Path $stage -DestinationPath "$stage.zip"
-          $hash = (Get-FileHash -Algorithm SHA256 "$stage.zip").Hash.ToLowerInvariant()
-          Set-Content -NoNewline "${stage}.zip.sha256" "$hash  ${stage}.zip`n"
+          & scripts/write_sha256.ps1 -ArchivePath "$stage.zip"
       - uses: actions/upload-artifact@v4
         with:
           name: package-windows
