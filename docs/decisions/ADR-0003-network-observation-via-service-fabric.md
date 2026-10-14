@@ -16,20 +16,20 @@ Network Observation
   = N2/N3/N4/N11 协议边界发生了什么
 ```
 
-如果 simulator 自己同时发布 Network Observation，会和真实环境中的 `ca-service-fabric` 形成两套网络事实 authority，并导致 simulation/real_nf Benchmark 使用不同事件语义。
+如果 simulator 自己同时发布 Network Observation，会和真实环境中的 `env-fabric` 形成两套网络事实 authority，并导致 simulation/real_nf Benchmark 使用不同事件语义。
 
 旧 `ca-sandbox/simulator` 还存在通过 `UnknownDisposition`、`StateMutation`、response suppression 等 shortcut 同时表达 domain effect 与网络故障的历史实现，这不适合作为新架构长期 contract。
 
 ## Decision
 
-Simulation 中的 Network Observation 继续由 `ca-service-fabric` 统一拥有。
+Simulation 中的 Network Observation 继续由 `env-fabric` 统一拥有。
 
 ```text
 env-5gc-sim
   = simulated NF/domain behavior
   = simulated protocol message/event source
 
-ca-service-fabric
+env-fabric
   = simulated protocol mediation
   = protocol-boundary fault enforcement
   = Network Observation owner / output authority
@@ -56,7 +56,7 @@ Service Fabric `SIMULATED` 与真实环境 `REAL_INLINE` acquisition 投影到�
   Runtime -> env-5gc-sim fact/read seam
 
 Network Observation
-  Runtime -> ca-service-fabric
+  Runtime -> env-fabric
 ```
 
 因此 simulation 下 Runtime 可以同时读取：
@@ -65,7 +65,7 @@ Network Observation
 env-5gc-sim:
   PFCP resource exists
 
-ca-service-fabric:
+env-fabric:
   PFCP response dropped
 ```
 
@@ -149,7 +149,7 @@ fault-match semantic fields
 
 ```text
 env-5gc-sim owns domain/NF behavior, not Network Observation.
-ca-service-fabric owns Network Observation in simulation and real_nf.
+env-fabric owns Network Observation in simulation and real_nf.
 Protocol-boundary faults are enforced by Service Fabric.
 5GC domain facts remain fact-owner direct to Runtime.
 Response delivery is separate from destination domain commit.

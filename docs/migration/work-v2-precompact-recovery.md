@@ -87,7 +87,7 @@ ADR-0005 HTTP/JSON owner API; no Agent-facing MCP
 ca-5gc-sim
   = simulated 5GC domain state / NF behavior / typed domain fact source
 
-ca-service-fabric
+env-fabric
   = Network Observation owner in SIMULATED + REAL_INLINE
   = protocol-boundary fault enforcement
 
@@ -142,7 +142,7 @@ Canonical：`docs/architecture/ca-5gc-sim-architecture.md`。
 
 ```text
 5GC state/NF behavior/domain facts -> ca-5gc-sim
-Network Observation/boundary fault  -> ca-service-fabric
+Network Observation/boundary fault  -> env-fabric
 Environment generation/scheduler    -> ca-sandbox
 process/resource materialization    -> ca-lab
 Case/GroundTruth/FaultProfile        -> ca-benchmarks
@@ -361,7 +361,7 @@ Canonical：`docs/migration/sandbox-simulator-extraction.md`。
 registration/session/PFCP/QoS/connectivity state -> ca-5gc-sim
 5GC fact/read logic                            -> ca-5gc-sim
 simulated protocol endpoint/message producer   -> ca-5gc-sim
-Network Observation / boundary fault           -> ca-service-fabric
+Network Observation / boundary fault           -> env-fabric
 Environment generation / scheduler             -> ca-sandbox
 process/resource materialization               -> ca-lab
 GroundTruth / FaultProfile authoring            -> ca-benchmarks
@@ -1093,7 +1093,7 @@ No GitHub Actions or remote CI result is used as acceptance evidence.
 
 Date: 2026-09-20  
 Current main implementation: `d49796575d464c1eb961a179b9305250bda38f6b`  
-Pinned PFCP consumer fixture baseline: `odango-chan/ca-service-fabric@6e0b05ce040d523a05efadd3b5e2e44d736282ff`
+Pinned PFCP consumer fixture baseline: `odango-chan/env-fabric@6e0b05ce040d523a05efadd3b5e2e44d736282ff`
 
 当前 main 已实现：
 
@@ -1291,7 +1291,7 @@ This record does **not** promote S3 or Acceptance Matrix cases to PASS. A fresh 
 
 ## 32. S3 live-harness convergence — 2026-09-21
 
-Current cross-repo execution entrypoint is owned by `ca-service-fabric/scripts/live_simulated_acceptance.py`. It now requires sibling checkouts of Sandbox, Service Fabric, ca-5gc-sim, Benchmark Engine and Runtime, and routes the first-slice response DROP through the **Benchmark Engine production C5 consumer** instead of installing the lease directly from the harness. After the fault hits, the same Engine consumer re-reads and validates the owner-native `BoundaryFaultReceipt`; Runtime separately validates the exact C4 DROPPED observation.
+Current cross-repo execution entrypoint is owned by `env-fabric/scripts/live_simulated_acceptance.py`. It now requires sibling checkouts of Sandbox, Service Fabric, ca-5gc-sim, Benchmark Engine and Runtime, and routes the first-slice response DROP through the **Benchmark Engine production C5 consumer** instead of installing the lease directly from the harness. After the fault hits, the same Engine consumer re-reads and validates the owner-native `BoundaryFaultReceipt`; Runtime separately validates the exact C4 DROPPED observation.
 
 This removes two stale implementation blockers:
 
@@ -1335,10 +1335,10 @@ S2-01..17 targeted rerun          PASS (world/fact/operation/endpoint)
 
 This closes the S0 REOPENED state: the S0 gate was red on main (broken manifest test references + invalid detached-operation fixture), now green with no schema/contract change.
 
-S3 live execution (shared entrypoint `ca-service-fabric/scripts/live_simulated_acceptance.py`, not a ca-5gc-sim copy):
+S3 live execution (shared entrypoint `env-fabric/scripts/live_simulated_acceptance.py`, not a ca-5gc-sim copy):
 
 ```text
-run 1: odango-chan/ca-service-fabric@b578d75
+run 1: odango-chan/env-fabric@b578d75
        artifacts/acceptance/20260921-110227-f5-live-c1-c3  status PASS
 run 2: same code, clean rerun
        artifacts/acceptance/20260921-110339-f5-live-c1-c3  status PASS
@@ -1349,7 +1349,7 @@ Dependency SHAs for both runs:
 ```text
 ca-5gc-sim            4ae82c6
 ca-sandbox            d18b9cc (C1 scheduler machine contract frozen + completion barrier)
-ca-service-fabric     b578d75 (F5 harness + gate repairs in this round)
+env-fabric     b578d75 (F5 harness + gate repairs in this round)
 ca-benchmark-engine   af0ddc4 (live C5 consumer entrypoint)
 ca-runtime            ee6a14d (live C4 ObservationSource entrypoint)
 ```
@@ -1404,7 +1404,7 @@ run: ca-lab@b5fb284
 evidence: ca-lab/artifacts/acceptance/20260921-111355-s4-simulated-5gc-live  status PASS
 ```
 
-Dependency SHAs: ca-5gc-sim `2be3fa3`, ca-sandbox `d18b9cc`, ca-service-fabric `b578d75`,
+Dependency SHAs: ca-5gc-sim `2be3fa3`, ca-sandbox `d18b9cc`, env-fabric `b578d75`,
 ca-benchmark-engine `af0ddc4`, ca-runtime `ee6a14d`, ca-lab `b5fb284`.
 
 CaseId -> evidence map: `artifacts/acceptance/20260921-s4-live-lab/run-manifest.json`
@@ -1433,10 +1433,10 @@ adapter/fivegcsim/live_mutation_acceptance_test.go
 ```
 
 Driven by the shared F5 harness (extended in
-`ca-service-fabric/scripts/live_simulated_acceptance.py`; no second harness):
+`env-fabric/scripts/live_simulated_acceptance.py`; no second harness):
 
 ```text
-run: ca-service-fabric@3aae8e7 + ca-runtime@4cafbde
+run: env-fabric@3aae8e7 + ca-runtime@4cafbde
 evidence: .../artifacts/acceptance/20260921-112039-f5-live-c1-c3  status PASS
 ```
 
@@ -1470,7 +1470,7 @@ S6-01/02/05/06/07/08  NOT_RUN
 ### S6 VERIFIED (S6-01..08 live PASS at SYSTEM_E2E, 2026-09-21)
 
 S6-06/S6-07/S6-01/S6-02/S6-08 closed live 2026-09-21 (harness
-`ca-service-fabric@a80a40d`, adapter `ca-runtime@75977cc`):
+`env-fabric@a80a40d`, adapter `ca-runtime@75977cc`):
 
 ```text
 S6-06  exact cleanup pfcp-resource-000015 (backend-operation-000016, ref-scoped,
@@ -1490,7 +1490,7 @@ S6-08  two clean full-chain runs on identical code: identical status vectors,
 ```
 
 Engine-tier S6-03 closed the last gap (`ca-runtime@d09d888`,
-`ca-service-fabric@323062b`):
+`env-fabric@323062b`):
 
 ```text
 TestLiveEngineResponseLossUnknown runs a frozen single-Action procedure
@@ -1563,7 +1563,7 @@ ca-benchmark-engine  STILL IMPORTS legacy:
   import ca-sandbox/simulator; remote test also imports ca-sandbox/mcp
 ca-sandbox self-consumers (compatibility residue, in-repo):
   surface/contract.go + surface.go, internal/legacymcp, managed, cmd
-ca-runtime / ca-lab / ca-service-fabric / ca-5gc-sim:
+ca-runtime / ca-lab / env-fabric / ca-5gc-sim:
   no ca-sandbox module dep; runtime mcpprovider shares only the
   responseSuppressed field name in its own MCP vocabulary (no legacy import)
 ```
@@ -1638,7 +1638,7 @@ Unit tests: existing COMMITTED + 7 refusal cases green; new
 `TestReconcileAbsentWithoutRequestProofStaysUnresolved` (4 sub-cases) PASS.
 Live: `TestLiveFiveGCSimReconcileProvenNonCommit` over the S3-05 owner
 records (C2 KNOWN_ABSENT + request DROPPED/receipt + C6 WAIT_EXPIRED),
-driven by the shared F5 harness (`ca-service-fabric@6078e38`,
+driven by the shared F5 harness (`env-fabric@6078e38`,
 `s3_05_provenNonCommitReconcile: PASS`):
 
 ```text

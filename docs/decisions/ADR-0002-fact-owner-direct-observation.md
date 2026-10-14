@@ -98,7 +98,7 @@ ca-benchmarks
 ca-benchmark-engine
   -> Intervention orchestration / Oracle / Verdict
 
-ca-service-fabric
+env-fabric
   -> Network Observation / boundary enforcement / BoundaryFaultReceipt
 ```
 
@@ -133,7 +133,7 @@ modified Open5GS through ca-provider-5gc
 other admitted environment fact owners
 ```
 
-而 Network Observation 仍由 `ca-service-fabric` 等 network fact owner 提供。
+而 Network Observation 仍由 `env-fabric` 等 network fact owner 提供。
 
 ## GroundTruth consequence
 

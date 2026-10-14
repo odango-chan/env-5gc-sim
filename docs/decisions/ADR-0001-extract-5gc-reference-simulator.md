@@ -56,7 +56,7 @@ ca-benchmarks
 ca-benchmark-engine
   = Intervention orchestration / Oracle / Validity / Verdict
 
-ca-service-fabric
+env-fabric
   = protocol-boundary enforcement / BoundaryFaultReceipt / Network Observation
 ```
 

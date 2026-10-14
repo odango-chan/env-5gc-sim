@@ -161,7 +161,7 @@ Migration:
 
 ```text
 5GC domain fact -> ca-5gc-sim C2
-network fact    -> ca-service-fabric C4
+network fact    -> env-fabric C4
 Sandbox fact    -> ca-sandbox only when Sandbox owns the fact
 ```
 
@@ -174,7 +174,7 @@ Migration:
 ```text
 Benchmark GroundTruth          -> ca-benchmarks authored gold expectation
 actual 5GC Source Fact         -> ca-5gc-sim
-actual Network Source Fact     -> ca-service-fabric
+actual Network Source Fact     -> env-fabric
 legacy GroundTruthSnapshot name -> compatibility residue / removal target
 ```
 
@@ -241,7 +241,7 @@ connectionagent
 ca-runtime
 ca-lab
 ca-mcp
-ca-service-fabric
+env-fabric
 ```
 
 This is only module-level negative evidence, not a claim that every configuration/document string is absent.

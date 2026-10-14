@@ -130,7 +130,7 @@ jobs:
           name: env-5gc-sim ${{ github.ref_name }}
           generate_release_notes: true
           body: |
-            `env-5gc-sim` is a deterministic reference simulator for 5GC domain state and NF behavior. It is not a production 5GC network function or conformance claim. The checked-in YAML config demonstrates loopback PFCP/UDP; Fabric Network Observation is provided by `ca-service-fabric` when configured in the network path.
+            `env-5gc-sim` is a deterministic reference simulator for 5GC domain state and NF behavior. It is not a production 5GC network function or conformance claim. The checked-in YAML config demonstrates loopback PFCP/UDP; Fabric Network Observation is provided by `env-fabric` when configured in the network path.
           files: dist/*
 
   smoke-linux-download:

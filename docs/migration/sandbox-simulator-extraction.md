@@ -47,7 +47,7 @@ inventory
 ca-5gc-sim
   = simulated 5GC state / NF behavior / 5GC fact source
 
-ca-service-fabric
+env-fabric
   = simulated + real Network Observation
   = protocol-boundary fault enforcement
 
@@ -173,7 +173,7 @@ Sandbox Environment/control reads
   -> remain Sandbox-owned as needed
 
 Network/protocol observations
-  -> ca-service-fabric
+  -> env-fabric
 ```
 
 5GC ordinary Observation 不再经过 Sandbox relay。
