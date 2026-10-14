@@ -434,10 +434,17 @@ func TestHTTPSchedulerWaitLetsEarlierResponseWinBeforeDeadline(t *testing.T) {
 	if !ok {
 		t.Fatal("earlier response did not win before deterministic deadline")
 	}
-	response := owner.stateForWork("pfcp-response:establishment:tx-2")
-	if response.State != "COMPLETED" {
-		t.Fatalf("response ticket=%+v", response)
+	// Wait observes the terminal callback before the scheduler owner necessarily
+	// processes the callback's completion acknowledgement. Under the race detector,
+	// allow that asynchronous owner update to settle before checking its ticket.
+	deadline := time.Now().Add(time.Second)
+	for time.Now().Before(deadline) {
+		if owner.stateForWork("pfcp-response:establishment:tx-2").State == "COMPLETED" {
+			return
+		}
+		time.Sleep(time.Millisecond)
 	}
+	t.Fatalf("response ticket=%+v", owner.stateForWork("pfcp-response:establishment:tx-2"))
 }
 
 func TestHTTPSchedulerWaitExpiresByClaimingDeadlineTicket(t *testing.T) {
