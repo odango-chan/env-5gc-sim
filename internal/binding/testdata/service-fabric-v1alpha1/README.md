@@ -2,7 +2,7 @@
 
 These files are consumer test snapshots copied from the canonical owner fixtures in:
 
-`odango-chan/ca-service-fabric`
+`odango-chan/env-fabric`
 
 Owner contract:
 
@@ -13,7 +13,7 @@ profileRef      = pfcp-semantic-v1
 ```
 
 They are **not** a second schema authority. The canonical JSON Schema/OpenAPI remains in
-`ca-service-fabric/schemas/v1alpha1`.
+`env-fabric/schemas/v1alpha1`.
 
 Snapshot purpose:
 

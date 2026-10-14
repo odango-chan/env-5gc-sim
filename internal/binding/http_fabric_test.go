@@ -40,7 +40,7 @@ func newFakeFabricOwner(t *testing.T) (*fakeFabricOwner, *httptest.Server) {
 			"kind": "ServiceFabricProcessIdentity",
 			"contractVersion": C3ContractVersion,
 			"spec": map[string]any{
-				"service": "ca-service-fabric",
+				"service": "env-fabric",
 				"processInstanceRef": "fabric-process-1",
 				"serviceVersion": "test",
 				"supportedContractVersions": []string{C3ContractVersion},

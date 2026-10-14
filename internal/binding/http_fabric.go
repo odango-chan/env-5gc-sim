@@ -136,7 +136,7 @@ func (f *HTTPFabric) Bind(ctx context.Context, b Context, registry *endpoint.Reg
 	if err := f.doJSON(ctx, http.MethodGet, "/identity", nil, &identity); err != nil {
 		return err
 	}
-	if identity.APIVersion != C3APIVersion || identity.Kind != "ServiceFabricProcessIdentity" || identity.ContractVersion != C3ContractVersion || identity.Spec.Service != "ca-service-fabric" {
+	if identity.APIVersion != C3APIVersion || identity.Kind != "ServiceFabricProcessIdentity" || identity.ContractVersion != C3ContractVersion || identity.Spec.Service != "env-fabric" {
 		return fmt.Errorf("unexpected Service Fabric identity")
 	}
 	if !contains(identity.Spec.SupportedContractVersions, C3ContractVersion) {
