@@ -485,7 +485,7 @@ negative proof of second hit for one-shot lease
 ```text
 CA Lab managed resources
   ├─ env-5gc-sim process
-  ├─ ca-service-fabric process/lane
+  ├─ env-fabric process/lane
   └─ required Sandbox scheduler/control resources
 
 Sandbox Environment

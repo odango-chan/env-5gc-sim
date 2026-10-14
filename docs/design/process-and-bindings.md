@@ -29,8 +29,8 @@ CA Lab / Sandbox / Runtime 分别看到什么
 
 ```text
 C1 Environment/scheduler machine contract       -> ca-sandbox
-C3/C4 simulated acquisition/Network Observation -> ca-service-fabric
-C5 intervention lease                            -> ca-benchmark-engine + ca-service-fabric
+C3/C4 simulated acquisition/Network Observation -> env-fabric
+C5 intervention lease                            -> ca-benchmark-engine + env-fabric
 C7 ProviderBinding/Outcome/Reconcile             -> ca-runtime
 C8 evidence closure                              -> evaluation owners
 ```
@@ -445,7 +445,7 @@ When the UPF generates an accepted establishment response, the process transport
 
 ### 15.3 Service Fabric boundary
 
-The simulator targets the configured UPF peer directly. If topology requires Service Fabric mediation, Fabric transparently owns that network path and the resulting Network Observation. The simulator does not address a Fabric callback as its PFCP peer and does not infer Fabric delivery from local UDP send/receive. Fabric P3 qualification remains tracked by `ca-service-fabric#11`.
+The simulator targets the configured UPF peer directly. If topology requires Service Fabric mediation, Fabric transparently owns that network path and the resulting Network Observation. The simulator does not address a Fabric callback as its PFCP peer and does not infer Fabric delivery from local UDP send/receive. Fabric P3 qualification remains tracked by `env-fabric#11`.
 
 ## 17. Runtime C2 binding expectation
 

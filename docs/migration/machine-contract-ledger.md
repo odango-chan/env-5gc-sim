@@ -69,9 +69,9 @@ owner machine contract 未达到对应 case 的 required readiness 时，不得�
 |---|---|---|---|---|
 |C1|ca-sandbox|Environment identity/generation、schedulerBindingRef、logical ordering/tie-break/reset fence|READY / S3+S4 LIVE VERIFIED|保持 owner authority；S7 不删除 Sandbox C1/Environment control owner|
 |C2|ca-5gc-sim|WorldHandle、FactRead、SourceFact、generation/revision/fact refs|IMPLEMENTED FIRST-SLICE / S2+S5+S6 LIVE VERIFIED|producer、本地 component 与 Runtime consumer 已闭合；保持 SourceFact identity / retention compatibility|
-|C3|ca-service-fabric|SimulatedProtocolEnvelope、endpoint registration/delivery/ACK|READY / S3 LIVE VERIFIED / S7 REGRESSION PASS|真实 Fabric composition 与 post-removal regression 已闭合；继续保持 explicit submit / no-bypass semantics|
-|C4|ca-service-fabric|FabricEvent、delivery disposition、BoundaryFaultReceipt、Network Observation refs|READY / Runtime PRODUCTION CONSUMER / S3+S5+S6 LIVE VERIFIED|ca-5gc-sim 不实现 C4 state consumer；S7 保持 Runtime/Engine 直接消费 owner records|
-|C5|ca-benchmark-engine + ca-service-fabric|InterventionInstance binding、executable one-shot boundary lease install/cancel/recovery|READY FIRST-SLICE / S3+S4+S6 LIVE VERIFIED|protocol fault继续走 Engine→Fabric；不得回退 Sandbox relay|
+|C3|env-fabric|SimulatedProtocolEnvelope、endpoint registration/delivery/ACK|READY / S3 LIVE VERIFIED / S7 REGRESSION PASS|真实 Fabric composition 与 post-removal regression 已闭合；继续保持 explicit submit / no-bypass semantics|
+|C4|env-fabric|FabricEvent、delivery disposition、BoundaryFaultReceipt、Network Observation refs|READY / Runtime PRODUCTION CONSUMER / S3+S5+S6 LIVE VERIFIED|ca-5gc-sim 不实现 C4 state consumer；S7 保持 Runtime/Engine 直接消费 owner records|
+|C5|ca-benchmark-engine + env-fabric|InterventionInstance binding、executable one-shot boundary lease install/cancel/recovery|READY FIRST-SLICE / S3+S4+S6 LIVE VERIFIED|protocol fault继续走 Engine→Fabric；不得回退 Sandbox relay|
 |C6|ca-5gc-sim|OperationRequest/Result/Error、backend knowledge/dispatch semantics|IMPLEMENTED FIRST-SLICE / S2+S5+S6 LIVE VERIFIED|producer、本地 component 与 Runtime binding 已闭合；保持 backend dispatch 与 Runtime dispatch authority 分层|
 |C7|ca-runtime|Provider/read/ObservationSource binding、Outcome/Reconcile、Runtime dispatch identity|READY FIRST-SLICE / S5+S6 LIVE VERIFIED / S7 CUTOVER VERIFIED|Runtime owner stack 已成为正式路径；legacy simulator consumer 已删除并完成 post-removal regression|
 |C8|ca-benchmark-engine / evidence owners|typed owner-native retention、closure manifest/digest/sufficiency|VERIFIED / N4-PFCP FIRST SLICE / CROSS_REPO|C2 SourceFact pre/post、world/generation/revision 与 C3 runtimeInvocationRef 已进入 immutable closure；更宽 evidence domain 属 downstream/later scope|
@@ -158,7 +158,7 @@ S0-01～05 + S2-01～09 PASS。
 
 ### Owner
 
-`ca-service-fabric`
+`env-fabric`
 
 ### 首片最低 machine facts
 
@@ -198,7 +198,7 @@ Service Fabric machine schema/profile 已发布到 owner main，ca-5gc-sim consu
 
 ### Owner
 
-`ca-service-fabric`
+`env-fabric`
 
 ### 首片最低 machine facts
 
@@ -234,7 +234,7 @@ S6-03..08  -> C2 domain + C4 network evidence closure
 
 ```text
 ca-benchmark-engine = intervention orchestration
-ca-service-fabric   = executable boundary lease + enforcement receipt
+env-fabric   = executable boundary lease + enforcement receipt
 ```
 
 ### 首片最低 machine facts
@@ -438,7 +438,7 @@ WORK.md
 本轮重新读取 owner 当前 `main`，旧 ledger 中 C3/C4/C5 “machine contract 不存在”的判断已经过时：
 
 ```text
-ca-service-fabric
+env-fabric
   C3 endpoint registration/envelope/delivery/ACK      owner machine artifacts PRESENT
   C4 FabricEvent/Network Observation                 owner machine artifacts PRESENT
   C5 executable boundary lease/BoundaryFaultReceipt owner machine artifacts PRESENT

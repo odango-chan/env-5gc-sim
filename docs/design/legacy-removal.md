@@ -120,7 +120,7 @@ network drop/delay/reorder in simulator fixture
 target：
 
 ```text
-ca-service-fabric + C5 intervention
+env-fabric + C5 intervention
 ```
 
 ### 5.3 Observation relay
@@ -135,7 +135,7 @@ target：
 
 ```text
 C2 env-5gc-sim
-C4 ca-service-fabric
+C4 env-fabric
 Runtime ObservationSource
 ```
 
@@ -570,7 +570,7 @@ AND cleanup/evidence complete
 env-5gc-sim
   owns simulated 5GC domain state / facts / NF behavior
 
-ca-service-fabric
+env-fabric
   owns simulated protocol boundary / Network Observation / fault
 
 ca-sandbox

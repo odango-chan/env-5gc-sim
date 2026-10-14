@@ -64,7 +64,7 @@ artifacts/acceptance/<run-id>/
   "simulatorCommit": "<sha>",
   "dependencyRefs": {
     "ca-sandbox": "<sha-or-artifact>",
-    "ca-service-fabric": "<sha-or-artifact>",
+    "env-fabric": "<sha-or-artifact>",
     "ca-runtime": "<sha-or-artifact>",
     "ca-benchmark-engine": "<sha-or-artifact>"
   },
@@ -125,7 +125,7 @@ artifacts/acceptance/<run-id>/
 ```json
 {
   "kind": "SOURCE_FACT | FABRIC_EVENT | FAULT_RECEIPT | OPERATION_RESULT | RUNTIME_RECORD | LOG | FILE_ARTIFACT",
-  "authority": "ca-5gc-sim | ca-service-fabric | ca-runtime | ca-sandbox | ca-benchmark-engine",
+  "authority": "ca-5gc-sim | env-fabric | ca-runtime | ca-sandbox | ca-benchmark-engine",
   "recordFamily": "<family>",
   "recordType": "<type>",
   "schemaRef": "<schema/version/digest>",
