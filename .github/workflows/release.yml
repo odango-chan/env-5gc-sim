@@ -3,6 +3,12 @@ name: Component Release
 on:
   push:
     tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing v* tag to verify, package, and publish
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -10,9 +16,12 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    env:
+      RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ inputs.tag || github.ref }}
           fetch-depth: 0
       - uses: actions/setup-go@v5
         with:
@@ -21,6 +30,12 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install --disable-pip-version-check PyYAML jsonschema referencing
+      - name: Verify release tag is the exact main commit
+        run: |
+          set -euo pipefail
+          [[ "$RELEASE_TAG" == v* ]]
+          git fetch origin main
+          test "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)"
       - name: Contract and layout gates
         run: |
           python scripts/contract_gate.py
@@ -52,8 +67,12 @@ jobs:
   build-linux:
     needs: verify
     runs-on: ubuntu-latest
+    env:
+      RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
@@ -61,25 +80,31 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          version="${GITHUB_REF_NAME#v}"
-          stage="env-5gc-sim-v${version}-linux-amd64"
-          mkdir -p "$stage/configs/examples"
+          [[ "$RELEASE_TAG" == v* ]]
+          version="${RELEASE_TAG#v}"
+          stage="env-5gc-sim"
+          archive="env-5gc-sim_v${version}_linux_amd64.tar.gz"
+          mkdir -p "$stage/configs"
           GOWORK=off CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags="-s -w" -o "$stage/env-5gc-sim" ./cmd/env-5gc-sim
-          cp README.md "$stage/README.md"
-          cp configs/examples/local-topology-v1.yaml "$stage/configs/examples/local-topology-v1.yaml"
-          printf '%s\n' "$GITHUB_SHA" > "$stage/SOURCE_COMMIT"
-          tar -czf "${stage}.tar.gz" "$stage"
-          sha256sum "${stage}.tar.gz" > "${stage}.tar.gz.sha256"
+          cp docs/release-bundle-README.txt "$stage/README.txt"
+          cp configs/examples/local-topology-v1.yaml "$stage/configs/local-topology-v1.yaml"
+          git rev-parse HEAD > "$stage/SOURCE_COMMIT"
+          tar -czf "$archive" "$stage"
+          sha256sum "$archive" > "$archive.sha256"
       - uses: actions/upload-artifact@v4
         with:
           name: package-linux
-          path: env-5gc-sim-v*.tar.gz*
+          path: env-5gc-sim_v*_linux_amd64.tar.gz*
 
   build-windows:
     needs: verify
     runs-on: windows-latest
+    env:
+      RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
@@ -91,22 +116,27 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $env:GOWORK = 'off'
-          $version = $env:GITHUB_REF_NAME.Substring(1)
-          $stage = "env-5gc-sim-v$version-windows-amd64"
-          New-Item -ItemType Directory -Force -Path "$stage/configs/examples" | Out-Null
+          if (-not $env:RELEASE_TAG.StartsWith('v')) { throw 'Release tag must begin with v' }
+          $version = $env:RELEASE_TAG.Substring(1)
+          $packageRoot = 'package'
+          $stage = Join-Path $packageRoot 'env-5gc-sim'
+          $archive = "env-5gc-sim_v${version}_windows_amd64.zip"
+          New-Item -ItemType Directory -Force -Path "$stage/configs" | Out-Null
           go build -trimpath -ldflags='-s -w' -o "$stage/env-5gc-sim.exe" ./cmd/env-5gc-sim
           & "$stage/env-5gc-sim.exe" check-config --config configs/examples/local-topology-v1.yaml
           & "$stage/env-5gc-sim.exe" contract-info
           python scripts/process_smoke.py --binary "$stage/env-5gc-sim.exe" --evidence-dir "$env:RUNNER_TEMP/process-smoke"
-          Copy-Item README.md "$stage/README.md"
-          Copy-Item configs/examples/local-topology-v1.yaml "$stage/configs/examples/local-topology-v1.yaml"
-          Set-Content -NoNewline "$stage/SOURCE_COMMIT" $env:GITHUB_SHA
-          Compress-Archive -Path $stage -DestinationPath "$stage.zip"
-          & scripts/write_sha256.ps1 -ArchivePath "$stage.zip"
+          Copy-Item docs/release-bundle-README.txt "$stage/README.txt"
+          Copy-Item configs/examples/local-topology-v1.yaml "$stage/configs/local-topology-v1.yaml"
+          $sourceCommit = (git rev-parse HEAD).Trim()
+          [System.IO.File]::WriteAllText((Join-Path $stage 'SOURCE_COMMIT'), "$sourceCommit`n", [System.Text.Encoding]::ASCII)
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          [System.IO.Compression.ZipFile]::CreateFromDirectory($packageRoot, $archive)
+          & scripts/write_sha256.ps1 -ArchivePath $archive
       - uses: actions/upload-artifact@v4
         with:
           name: package-windows
-          path: env-5gc-sim-v*.zip*
+          path: env-5gc-sim_v*_windows_amd64.zip*
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -118,18 +148,51 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+    env:
+      RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
     steps:
       - uses: actions/download-artifact@v4
         with:
           pattern: package-*
           path: dist
           merge-multiple: true
+      - name: Create aggregate checksum manifest
+        run: |
+          set -euo pipefail
+          cd dist
+          sha256sum env-5gc-sim_v*_linux_amd64.tar.gz env-5gc-sim_v*_windows_amd64.zip > SHA256SUMS
+      - name: Remove superseded v0.1.0 archive assets
+        if: ${{ inputs.tag == 'v0.1.0' || (inputs.tag == '' && github.ref_name == 'v0.1.0') }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${RELEASE_TAG#v}"
+          if ! gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            exit 0
+          fi
+          gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' |
+            while IFS= read -r asset; do
+              case "$asset" in
+                "env-5gc-sim-v${version}-linux-amd64.tar.gz"|"env-5gc-sim-v${version}-linux-amd64.tar.gz.sha256"|"env-5gc-sim-v${version}-windows-amd64.zip"|"env-5gc-sim-v${version}-windows-amd64.zip.sha256")
+                  gh release delete-asset "$RELEASE_TAG" "$asset" --repo "$GITHUB_REPOSITORY" --yes
+                  ;;
+              esac
+            done
       - uses: softprops/action-gh-release@v2
         with:
-          name: env-5gc-sim ${{ github.ref_name }}
-          generate_release_notes: true
+          tag_name: ${{ inputs.tag || github.ref_name }}
+          name: env-5gc-sim ${{ inputs.tag || github.ref_name }}
+          generate_release_notes: false
           body: |
-            `env-5gc-sim` is a deterministic reference simulator for 5GC domain state and NF behavior. It is not a production 5GC network function or conformance claim. The checked-in YAML config demonstrates loopback PFCP/UDP; Fabric Network Observation is provided by `ca-service-fabric` when configured in the network path.
+            `env-5gc-sim` is a deterministic reference simulator for 5GC domain state and NF behavior.
+
+            This release provides one `env-5gc-sim serve --config ...` process with separate Provider HTTP and Control HTTP surfaces, owner C2/C6 APIs, and SMF/UPF PFCP/UDP endpoints. Human operator configuration is YAML. The configured N4 path is compatible with transparent Service Fabric forwarding and Network Observation; the included loopback config exercises the real simulator endpoints directly.
+
+            Managed Node identity, health, readiness, and Drain are exposed on the Control surface. The release qualification includes retained F01 response-loss, F02 request-loss, and F03 out-of-order PFCP transaction evidence.
+
+            This is a deterministic reference simulator. It is not a production 5GC network function and does not claim full Open5GS conformance. N11, N2, and N3 are not implemented by this release.
+
+            Each runnable archive contains `env-5gc-sim/`, the native executable, `configs/local-topology-v1.yaml`, `README.txt`, and `SOURCE_COMMIT`. `SHA256SUMS` covers both platform archives.
           files: dist/*
 
   smoke-linux-download:
@@ -137,8 +200,12 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+    env:
+      RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
@@ -149,15 +216,17 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release download "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --pattern '*linux-amd64.tar.gz*'
-          archive=$(find . -maxdepth 1 -name '*linux-amd64.tar.gz' -print -quit)
-          sha_file="$archive.sha256"
-          sha256sum -c "$sha_file"
+          set -euo pipefail
+          gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY"
+          sha256sum -c SHA256SUMS
+          archive=$(find . -maxdepth 1 -name 'env-5gc-sim_v*_linux_amd64.tar.gz' -print -quit)
           mkdir extracted
           tar -xzf "$archive" -C extracted
-          bundle=$(find extracted -mindepth 1 -maxdepth 1 -type d -print -quit)
+          bundle=extracted/env-5gc-sim
           binary="$bundle/env-5gc-sim"
-          config="$bundle/configs/examples/local-topology-v1.yaml"
+          config="$bundle/configs/local-topology-v1.yaml"
+          test -f "$bundle/README.txt"
+          test "$(cat "$bundle/SOURCE_COMMIT")" = "$(git rev-parse HEAD)"
           "$binary" contract-info
           "$binary" check-config --config "$config"
           python scripts/process_smoke.py --binary "$binary" --config "$config" --evidence-dir "$RUNNER_TEMP/downloaded-linux-smoke"
@@ -167,8 +236,12 @@ jobs:
     runs-on: windows-latest
     permissions:
       contents: read
+    env:
+      RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
@@ -181,14 +254,23 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          gh release download $env:GITHUB_REF_NAME --repo $env:GITHUB_REPOSITORY --pattern '*windows-amd64.zip*'
-          $archive = Get-ChildItem '*windows-amd64.zip' | Select-Object -First 1
-          $expected = (Get-Content "$($archive.FullName).sha256" -Raw).Split(' ')[0]
-          $actual = (Get-FileHash -Algorithm SHA256 $archive.FullName).Hash.ToLowerInvariant()
-          if ($actual -ne $expected) { throw 'Windows release asset SHA-256 mismatch' }
-          Expand-Archive $archive.FullName downloaded
-          $binary = Get-ChildItem downloaded -Filter env-5gc-sim.exe -Recurse | Select-Object -First 1
-          $config = Get-ChildItem downloaded -Filter local-topology-v1.yaml -Recurse | Select-Object -First 1
-          & $binary.FullName contract-info
-          & $binary.FullName check-config --config $config.FullName
-          python scripts/process_smoke.py --binary $binary.FullName --config $config.FullName --evidence-dir "$env:RUNNER_TEMP/downloaded-windows-smoke"
+          gh release download $env:RELEASE_TAG --repo $env:GITHUB_REPOSITORY
+          foreach ($line in Get-Content SHA256SUMS) {
+            $parts = $line -split '\s+', 2
+            $expected = $parts[0].ToLowerInvariant()
+            $asset = Get-Item -LiteralPath $parts[1]
+            $actual = (Get-FileHash -Algorithm SHA256 -LiteralPath $asset.FullName).Hash.ToLowerInvariant()
+            if ($actual -ne $expected) { throw "SHA-256 mismatch for $($asset.Name)" }
+          }
+          $archive = Get-ChildItem 'env-5gc-sim_v*_windows_amd64.zip' | Select-Object -First 1
+          Expand-Archive -LiteralPath $archive.FullName -DestinationPath downloaded
+          $bundle = Join-Path (Get-Location) 'downloaded/env-5gc-sim'
+          $binary = Join-Path $bundle 'env-5gc-sim.exe'
+          $config = Join-Path $bundle 'configs/local-topology-v1.yaml'
+          if (-not (Test-Path (Join-Path $bundle 'README.txt'))) { throw 'Bundle README.txt is missing' }
+          $sourceCommit = (Get-Content (Join-Path $bundle 'SOURCE_COMMIT') -Raw).Trim()
+          $checkoutCommit = (git rev-parse HEAD).Trim()
+          if ($sourceCommit -ne $checkoutCommit) { throw 'Bundle SOURCE_COMMIT does not match release tag' }
+          & $binary contract-info
+          & $binary check-config --config $config
+          python scripts/process_smoke.py --binary $binary --config $config --evidence-dir "$env:RUNNER_TEMP/downloaded-windows-smoke"
