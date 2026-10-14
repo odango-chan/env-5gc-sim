@@ -12,7 +12,7 @@ Scope: first N4/PFCP reference-simulation slice and local-topology-v1 UDP endpoi
 ```text
 ca-5gc-sim       = simulated 5GC domain state/NF behavior + process-local world
 ca-planning-mock = orchestration/acceptance consumer
-ca-service-fabric= external transparent N4 mediation, Network Observation, network faults
+env-fabric= external transparent N4 mediation, Network Observation, network faults
 ```
 
 本文不重新定义 Sandbox、Fabric、Runtime、Benchmark 或 Lab 的 owner contract。历史 C1 scheduler 和 C3 semantic callback process binding 不属于当前 `serve` path。
@@ -33,7 +33,7 @@ P2.5 removed the separate standalone process profile. Reset is owner-local: it a
 ```text
 ca-5gc-sim       = simulated 5GC domain facts/NF behavior, one process-local world, PFCP endpoints
 ca-planning-mock = pilot orchestration and acceptance consumer
-ca-service-fabric= transparent network mediation, Network Observation, network-fault enforcement
+env-fabric= transparent network mediation, Network Observation, network-fault enforcement
 ca-sandbox       = Environment/scheduler semantic contracts; not a `serve` startup dependency
 ca-lab           = process/resource lifecycle
 ca-runtime       = ProviderBinding, Outcome, Reconcile
@@ -424,7 +424,7 @@ Earlier C1 HTTP scheduler adapter text is **HISTORICAL / SUPERSEDED FOR LOCAL-TO
 
 Canonical `serve` uses real PFCP/UDP. The configured SMF peer is the UPF N4 address (`10.30.20.7:8805` in the pilot topology). Protocol/execution correlation remains in the simulator's local pending table; PFCP wire bytes carry protocol-native fields. A missing response expires at the bounded deadline without retry or local fallback.
 
-Service Fabric owns transparent network mediation, Network Observation, and fault enforcement. There is no Fabric endpoint registration or delivery callback in canonical startup, reset, health, or shutdown. P3 qualification remains `NOT_RUN` under `ca-service-fabric#11`.
+Service Fabric owns transparent network mediation, Network Observation, and fault enforcement. There is no Fabric endpoint registration or delivery callback in canonical startup, reset, health, or shutdown. P3 qualification remains `NOT_RUN` under `env-fabric#11`.
 
 ### 16.1 Historical C3 semantic callback lane
 
@@ -681,7 +681,7 @@ host-only control
   /internal/v1/world/reset
 
 PFCP/UDP network mediation
-  transparent external Service Fabric path; P3 qualification tracked by ca-service-fabric#11
+  transparent external Service Fabric path; P3 qualification tracked by env-fabric#11
 ```
 
 Host-only control不进入普通 Runtime Provider surface。
@@ -947,4 +947,4 @@ The process schema has caller sections `process`, `world`, and `n4`; strict load
 
 For a successfully emitted real PFCP request, C6 `FiveGCSimOperationResult.spec.protocolTransactions` now maps each `protocolTransactionRef` to the protocol, message kind/direction, PFCP sequence number, and actual UDP source/destination `IP:port`. The mapping is recorded from the bound socket and configured peer after `WriteToUDP` succeeds, and remains available when the C6 result is `WAIT_EXPIRED`. It does not add simulator metadata to PFCP bytes. This is an additive exact-profile change to the v1 result schema; the updated schema lock identifies the new profile.
 
-Health reports only `world`, `ownerHTTP`, `smfN4`, `upfN4`, and `operationService`. READY does not claim UDP peer reachability, Fabric mediation, Network Observation, or fault qualification. Reset rotates the world generation and derived scheduler identity and rebinds local scheduler/N4 resources only. Canonical semantic 10.x P2 transparent Fabric mediation is qualified with real PFCP create/delete, interception counters, and disabled-interception proof; the current-head evidence is retained by `ca-service-fabric#11`. The WSL route audit and current owner-backed P3 requalification are recorded in `ca-planning-mock#40`; F01 remains PASS and F02 remains gated on its own fresh request-loss acceptance.
+Health reports only `world`, `ownerHTTP`, `smfN4`, `upfN4`, and `operationService`. READY does not claim UDP peer reachability, Fabric mediation, Network Observation, or fault qualification. Reset rotates the world generation and derived scheduler identity and rebinds local scheduler/N4 resources only. Canonical semantic 10.x P2 transparent Fabric mediation is qualified with real PFCP create/delete, interception counters, and disabled-interception proof; the current-head evidence is retained by `env-fabric#11`. The WSL route audit and current owner-backed P3 requalification are recorded in `ca-planning-mock#40`; F01 remains PASS and F02 remains gated on its own fresh request-loss acceptance.

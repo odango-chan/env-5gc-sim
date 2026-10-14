@@ -1322,7 +1322,7 @@ The standalone production transport is a separate adapter in
 current endpoint registry. It shares no delivery-fault or Network Observation
 authority with Service Fabric.
 
-S3 必须替换成真实 `ca-service-fabric` owner adapter。
+S3 必须替换成真实 `env-fabric` owner adapter。
 
 ## 25. SchedulerPort — consumer-side seam only
 

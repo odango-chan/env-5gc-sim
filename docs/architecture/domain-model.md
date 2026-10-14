@@ -117,7 +117,7 @@ ca-lab
 Benchmark/Fault/Evaluation ownership remains outside the World:
   ca-benchmarks -> GroundTruth / FaultProfile
   ca-benchmark-engine -> Intervention / Oracle / Verdict
-  ca-service-fabric -> boundary fault / Network Observation
+  env-fabric -> boundary fault / Network Observation
 ```
 
 ## 4. UE Identity

@@ -51,7 +51,7 @@
 
 ```text
 ca-5gc-sim          = simulated 5GC domain fact / NF behavior
-ca-service-fabric   = Network Observation / protocol-boundary enforcement
+env-fabric   = Network Observation / protocol-boundary enforcement
 ca-sandbox          = Environment / deterministic scheduler / control facts
 ca-lab              = process/resource lifecycle
 ca-runtime          = Capability / ProviderBinding / Outcome / Reconcile
