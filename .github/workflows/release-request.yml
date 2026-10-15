@@ -1,0 +1,70 @@
+name: Release request
+
+on:
+  create:
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  request:
+    if: ${{ github.event.ref_type == 'branch' && startsWith(github.event.ref, 'release/v') }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout requested release branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.ref }}
+          fetch-depth: 0
+
+      - name: Validate exact-main release request
+        id: release
+        env:
+          REQUEST_BRANCH: ${{ github.event.ref }}
+        run: |
+          set -euo pipefail
+          tag="${REQUEST_BRANCH#release/}"
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || {
+            echo "invalid release request branch: $REQUEST_BRANCH" >&2
+            exit 1
+          }
+          git fetch origin main --tags
+          release_sha="$(git rev-parse HEAD)"
+          main_sha="$(git rev-parse origin/main)"
+          test "$release_sha" = "$main_sha" || {
+            echo "release request must point to current main" >&2
+            echo "request=$release_sha main=$main_sha" >&2
+            exit 1
+          }
+          if git rev-parse --verify "refs/tags/$tag" >/dev/null 2>&1; then
+            echo "tag already exists: $tag" >&2
+            exit 1
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "sha=$release_sha" >> "$GITHUB_OUTPUT"
+
+      - name: Create immutable release tag
+        env:
+          TAG: ${{ steps.release.outputs.tag }}
+          SHA: ${{ steps.release.outputs.sha }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$TAG" "$SHA" -m "$TAG"
+          git push origin "refs/tags/$TAG"
+
+      - name: Dispatch release workflow
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.release.outputs.tag }}
+        run: gh workflow run release.yml --ref main -f tag="$TAG"
+
+      - name: Remove temporary request branch
+        if: always()
+        env:
+          REQUEST_BRANCH: ${{ github.event.ref }}
+        run: |
+          set +e
+          git push origin --delete "$REQUEST_BRANCH"
