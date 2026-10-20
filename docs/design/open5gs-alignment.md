@@ -24,7 +24,7 @@ Open5GS real implementation semantics
               └─ stable ConnectionAgent-facing semantic expectations
 ```
 
-后续真实 5GC 接入由 `ca-provider-5gc` 映射到 modified Open5GS；simulator 与 real adapter 应尽可能满足相同的 ConnectionAgent semantic contract，但它们不共享内部数据结构。
+后续真实 5GC 接入由 `ca-provider-5gc` 通过所选真实 5GC 实际提供且允许使用的外部协议/API/只读 inspection surface 做适配；`env-open5gs` 负责 pristine Open5GS 的构建、配置和环境生命周期。不得为 Provider 修改 Open5GS 源码、加入 CA 专用 patch 或进程内 export。Simulator 与 real adapter 应尽可能满足相同的 ConnectionAgent semantic contract，但它们不共享内部数据结构，也不共享环境生命周期职责。
 
 ## 2. 当前 upstream baseline
 
@@ -396,7 +396,7 @@ SM session exists
 
 当前实现（owner-native C2 read）：`USER_PLANE_CONNECTIVITY` fact 从 session 的 authoritative `UPConnectionState`（ACTIVATED/DEACTIVATED/UNKNOWN）加 committed lifecycle 派生 `available`；成功 N4 establishment 把 UP connection 置为 ACTIVATED。它明确 `session exists != user-plane available`，且不读 Service Fabric 的 Network Observation。
 
-在真实 modified Open5GS 集成中，也应允许：
+在真实 Open5GS 适配中，也应允许：
 
 ```text
 session/control-plane view
@@ -464,25 +464,25 @@ Open5GS /pdu-info pdu_state heuristic
 PduSessionView.state (derived)
 ```
 
-## 13. Modified Open5GS integration target
+## 13. Unmodified Open5GS integration target
 
-后续用户将使用 modified Open5GS 5GC。真实集成建议优先利用稳定 query/read surface，而不是直接读取进程内 struct。
+真实 5GC 适配目标是 `env-open5gs` 部署的 **未修改 Open5GS**。`env-open5gs` 拥有 pristine upstream、native build、配置和环境生命周期；`ca-provider-5gc` 是预期的 Runtime-facing Provider / fact-source adapter。两者职责不同：环境仓不承载 Runtime Provider 业务实现，Provider 也不接管环境仓的构建与进程生命周期。
 
-当前 upstream 已有值得利用的候选：
+真实集成必须使用所选 upstream release 和部署中实际提供、可访问且获准使用的外部协议/API/只读 inspection surface。当前 pinned source 中的候选 read surface 包括：
 
 ```text
 AMF /ue-info
 SMF /pdu-info
 ```
 
-modified Open5GS 可以进一步补充 ConnectionAgent 真正缺少的 read-only inspection surface，但：
+源码中存在对应实现，不等于每个部署都已启用、可达或通过验收；必须验证实际路由与读取行为。不得为补齐 Provider 所需事实而修改 Open5GS 源码、添加 CA 专用接口或进程内 export。若所需事实没有受支持的外部来源，应记录 contract gap，并将对应能力保持 unsupported / deferred。
 
 ```text
 real query API schema
 != env-5gc-sim internal schema
 ```
 
-两边应通过 `ca-provider-5gc` / Observation adapter 映射到同一 ConnectionAgent semantic contract。
+两边应通过 `ca-provider-5gc` / Observation adapter 映射到同一 ConnectionAgent semantic contract，而不是复制内部数据结构。Provider 的物理仓库归属尚未冻结，由 `ca-provider-5gc#1` 跟踪；本文只定义语义边界，不决定仓库合并或重命名。
 
 ## 14. Upgrade rule
 
@@ -516,6 +516,6 @@ Open5GS is a semantic reference, not a struct-copy source.
 Registration state, procedure phase and CM state remain separate.
 SM session, PFCP resource and user-plane reachability remain separate.
 Open5GS derived info endpoints are reference views, not simulator source-of-truth schemas.
-Simulator and modified Open5GS target semantic parity, not implementation parity.
+Simulator and unmodified Open5GS target semantic parity, not implementation parity.
 Open5GS baseline upgrades require semantic review, not only SHA replacement.
 ```
