@@ -2,9 +2,9 @@
 
 Status: Accepted
 
-Version: v0.3
+Version: v0.4
 
-Date: 2026-10-01
+Date: 2026-10-20
 
 Scope status: first-slice semantic/observable-view baseline Accepted; QoS flow collection + UP connectivity owner-native read implemented; broader real_nf parity remains deferred
 
