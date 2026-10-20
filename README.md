@@ -87,8 +87,8 @@ ca-runtime
 ca-mcp
   = single Agent-facing MCP
 
-ca-provider-5gc
-  = real 5GC operation + fact-source adapter -> modified Open5GS
+env-5gc-real
+  = real 5GC integration / read-only fact realization
 ```
 
 ### 5GC domain fact
