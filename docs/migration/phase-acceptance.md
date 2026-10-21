@@ -68,6 +68,12 @@ Issue-specific qualifications may add stable IDs without changing the frozen S0-
 |---|---|---|---|
 |PROCESS-CONFIG-YAML-STRICT|OWNER_LOCAL|`check-config` 读取 canonical v3 YAML 与重复键、多文档、别名、未知字段、JSON-shaped 输入|合法 YAML 通过；非法输入均 fail closed；校验阶段不绑定 Provider/Control TCP 或 PFCP UDP socket；digest 对同一语义 profile 稳定|
 
+## Issue #60 process-local reset/rebind qualification
+
+|编号|最低层级|场景与操作|必须观察到|
+|---|---|---|---|
+|PROCESS-V3-RESET-REBIND|OWNER_LOCAL|以 canonical ProcessConfig v3 materialize 并启动真实 ProcessScheduler + PFCP/UDP；读取注册 fact，C6 建立 PDU session 并读回；Reset 到新 generation 后重复 C6/fact/readiness 检查|Establish 与 Reset/Rebind 使用同一最小 generation-scoped binding context；context 不含 legacy owner HTTP/Fabric 字段；g1/g2 的 C6 和 fact 均正确；配置、world generation fence、legacy external-adapter 路径和行为保持不变|
+
 ## 4. Issue #26 N4/Fabric qualification
 
 |编号|最低层级|场景与操作|必须观察到|

@@ -107,6 +107,24 @@ func BindingContext(h world.Handle, environmentRef, consumerRef, connectionRef s
 	}
 }
 
+// ProcessLocalContexts returns the minimal binding identity for the v3
+// process-local scheduler and PFCP/UDP adapter. These adapters are scoped to
+// the current world and generation; they do not consume legacy owner HTTP or
+// Fabric connection fields.
+func ProcessLocalContexts(h world.Handle) (schedulerContext, n4Context Context) {
+	schedulerContext = Context{
+		WorldRef:            h.WorldRef,
+		WorldGeneration:     h.WorldGeneration,
+		SchedulerBindingRef: h.SchedulerBindingRef,
+	}
+	n4Context = Context{
+		WorldRef:            h.WorldRef,
+		WorldGeneration:     h.WorldGeneration,
+		SchedulerBindingRef: h.SchedulerBindingRef,
+	}
+	return schedulerContext, n4Context
+}
+
 // FabricBindingContext preserves the simulator world identity while explicitly binding it
 // to the Environment identity owned outside this repository. The first-slice profile maps
 // Environment generation 1:1 to the current world generation; the refs remain distinct.

@@ -1,6 +1,6 @@
 # env-5gc-sim 当前工作状态
 
-Updated: 2026-10-14
+Updated: 2026-10-21
 
 ## 1. Overall
 
@@ -10,7 +10,7 @@ Updated: 2026-10-14
 
 `env-5gc-sim` is the stable deterministic reference backend and is in maintenance mode. The primary real 5GC validation path is `env-open5gs` + `env-5gc-real`. New simulator work is limited to deterministic Runtime regression, fault reproduction, or an explicitly accepted simulator-owned contract. Existing simulator behavior and historical acceptance evidence remain supported.
 
-Issue #60 is an owner-local maintainability cleanup with current behavior already qualified; it remains separate from product positioning and must meet its own no-behavior-change gates before closure.
+Issue #60 is an owner-local maintainability cleanup. Shared process-local binding contexts are implemented; focused ProcessConfig v3 establish/reset/C6/fact/readiness tests and full owner-local gates pass. Stable run evidence is being recorded before the issue is closed.
 
 ## 2. Current scope matrix
 
@@ -20,6 +20,7 @@ Issue #60 is an owner-local maintainability cleanup with current behavior alread
 | #25 canonical SMF/Fabric/UPF topology parent | IMPLEMENTED through #26 process/UDP work, `env-fabric#11`, and Planning #40 acceptance | Final-main F03 PASS; current P8 aggregate/F01/F02 refresh remains Planning integration work | Open integration parent; not an independent v0.1 release blocker while #33 final gates remain explicit |
 | #34 Phase B component rename | IMPLEMENTED (owner repository/module/binary/process identity) | Consumer cutover PASS on current default branches; exact legacy module/import/binary/CLI scan across 15 current repo snapshots has 0 active matches. Runtime PR #141 is superseded by merged #144. | CLOSED · `env-5gc-sim#34`; original owner manifest `artifacts/acceptance/20261013-issue-34-rename/run-manifest.json`; current default-branch SHAs and zero-match scan `artifacts/acceptance/20261014-issue34-consumer-cutover-audit/run-manifest.json` |
 | #26 canonical single process + real PFCP/UDP | IMPLEMENTED | Merged at `92e062bb500e5333f37053ff705d0c084ec6ae91`; post-merge owner-local gates and fresh P2-08 create/release, P2-05 late response, and invalid-wait no-dispatch all PASS CROSS_REPO; fresh Fabric source `env-fabric@dd9f4940dc75005972caff5748517a24d63ee7a5`; task-owned processes exit 0 | `artifacts/acceptance/20261014-issue26-postmerge-requalification/run-manifest.json`; P2 evidence and gate logs in the same directory; earlier joined exact cleanup/reset evidence `env-fabric:artifacts/acceptance/20261014-issue36-fabric-recovery-attempt07/summary.json` |
+| #60 explicit process-local reset/rebind context | IMPLEMENTED | Focused establish/reset/rebind, C6 PFCP create, fact read, readiness, full Go/build/vet/race/contract/documentation/package-boundary gates PASS | `internal/binding/binding.go::ProcessLocalContexts`; `internal/app/app.go::bindingContexts`; `PROCESS-V3-RESET-REBIND`; evidence `artifacts/acceptance/20261021-issue60-process-local-reset/run-manifest.json` |
 | #24 Public docs manifest / CA Docs export boundary | IMPLEMENTED | PASS (owner-local contract gate) | `docs/public-docs.yaml`; explicit publish allowlist; local ref closure checked by `scripts/contract_gate.py` |
 | 5GC domain model / Open5GS alignment first slice | IMPLEMENTED | PASS | — |
 | World / typed SourceFact read | IMPLEMENTED | PASS | — |
