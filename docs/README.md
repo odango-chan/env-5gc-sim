@@ -56,7 +56,7 @@ ca-lab              = process/resource lifecycle
 ca-runtime          = Capability / ProviderBinding / Outcome / Reconcile
 ca-benchmarks       = Case / GroundTruth / FaultProfile authoring
 ca-benchmark-engine = intervention orchestration / Oracle / Validity / Verdict
-ca-provider-5gc     = real 5GC operation/fact adapter
+env-5gc-real      = real 5GC read-only fact-source adapter
 ```
 
 因此 `ToolResult != Predicate verdict`、`Network Observation != 5GC business state`、`Runtime OUTCOME_UNKNOWN != simulator truth unknown`。

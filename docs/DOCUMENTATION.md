@@ -182,7 +182,7 @@ ca-runtime
 ca-mcp
   = single Agent-facing MCP
 
-ca-provider-5gc
+env-5gc-real
   = real 5GC operation/fact adapter
 
 connectionagent
@@ -201,7 +201,7 @@ odango-chan/connectionagent/docs/simulation-end-to-end.md
 
 ```text
 simulation -> env-5gc-sim
-real_nf    -> real 5GC owner through ca-provider-5gc
+real_nf    -> real 5GC owner through env-5gc-real
 ```
 
 Runtime read-only Capability 与 ObservationSource 可直接消费事实 owner。
@@ -318,7 +318,7 @@ Architecture/domain boundary 变化至少检查：
 docs/README.md
 docs/WORK.md
 related design / ADR / migration
-connectionagent / ca-sandbox / ca-runtime / env-fabric / ca-provider-5gc
+connectionagent / ca-sandbox / ca-runtime / env-fabric / env-5gc-real
 ```
 
 State/fact/protocol behavior 变化至少检查：

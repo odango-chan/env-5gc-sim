@@ -990,7 +990,7 @@ Real NF 侧：
 
 ```text
 5GC domain facts
-  -> ca-provider-5gc -> modified Open5GS inspection/probe
+  -> env-5gc-real -> unmodified Open5GS inspection/probe
 
 Network Observation
   -> Service Fabric REAL_INLINE

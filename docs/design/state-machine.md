@@ -9,7 +9,7 @@ Scope status: N4/PFCP first-slice state-machine baseline Accepted; broader regis
 
 本文定义 `env-5gc-sim` 首版状态机建模规则。
 
-它不是 Open5GS FSM 的逐状态复制，也不是 3GPP 全流程模拟器；目标是保留 ConnectionAgent Skill、Harness、故障恢复与 Benchmark 所需要的关键 domain/intermediate state，使同一可靠性问题可在 reference simulation 与 modified Open5GS 上语义对照。
+它不是 Open5GS FSM 的逐状态复制，也不是 3GPP 全流程模拟器；目标是保留 ConnectionAgent Skill、Harness、故障恢复与 Benchmark 所需要的关键 domain/intermediate state，使同一可靠性问题可在 reference simulation 与 unmodified Open5GS 上语义对照。
 
 跨组件 protocol exchange / Network Observation 见 `network-observation-and-service-fabric.md`；S2 first-slice Store/commit/endpoint 的具体施工拓扑见 `owner-local-core.md`；跨仓 E2E 见 `odango-chan/connectionagent/docs/simulation-end-to-end.md`。
 

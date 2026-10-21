@@ -1,14 +1,14 @@
 # env-5gc-sim 架构与仓库边界
 
 Status: Accepted  
-Version: v0.6  
-Date: 2026-09-18
+Version: v0.7
+Date: 2026-10-21
 
 ## 1. 目的
 
 本文定义 `env-5gc-sim` 的目标定位、ownership、跨仓边界和长期依赖方向。
 
-当前目标是把 `ca-sandbox` 内嵌的 5GC reference simulation 抽离成独立的 deterministic 5GC reference world，并与后续 modified Open5GS 建立可验证的 semantic parity。
+`env-5gc-sim` is the stable deterministic reference backend and remains in maintenance mode. The primary real-5GC validation path is `env-open5gs` plus `env-5gc-real`. This document preserves the simulator's ownership and semantic comparison boundaries; it does not make Open5GS parity a simulator expansion roadmap.
 
 跨仓完整 simulation flow 见 `odango-chan/connectionagent/docs/simulation-end-to-end.md`；本文只定义 simulator 自己拥有什么、如何和 Runtime/Sandbox/Service Fabric/real 5GC integration 连接。
 
@@ -49,11 +49,11 @@ Observation / GroundTruth / Control
                                    │
                     ┌──────────────┴──────────────┐
                     ▼                             ▼
-                env-5gc-sim                 ca-provider-5gc
+                env-5gc-sim                 env-5gc-real
            deterministic reference           real adapter
                   world                           │
                                                   ▼
-                                           modified Open5GS
+                                           unmodified Open5GS
 ```
 
 目标是 semantic parity，不是复制 Open5GS 内部实现。
@@ -226,7 +226,7 @@ Simulation:
 env-5gc-sim -> Service Fabric SIMULATED
 
 Real NF:
-modified Open5GS -> Service Fabric REAL_INLINE
+unmodified Open5GS -> Service Fabric REAL_INLINE
 ```
 
 两边使用相同 semantic Network Observation vocabulary，并通过 provenance 区分 acquisition mode。
@@ -345,16 +345,16 @@ Agent-facing MCP = ca-mcp
 
 `env-5gc-sim` 不建立 MCP Server。Agent 只看到 Runtime admitted Capability 经 ca-mcp 映射后的 Tool。
 
-## 11. 与 ca-provider-5gc / modified Open5GS 的关系
+## 11. 与 env-5gc-real / unmodified Open5GS 的关系
 
 ```text
 env-5gc-sim
   = reference simulated backend + fact source
 
-ca-provider-5gc
+env-5gc-real
   = real 5GC operation/fact adapter family
 
-modified Open5GS
+unmodified Open5GS
   = real target implementation
 ```
 
@@ -365,7 +365,7 @@ same Runtime semantic Capability / Predicate expectation
                  │
           ┌──────┴──────┐
           ▼             ▼
-     env-5gc-sim   ca-provider-5gc -> Open5GS
+     env-5gc-sim   env-5gc-real -> Open5GS
 ```
 
 切换 simulation / real_nf 尽量只改变 Provider/ObservationSource/Fabric acquisition binding，不改变 Skill、Predicate 和 Agent-facing Tool 语义。

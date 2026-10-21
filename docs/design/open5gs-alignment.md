@@ -24,7 +24,7 @@ Open5GS real implementation semantics
               └─ stable ConnectionAgent-facing semantic expectations
 ```
 
-后续真实 5GC 接入由 `ca-provider-5gc` 通过所选真实 5GC 实际提供且允许使用的外部协议/API/只读 inspection surface 做适配；`env-open5gs` 负责 pristine Open5GS 的构建、配置和环境生命周期。不得为 Provider 修改 Open5GS 源码、加入 CA 专用 patch 或进程内 export。Simulator 与 real adapter 应尽可能满足相同的 ConnectionAgent semantic contract，但它们不共享内部数据结构，也不共享环境生命周期职责。
+后续真实 5GC 接入由 `env-5gc-real` 通过所选真实 5GC 实际提供且允许使用的外部协议/API/只读 inspection surface 做适配；`env-open5gs` 负责 pristine Open5GS 的构建、配置和环境生命周期。不得为 Provider 修改 Open5GS 源码、加入 CA 专用 patch 或进程内 export。Simulator 与 real adapter 应尽可能满足相同的 ConnectionAgent semantic contract，但它们不共享内部数据结构，也不共享环境生命周期职责。
 
 ## 2. 当前 upstream baseline
 
@@ -466,7 +466,7 @@ PduSessionView.state (derived)
 
 ## 13. Unmodified Open5GS integration target
 
-真实 5GC 适配目标是 `env-open5gs` 部署的 **未修改 Open5GS**。`env-open5gs` 拥有 pristine upstream、native build、配置和环境生命周期；`ca-provider-5gc` 是预期的 Runtime-facing Provider / fact-source adapter。两者职责不同：环境仓不承载 Runtime Provider 业务实现，Provider 也不接管环境仓的构建与进程生命周期。
+真实 5GC 适配目标是 `env-open5gs` 部署的 **未修改 Open5GS**。`env-open5gs` 拥有 pristine upstream、native build、配置和环境生命周期；`env-5gc-real` 是预期的 Runtime-facing Provider / fact-source adapter。两者职责不同：环境仓不承载 Runtime Provider 业务实现，Provider 也不接管环境仓的构建与进程生命周期。
 
 真实集成必须使用所选 upstream release 和部署中实际提供、可访问且获准使用的外部协议/API/只读 inspection surface。当前 pinned source 中的候选 read surface 包括：
 
@@ -482,7 +482,7 @@ real query API schema
 != env-5gc-sim internal schema
 ```
 
-两边应通过 `ca-provider-5gc` / Observation adapter 映射到同一 ConnectionAgent semantic contract，而不是复制内部数据结构。Provider 的物理仓库归属尚未冻结，由 `ca-provider-5gc#1` 跟踪；本文只定义语义边界，不决定仓库合并或重命名。
+两边应通过 `env-5gc-real` / Observation adapter 映射到同一 ConnectionAgent semantic contract，而不是复制内部数据结构。Sandbox 已接受 `env-5gc-real` 作为目标仓库身份；物理 rename 仍等待 Sandbox#2 的 address/config/consumer gate。当前 owner issue 仍通过旧仓库 URL 访问。本文只定义语义边界，不把文档身份迁移表述为 adapter 实现完成。
 
 ## 14. Upgrade rule
 

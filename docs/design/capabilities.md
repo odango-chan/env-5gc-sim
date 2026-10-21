@@ -1033,7 +1033,7 @@ env-5gc-sim protocol event
 Real NF：
 
 ```text
-Runtime -> ca-provider-5gc -> Open5GS
+Runtime -> env-5gc-real -> unmodified Open5GS inspection surface
 Open5GS traffic -> Service Fabric REAL_INLINE
 ```
 
