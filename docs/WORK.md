@@ -12,6 +12,8 @@ Updated: 2026-10-21
 
 Issue #60 is closed by PR #63, merged on main at `1cca2a89854485d1c2395d54e2c0b124e20193df`. Shared process-local binding contexts are implemented; owner-local evidence records ProcessConfig v3 establish/reset/C6/fact/readiness and the full owner gates PASS. Post-merge Go test, focused race, vet, contract, and diff-check gates also PASS. This is owner-local simulator evidence, not real Open5GS or cross-repository acceptance; see the run manifest and closed Issue #60.
 
+Active integration documentation uses `env-5gc-real` for the accepted adapter identity and `unmodified Open5GS` for the real target. Sandbox#2 still gates the physical repository rename; links use the current `ca-provider-5gc` GitHub URL until the rename. This docs alignment does not claim Provider implementation or wider Open5GS parity.
+
 ## 2. Current scope matrix
 
 | Scope | Implementation | Acceptance | Tracking |

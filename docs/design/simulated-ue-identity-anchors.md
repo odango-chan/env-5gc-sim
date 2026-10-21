@@ -46,7 +46,7 @@ user-visible identity
 tool-common  (Alice -> subjectRef-A -> 5gc.supi-A)
         |
         +---> Runtime -> env-5gc-sim C2/C6 (SUPI-anchored domain behavior)
-        +---> Runtime -> ca-provider-5gc  (real 5GC domain behavior)
+        +---> Runtime -> env-5gc-real  (read-only real 5GC facts)
 ```
 
 `env-5gc-sim` never answers "who is Alice?". It answers, for a

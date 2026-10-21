@@ -15,7 +15,7 @@ Scope status: N4/PFCP first-slice baseline Accepted; broader 5GC expansion remai
 足够贴近真实 5GC 生命周期
 足够稳定，不绑定 Open5GS 内部 struct 布局
 足够确定性，适合故障注入与 Benchmark
-足够可观察，可以与 modified Open5GS 做语义对照
+足够可观察，可以与 unmodified Open5GS 做语义对照
 ```
 
 的模拟世界模型。

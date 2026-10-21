@@ -129,4 +129,4 @@ Runtime -> domain fact + Network Evidence -> reconcile
 
 不再把 `commit + suppress response` 做成 simulator mutation shortcut。
 
-目标是 simulator 与 modified Open5GS **语义可对照**，而不是复制 Open5GS 内部 C struct、协议栈或实现结构。
+目标是 simulator 与 unmodified Open5GS **语义可对照**，而不是复制 Open5GS 内部 C struct、协议栈或实现结构。
