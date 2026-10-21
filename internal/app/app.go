@@ -198,18 +198,11 @@ func advertisedContracts(d fact.SchemaDigestSource) []contract.SupportedContract
 func (a *App) Establish(ctx context.Context) error {
 	a.setPhase(PhaseBinding, "")
 	h := a.store.Handle()
-	environmentRef, consumerRef, schedulerConnection := a.cfg.Spec.Bindings.Scheduler.EnvironmentRef, a.cfg.Spec.Bindings.Scheduler.ConsumerRef, a.cfg.Spec.Bindings.Scheduler.ConnectionRef
-	fabricEnvironment, fabricConnection := a.cfg.Spec.Bindings.Fabric.EnvironmentRef, a.cfg.Spec.Bindings.Fabric.ConnectionRef
-	if a.cfg.ContractVersion == config.ProcessConfigContractVersion {
-		environmentRef, consumerRef, schedulerConnection = "process-local", "env-5gc-sim", "process-local"
-		fabricEnvironment, fabricConnection = "process-local", "pfcp-udp"
-	}
-	bc := binding.BindingContext(h, environmentRef, consumerRef, schedulerConnection)
+	bc, fc := a.bindingContexts(h)
 	if err := a.scheduler.Bind(ctx, bc); err != nil {
 		a.setPhase(PhaseBinding, "BINDING_UNAVAILABLE")
 		return err
 	}
-	fc := binding.FabricBindingContext(h, fabricEnvironment, h.WorldGeneration, fabricConnection, "")
 	if err := a.fabric.Bind(ctx, fc, a.registry); err != nil {
 		_ = a.scheduler.Unbind(ctx)
 		a.setPhase(PhaseBinding, "BINDING_UNAVAILABLE")
@@ -217,6 +210,21 @@ func (a *App) Establish(ctx context.Context) error {
 	}
 	a.setPhase(PhaseReady, "")
 	return nil
+}
+
+func (a *App) bindingContexts(h world.Handle) (binding.Context, binding.Context) {
+	if a.cfg.ContractVersion == config.ProcessConfigContractVersion {
+		return binding.ProcessLocalContexts(h)
+	}
+	return binding.BindingContext(h,
+			a.cfg.Spec.Bindings.Scheduler.EnvironmentRef,
+			a.cfg.Spec.Bindings.Scheduler.ConsumerRef,
+			a.cfg.Spec.Bindings.Scheduler.ConnectionRef),
+		binding.FabricBindingContext(h,
+			a.cfg.Spec.Bindings.Fabric.EnvironmentRef,
+			h.WorldGeneration,
+			a.cfg.Spec.Bindings.Fabric.ConnectionRef,
+			"")
 }
 func (a *App) setPhase(p Phase, reason string) {
 	a.mu.Lock()
@@ -524,7 +532,7 @@ func (a *App) Reset(ctx context.Context, req contract.WorldResetRequest) (contra
 		return contract.WorldResetResult{}, &e
 	}
 	newHandle := a.store.Handle()
-	schedCtx := binding.BindingContext(newHandle, a.cfg.Spec.Bindings.Scheduler.EnvironmentRef, a.cfg.Spec.Bindings.Scheduler.ConsumerRef, a.cfg.Spec.Bindings.Scheduler.ConnectionRef)
+	schedCtx, fabricCtx := a.bindingContexts(newHandle)
 	// Cross-generation rotation re-pins the C1 binding through the explicit
 	// reset point. Rebind verifies the new ref against the authoritative
 	// owner before accepting it; adapters without rotation support keep the
@@ -542,7 +550,7 @@ func (a *App) Reset(ctx context.Context, req contract.WorldResetRequest) (contra
 		e := a.ProcessError("BINDING_UNAVAILABLE", schedErr.Error())
 		return contract.WorldResetResult{}, &e
 	}
-	if err := a.fabric.Bind(ctx, binding.FabricBindingContext(newHandle, a.cfg.Spec.Bindings.Fabric.EnvironmentRef, newHandle.WorldGeneration, a.cfg.Spec.Bindings.Fabric.ConnectionRef, ""), a.registry); err != nil {
+	if err := a.fabric.Bind(ctx, fabricCtx, a.registry); err != nil {
 		_ = a.scheduler.Unbind(ctx)
 		a.setPhase(PhaseBinding, "BINDING_UNAVAILABLE")
 		e := a.ProcessError("BINDING_UNAVAILABLE", err.Error())

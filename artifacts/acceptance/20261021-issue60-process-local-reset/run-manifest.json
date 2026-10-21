@@ -1,0 +1,80 @@
+{
+  "schemaVersion": "ca-5gc-sim.acceptance-run/v1",
+  "runId": "20261021-issue60-process-local-reset",
+  "simulatorCommit": "446aff74b8bf0d9d9d3c477e7b5a4b50b7cb95b9",
+  "baseCommit": "e00832a994e13f294cfdb8ca532e7eecbd74ce9e",
+  "caseId": "PROCESS-V3-RESET-REBIND",
+  "acceptanceTier": "OWNER_LOCAL",
+  "result": "PASS",
+  "contract": "ProcessConfig v3 uses generation-scoped process-local scheduler and PFCP/UDP binding contexts across establish and reset/rebind",
+  "commands": [
+    {
+      "command": "GOWORK=off go test ./... -count=1",
+      "result": "PASS",
+      "evidence": "go-test.txt"
+    },
+    {
+      "command": "GOWORK=off go test -race ./... -count=1",
+      "result": "PASS",
+      "evidence": "go-race.txt"
+    },
+    {
+      "command": "GOWORK=off go build ./...",
+      "result": "PASS",
+      "evidence": "go-build.txt"
+    },
+    {
+      "command": "GOWORK=off go vet ./...",
+      "result": "PASS",
+      "evidence": "go-vet.txt"
+    },
+    {
+      "command": "python3 scripts/contract_gate.py",
+      "result": "PASS",
+      "evidence": "contract-gate.txt"
+    },
+    {
+      "command": "GOWORK=off python3 scripts/package_boundary.py",
+      "result": "PASS",
+      "evidence": "package-boundary.txt"
+    },
+    {
+      "command": "GOWORK=off go mod tidy -diff",
+      "result": "PASS",
+      "evidence": "go-mod-tidy.txt"
+    },
+    {
+      "command": "gofmt -d internal/app/app.go internal/app/process_local_binding_test.go internal/binding/binding.go",
+      "result": "PASS",
+      "evidence": "gofmt.txt"
+    },
+    {
+      "command": "git diff --check",
+      "result": "PASS",
+      "evidence": "diff-check.txt"
+    }
+  ],
+  "scenario": {
+    "initialGeneration": "g1",
+    "resetGeneration": "g2",
+    "observed": [
+      "ProcessConfig v3 materialization",
+      "process readiness after establish and reset",
+      "UE registration context fact",
+      "PFCP/UDP PDU_SESSION_CREATE and PDU_SESSION fact on both generations",
+      "scheduler Bind and Rebind receive the canonical generation-scoped context",
+      "legacy owner HTTP/Fabric fields injected into the in-memory config are ignored"
+    ],
+    "legacyAdapterRegression": "existing legacy process binding tests remain in the full suite"
+  },
+  "configuration": {
+    "ProcessConfig YAML changed": false,
+    "Open5GS upstream changed": false,
+    "container dependency added": false
+  },
+  "environmentNotes": [
+    "The sandbox default Go build cache is read-only; gates passed with GOCACHE and TMPDIR under the writable env-open5gs workspace scratch directory.",
+    "This is owner-local component acceptance, not real Open5GS or cross-repository acceptance."
+  ],
+  "limitations": []
+}
