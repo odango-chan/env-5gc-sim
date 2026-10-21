@@ -6,6 +6,12 @@ Updated: 2026-10-14
 
 首个 N4/PFCP reference-simulation reliability slice 已完成 S0～S7，62/62 acceptance PASS，最终 committed post-removal VERIFIED。C8 N4/PFCP typed-evidence first slice也已在真实 owner stack完成 retained/offline qualification。当前 first-slice 无 active implementation blocker。
 
+## 1.1 Product positioning
+
+`env-5gc-sim` is the stable deterministic reference backend and is in maintenance mode. The primary real 5GC validation path is `env-open5gs` + `env-5gc-real`. New simulator work is limited to deterministic Runtime regression, fault reproduction, or an explicitly accepted simulator-owned contract. Existing simulator behavior and historical acceptance evidence remain supported.
+
+Issue #60 is an owner-local maintainability cleanup with current behavior already qualified; it remains separate from product positioning and must meet its own no-behavior-change gates before closure.
+
 ## 2. Current scope matrix
 
 | Scope | Implementation | Acceptance | Tracking |

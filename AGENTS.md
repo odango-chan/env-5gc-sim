@@ -48,6 +48,8 @@ Open5GS 是语义参考，不是源码模板。
 
 目标是 deterministic reference simulator，不是完整复刻 Open5GS。优先保证 stable domain semantics、deterministic transitions、reproducible fixtures、fault-controllable behavior 和 observable current state。
 
+当前产品验证主线是 `env-open5gs` + `env-5gc-real`。本仓保持 stable deterministic reference backend / maintenance mode；新增 simulator 能力应服务确定性回归、故障复现或明确的 simulator contract，不追随真实 Open5GS 功能逐项扩展。不得因此删除现有确定性语义或模拟能力。
+
 必须保持事实边界：
 
 ```text
