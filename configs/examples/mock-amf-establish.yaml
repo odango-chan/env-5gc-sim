@@ -1,0 +1,44 @@
+version: mock-amf/v1alpha1
+listen: 127.0.0.1:8095
+amfApiRoot: http://127.0.0.1:8095
+nsmfApiRoot: http://127.0.0.1:8091
+routing: openamsm_agent_step_override
+requestTimeout: 15s
+scenarioTimeout: 40s
+maxBodyBytes: 1048576
+maxEvents: 500
+
+scenario:
+  version: mock-amf/v1alpha1
+  name: establish-one-pdu-session
+  runId: local-run-1
+  ues:
+    - supi: imsi-999700000000001
+      pduSessionId: 1
+      dnn: internet
+      sNssai:
+        sst: 1
+        sd: "000001"
+      nas:
+        # Semantic NAS input: the codec generates the 5GSM bytes.
+        pti: 1
+        pduSessionType: IPV4
+        sscMode: 1
+        epco: []
+      ran:
+        # Replace with the RAN N3 address/TEID allocated for this run.
+        n3Address: 10.10.0.8
+        n3Teid: 1001
+        qosFlowIds: [1]
+  steps:
+    - action: create
+      ue: 0
+    - action: await-n1n2
+      ue: 0
+      timeout: 20s
+    - action: update-setup-response
+      ue: 0
+      timeout: 20s
+    # Optional:
+    # - action: release
+    #   ue: 0

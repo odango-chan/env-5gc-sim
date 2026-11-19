@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "runId": "20261119-mock-amf-d1-d3",
+  "owner": "env-5gc-sim",
+  "issue": 66,
+  "design": "docs/design/mock-amf-sbi-peer.md#15",
+  "date": "2026-11-19",
+  "implementationCommit": "PENDING_THIS_PR",
+  "repositories": {
+    "env-5gc-sim": {
+      "branch": "feat/mock-amf-sbi-peer-20261119",
+      "baseCommit": "bfec68794a3fb6cf2e42f85403c6e676b8315ad6"
+    },
+    "ca-client-tools": {
+      "branch": "main",
+      "commit": "0001c61e9bf752acc4b59147a387e708f61dbe14",
+      "pullRequest": 19
+    },
+    "env-openamsm": {
+      "commit": "594dec78b95bff4fdc34deac8a3a9681fb41228f",
+      "upstreamSnapshotCommit": "c27e1761ae09957a474cc2b0208d227cde64aabf"
+    }
+  },
+  "environment": {
+    "hostOS": "Windows 11 native",
+    "goVersion": "go1.26.2 windows/amd64",
+    "openAMSM": "WSL2 Ubuntu-26.04, Open5GS 2.8.0 snapshot",
+    "nwAgent": "upstream/openamsm/tools/nw-agent/server.py, isolated h2c port 18091",
+    "mockAMF": "mock-amf.exe, listener 127.0.0.1:18092, routing=openamsm_agent_step_override",
+    "smfConfig": "temporary agent_step + mas_orchestration relay; original restored after run"
+  },
+  "results": {
+    "D0": "PASS",
+    "D1": "PASS_OWNER_LOCAL",
+    "D2_NAS_CODEC": "PASS",
+    "D2_N2_TRANSFER": "PASS_COMPONENT_GOLDEN",
+    "D2_REAL_SMF_CONSUMES_N2": "NOT_RUN",
+    "D3_NW_AGENT_SCHEME_C": "BLOCKED",
+    "D4_CA_AGENT_PARITY": "BLOCKED",
+    "WINDOWS_NATIVE": "PASS",
+    "SBI_PROCEDURE_SMOKE_PASS": "NOT_CLAIMED",
+    "FULL_INTERFACE_PARITY_PASS": "NOT_CLAIMED"
+  },
+  "d3Blocker": {
+    "symptom": "real OpenAMSM SMF aborts with 'Unexpected PFCP type [55] in initial' before emitting Namf N1N2MessageTransfer",
+    "pfcpType": 55,
+    "pfcpMeaning": "OGS_PFCP_SESSION_DELETION_RESPONSE_TYPE",
+    "sourceLocator": "env-openamsm@594dec78 upstream/openamsm/src/smf/gsm-sm.c:739",
+    "observedAfter": [
+      "NW-Agent accepted standard multipart CreateSMContext and returned 201 + real SMF Location",
+      "SMF MAS orchestration executed through s1..s3",
+      "UPF added then immediately removed the N4 session"
+    ],
+    "notCausedBy": [
+      "Mock AMF HTTP/2 or multipart handling",
+      "NAS codec",
+      "N2 Transfer codec",
+      "routing profile"
+    ],
+    "reproducedWith": [
+      "PSI 5 and PSI 6",
+      "relay to NW-Agent 127.0.0.1:18091",
+      "relay directly to Mock AMF 127.0.0.1:18092",
+      "clean UPF restart",
+      "clean SMF restart"
+    ]
+  },
+  "evidence": [
+    "go-version.txt",
+    "go-mod-tidy-diff.txt",
+    "go-test.txt",
+    "go-vet.txt",
+    "go-build-mock-amf.txt",
+    "mock-amf-focused.txt",
+    "go-test-race-mockamf.txt",
+    "git-diff-check.txt",
+    "ca-client-tools-go-test.txt",
+    "ca-client-tools-go-vet.txt",
+    "ca-client-tools-go-build.txt",
+    "ca-client-tools-nas-focused.txt",
+    "d3-nw-agent-create.json",
+    "d3-smf-pfcp-failure.txt"
+  ],
+  "notes": [
+    "The D3 lab configuration change was temporary and restored from a byte-for-byte backup.",
+    "The existing NFs were reused; only SMF and UPF were restarted to clear N4 state.",
+    "No raw tokens, credentials or real subscriber data are included."
+  ]
+}

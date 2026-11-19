@@ -1,0 +1,58 @@
+﻿=== RUN   TestEncodeEstablishmentRequestGoldenVectors
+=== RUN   TestEncodeEstablishmentRequestGoldenVectors/ipv4_ssc1
+=== RUN   TestEncodeEstablishmentRequestGoldenVectors/ipv6_ssc2_high_psi_and_pti
+=== RUN   TestEncodeEstablishmentRequestGoldenVectors/ipv4v6_ssc3_epco
+=== RUN   TestEncodeEstablishmentRequestGoldenVectors/ethernet_ssc_absent_epco
+=== RUN   TestEncodeEstablishmentRequestGoldenVectors/type_and_ssc_absent
+--- PASS: TestEncodeEstablishmentRequestGoldenVectors (0.00s)
+    --- PASS: TestEncodeEstablishmentRequestGoldenVectors/ipv4_ssc1 (0.00s)
+    --- PASS: TestEncodeEstablishmentRequestGoldenVectors/ipv6_ssc2_high_psi_and_pti (0.00s)
+    --- PASS: TestEncodeEstablishmentRequestGoldenVectors/ipv4v6_ssc3_epco (0.00s)
+    --- PASS: TestEncodeEstablishmentRequestGoldenVectors/ethernet_ssc_absent_epco (0.00s)
+    --- PASS: TestEncodeEstablishmentRequestGoldenVectors/type_and_ssc_absent (0.00s)
+=== RUN   TestDecodeRejectsMalformedAndUnsupported
+=== RUN   TestDecodeRejectsMalformedAndUnsupported/empty
+=== RUN   TestDecodeRejectsMalformedAndUnsupported/header_only
+=== RUN   TestDecodeRejectsMalformedAndUnsupported/missing_dl_rate
+=== RUN   TestDecodeRejectsMalformedAndUnsupported/wrong_epd
+=== RUN   TestDecodeRejectsMalformedAndUnsupported/wrong_message_type
+=== RUN   TestDecodeRejectsMalformedAndUnsupported/psi_zero
+=== RUN   TestDecodeRejectsMalformedAndUnsupported/pti_zero
+=== RUN   TestDecodeRejectsMalformedAndUnsupported/pti_255
+=== RUN   TestDecodeRejectsMalformedAndUnsupported/invalid_pdu_session_type
+=== RUN   TestDecodeRejectsMalformedAndUnsupported/invalid_ssc
+=== RUN   TestDecodeRejectsMalformedAndUnsupported/duplicate_pdu_session_type
+=== RUN   TestDecodeRejectsMalformedAndUnsupported/duplicate_ssc
+=== RUN   TestDecodeRejectsMalformedAndUnsupported/unknown_optional_iei
+=== RUN   TestDecodeRejectsMalformedAndUnsupported/truncated_epco_header
+=== RUN   TestDecodeRejectsMalformedAndUnsupported/epco_length_overflow
+=== RUN   TestDecodeRejectsMalformedAndUnsupported/empty_epco
+=== RUN   TestDecodeRejectsMalformedAndUnsupported/epco_option_truncated
+=== RUN   TestDecodeRejectsMalformedAndUnsupported/duplicate_epco
+--- PASS: TestDecodeRejectsMalformedAndUnsupported (0.00s)
+    --- PASS: TestDecodeRejectsMalformedAndUnsupported/empty (0.00s)
+    --- PASS: TestDecodeRejectsMalformedAndUnsupported/header_only (0.00s)
+    --- PASS: TestDecodeRejectsMalformedAndUnsupported/missing_dl_rate (0.00s)
+    --- PASS: TestDecodeRejectsMalformedAndUnsupported/wrong_epd (0.00s)
+    --- PASS: TestDecodeRejectsMalformedAndUnsupported/wrong_message_type (0.00s)
+    --- PASS: TestDecodeRejectsMalformedAndUnsupported/psi_zero (0.00s)
+    --- PASS: TestDecodeRejectsMalformedAndUnsupported/pti_zero (0.00s)
+    --- PASS: TestDecodeRejectsMalformedAndUnsupported/pti_255 (0.00s)
+    --- PASS: TestDecodeRejectsMalformedAndUnsupported/invalid_pdu_session_type (0.00s)
+    --- PASS: TestDecodeRejectsMalformedAndUnsupported/invalid_ssc (0.00s)
+    --- PASS: TestDecodeRejectsMalformedAndUnsupported/duplicate_pdu_session_type (0.00s)
+    --- PASS: TestDecodeRejectsMalformedAndUnsupported/duplicate_ssc (0.00s)
+    --- PASS: TestDecodeRejectsMalformedAndUnsupported/unknown_optional_iei (0.00s)
+    --- PASS: TestDecodeRejectsMalformedAndUnsupported/truncated_epco_header (0.00s)
+    --- PASS: TestDecodeRejectsMalformedAndUnsupported/epco_length_overflow (0.00s)
+    --- PASS: TestDecodeRejectsMalformedAndUnsupported/empty_epco (0.00s)
+    --- PASS: TestDecodeRejectsMalformedAndUnsupported/epco_option_truncated (0.00s)
+    --- PASS: TestDecodeRejectsMalformedAndUnsupported/duplicate_epco (0.00s)
+=== RUN   TestEncodeRejectsInvalidFields
+--- PASS: TestEncodeRejectsInvalidFields (0.00s)
+=== RUN   TestDecodeCopiesEPCO
+--- PASS: TestDecodeCopiesEPCO (0.00s)
+=== RUN   TestValidateEPCO
+--- PASS: TestValidateEPCO (0.00s)
+PASS
+ok  	github.com/odango-chan/ca-client-tools/protocol/nas5gsm	1.263s

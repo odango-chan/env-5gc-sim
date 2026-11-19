@@ -1,0 +1,352 @@
+package mockamf
+
+import (
+	"fmt"
+	"net"
+	"net/url"
+	"os"
+	"strings"
+	"time"
+
+	"github.com/odango-chan/ca-client-tools/protocol/nas5gsm"
+	"gopkg.in/yaml.v3"
+)
+
+// Routing profiles from docs/design/mock-amf-sbi-peer.md §3.1.1.
+const (
+	RoutingLocationFollow       = "location_follow"
+	RoutingOpenAMSMStepOverride = "openamsm_agent_step_override"
+)
+
+// Duration wraps time.Duration with YAML string decoding.
+type Duration time.Duration
+
+func (d *Duration) UnmarshalYAML(value *yaml.Node) error {
+	var s string
+	if err := value.Decode(&s); err != nil {
+		return err
+	}
+	parsed, err := time.ParseDuration(s)
+	if err != nil {
+		return fmt.Errorf("invalid duration %q: %w", s, err)
+	}
+	*d = Duration(parsed)
+	return nil
+}
+
+func (d Duration) Value() time.Duration { return time.Duration(d) }
+
+// Defaults applied by LoadConfig.
+const (
+	DefaultRequestTimeout  = 10 * time.Second
+	DefaultScenarioTimeout = 30 * time.Second
+	DefaultMaxBodyBytes    = 1 << 20
+	DefaultMaxEvents       = 1000
+)
+
+// Config is the Mock AMF process configuration. It contains no credentials and
+// only loopback defaults; external binds require explicit operator input.
+type Config struct {
+	Version string `yaml:"version"`
+	Listen  string `yaml:"listen"`
+	// AMFApiRoot is the base used to build callbacks owned by this peer (for
+	// example smContextStatusUri). It must be reachable by the real SMF.
+	AMFApiRoot string `yaml:"amfApiRoot"`
+	// NsmfApiRoot is the selected Nsmf target (SMF or NW-Agent/Agent Host).
+	NsmfApiRoot string `yaml:"nsmfApiRoot"`
+	Routing     string `yaml:"routing"`
+
+	RequestTimeout  Duration `yaml:"requestTimeout"`
+	ScenarioTimeout Duration `yaml:"scenarioTimeout"`
+	MaxBodyBytes    int      `yaml:"maxBodyBytes"`
+	MaxEvents       int      `yaml:"maxEvents"`
+
+	// AllowedCallbackHosts is the lab NF callback host allowlist for outbound
+	// failure notifications. Empty means only hosts of AMFApiRoot/NsmfApiRoot.
+	AllowedCallbackHosts []string `yaml:"allowedCallbackHosts"`
+
+	Scenario *Scenario `yaml:"scenario"`
+}
+
+// SNSSAI is the scenario S-NSSAI.
+type SNSSAI struct {
+	SST uint8  `yaml:"sst"`
+	SD  string `yaml:"sd"`
+}
+
+// NASInput is the semantic 5GSM establishment-request input.
+type NASInput struct {
+	PTI            uint8        `yaml:"pti"`
+	PDUSessionType string       `yaml:"pduSessionType"`
+	SSCMode        uint8        `yaml:"sscMode"`
+	EPCO           []EPCOOption `yaml:"epco"`
+}
+
+// EPCOOption is one extended protocol configuration option.
+type EPCOOption struct {
+	ProtocolID uint16 `yaml:"protocolId"`
+	ValueHex   string `yaml:"valueHex"`
+}
+
+// RANInput binds the RAN-side N3 transport and QoS flows for this session.
+type RANInput struct {
+	N3Address  string  `yaml:"n3Address"`
+	N3Teid     uint32  `yaml:"n3Teid"`
+	QosFlowIDs []uint8 `yaml:"qosFlowIds"`
+}
+
+// UEScenario is one test UE / PDU session.
+type UEScenario struct {
+	SUPI         string   `yaml:"supi"`
+	PDUSessionID uint8    `yaml:"pduSessionId"`
+	DNN          string   `yaml:"dnn"`
+	SNSSAI       SNSSAI   `yaml:"sNssai"`
+	NAS          NASInput `yaml:"nas"`
+	RAN          RANInput `yaml:"ran"`
+}
+
+// Step is one explicit scenario action. UE is a zero-based index into UEs.
+type Step struct {
+	Action  string   `yaml:"action"`
+	UE      int      `yaml:"ue"`
+	Timeout Duration `yaml:"timeout"`
+}
+
+// Scenario is the versioned test-control input. It is not a 3GPP wire contract.
+type Scenario struct {
+	Version string       `yaml:"version"`
+	Name    string       `yaml:"name"`
+	RunID   string       `yaml:"runId"`
+	UEs     []UEScenario `yaml:"ues"`
+	Steps   []Step       `yaml:"steps"`
+}
+
+// LoadConfig reads and validates a YAML config file.
+func LoadConfig(path string) (Config, error) {
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		return Config{}, err
+	}
+	var cfg Config
+	if err := yaml.Unmarshal(raw, &cfg); err != nil {
+		return Config{}, fmt.Errorf("parse config: %w", err)
+	}
+	if err := cfg.NormalizeAndValidate(); err != nil {
+		return Config{}, err
+	}
+	return cfg, nil
+}
+
+// LoadScenario reads and validates a standalone scenario file.
+func LoadScenario(path string) (Scenario, error) {
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		return Scenario{}, err
+	}
+	var s Scenario
+	if err := yaml.Unmarshal(raw, &s); err != nil {
+		return Scenario{}, fmt.Errorf("parse scenario: %w", err)
+	}
+	if err := s.Validate(); err != nil {
+		return Scenario{}, err
+	}
+	return s, nil
+}
+
+// NormalizeAndValidate applies defaults and rejects ambiguous input.
+func (c *Config) NormalizeAndValidate() error {
+	if c.Version == "" {
+		c.Version = "mock-amf/v1alpha1"
+	}
+	if c.Version != "mock-amf/v1alpha1" {
+		return fmt.Errorf("unsupported config version %q", c.Version)
+	}
+	if c.Listen == "" {
+		return fmt.Errorf("listen is required")
+	}
+	if _, _, err := net.SplitHostPort(c.Listen); err != nil {
+		return fmt.Errorf("listen %q: %w", c.Listen, err)
+	}
+	if c.AMFApiRoot == "" {
+		return fmt.Errorf("amfApiRoot is required")
+	}
+	if err := validateHTTPRoot("amfApiRoot", c.AMFApiRoot); err != nil {
+		return err
+	}
+	if c.NsmfApiRoot == "" {
+		return fmt.Errorf("nsmfApiRoot is required")
+	}
+	if err := validateHTTPRoot("nsmfApiRoot", c.NsmfApiRoot); err != nil {
+		return err
+	}
+	switch c.Routing {
+	case RoutingLocationFollow, RoutingOpenAMSMStepOverride:
+	case "":
+		return fmt.Errorf("routing is required (%s or %s)", RoutingLocationFollow, RoutingOpenAMSMStepOverride)
+	default:
+		return fmt.Errorf("unsupported routing profile %q", c.Routing)
+	}
+	if c.RequestTimeout == 0 {
+		c.RequestTimeout = Duration(DefaultRequestTimeout)
+	}
+	if c.ScenarioTimeout == 0 {
+		c.ScenarioTimeout = Duration(DefaultScenarioTimeout)
+	}
+	if c.MaxBodyBytes == 0 {
+		c.MaxBodyBytes = DefaultMaxBodyBytes
+	}
+	if c.MaxEvents == 0 {
+		c.MaxEvents = DefaultMaxEvents
+	}
+	if c.MaxBodyBytes < 1024 || c.MaxBodyBytes > 64<<20 {
+		return fmt.Errorf("maxBodyBytes %d outside 1024..67108864", c.MaxBodyBytes)
+	}
+	if c.MaxEvents < 1 || c.MaxEvents > 1_000_000 {
+		return fmt.Errorf("maxEvents %d outside 1..1000000", c.MaxEvents)
+	}
+	if c.Scenario != nil {
+		if err := c.Scenario.Validate(); err != nil {
+			return fmt.Errorf("scenario: %w", err)
+		}
+	}
+	return nil
+}
+
+func validateHTTPRoot(name, raw string) error {
+	u, err := url.Parse(raw)
+	if err != nil {
+		return fmt.Errorf("%s: %w", name, err)
+	}
+	if u.Scheme != "http" && u.Scheme != "https" {
+		return fmt.Errorf("%s must be http(s), got %q", name, u.Scheme)
+	}
+	if u.Host == "" {
+		return fmt.Errorf("%s must include a host", name)
+	}
+	return nil
+}
+
+// Validate checks scenario semantics before any network I/O.
+func (s *Scenario) Validate() error {
+	if s.Version == "" {
+		s.Version = "mock-amf/v1alpha1"
+	}
+	if s.Version != "mock-amf/v1alpha1" {
+		return fmt.Errorf("unsupported scenario version %q", s.Version)
+	}
+	if s.Name == "" {
+		return fmt.Errorf("name is required")
+	}
+	if len(s.UEs) == 0 {
+		return fmt.Errorf("at least one UE is required")
+	}
+	seen := map[string]struct{}{}
+	for i := range s.UEs {
+		ue := &s.UEs[i]
+		if i == 0 {
+			// defaults for the lab profile
+			if ue.DNN == "" {
+				ue.DNN = "internet"
+			}
+			if ue.SNSSAI.SST == 0 {
+				ue.SNSSAI.SST = 1
+			}
+			if ue.SNSSAI.SD == "" {
+				ue.SNSSAI.SD = "000001"
+			}
+		}
+		if !strings.HasPrefix(ue.SUPI, "imsi-") || len(ue.SUPI) < 7 {
+			return fmt.Errorf("ues[%d].supi must be the OpenAMSM wire form imsi-<digits>", i)
+		}
+		if ue.PDUSessionID < 1 || ue.PDUSessionID > 15 {
+			return fmt.Errorf("ues[%d].pduSessionId %d outside 1..15", i, ue.PDUSessionID)
+		}
+		key := fmt.Sprintf("%s/%d", ue.SUPI, ue.PDUSessionID)
+		if _, dup := seen[key]; dup {
+			return fmt.Errorf("duplicate UE/session %s", key)
+		}
+		seen[key] = struct{}{}
+		if ue.DNN == "" {
+			return fmt.Errorf("ues[%d].dnn is required", i)
+		}
+		if ue.NAS.PTI < 1 || ue.NAS.PTI > 254 {
+			return fmt.Errorf("ues[%d].nas.pti %d outside 1..254", i, ue.NAS.PTI)
+		}
+		if _, err := ParsePDUSessionType(ue.NAS.PDUSessionType); err != nil {
+			return fmt.Errorf("ues[%d].nas.pduSessionType: %w", i, err)
+		}
+		if ue.NAS.SSCMode > 3 {
+			return fmt.Errorf("ues[%d].nas.sscMode %d outside 0..3", i, ue.NAS.SSCMode)
+		}
+		if _, err := nas5gsmEPCO(ue.NAS.EPCO); err != nil {
+			return fmt.Errorf("ues[%d].nas.epco: %w", i, err)
+		}
+		if net.ParseIP(ue.RAN.N3Address) == nil {
+			return fmt.Errorf("ues[%d].ran.n3Address %q is not an IP", i, ue.RAN.N3Address)
+		}
+		if ue.RAN.N3Teid == 0 {
+			return fmt.Errorf("ues[%d].ran.n3Teid must be nonzero", i)
+		}
+		if len(ue.RAN.QosFlowIDs) == 0 {
+			ue.RAN.QosFlowIDs = []uint8{1}
+		}
+		for _, q := range ue.RAN.QosFlowIDs {
+			if q < 1 || q > 63 {
+				return fmt.Errorf("ues[%d].ran.qosFlowIds value %d outside 1..63", i, q)
+			}
+		}
+	}
+	if len(s.Steps) == 0 {
+		return fmt.Errorf("at least one step is required")
+	}
+	for i, st := range s.Steps {
+		if st.UE < 0 || st.UE >= len(s.UEs) {
+			return fmt.Errorf("steps[%d].ue %d outside 0..%d", i, st.UE, len(s.UEs)-1)
+		}
+		switch st.Action {
+		case "create", "await-n1n2", "update-setup-response", "release", "reject-n1n2", "expect-no-n1n2":
+		default:
+			return fmt.Errorf("steps[%d].action %q is not supported", i, st.Action)
+		}
+	}
+	return nil
+}
+
+// ParsePDUSessionType maps scenario strings to the TS 24.501 value.
+func ParsePDUSessionType(s string) (nas5gsm.PduSessionType, error) {
+	switch strings.ToUpper(strings.TrimSpace(s)) {
+	case "IPV4":
+		return nas5gsm.PduSessionTypeIPv4, nil
+	case "IPV6":
+		return nas5gsm.PduSessionTypeIPv6, nil
+	case "IPV4V6":
+		return nas5gsm.PduSessionTypeIPv4v6, nil
+	case "UNSTRUCTURED":
+		return nas5gsm.PduSessionTypeUnstructured, nil
+	case "ETHERNET":
+		return nas5gsm.PduSessionTypeEthernet, nil
+	default:
+		return 0, fmt.Errorf("unsupported PDU session type %q", s)
+	}
+}
+
+func nas5gsmEPCO(opts []EPCOOption) ([]byte, error) {
+	var out []byte
+	for i, opt := range opts {
+		value, err := decodeHex(opt.ValueHex)
+		if err != nil {
+			return nil, fmt.Errorf("option %d valueHex: %w", i, err)
+		}
+		if len(value) > 255 {
+			return nil, fmt.Errorf("option %d value length %d exceeds 255", i, len(value))
+		}
+		out = append(out, byte(opt.ProtocolID>>8), byte(opt.ProtocolID), byte(len(value)))
+		out = append(out, value...)
+	}
+	if len(out) > 0 {
+		if err := nas5gsm.ValidateEPCO(out); err != nil {
+			return nil, err
+		}
+	}
+	return out, nil
+}

@@ -25,6 +25,19 @@ curl http://127.0.0.1:8788/management/v1/readyz
 
 配置示例只用于本地启动，不是第二份 machine-contract authority；字段定义以 [`FiveGCSimProcessConfig.v3`](schemas/v1alpha1/fivegc-sim-process-config.schema.yaml) 和 [process/binding design](docs/design/process-and-bindings.md) 为准。
 
+## Mock AMF test peer
+
+`mock-amf` 是独立进程的 HTTP/2 SBI 测试对端，不属于 `serve`，不接触 WorldStore/C2/C6，也不代表生产 AMF。
+
+```powershell
+go build -o mock-amf.exe ./cmd/mock-amf
+.\mock-amf.exe --help
+.\mock-amf.exe run --config configs/examples/mock-amf-establish.yaml --json
+```
+
+场景输入使用语义 NAS/5GSM 和 run-scoped RAN N3 地址/TEID；Create/Update/Release、Namf N1N2 接收、两种路由 profile、reset/tombstone 与事件账本见 [Mock AMF design](docs/design/mock-amf-sbi-peer.md)。当前 D3/D4 真实 E2E 状态以 [`docs/WORK.md`](docs/WORK.md) 为准，不能把 Mock AMF 本地 PASS 当作真实 SMF/MAS 成功。
+
+
 ## 文档入口
 
 组件版本发布与 asset 验证流程见 [`docs/release.md`](docs/release.md)。

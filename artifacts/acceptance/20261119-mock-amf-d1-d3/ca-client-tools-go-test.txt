@@ -1,0 +1,17 @@
+﻿?   	github.com/odango-chan/ca-client-tools/cmd/ca-client-tools	[no test files]
+?   	github.com/odango-chan/ca-client-tools/contracts/provider-bindings	[no test files]
+ok  	github.com/odango-chan/ca-client-tools/internal/artifactchannel	3.932s
+ok  	github.com/odango-chan/ca-client-tools/internal/catalog	1.574s
+ok  	github.com/odango-chan/ca-client-tools/internal/cli	2.858s
+ok  	github.com/odango-chan/ca-client-tools/internal/jsonx	1.002s
+ok  	github.com/odango-chan/ca-client-tools/internal/openamsm/metrics	3.780s
+ok  	github.com/odango-chan/ca-client-tools/internal/openamsm/smf/mas	4.217s
+ok  	github.com/odango-chan/ca-client-tools/internal/provider	1.770s
+ok  	github.com/odango-chan/ca-client-tools/internal/providerapp	4.250s
+ok  	github.com/odango-chan/ca-client-tools/internal/sbi	3.236s
+ok  	github.com/odango-chan/ca-client-tools/internal/sbi/executor	3.475s
+ok  	github.com/odango-chan/ca-client-tools/internal/sbi/payload	0.879s
+ok  	github.com/odango-chan/ca-client-tools/internal/sbi/serviceconfig	2.868s
+ok  	github.com/odango-chan/ca-client-tools/internal/schemacheck	0.749s
+ok  	github.com/odango-chan/ca-client-tools/protocol/nas5gsm	0.476s
+?   	github.com/odango-chan/ca-client-tools/scripts/acceptance	[no test files]

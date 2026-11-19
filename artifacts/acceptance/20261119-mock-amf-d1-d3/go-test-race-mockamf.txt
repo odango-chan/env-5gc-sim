@@ -1,0 +1,2 @@
+﻿ok  	github.com/odango-chan/env-5gc-sim/internal/mockamf	2.714s
+ok  	github.com/odango-chan/env-5gc-sim/internal/mockamf/n2transfer	1.376s
