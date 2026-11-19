@@ -232,7 +232,12 @@ The runner controls scenario advancement through explicit events, virtual/declar
 
 ```yaml
 scenario: pdu-establish-success
+transport: h2c
 target: nsmf-pdusession
+routing: openamsm_agent_step_override  # alternative: location_follow
+fixtures:
+  createMultipart: openamsm-create-sm-context-real
+  n2SetupResponseTransfer: ngap-pdu-res-setup-rsp-transfer
 ue:
   supi: "imsi-999700000000001"  # explicit OpenAMSM wire form
   pduSessionId: 1
@@ -247,7 +252,7 @@ steps:
   - send: CreateSMContext
   - expect: N1N2MessageTransfer
   - respond: accept
-  - send: UpdateSMContext
+  - send: UpdateSMContext  # N2 binary PDU_RES_SETUP_RSP + test RAN F-TEID
   - assert: real-smf-session-established
 ```
 
@@ -257,15 +262,15 @@ This YAML is explanatory, **not** a released public scenario machine contract. A
 
 ### 8.1 Establish success
 
-1. Runner provisions the real OpenAMSM SMF/MAS/UPF and Mock AMF, then selects exactly one target.
-2. Trusted test setup supplies an active/registered UE fixture; Mock AMF sends contract-correct CreateSMContext.
-3. Target returns valid response and Location, or a documented non-success response (recorded as such).
+1. Runner provisions real OpenAMSM SMF/MAS/UPF and required NFs, plus Mock AMF on a run-isolated callback endpoint, then selects exactly one target and an explicit Nsmf routing profile.
+2. Trusted setup supplies a registered/CM-CONNECTED AMF-side UE fixture plus the real backend subscription. Mock AMF sends an OpenAMSM-validated **multipart CreateSMContext with actual N1 bytes**, not an empty JSON envelope.
+3. Record the Create status and **full Location**; bind the SM Context reference and resolve the effective Update/Release destination according to the selected routing profile.
 4. Target/real SMF sends standard Namf N1N2MessageTransfer to the configured Mock AMF apiRoot.
-5. Peer correlates and records the message, responds per scenario, then sends a standards-conformant UpdateSMContext including the selected response information.
-6. Target and real SMF continue actual MAS operations.
-7. Independent SMF QueryContext and other real NF reads are checked for terminal session state. `AVAILABLE` alone is **not** evidence that a PDU Session is established or that the user plane is reachable.
+5. Peer validates N1/N2 multipart and correlation, sends a valid Namf response, then sends multipart **UpdateSMContext with N2 PDU_RES_SETUP_RSP**, encoded RAN F-TEID/address and matching Content-Id to the selected effective destination.
+6. Verify that real SMF parses the N2 information, binds the RAN F-TEID and resumes the waiting SSM/MAS operation. Namf 2xx alone is not proof.
+7. Independent real SMF QueryContext and NF/N4 reads confirm the terminal session state. `AVAILABLE` alone is not establishment proof; without an actual data-plane probe, UE traffic reachability is **NOT_RUN**.
 
-Expected evidence includes Create/Location, Namf request/response, Update request/response, MAS operation trace, real session read, and all request/callback correlation references.
+Expected evidence includes Create/Location, effective Update destination, Namf request/response, byte-exact N2 response and parsed RAN F-TEID, Update response, MAS operation trace, real session read, and exact request/callback correlation references.
 
 
 ### 8.2 Release and modify
@@ -280,21 +285,21 @@ Release must call the actual Nsmf Release operation and independently verify aut
 
 | Case ID | Scenario | Required assertion |
 | --- | --- | --- |
-| AMF-01 | Establish success | Exact Create/Namf/Update sequence; SMF authoritative terminal state |
+| AMF-01 | Establish success | Valid N1/N2 binary and RAN F-TEID; exact Create/Namf/Update sequence; real SMF terminal state |
 | AMF-02 | Release success | Correct Release and independent cleanup state |
 | AMF-03 | N1N2 reject / FailureNotify | Correct callback semantics; target/SMF failure handling; no false success |
 | AMF-04 | Application-level delayed reply | Bounded wait/cancel and eventual event handling, no invented network fault receipt |
 | AMF-05 | Duplicate N1N2 or Update | Duplicate recorded; no cross-step consumption or silent extra side effect |
 | AMF-06 | Two UEs / two sessions | No SUPI/PSI/SM Context mix-up under concurrent HTTP/2 streams |
-| AMF-07 | Same UE sequential transactions | Old callback cannot satisfy the newer transaction |
-| AMF-08 | Reset during outstanding callback | Old run epoch rejected; new run unchanged |
+| AMF-07 | Same UE sequential transactions | Old callback cannot satisfy a new transaction; indistinguishable wire traffic rejected |
+| AMF-08 | Reset during outstanding callback | Rotated external callback endpoint and exact wire fence isolate old traffic; new run unchanged |
 | AMF-09 | Invalid identity/ref/multipart | Fail closed with protocol-correct error, no dispatch to unrelated session |
 | AMF-10 | NW-Agent vs CA Agent parity | Same fixture and real SMF; semantic comparison plus explicit differing effects |
 | AMF-11 | Transport response lost after side effect | Outcome ambiguity retained; no blind retry; real SMF reconciliation |
 | AMF-12 | Modify with specific update | Correct Update contract and real modified state |
 
-**P0:** AMF-01, 02, 03, 05, 06, 07, 08, 09; plus a smoke of 10 once CA Agent has SBI ingress.  
-**P1:** AMF-04, 11, 12 and expanded failure variants.
+**P0:** AMF-01, 02 (lab routing override), 03, 05, 06, 07, 08, 09, 13, 14, with verified NGAP N2 binary encode/decode. AMF-10 is blocked until CA Agent Host has verified HTTP/2 SBI ingress.  
+**P1:** AMF-04, 11, 12 and expanded failure variants; AMF-10 end-to-end parity after CA Agent readiness.
 
 These are **proposed case IDs** local to this design, not additions to the old S0–S7 canonical matrix and not evidence that any case has run.
 
