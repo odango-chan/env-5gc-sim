@@ -557,6 +557,10 @@ does not change the design contract above. Status authority remains
 - Runner `runEpoch` is local metadata and is never placed on the 3GPP wire.
   Cross-run endpoint rotation is the runner's responsibility; the in-process
   reset only fences locally known sessions and tombstones.
+- A released `(SUPI, PSI)` key is not reused inside the same process: the
+  session remains as a tombstone/terminal projection to avoid consuming an old
+  callback as a new transaction. Sequential re-establishment for the same key
+  requires a process/endpoint reset (AMF-07 is therefore NOT_RUN).
 - No full 5GMM/NAS security, NGAP/SCTP, outer NGAP PDU, UPF/user-plane probe or
   second SMF/Runtime exists.
 

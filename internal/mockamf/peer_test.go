@@ -257,6 +257,7 @@ func TestScenarioEstablishSuccess(t *testing.T) {
 	defer closeSMF()
 
 	sc := baseScenario()
+	sc.Steps = append(sc.Steps, Step{Action: "release", UE: 0})
 	cfg := Config{
 		Listen: "127.0.0.1:0", AMFApiRoot: "http://127.0.0.1:0", NsmfApiRoot: smfURL,
 		Routing: RoutingLocationFollow, Scenario: &sc,
@@ -276,14 +277,14 @@ func TestScenarioEstablishSuccess(t *testing.T) {
 		t.Fatalf("status = %s", res.Status)
 	}
 	smf.mu.Lock()
-	creates, updates, namfStatus := smf.creates, smf.updates, smf.namfStatus
+	creates, updates, releases, namfStatus := smf.creates, smf.updates, smf.releases, smf.namfStatus
 	updateN2 := append([]byte(nil), smf.updateN2...)
 	updateJSON := smf.updateJSON
 	createJSON := smf.createJSON
 	location := smf.location
 	smf.mu.Unlock()
-	if creates != 1 || updates != 1 {
-		t.Fatalf("creates=%d updates=%d", creates, updates)
+	if creates != 1 || updates != 1 || releases != 1 {
+		t.Fatalf("creates=%d updates=%d releases=%d", creates, updates, releases)
 	}
 	if namfStatus != http.StatusOK {
 		t.Fatalf("Namf status=%d body=%s", namfStatus, smf.namfBody)
@@ -302,13 +303,13 @@ func TestScenarioEstablishSuccess(t *testing.T) {
 	}
 	_ = location
 	sess, ok := peer2.Session(testSUPI, 1)
-	if !ok || sess.State != "UPDATE_ACKNOWLEDGED" {
+	if !ok || sess.State != "RELEASE_ACKNOWLEDGED" {
 		t.Fatalf("session = %+v", sess)
 	}
 	if !strings.HasPrefix(sess.LogicalURI, smfURL+"/nsmf-pdusession/v1/sm-contexts/") {
 		t.Fatalf("logical URI = %s", sess.LogicalURI)
 	}
-	if sess.EffectiveURI != sess.LogicalURI+"/modify" {
+	if sess.EffectiveURI != sess.LogicalURI+"/release" {
 		t.Fatalf("effective URI = %s", sess.EffectiveURI)
 	}
 }
@@ -333,6 +334,7 @@ func TestDocumentedRoutingMismatchIsExplicit(t *testing.T) {
 	}))
 	defer closeSMF()
 	sc := baseScenario()
+	sc.Steps = append(sc.Steps, Step{Action: "release", UE: 0})
 	cfg := Config{
 		Listen: "127.0.0.1:0", AMFApiRoot: "http://127.0.0.1:1", NsmfApiRoot: smfURL,
 		Routing: RoutingLocationFollow, Scenario: &sc,
@@ -352,6 +354,7 @@ func TestDocumentedRoutingMismatchIsExplicit(t *testing.T) {
 
 func TestResetRejectsStaleCallback(t *testing.T) {
 	sc := baseScenario()
+	sc.Steps = append(sc.Steps, Step{Action: "release", UE: 0})
 	cfg := Config{
 		Listen: "127.0.0.1:0", AMFApiRoot: "http://127.0.0.1:1", NsmfApiRoot: "http://127.0.0.1:2",
 		Routing: RoutingLocationFollow, Scenario: &sc,

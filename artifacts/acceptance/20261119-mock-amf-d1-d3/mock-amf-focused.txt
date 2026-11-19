@@ -1,13 +1,15 @@
-﻿=== RUN   TestNamfRejectsPartWithoutContentID
+﻿=== RUN   TestTwoSessionsDoNotCrossDeliver
+--- PASS: TestTwoSessionsDoNotCrossDeliver (0.00s)
+=== RUN   TestNamfRejectsPartWithoutContentID
 --- PASS: TestNamfRejectsPartWithoutContentID (0.00s)
 === RUN   TestDuplicateN1N2RecordedWithoutSecondConsumption
 --- PASS: TestDuplicateN1N2RecordedWithoutSecondConsumption (0.00s)
 === RUN   TestEarlyN1N2BufferedThenAttached
 --- PASS: TestEarlyN1N2BufferedThenAttached (0.00s)
 === RUN   TestHTTP11TargetIsNotAccepted
---- PASS: TestHTTP11TargetIsNotAccepted (0.00s)
+--- PASS: TestHTTP11TargetIsNotAccepted (0.01s)
 === RUN   TestScenarioEstablishSuccess
---- PASS: TestScenarioEstablishSuccess (0.00s)
+--- PASS: TestScenarioEstablishSuccess (0.01s)
 === RUN   TestRoutingOverrideRetargetsHostKeepsPath
 --- PASS: TestRoutingOverrideRetargetsHostKeepsPath (0.00s)
 === RUN   TestDocumentedRoutingMismatchIsExplicit
@@ -15,7 +17,7 @@
 === RUN   TestResetRejectsStaleCallback
 --- PASS: TestResetRejectsStaleCallback (0.00s)
 PASS
-ok  	github.com/odango-chan/env-5gc-sim/internal/mockamf	1.954s
+ok  	github.com/odango-chan/env-5gc-sim/internal/mockamf	3.800s
 === RUN   TestEncodeSetupResponseTransferGoldenVectors
 === RUN   TestEncodeSetupResponseTransferGoldenVectors/ipv4_single_qfi
 === RUN   TestEncodeSetupResponseTransferGoldenVectors/ipv4_second_teid
@@ -45,4 +47,4 @@ ok  	github.com/odango-chan/env-5gc-sim/internal/mockamf	1.954s
 === RUN   TestResponseAddressFamilies
 --- PASS: TestResponseAddressFamilies (0.00s)
 PASS
-ok  	github.com/odango-chan/env-5gc-sim/internal/mockamf/n2transfer	0.394s
+ok  	github.com/odango-chan/env-5gc-sim/internal/mockamf/n2transfer	1.554s
