@@ -1,7 +1,7 @@
 # Mock AMF SBI Test Peer — Design
 
 Status: Proposed  
-Version: v0.2  
+Version: v0.3  
 Date: 2026-11-19  
 Owner: `env-5gc-sim`  
 Tracking: [#66](https://github.com/odango-chan/env-5gc-sim/issues/66)
@@ -34,7 +34,7 @@ Source: `odango-chan/env-openamsm`, `upstream/openamsm/tools/nw-agent/` and `doc
 2. Drive Nsmf_PDUSession Create, Update and Release; receive Namf_Communication N1N2MessageTransfer and react according to a deterministic scenario.
 3. Preserve the real SMF/MAS as the authority for SM Context and MAS domain state. Validate terminal state with independently read real SMF/MAS observations.
 4. Correlate multiple UE and PDU Sessions exactly; support bounded out-of-order, duplicate, delayed and failed callback behavior without accidental cross-session delivery.
-5. Allow the same scenario and fixtures to run against (a) NW-Agent scheme C and (b) CA Agent Host as separate targets, producing comparable request/response and state evidence.
+5. Allow the same scenario semantics and frozen reference vectors to run against (a) NW-Agent scheme C and (b) CA Agent Host as separate targets, producing comparable request/response and state evidence. Runtime-generated NAS and per-session N2 Transfer must match the scenario inputs.
 6. Keep the peer independently runnable and deployable; its executable and scenario assets must not depend on NW-Agent, Agent Host, or OpenAMSM private in-process code.
 
 ### 2.2 Explicit non-goals
@@ -125,7 +125,7 @@ internal/mockamf/
   correlation/                 # SUPI / PSI / smContextRef transaction map
   scenario/                    # deterministic event scripts and clocks
   ledger/                      # peer events; no Runtime/Evidence authority
-  fixtures/                    # real, sanitized SBI payload fixtures
+  fixtures/                    # reference vectors/oracles, not universal runtime payloads
 tests/mock-amf/                # component / process / live E2E checks
 docs/design/mock-amf-sbi-peer.md
 ```
@@ -159,11 +159,31 @@ Nsmf request/response must preserve 3GPP content shape. Where N1/N2 is binary, r
 
 The Namf service's actual configured apiRoot is supplied explicitly. NW-Agent's existing `namf-comm` relay may be pointed at it; this peer **does not require** source-code modifications to the real OpenAMSM AMF or SMF.
 
-### 5.1 Contract-accurate Create and valid N2 response
+### 5.1 Protocol generation ownership: NAS in Client Tools, N2 Transfer in Mock AMF
+
+A **golden binary is a regression vector, not the universal test request**. Tests freeze semantic inputs, the supported protocol revision, codec revision, expected normalized semantics and reference vectors; they generate the actual bytes from the current scenario/transaction.
+
+| Content | Production path | Mock AMF test path | Owner |
+| --- | --- | --- | --- |
+| N1 5GSM NAS | Host retains the **exact original N1 bytes** from the inbound SBI multipart, uses a typed decoder when needed, and passes original bytes to the authoritative OpenAMSM handling boundary | Generate the N1 5GSM request from constrained scenario data (PSI, PTI, PDU Session Type, SSC Mode, supported optional IEs such as ePCO), encode afresh and verify decode round-trip | Reusable 5GSM codec in `ca-client-tools`; Host owns original-byte artifact lifecycle |
+| N2 NGAP SM Transfer | Host/Client Tools validate SBI multipart references and forward N2 bytes **opaqely**; real OpenAMSM AMF/SMF parses and handles the network-side semantics | For successful establishment, build the narrow **PDU Session Resource Setup Response Transfer** with current RAN address, GTP-TEID and applicable QoS Flow IDs; encode APER with a verified fixture/template builder | `env-5gc-sim` Mock AMF test peer, not production `ca-client-tools` |
+| SBI HTTP/2 JSON + binary/multipart | Current `ca-client-tools` trusted transport/Payload Engine and Host artifact channel | Construct the actual Nsmf/Namf wire message with correct root refs, Content-IDs and fresh N1/N2 part bytes | Existing transport/payload authorities; no second body contract |
+
+**N1 scope:** The first-slice codec is for **5GSM session management**, not a complete 5GMM NAS registration/security stack. `supi`, `dnn` and `sNssai` in the Nsmf Create JSON are not automatically re-encoded as mandatory fields of the 5GSM PDU Session Establishment Request. Follow the exact TS 24.501 IE conditions and the pinned OpenAMSM 5GSM handler. Invalid or unsupported optional IEs must fail closed. For reproducibility a test may fix input parameters, PTI and any deterministic seed, without hardcoding a universal N1 byte array.
+
+**Existing dependency:** [ca-client-tools#18](https://github.com/odango-chan/ca-client-tools/issues/18) already tracks scoped N1 5GSM **decode**, preservation of the original N1 artifact and private Owner ingestion. Deterministic **encode** for simulator-created requests is a proposed extension to that protocol scope, not a claim that a codec or callable has shipped. Mock AMF cannot import `ca-client-tools/internal/*`; implementation must expose and qualify a narrow versioned protocol-only client/API if reuse is required. Encoding is **not** automatically an Agent-callable Tool or a Production mutation capability.
+
+**N2 scope:** Do **not** introduce a complete NGAP codec or NGAP/SCTP stack into `ca-client-tools` for this use case. The production Host needs Content-ID/media/length/digest validation, **not** deep N2 parsing to perform the AMF–SMF SBI handoff. For the positive simulator test, a single frozen APER binary is valid only when every relevant RAN address, TEID, QFI and transfer IE is identical. Multi-UE, multi-session or changed transport addresses require binding those values into an ASN.1 structure and re-encoding; never patch arbitrary APER byte offsets or claim dynamic coverage from one hardcoded sample.
+
+OpenAMSM includes reference builders at `upstream/openamsm/tests/common/ngap-build.c::testngap_build_pdu_session_resource_setup_response_trasfer` and the consuming parser at `src/smf/ngap-handler.c::ngap_handle_pdu_session_resource_setup_response_transfer`. Use the pinned source/fixtures as differential acceptance oracles. It is acceptable to implement only this **N2 Transfer** IE and not any complete outer NGAP message; the SBI payload has an N2 SM Transfer, not an NGAP/SCTP network connection.
+
+**Future decision:** Add production NGAP decode to `ca-client-tools` only if a concrete Host routing/admission decision needs an N2 IE, and only with an explicit 3GPP contract, owned API and tests. No such production requirement is established for the P0 Mock AMF scenario.
+
+### 5.2 Contract-accurate Create and valid N2 response
 
 The real OpenAMSM `src/amf/nsmf-build.c::amf_nsmf_pdusession_build_create_sm_context` populates `supi`, `pduSessionId`, `dnn`, `sNssai`, `servingNfId`, `guami`, `servingNetwork`, `anType`, `ratType`, NR `ueLocation`, `smContextStatusUri` and `n1SmMsg` with the original binary N1 `5gnas-sm` multipart reference, subject to conditions. **These are fields seen in the actual builder, not a claim that all are unconditionally mandatory under every 3GPP version.** A minimal JSON that passes a lenient facade is not enough; a real OpenAMSM SMF must accept the same validated multipart fixture.
 
-OpenAMSM's `src/smf/mas/ssm/ssm_ran.c` keeps `SIGNAL_UE_AN` pending until it sees an actual **RAN F-TEID**. Namf N1N2MessageTransfer HTTP 200/201 by itself does **not** prove setup completion. P0 must supply valid binary **NGAP PDU Session Resource Setup Response Transfer** via multipart UpdateSMContext with `n2SmInfoType=PDU_RES_SETUP_RSP`, matching `n2SmInfo` Content-Id, an explicit RAN transport address and nonzero GTP-TEID. Use a verified ASN.1 APER codec or a real compatibility-tested golden binary. Evidence must show the real SMF consumed it and advanced its SSM/MAS step; traffic/UP reachability remains `NOT_RUN` without an actual user-plane probe.
+OpenAMSM's `src/smf/mas/ssm/ssm_ran.c` keeps `SIGNAL_UE_AN` pending until it sees an actual **RAN F-TEID**. Namf N1N2MessageTransfer HTTP 200/201 by itself does **not** prove setup completion. P0 must supply valid binary **NGAP PDU Session Resource Setup Response Transfer** via multipart UpdateSMContext with `n2SmInfoType=PDU_RES_SETUP_RSP`, matching `n2SmInfo` Content-Id, an explicit RAN transport address and nonzero GTP-TEID. Use a narrow NGAP N2 Transfer ASN.1 APER encoder/template builder, with frozen golden binaries only as compatibility oracles (or for a strictly identical single-session fixture). Evidence must show the real SMF consumed it and advanced its SSM/MAS step; traffic/UP reachability remains `NOT_RUN` without an actual user-plane probe.
 
 **Two distinct Locations:** Nsmf Create `Location` is the SM Context resource URI. A Namf N1N2 transfer's own response may yield a separate N1N2 resource URI used as `n1n2MsgDataUri` for failure-notification correlation. These are never interchangeable. A Namf 202/paging condition is not the same success path as a CM-CONNECTED 200/201 response.
 
@@ -233,9 +253,6 @@ scenario: pdu-establish-success
 transport: h2c
 target: nsmf-pdusession
 routing: openamsm_agent_step_override  # alternative: location_follow
-fixtures:
-  createMultipart: openamsm-create-sm-context-real
-  n2SetupResponseTransfer: ngap-pdu-res-setup-rsp-transfer
 ue:
   supi: "imsi-999700000000001"  # explicit OpenAMSM wire form
   pduSessionId: 1
@@ -243,6 +260,17 @@ ue:
   sNssai:
     sst: 1
     sd: "000001"
+nas5gsm:
+  message: PduSessionEstablishmentRequest
+  pti: 1
+  pduSessionType: IPV4
+  sscMode: 1
+  epco: []                     # optional IEs for this test
+ngapN2:
+  setupResponseTransfer:
+    ranAddress: 127.0.0.8
+    ranTeid: 1001
+    qosFlowIds: [1]            # bind to the actual N2 setup request
 access:
   registration: preseeded
   cm: connected
@@ -254,17 +282,17 @@ steps:
   - assert: real-smf-session-established
 ```
 
-This YAML is explanatory, **not** a released public scenario machine contract. An implementation must define and version its own test-control schema, while binding all SBI payload bytes to upstream/target OpenAPI fixtures. `assert` is evaluated by the owning runner using real SMF/MAS reads, not by trusting the Mock AMF's local state.
+This YAML is explanatory, **not** a released public scenario machine contract. An implementation must define and version its own test-control schema. `nas5gsm` inputs are encoded into N1 by a pinned 5GSM codec; `ngapN2` values are encoded into a narrow N2 Transfer by the Mock AMF test peer. The actual protocol body/IE constraints must be checked against the pinned OpenAMSM and 3GPP contracts. An OpenAMSM reference binary remains a regression vector, not the only permissible runtime bytes. `assert` is evaluated by the owning runner using real SMF/MAS reads, not by trusting the Mock AMF's local state.
 
 ## 8. Required end-to-end interactions
 
 ### 8.1 Establish success
 
 1. Runner provisions real OpenAMSM SMF/MAS/UPF and required NFs, plus Mock AMF on a run-isolated callback endpoint, then selects exactly one target and an explicit Nsmf routing profile.
-2. Trusted setup supplies a registered/CM-CONNECTED AMF-side UE fixture plus the real backend subscription. Mock AMF sends an OpenAMSM-validated **multipart CreateSMContext with actual N1 bytes**, not an empty JSON envelope.
+2. Trusted setup supplies a registered/CM-CONNECTED AMF-side UE fixture plus the real backend subscription. Mock AMF **dynamically encodes N1 5GSM** from the scenario, checks the decoded semantics, and sends OpenAMSM-validated multipart CreateSMContext containing the generated bytes; not a static global NAS sample or empty JSON envelope.
 3. Record the Create status and **full Location**; bind the SM Context reference and resolve the effective Update/Release destination according to the selected routing profile.
 4. Target/real SMF sends standard Namf N1N2MessageTransfer to the configured Mock AMF apiRoot.
-5. Peer validates N1/N2 multipart and correlation, sends a valid Namf response, then sends multipart **UpdateSMContext with N2 PDU_RES_SETUP_RSP**, encoded RAN F-TEID/address and matching Content-Id to the selected effective destination.
+5. Peer validates N1/N2 multipart and correlation, sends a valid Namf response, builds a **session-bound NGAP N2 Setup Response Transfer** using the scenario's RAN address/TEID and negotiated flow(s), then sends multipart UpdateSMContext with `n2SmInfoType=PDU_RES_SETUP_RSP` and matching Content-ID to the selected effective destination.
 6. Verify that real SMF parses the N2 information, binds the RAN F-TEID and resumes the waiting SSM/MAS operation. Namf 2xx alone is not proof.
 7. Independent real SMF QueryContext and NF/N4 reads confirm the terminal session state. `AVAILABLE` alone is not establishment proof; without an actual data-plane probe, UE traffic reachability is **NOT_RUN**.
 
@@ -293,7 +321,7 @@ Release must call the actual Nsmf Release operation and independently verify aut
 | AMF-11 | Transport response lost after side effect | Outcome ambiguity retained; no blind retry; real SMF reconciliation |
 | AMF-12 | Modify with specific update | Correct Update contract and real modified state |
 
-**P0:** AMF-01, 02 (lab routing override), 03, 05, 06, 07, 08, 09, 13, 14, with verified NGAP N2 binary encode/decode. AMF-10 is blocked until CA Agent Host has verified HTTP/2 SBI ingress.  
+**P0:** AMF-01, 02 (lab routing override), 03, 05, 06, 07, 08, 09, 13, 14, with semantic-input NAS encode/decode round-trip and narrow NGAP N2 Transfer encode plus real SMF decode verification. AMF-10 is blocked until CA Agent Host has verified HTTP/2 SBI ingress.  
 **P1:** AMF-04, 11, 12 and expanded failure variants; AMF-10 end-to-end parity after CA Agent readiness.
 
 These are **proposed case IDs** local to this design, not additions to the old S0–S7 canonical matrix and not evidence that any case has run.
@@ -336,9 +364,9 @@ Comparison must distinguish: transport accepted; Nsmf request accepted; MAS Oper
 
 | Stage | Deliverable | Gate |
 | --- | --- | --- |
-| D0 | Accept the proposed design; pin OpenAMSM source and 29.502/29.518 OpenAPI/fixtures, Nsmf Location-routing profiles and real N2/SM Context callback behavior | Explicit sign-off on interface matrix, N2 F-TEID fixture, source revision and ownership |
+| D0 | Accept design; pin OpenAMSM source, TS 24.501/29.502/29.518/38.413 relevant contracts and reference vectors, Nsmf routing and callback behavior | Confirm semantic NAS generator inputs, N2 Transfer builder scope and production/pass-through ownership |
 | D1 | Isolated HTTP/2 peer, identity/correlation, scenario engine | Real h2c client/server integration, deterministic unit tests, malformed payload rejection |
-| D2 | Nsmf Create/Update/Release, Namf N1N2, N2 response transfer, two callback types and run/correlation isolation | AMF-01/02/03/05/06/07/08/09/13/14 component + process PASS |
+| D2 | Nsmf Create/Update/Release, dynamic 5GSM N1 from Client Tools codec, narrow N2 transfer from Mock AMF, callbacks and correlation isolation | AMF-01/02/03/05/06/07/08/09/13/14 component + process PASS; reference-vector/differential codec checks |
 | D3 | Live real OpenAMSM against NW-Agent | Use recorded `openamsm_agent_step_override`, binary N2 F-TEID and true SMF readback; no unsupported E2E claim |
 | D4 | Live real OpenAMSM against CA Agent Host | First confirm Host's HTTP/2 SBI compatibility; same fixture/evidence comparison, AMF-10 |
 | D5 | Extended scenarios, optional Fabric-mediated fault, recovery diagnostics | AMF-04/11/12 and explicit owner Network Observation where applicable |
@@ -347,7 +375,7 @@ Do not merge D1/D2 into the old `serve` process or change canonical C2/C6 schema
 
 ### 11.1 Review questions before D1
 
-**P0 additions from formal review:** Pin OpenAMSM `src/amf/sbi-path.c` `agent_step` URI rewrite and both routing profiles; pin `src/amf/nsmf-build.c` full Create multipart and `smContextStatusUri`; obtain a real golden N2 PDU Session Resource Setup Response Transfer with RAN F-TEID, validate its decoder/encoder against OpenAMSM, and distinguish Namf N1N2 transfer Location from Nsmf Create Location. These are required before claiming a real Establish PASS. Confirm CA Agent Host's HTTP/2 SBI ingress and its Location/Modify/Release semantics independently; unverified readiness is `BLOCKED`.
+**P0 additions from formal review:** Pin OpenAMSM `src/amf/sbi-path.c` `agent_step` URI rewrite and both routing profiles; pin `src/amf/nsmf-build.c` full Create multipart and `smContextStatusUri`; validate dynamically generated NAS against pinned OpenAMSM reference vectors, and a narrow NGAP N2 PDU Session Resource Setup Response Transfer builder against the actual OpenAMSM parser; distinguish Namf N1N2 transfer Location from Nsmf Create Location. These are required before claiming a real Establish PASS. Confirm CA Agent Host's HTTP/2 SBI ingress and its Location/Modify/Release semantics independently; unverified readiness is `BLOCKED`.
 
 1. Which pinned TS 29.502 / TS 29.518 OpenAPI version and OpenAMSM build/fixture set is used for the first run? (Must verify the target; no protocol version chosen by prose alone.)
 2. What exact callback URI and N1/N2 success/failure payload combinations does the OpenAMSM build emit? Verify by recording the existing real AMF interchange; do not infer only from a façade spec.
@@ -357,7 +385,7 @@ Do not merge D1/D2 into the old `serve` process or change canonical C2/C6 schema
 
 ## 12. Decision record (Proposed)
 
-**Choose:** One repository, separate SBI test-peer process; contract-backed 3GPP Nsmf/Namf messages and verified N2 setup transfer; declared Location-follow versus OpenAMSM agent-step routing profile; externally fenced run identity and AMF-local correlation; real SMF authority for SM Context; external scenario runner and network-fault owner.
+**Choose:** One repository, separate SBI test-peer process; dynamically encode scenario-driven NAS 5GSM using the scoped Client Tools codec, retain fixed vectors as regression oracles, and build only the N2 Transfer needed for testing inside Mock AMF. The production Host/Client Tools route N2 opaquely. Keep contract-backed 3GPP Nsmf/Namf messages, explicit routing profiles, run isolation and authoritative real SMF readback.
 
 **Reject:**
 
