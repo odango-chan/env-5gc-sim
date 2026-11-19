@@ -1,0 +1,370 @@
+package mockamf
+
+import (
+	"context"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"net"
+	"net/http"
+	"net/url"
+	"strings"
+	"time"
+
+	"github.com/odango-chan/ca-client-tools/protocol/nas5gsm"
+	"github.com/odango-chan/env-5gc-sim/internal/mockamf/n2transfer"
+)
+
+// StepResult is the honest per-step outcome. Only executed steps can be PASS.
+type StepResult struct {
+	Index  int    `json:"index"`
+	Action string `json:"action"`
+	UE     int    `json:"ue"`
+	Status string `json:"status"` // PASS / FAIL
+	Detail string `json:"detail,omitempty"`
+}
+
+// RunResult is the scenario runner's local report. It is not an E2E PASS or
+// Runtime Outcome; the external harness must independently assert real SMF/MAS
+// state.
+type RunResult struct {
+	Scenario string       `json:"scenario"`
+	RunID    string       `json:"runId"`
+	Status   string       `json:"status"` // PASS / FAIL
+	Steps    []StepResult `json:"steps"`
+	Sessions []Session    `json:"sessions"`
+	Events   []Event      `json:"events"`
+}
+
+// RunScenario executes the explicit scenario steps sequentially.
+func (p *Peer) RunScenario(ctx context.Context, s Scenario) (*RunResult, error) {
+	if err := s.Validate(); err != nil {
+		return nil, err
+	}
+	res := &RunResult{Scenario: s.Name, RunID: s.RunID, Status: "FAIL"}
+	for i, step := range s.Steps {
+		timeout := p.cfg.RequestTimeout.Value()
+		if step.Timeout > 0 {
+			timeout = step.Timeout.Value()
+		}
+		stepCtx, cancel := context.WithTimeout(ctx, timeout)
+		err := p.runStep(stepCtx, s, step)
+		cancel()
+		sr := StepResult{Index: i, Action: step.Action, UE: step.UE, Status: "PASS"}
+		if err != nil {
+			sr.Status = "FAIL"
+			sr.Detail = err.Error()
+			res.Steps = append(res.Steps, sr)
+			res.Sessions = p.Sessions()
+			res.Events = p.Events()
+			return res, fmt.Errorf("step %d (%s): %w", i, step.Action, err)
+		}
+		res.Steps = append(res.Steps, sr)
+	}
+	res.Status = "PASS"
+	res.Sessions = p.Sessions()
+	res.Events = p.Events()
+	return res, nil
+}
+
+func (p *Peer) runStep(ctx context.Context, s Scenario, step Step) error {
+	if step.UE < 0 || step.UE >= len(s.UEs) {
+		return fmt.Errorf("%w: ue index %d", ErrInvalidInput, step.UE)
+	}
+	ue := s.UEs[step.UE]
+	switch step.Action {
+	case "create":
+		return p.createSMContext(ctx, s, ue)
+	case "await-n1n2":
+		_, err := p.WaitForN1N2(ctx, ue.SUPI, ue.PDUSessionID, remainingTimeout(ctx))
+		return err
+	case "update-setup-response":
+		return p.updateSetupResponse(ctx, s, ue)
+	case "release":
+		return p.releaseSMContext(ctx, s, ue)
+	case "reject-n1n2":
+		return p.rejectN1N2(ctx, ue)
+	case "expect-no-n1n2":
+		_, err := p.WaitForN1N2(ctx, ue.SUPI, ue.PDUSessionID, remainingTimeout(ctx))
+		if err == nil {
+			return fmt.Errorf("%w: unexpected N1N2 callback", ErrConflict)
+		}
+		if errors.Is(err, ErrTimeout) {
+			return nil // timeout is the expected outcome
+		}
+		return err
+	default:
+		return fmt.Errorf("%w: unsupported step %q", ErrInvalidInput, step.Action)
+	}
+}
+
+func remainingTimeout(ctx context.Context) time.Duration {
+	if dl, ok := ctx.Deadline(); ok {
+		d := time.Until(dl)
+		if d > 0 {
+			return d
+		}
+	}
+	return time.Millisecond
+}
+
+func (p *Peer) buildN1(ue UEScenario) ([]byte, error) {
+	pst, err := ParsePDUSessionType(ue.NAS.PDUSessionType)
+	if err != nil {
+		return nil, err
+	}
+	epco, err := nas5gsmEPCO(ue.NAS.EPCO)
+	if err != nil {
+		return nil, err
+	}
+	return nas5gsm.EncodeEstablishmentRequest(nas5gsm.EstablishmentRequest{
+		PduSessionID:   ue.PDUSessionID,
+		PTI:            ue.NAS.PTI,
+		PduSessionType: pst,
+		SSCMode:        nas5gsm.SSCMode(ue.NAS.SSCMode),
+		EPCO:           epco,
+	})
+}
+
+func (p *Peer) createJSON(s Scenario, ue UEScenario) map[string]any {
+	plmn := map[string]any{"mcc": "999", "mnc": "70"}
+	return map[string]any{
+		"supi":           ue.SUPI,
+		"pduSessionId":   ue.PDUSessionID,
+		"dnn":            ue.DNN,
+		"sNssai":         map[string]any{"sst": ue.SNSSAI.SST, "sd": ue.SNSSAI.SD},
+		"servingNfId":    "mock-amf-" + s.RunID,
+		"guami":          map[string]any{"plmnId": plmn, "amfId": "010203"},
+		"servingNetwork": plmn,
+		"anType":         "3GPP_ACCESS",
+		"ratType":        "NR",
+		"requestType":    "INITIAL_REQUEST",
+		"smContextStatusUri": strings.TrimRight(p.cfg.AMFApiRoot, "/") + "/namf-callback/v1/" +
+			url.PathEscape(ue.SUPI) + "/sm-context-status/" + fmt.Sprint(ue.PDUSessionID),
+		"ueLocation": map[string]any{
+			"nrLocation": map[string]any{
+				"tai":  map[string]any{"plmnId": plmn, "tac": "000001"},
+				"ncgi": map[string]any{"plmnId": plmn, "nrCellId": "000000001"},
+			},
+		},
+		"n1SmMsg": map[string]any{"contentId": "n1SmMsg"},
+	}
+}
+
+func (p *Peer) createSMContext(ctx context.Context, s Scenario, ue UEScenario) error {
+	n1, err := p.buildN1(ue)
+	if err != nil {
+		return err
+	}
+	// Verify the encoded request decodes back to the scenario semantics before
+	// spending it on a real SMF.
+	decoded, err := nas5gsm.DecodeEstablishmentRequest(n1)
+	if err != nil {
+		return fmt.Errorf("%w: generated N1 does not decode: %v", ErrInvalidInput, err)
+	}
+	if decoded.PduSessionID != ue.PDUSessionID || decoded.PTI != ue.NAS.PTI {
+		return fmt.Errorf("%w: generated N1 PSI/PTI mismatch", ErrInvalidInput)
+	}
+	root, err := json.Marshal(p.createJSON(s, ue))
+	if err != nil {
+		return err
+	}
+	ct, body, err := BuildMultipartRelated([]Part{
+		{ContentID: "root", ContentType: "application/json", Data: root},
+		{ContentID: "n1SmMsg", ContentType: "application/vnd.3gpp.5gnas", Data: n1},
+	})
+	if err != nil {
+		return err
+	}
+	target := strings.TrimRight(p.cfg.NsmfApiRoot, "/") + "/nsmf-pdusession/v1/sm-contexts"
+	status, header, respBody, err := p.doHTTP(ctx, http.MethodPost, target, ct, body)
+	if err != nil {
+		return err
+	}
+	if status != http.StatusCreated && status != http.StatusOK {
+		return fmt.Errorf("%w: CreateSMContext returned %d: %s", ErrTransport, status, problemDetail(respBody))
+	}
+	location := header.Get("Location")
+	if location == "" {
+		return fmt.Errorf("%w: CreateSMContext returned %d without Location", ErrTransport, status)
+	}
+	base, err := url.Parse(target)
+	if err != nil {
+		return err
+	}
+	loc, err := url.Parse(location)
+	if err != nil {
+		return fmt.Errorf("%w: invalid Location %q: %v", ErrTransport, location, err)
+	}
+	loc = base.ResolveReference(loc)
+	if loc.Path == "" || loc.Path == "/" {
+		return fmt.Errorf("%w: Location %q has no SM Context path", ErrTransport, location)
+	}
+	sess, err := p.BindCreate(s.RunID, ue.SUPI, ue.PDUSessionID, status, loc.String())
+	if err != nil {
+		return err
+	}
+	_ = sess
+	return nil
+}
+
+func (p *Peer) effectiveURL(logical string) (string, error) {
+	if p.cfg.Routing == RoutingLocationFollow {
+		return logical, nil
+	}
+	lu, err := url.Parse(logical)
+	if err != nil {
+		return "", err
+	}
+	base, err := url.Parse(p.cfg.NsmfApiRoot)
+	if err != nil {
+		return "", err
+	}
+	lu.Scheme = base.Scheme
+	lu.Host = base.Host
+	return lu.String(), nil
+}
+
+func (p *Peer) updateSetupResponse(ctx context.Context, _ Scenario, ue UEScenario) error {
+	ev, err := p.WaitForN1N2(ctx, ue.SUPI, ue.PDUSessionID, remainingTimeout(ctx))
+	if err != nil {
+		return err
+	}
+	if !sameQFIs(ev.QosFlowIDs, ue.RAN.QosFlowIDs) {
+		return fmt.Errorf("%w: incoming N2 QFIs %v do not match scenario %v", ErrCorrelation, ev.QosFlowIDs, ue.RAN.QosFlowIDs)
+	}
+	n2, err := n2transfer.EncodeSetupResponseTransfer(n2transfer.SetupResponse{
+		RANAddress: net.ParseIP(ue.RAN.N3Address),
+		RANTeid:    ue.RAN.N3Teid,
+		QosFlowIDs: ue.RAN.QosFlowIDs,
+	})
+	if err != nil {
+		return err
+	}
+	sess, ok := p.Session(ue.SUPI, ue.PDUSessionID)
+	if !ok {
+		return fmt.Errorf("%w: session not bound", ErrNotFound)
+	}
+	eff, err := p.effectiveURL(sess.LogicalURI)
+	if err != nil {
+		return err
+	}
+	updateURL := strings.TrimRight(eff, "/") + "/modify"
+	p.SetEffectiveURI(ue.SUPI, ue.PDUSessionID, updateURL)
+	updateBody := map[string]any{
+		"n2SmInfoType": "PDU_RES_SETUP_RSP",
+		"n2SmInfo":     map[string]any{"contentId": "n2SmInfo"},
+	}
+	root, _ := json.Marshal(updateBody)
+	ct, body, err := BuildMultipartRelated([]Part{
+		{ContentID: "root", ContentType: "application/json", Data: root},
+		{ContentID: "n2SmInfo", ContentType: "application/vnd.3gpp.ngap", Data: n2},
+	})
+	if err != nil {
+		return err
+	}
+	status, _, respBody, err := p.doHTTP(ctx, http.MethodPost, updateURL, ct, body)
+	if err != nil {
+		return err
+	}
+	if status != http.StatusOK && status != http.StatusNoContent {
+		return fmt.Errorf("%w: UpdateSMContext returned %d: %s", ErrTransport, status, problemDetail(respBody))
+	}
+	p.MarkUpdate(ue.SUPI, ue.PDUSessionID, status)
+	return nil
+}
+
+func (p *Peer) releaseSMContext(ctx context.Context, _ Scenario, ue UEScenario) error {
+	sess, ok := p.Session(ue.SUPI, ue.PDUSessionID)
+	if !ok {
+		return fmt.Errorf("%w: session not bound", ErrNotFound)
+	}
+	eff, err := p.effectiveURL(sess.LogicalURI)
+	if err != nil {
+		return err
+	}
+	releaseURL := strings.TrimRight(eff, "/") + "/release"
+	p.SetEffectiveURI(ue.SUPI, ue.PDUSessionID, releaseURL)
+	status, _, respBody, err := p.doHTTP(ctx, http.MethodPost, releaseURL, "application/json", []byte("{}"))
+	if err != nil {
+		return err
+	}
+	if status != http.StatusOK && status != http.StatusNoContent {
+		return fmt.Errorf("%w: ReleaseSMContext returned %d: %s", ErrTransport, status, problemDetail(respBody))
+	}
+	p.MarkRelease(ue.SUPI, ue.PDUSessionID, status)
+	return nil
+}
+
+func (p *Peer) rejectN1N2(ctx context.Context, ue UEScenario) error {
+	ev, err := p.WaitForN1N2(ctx, ue.SUPI, ue.PDUSessionID, remainingTimeout(ctx))
+	if err != nil {
+		return err
+	}
+	status, err := p.SendFailureNotification(ctx, ev.FailureURI, ue.SUPI, ue.PDUSessionID, "PDU_SESSION_RESOURCE_SETUP_FAILED")
+	if err != nil {
+		return err
+	}
+	if status < 200 || status >= 300 {
+		return fmt.Errorf("%w: failure notification returned %d", ErrTransport, status)
+	}
+	return nil
+}
+
+func (p *Peer) doHTTP(ctx context.Context, method, target, contentType string, body []byte) (int, http.Header, []byte, error) {
+	req, err := http.NewRequestWithContext(ctx, method, target, strings.NewReader(string(body)))
+	if err != nil {
+		return 0, nil, nil, err
+	}
+	if contentType != "" {
+		req.Header.Set("Content-Type", contentType)
+	}
+	req.Header.Set("Accept", "application/json")
+	resp, err := p.client.Do(req)
+	if err != nil {
+		return 0, nil, nil, fmt.Errorf("%w: %v", ErrTransport, err)
+	}
+	if err := requireHTTP2(resp); err != nil {
+		resp.Body.Close()
+		return 0, nil, nil, err
+	}
+	respBody, err := readBounded(resp, p.cfg.MaxBodyBytes)
+	return resp.StatusCode, resp.Header, respBody, err
+}
+
+func problemDetail(body []byte) string {
+	var pd struct {
+		Cause  string `json:"cause"`
+		Detail string `json:"detail"`
+		Title  string `json:"title"`
+	}
+	if err := json.Unmarshal(body, &pd); err == nil && (pd.Cause != "" || pd.Detail != "") {
+		return strings.TrimSpace(pd.Cause + ": " + pd.Detail)
+	}
+	if len(body) > 256 {
+		body = body[:256]
+	}
+	return string(body)
+}
+
+func decodeHex(s string) ([]byte, error) {
+	s = strings.TrimSpace(s)
+	if s == "" {
+		return nil, nil
+	}
+	s = strings.TrimPrefix(s, "0x")
+	return hex.DecodeString(s)
+}
+
+func sameQFIs(a, b []uint8) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	for i := range a {
+		if a[i] != b[i] {
+			return false
+		}
+	}
+	return true
+}

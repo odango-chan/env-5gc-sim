@@ -1,0 +1,48 @@
+{
+  "scenario": "openamsm-nw-agent-establish-smoke",
+  "runId": "live-20261119-01",
+  "status": "FAIL",
+  "steps": [
+    {
+      "index": 0,
+      "action": "create",
+      "ue": 0,
+      "status": "PASS"
+    },
+    {
+      "index": 1,
+      "action": "await-n1n2",
+      "ue": 0,
+      "status": "FAIL",
+      "detail": "mockamf: timeout: waiting for N1N2 for imsi-999700000000001/6"
+    }
+  ],
+  "sessions": [
+    {
+      "key": "imsi-999700000000001/6",
+      "runId": "live-20261119-01",
+      "generation": 1,
+      "supi": "imsi-999700000000001",
+      "pduSessionId": 6,
+      "state": "SM_CONTEXT_BOUND",
+      "logicalSmContextUri": "http://10.30.20.4:7777/nsmf-pdusession/v1/sm-contexts/1",
+      "createStatus": 201,
+      "n1n2Duplicates": 0
+    }
+  ],
+  "events": [
+    {
+      "seq": 0,
+      "at": "2026-11-19T09:28:21.8088963Z",
+      "runId": "live-20261119-01",
+      "type": "nsmf.create.bound",
+      "supi": "imsi-999700000000001",
+      "pduSessionId": 6,
+      "detail": {
+        "generation": 1,
+        "location": "http://10.30.20.4:7777/nsmf-pdusession/v1/sm-contexts/1",
+        "status": 201
+      }
+    }
+  ]
+}

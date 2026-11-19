@@ -1,0 +1,19 @@
+version: mock-amf/v1alpha1
+# Bind a lab-local callback endpoint. Port 0 is allowed; the process prints the
+# actual MOCK_AMF_READY address and, when this root uses port 0, rewrites it to
+# the bound port before any Create is sent.
+listen: 127.0.0.1:8095
+amfApiRoot: http://127.0.0.1:8095
+# Selected Nsmf target: real SMF, NW-Agent Scheme C facade, or CA Agent Host.
+nsmfApiRoot: http://127.0.0.1:8091
+# location_follow | openamsm_agent_step_override
+routing: openamsm_agent_step_override
+
+requestTimeout: 15s
+scenarioTimeout: 40s
+maxBodyBytes: 1048576
+maxEvents: 500
+
+# Lab-only outbound callback allowlist. Empty implies the AMF/Nsmf roots' hosts.
+allowedCallbackHosts:
+  - 127.0.0.1

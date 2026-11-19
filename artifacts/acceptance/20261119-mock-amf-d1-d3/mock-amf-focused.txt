@@ -1,0 +1,50 @@
+﻿=== RUN   TestTwoSessionsDoNotCrossDeliver
+--- PASS: TestTwoSessionsDoNotCrossDeliver (0.00s)
+=== RUN   TestNamfRejectsPartWithoutContentID
+--- PASS: TestNamfRejectsPartWithoutContentID (0.00s)
+=== RUN   TestDuplicateN1N2RecordedWithoutSecondConsumption
+--- PASS: TestDuplicateN1N2RecordedWithoutSecondConsumption (0.00s)
+=== RUN   TestEarlyN1N2BufferedThenAttached
+--- PASS: TestEarlyN1N2BufferedThenAttached (0.00s)
+=== RUN   TestHTTP11TargetIsNotAccepted
+--- PASS: TestHTTP11TargetIsNotAccepted (0.01s)
+=== RUN   TestScenarioEstablishSuccess
+--- PASS: TestScenarioEstablishSuccess (0.01s)
+=== RUN   TestRoutingOverrideRetargetsHostKeepsPath
+--- PASS: TestRoutingOverrideRetargetsHostKeepsPath (0.00s)
+=== RUN   TestDocumentedRoutingMismatchIsExplicit
+--- PASS: TestDocumentedRoutingMismatchIsExplicit (0.00s)
+=== RUN   TestResetRejectsStaleCallback
+--- PASS: TestResetRejectsStaleCallback (0.00s)
+PASS
+ok  	github.com/odango-chan/env-5gc-sim/internal/mockamf	3.800s
+=== RUN   TestEncodeSetupResponseTransferGoldenVectors
+=== RUN   TestEncodeSetupResponseTransferGoldenVectors/ipv4_single_qfi
+=== RUN   TestEncodeSetupResponseTransferGoldenVectors/ipv4_second_teid
+=== RUN   TestEncodeSetupResponseTransferGoldenVectors/ipv4_two_qfi
+=== RUN   TestEncodeSetupResponseTransferGoldenVectors/ipv6_single_qfi
+--- PASS: TestEncodeSetupResponseTransferGoldenVectors (0.00s)
+    --- PASS: TestEncodeSetupResponseTransferGoldenVectors/ipv4_single_qfi (0.00s)
+    --- PASS: TestEncodeSetupResponseTransferGoldenVectors/ipv4_second_teid (0.00s)
+    --- PASS: TestEncodeSetupResponseTransferGoldenVectors/ipv4_two_qfi (0.00s)
+    --- PASS: TestEncodeSetupResponseTransferGoldenVectors/ipv6_single_qfi (0.00s)
+=== RUN   TestEncodeSetupResponseTransferRejectsInvalid
+--- PASS: TestEncodeSetupResponseTransferRejectsInvalid (0.00s)
+=== RUN   TestDecodeSetupRequestTransferGoldenVector
+--- PASS: TestDecodeSetupRequestTransferGoldenVector (0.00s)
+=== RUN   TestDecodeSetupRequestTransferRejectsMalformed
+=== RUN   TestDecodeSetupRequestTransferRejectsMalformed/empty
+=== RUN   TestDecodeSetupRequestTransferRejectsMalformed/truncated
+=== RUN   TestDecodeSetupRequestTransferRejectsMalformed/extension_bit
+=== RUN   TestDecodeSetupRequestTransferRejectsMalformed/zero_ies
+=== RUN   TestDecodeSetupRequestTransferRejectsMalformed/unknown_critical_reject
+--- PASS: TestDecodeSetupRequestTransferRejectsMalformed (0.00s)
+    --- PASS: TestDecodeSetupRequestTransferRejectsMalformed/empty (0.00s)
+    --- PASS: TestDecodeSetupRequestTransferRejectsMalformed/truncated (0.00s)
+    --- PASS: TestDecodeSetupRequestTransferRejectsMalformed/extension_bit (0.00s)
+    --- PASS: TestDecodeSetupRequestTransferRejectsMalformed/zero_ies (0.00s)
+    --- PASS: TestDecodeSetupRequestTransferRejectsMalformed/unknown_critical_reject (0.00s)
+=== RUN   TestResponseAddressFamilies
+--- PASS: TestResponseAddressFamilies (0.00s)
+PASS
+ok  	github.com/odango-chan/env-5gc-sim/internal/mockamf/n2transfer	1.554s

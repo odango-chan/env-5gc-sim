@@ -1,0 +1,24 @@
+OpenAMSM real-lab D3 attempt — SMF failure excerpt
+Source: ~/env-openamsm/.runtime/state/log/smf.log, 2026-11-19 17:28:21 +08:00
+Pinned environment: env-openamsm@594dec78b95bff4fdc34deac8a3a9681fb41228f
+SMF binary: .runtime/install/bin/open5gs-smfd (built from build/openamsm-source)
+
+17:28:21.816 [smf] WARNING: [6] N1N2 xact without amf_nf_id (agent_relay=1) (../openamsm-source/src/smf/sbi-path.c:273)
+17:28:21.830 [smf] ERROR: [6] Unexpected PFCP type [55] in initial (../openamsm-source/src/smf/gsm-sm.c:739)
+
+UPF log, same run:
+17:27:17.278 [upf] INFO: [Added] Number of UPF-Sessions is now 1
+17:27:17.278 [upf] INFO: UE F-SEID[UP:0xd1c CP:0xf57] APN[internet] PDN-Type[3] IPv4[10.45.0.2] IPv6[2001:db8:cafe:1::2]
+17:27:17.307 [upf] INFO: [Removed] Number of UPF-sessions is now 0
+
+Interpretation:
+- PFCP type 55 is OGS_PFCP_SESSION_DELETION_RESPONSE_TYPE (lib/pfcp/message.h:89).
+- The real SMF enters the initial N4 state, adds a UPF session, then receives a
+  Session Deletion Response there and logs an unexpected type. It never emits the
+  Namf N1N2MessageTransfer, so the Mock AMF remains in SM_CONTEXT_BOUND.
+- The same failure reproduced on PSI 5 and PSI 6, after a clean UPF restart,
+  after a clean SMF restart, and with the SMF relay pointed both at NW-Agent
+  (127.0.0.1:18091) and directly at the Mock AMF (127.0.0.1:18092). Changing
+  only the relay destination did not change the PFCP failure.
+- This is an OpenAMSM/N4 environment failure, not an HTTP/2, multipart, NAS or
+  Mock AMF failure. D3 is BLOCKED and SBI_PROCEDURE_SMOKE_PASS is not claimed.

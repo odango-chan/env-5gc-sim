@@ -1,0 +1,11 @@
+﻿git : warning: in the working copy of 'docs/TRACEABILITY.md', LF will be replaced by CRLF the next time Git touches it
+所在位置 行:1 字符: 560
++ ... test-race-mockamf.txt" -Encoding utf8; (git diff --check 2>&1) | Out- ...
++                                             ~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (warning: in the... Git touches it:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+warning: in the working copy of 'docs/design/mock-amf-sbi-peer.md', LF will be replaced by CRLF the next time Git touch
+es it
+warning: in the working copy of 'internal/mockamf/peer_test.go', LF will be replaced by CRLF the next time Git touches 
+it
