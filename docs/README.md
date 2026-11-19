@@ -12,7 +12,7 @@
 2. [README.md](README.md) — canonical source map。
 3. [DOCUMENTATION.md](DOCUMENTATION.md) — 文档治理与 ownership。
 4. [TRACEABILITY.md](TRACEABILITY.md) — contract 到代码、测试和证据的索引。
-4. 按变更选择下方对应架构、设计或验收文档；Open5GS 状态变更先读 [design/open5gs-alignment.md](design/open5gs-alignment.md)。
+5. 按变更选择下方对应架构、设计或验收文档；Open5GS 状态变更先读 [design/open5gs-alignment.md](design/open5gs-alignment.md)。
 
 ## 2. Core design
 
@@ -21,6 +21,7 @@
 - [design/simulated-ue-identity-anchors.md](design/simulated-ue-identity-anchors.md) — simulated UE identity anchors / Common Provider boundary (#4)。
 - [design/observations.md](design/observations.md) — C2 domain fact/read semantics。
 - [design/network-observation-and-service-fabric.md](design/network-observation-and-service-fabric.md) — simulated protocol / Service Fabric boundary。
+- [design/mock-amf-sbi-peer.md](design/mock-amf-sbi-peer.md) — Proposed: independent HTTP/2 Mock AMF test peer for real OpenAMSM/NW-Agent/CA Agent E2E (#66).
 - [design/versioning-and-compatibility.md](design/versioning-and-compatibility.md) — schema/profile/version compatibility。
 - [design/contract-gate.md](design/contract-gate.md) — S0 Contract Gate。
 - [design/owner-local-core.md](design/owner-local-core.md) — S2 owner-local production core。
