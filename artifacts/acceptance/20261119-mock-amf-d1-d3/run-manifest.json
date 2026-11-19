@@ -73,6 +73,8 @@
     "go-build-mock-amf.txt",
     "mock-amf-focused.txt",
     "go-test-race-mockamf.txt",
+    "go-test-race-internal.txt",
+    "contract-gate.txt",
     "git-diff-check.txt",
     "ca-client-tools-go-test.txt",
     "ca-client-tools-go-vet.txt",
