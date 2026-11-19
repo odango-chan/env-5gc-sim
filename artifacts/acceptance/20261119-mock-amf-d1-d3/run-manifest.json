@@ -5,7 +5,7 @@
   "issue": 66,
   "design": "docs/design/mock-amf-sbi-peer.md#15",
   "date": "2026-11-19",
-  "implementationCommit": "PENDING_THIS_PR",
+  "implementationCommit": "9881a4e",
   "repositories": {
     "env-5gc-sim": {
       "branch": "feat/mock-amf-sbi-peer-20261119",
@@ -79,7 +79,8 @@
     "ca-client-tools-go-build.txt",
     "ca-client-tools-nas-focused.txt",
     "d3-nw-agent-create.json",
-    "d3-smf-pfcp-failure.txt"
+    "d3-smf-pfcp-failure.txt",
+    "d4-ca-agent-blockers.md"
   ],
   "notes": [
     "The D3 lab configuration change was temporary and restored from a byte-for-byte backup.",
