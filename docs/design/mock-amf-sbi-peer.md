@@ -399,29 +399,29 @@ Do not merge D1/D2 into the old `serve` process or change canonical C2/C6 schema
 - Treating Namf HTTP 2xx as proof of the RAN F-TEID or successful SMF session establishment.
 - Treating a local `runEpoch` as a wire-visible epoch, or silently rewiring Nsmf `Location` without an explicit test profile.
 
-## 14. Executable handoff contract and second-pass review
+## 13. Executable handoff and second-pass review
 
-### 14.1 Readiness verdict (2026-11-19)
+### 13.1 Readiness verdict (2026-11-19)
 
 **DESIGN_READY / PHASED_IMPLEMENTATION_READY; FULL_E2E_BLOCKED.** This is a source-backed plan, not a code completion or live acceptance claim.
 
 | Work item | Owning repo/locator | Known fact | Gate |
 | --- | --- | --- | --- |
-| D1 process and scenario core | \`env-5gc-sim\` #66 and this design | Proposed, no executable yet | Can implement and test now, separately from existing \`serve\` |
-| N1 deterministic 5GSM codec | \`ca-client-tools\` #18 | No existing production NAS codec; current Provider/Host N1 path preserves artifact bytes but does not expose a codec | Implement limited Decode+Encode, publish small cross-repo Go API and prove independent import |
-| N2 request inspection / response Transfer | \`env-5gc-sim\` #66 | OpenAMSM has test builder and SMF decoder; only a narrow N2 Transfer is needed | Validate QFI against incoming N2; bind RAN N3 IP/TEID from runner and encode APER |
-| Real NW-Agent Scheme C smoke | \`env-openamsm\`, pinned source; \`tools/nw-agent\` | N1 multipart accepted and selected attributes parsed; MAS \`/invoke\` currently scalar input map | Can test operation flow, but must not label full N1 parity PASS |
-| Host native Nsmf ingress | \`ca-agent-demo\` #220 | Current implementation uses Fabric input and lacks native Nsmf Create server as of issue baseline | Native h2c Create + post-201 continuation + Location routing acceptance |
-| Owner original-N1 semantic closure | \`ca-client-tools\` #18 plus OpenAMSM owner/Host integration | Exact N1 artifact/Owner binding unimplemented; MAS \`/invoke\` maps scalar JSON inputs | Real Owner consumes original N1 **or** explicit, source-proven full semantic equivalence for the supported scope |
-| CA Agent full MAS E2E | \`ca-agent-demo\` #215 and #216; \`ca-client-tools\` #18 | Runtime/Temporal, typed Provider/Owner Receipt and formal Build gates tracked separately | No full E2E PASS until all relevant owner gates and real evidence exist |
+| D1 process and scenario core | `env-5gc-sim` #66 and this design | Proposed, no executable yet | Can implement and test now, separately from existing `serve` |
+| N1 deterministic 5GSM codec | `ca-client-tools` #18 | No existing production NAS codec; current Provider/Host N1 path preserves artifact bytes but does not expose a codec | Implement limited Decode+Encode, publish small cross-repo Go API and prove independent import |
+| N2 request inspection / response Transfer | `env-5gc-sim` #66 | OpenAMSM has test builder and SMF decoder; only a narrow N2 Transfer is needed | Validate QFI against incoming N2; bind RAN N3 IP/TEID from runner and encode APER |
+| Real NW-Agent Scheme C smoke | `env-openamsm`, pinned source; `tools/nw-agent` | N1 multipart accepted and selected attributes parsed; MAS `/invoke` currently scalar input map | Can test operation flow, but must not label full N1 parity PASS |
+| Host native Nsmf ingress | `ca-agent-demo` #220 | Current implementation uses Fabric input and lacks native Nsmf Create server as of issue baseline | Native h2c Create + post-201 continuation + Location routing acceptance |
+| Owner original-N1 semantic closure | `ca-client-tools` #18 plus OpenAMSM owner/Host integration | Exact N1 artifact/Owner binding unimplemented; MAS `/invoke` maps scalar JSON inputs | Real Owner consumes original N1 **or** explicit, source-proven full semantic equivalence for the supported scope |
+| CA Agent full MAS E2E | `ca-agent-demo` #215 and #216; `ca-client-tools` #18 | Runtime/Temporal, typed Provider/Owner Receipt and formal Build gates tracked separately | No full E2E PASS until all relevant owner gates and real evidence exist |
 
-The reference OpenAMSM source inspected for this design is \`odango-chan/env-openamsm@594dec78b95bff4fdc34deac8a3a9681fb41228f\`, particularly \`upstream/openamsm/tools/nw-agent/server.py\`, \`orch_engine.py\`, \`src/smf/mas/common/mas-orchestration-sbi.c\`, \`src/amf/sbi-path.c\`, \`tests/common/ngap-build.c\`, and \`src/smf/ngap-handler.c\`. Pin actual protocol OpenAPI release and 5GSM/NGAP fixtures in a D0 manifest before coding. This source commit is a reference observation, **not** a declaration that the OpenAMSM runtime target has been deployed or accepted at that exact commit.
+The reference OpenAMSM source inspected for this design is `odango-chan/env-openamsm@594dec78b95bff4fdc34deac8a3a9681fb41228f`, particularly `upstream/openamsm/tools/nw-agent/server.py`, `orch_engine.py`, `src/smf/mas/common/mas-orchestration-sbi.c`, `src/amf/sbi-path.c`, `tests/common/ngap-build.c`, and `src/smf/ngap-handler.c`. Pin actual protocol OpenAPI release and 5GSM/NGAP fixtures in a D0 manifest before coding. This source commit is a reference observation, **not** a declaration that the OpenAMSM runtime target has been deployed or accepted at that exact commit.
 
-### 14.2 Concrete codec contract for ca-client-tools #18
+### 13.2 Concrete codec contract for ca-client-tools #18
 
-The **proposed** public, protocol-only Go surface is \`github.com/odango-chan/ca-client-tools/protocol/nas5gsm\`. It is small enough to support a real cross-repo consumer without exporting \`internal/*\`.
+The **proposed** public, protocol-only Go surface is `github.com/odango-chan/ca-client-tools/protocol/nas5gsm`. It is small enough to support a real cross-repo consumer without exporting `internal/*`.
 
-\`\`\`go
+```go
 // Proposed API shape, not existing code or a finalized wire contract.
 type EstablishmentRequest struct {
     PduSessionID   uint8
@@ -432,26 +432,26 @@ type EstablishmentRequest struct {
 }
 func EncodeEstablishmentRequest(EstablishmentRequest) ([]byte, error)
 func DecodeEstablishmentRequest([]byte) (EstablishmentRequest, error)
-\`\`\`
+```
 
 The actual public semantic type/enums and optional IE bounds must follow pinned TS 24.501/OpenAMSM. Do not silently discard or normalize unsupported IEs. A mock-generated request may call Encode, but production ingress must keep the **original** N1 byte artifact; Decode does not authorize Re-Encode before forwarding to Owner.
 
-Codec tests: two distinct PSIs/PTIs and PDU Session Types, supported SSC modes, with/without ePCO; multiple well-formed supported IE variants; malformed/truncated headers and length overflows; exact semantic Encode→Decode round-trip; differential vectors against the pinned OpenAMSM decoder. Prove an independent \`env-5gc-sim\` Go import works. The package must have **no** network, Host Artifact Store, Provider Catalog or Runtime dependencies. An importable Go helper is not an Agent-callable Tool.
+Codec tests: two distinct PSIs/PTIs and PDU Session Types, supported SSC modes, with/without ePCO; multiple well-formed supported IE variants; malformed/truncated headers and length overflows; exact semantic Encode→Decode round-trip; differential vectors against the pinned OpenAMSM decoder. Prove an independent `env-5gc-sim` Go import works. The package must have **no** network, Host Artifact Store, Provider Catalog or Runtime dependencies. An importable Go helper is not an Agent-callable Tool.
 
-### 14.3 N2 Transfer builder contract for the Mock AMF
+### 13.3 N2 Transfer builder contract for the Mock AMF
 
 The peer is not a generic NGAP RAN. It handles the **N2 SM Transfer payloads** exposed over Namf/Nsmf:
 
-- Validate the supported incoming \`PDUSessionResourceSetupRequestTransfer\` with a strict, bounded decoder/inspection path. At minimum check the corresponding session and supported QFI set; reject unsupported transfer variants rather than inventing RAN outcomes.
-- Given explicit runner-provided N3 transport-layer address and run-scoped nonzero GTP-TEID, encode an ASN.1 APER \`PDUSessionResourceSetupResponseTransfer\` with \`dLQosFlowPerTNLInformation\`, \`gTPTunnel\` and \`associatedQosFlowList\` consistent with the incoming request and selected scenario.
+- Validate the supported incoming `PDUSessionResourceSetupRequestTransfer` with a strict, bounded decoder/inspection path. At minimum check the corresponding session and supported QFI set; reject unsupported transfer variants rather than inventing RAN outcomes.
+- Given explicit runner-provided N3 transport-layer address and run-scoped nonzero GTP-TEID, encode an ASN.1 APER `PDUSessionResourceSetupResponseTransfer` with `dLQosFlowPerTNLInformation`, `gTPTunnel` and `associatedQosFlowList` consistent with the incoming request and selected scenario.
 - Reject duplicate or conflicting N3 TEIDs for simultaneous sessions unless the scenario explicitly tests that failure. Make test values deterministic from the run seed but session-distinct.
-- Feed encoded bytes as a named MIME part in Nsmf Update with \`n2SmInfoType=PDU_RES_SETUP_RSP\` and a matching \`n2SmInfo.contentId\`.
-- Differential validation: compare decoded fields with OpenAMSM \`tests/common/ngap-build.c::testngap_build_pdu_session_resource_setup_response_trasfer\` and prove the OpenAMSM SMF \`src/smf/ngap-handler.c::ngap_handle_pdu_session_resource_setup_response_transfer\` accepts the payload. **Byte equality is not required** when encoding is semantically equivalent; fixed binary examples are regression oracles only.
+- Feed encoded bytes as a named MIME part in Nsmf Update with `n2SmInfoType=PDU_RES_SETUP_RSP` and a matching `n2SmInfo.contentId`.
+- Differential validation: compare decoded fields with OpenAMSM `tests/common/ngap-build.c::testngap_build_pdu_session_resource_setup_response_trasfer` and prove the OpenAMSM SMF `src/smf/ngap-handler.c::ngap_handle_pdu_session_resource_setup_response_transfer` accepts the payload. **Byte equality is not required** when encoding is semantically equivalent; fixed binary examples are regression oracles only.
 - Do **not** publish N2 decoding/encoding in Client Tools, or implement outer NGAP/SCTP/NAS security, to satisfy this Mock AMF project.
 
-### 14.4 Minimum executable first scenario
+### 13.4 Minimum executable first scenario
 
-\`\`\`yaml
+```yaml
 # Illustrative. Freeze a versioned test-control schema before runtime use.
 scenario: establish-two-ue
 mode: openamsm_agent_step_override
@@ -466,32 +466,32 @@ ue:
     nas: {pti: 2, pduSessionType: IPV4, sscMode: 1}
     ran: {n3Address: "10.10.0.8", n3Teid: 1002}
 steps: [create, expect-namf, send-n2-setup-response, query-real-smf]
-\`\`\`
+```
 
-This demonstrates **semantic-input fixtures**. PDU Session Type and SSC Mode are NAS inputs, while SUPI, DNN/S-NSSAI, UE location, callback URI and NF identity live in the appropriate Nsmf Create JSON/context. The example omits those environment-bound fields intentionally; the D0 fixture manifest must supply them and the validated NAS content before an executable test can run. \`10.10.0.8\` is illustrative, **not** evidence of an actual assigned or reachable RAN N3 address.
+This demonstrates **semantic-input fixtures**. PDU Session Type and SSC Mode are NAS inputs, while SUPI, DNN/S-NSSAI, UE location, callback URI and NF identity live in the appropriate Nsmf Create JSON/context. The example omits those environment-bound fields intentionally; the D0 fixture manifest must supply them and the validated NAS content before an executable test can run. `10.10.0.8` is illustrative, **not** evidence of an actual assigned or reachable RAN N3 address.
 
-### 14.5 Tasks in dependency order; safe stopping rules
+### 13.5 Tasks in dependency order; safe stopping rules
 
 1. **D0 — Contract inventory:** Record exact source SHA, supported OpenAPI/TS revision, binary fixtures, N1 required IE matrix, supported N2 request/response transfer, callback endpoints and effective Location routing. Add focused case names and a machine-readable scenario schema only in the owning mock-test scope. Do not make additional OpenAMSM source patches by assumption.
 2. **D1 — Mock server skeleton:** Implement a separate h2c client/server, bounded multipart, exact per-session correlation, configurable routes, epoch/listener isolation, deterministic scenario actions, readiness and events. Test locally against a deliberately minimal protocol fixture. Do **not** call this E2E or fabricate an Owner response.
 3. **D2a — ca-client-tools codec:** Implement and accept the narrow 5GSM Decode/Encode API and source-validated tests. Coordinate original-N1 Host Artifact Store and Owner binding separately; do not mix them into a public Go codec.
-4. **D2b — Mock N2 builder:** Implement only supported N2 Transfer subset and dynamic NAS-backed Create, run per-case component/process tests and compare with OpenAMSM reference parser. If client codec remains unavailable, stop the dynamic-NAS gate and report \`DEPENDENCY_BLOCKED\`; do not embed a duplicate NAS decoder in the mock.
+4. **D2b — Mock N2 builder:** Implement only supported N2 Transfer subset and dynamic NAS-backed Create, run per-case component/process tests and compare with OpenAMSM reference parser. If client codec remains unavailable, stop the dynamic-NAS gate and report `DEPENDENCY_BLOCKED`; do not embed a duplicate NAS decoder in the mock.
 5. **D3 — NW-Agent real smoke:** Point an isolated real OpenAMSM NW-Agent/SMF to this mock callback endpoint, send Create with N1, respond with N2 Setup Response Transfer, then verify actual MAS and SMF states. The live NF proves **SBI_PROCEDURE_SMOKE** only if accepted; independently record which N1 semantics were actually consumed by the scalar-only Owner path.
-6. **D4 — CA Agent parity:** Wait for native Host Nsmf ingress, 201/Location continuation, original-N1 Owner closure, typed Provider/Runtime dependencies. Run the exact same semantic scenario in a fresh isolated real backend, compare SBI and SMF states, and require actual evidence to claim \`FULL_INTERFACE_PARITY_PASS\`. A successful Mock AMF component test or NW-Agent smoke **cannot** substitute for this.
+6. **D4 — CA Agent parity:** Wait for native Host Nsmf ingress, 201/Location continuation, original-N1 Owner closure, typed Provider/Runtime dependencies. Run the exact same semantic scenario in a fresh isolated real backend, compare SBI and SMF states, and require actual evidence to claim `FULL_INTERFACE_PARITY_PASS`. A successful Mock AMF component test or NW-Agent smoke **cannot** substitute for this.
 
-If dependency readiness is unknown: implement only the locally owned code and tests; open/update the correct owner Issue, mark \`BLOCKED\` with exact locator, and never invent a private wire DTO or move a production boundary into the simulator.
+If dependency readiness is unknown: implement only the locally owned code and tests; open/update the correct owner Issue, mark `BLOCKED` with exact locator, and never invent a private wire DTO or move a production boundary into the simulator.
 
-### 14.6 Evidence, quality gates and Definition of Done
+### 13.6 Evidence, quality gates and Definition of Done
 
-\`env-5gc-sim\` owner-local: \`go test ./...\`, \`go vet ./...\`, targeted \`go test -race ./internal/mockamf/...\`, build \`./cmd/mock-amf\`, h2c and multipart negative cases, schema and doc link gates, \`git diff --check\`. Record actual results; do not claim PASS without execution. Existing \`serve\` PFCP/World tests must remain green.
+`env-5gc-sim` owner-local: `go test ./...`, `go vet ./...`, targeted `go test -race ./internal/mockamf/...`, build `./cmd/mock-amf`, h2c and multipart negative cases, schema and doc link gates, `git diff --check`. Record actual results; do not claim PASS without execution. Existing `serve` PFCP/World tests must remain green.
 
-\`ca-client-tools\` codec: isolated Go tests with NAS vectors and malformed cases, exact independent cross-repo import, \`go test ./...\`, \`go vet ./...\`, Windows/Linux native builds per its project rules. Existing production mutation gate and read-only binding rules remain unchanged.
+`ca-client-tools` codec: isolated Go tests with NAS vectors and malformed cases, exact independent cross-repo import, `go test ./...`, `go vet ./...`, Windows/Linux native builds per its project rules. Existing production mutation gate and read-only binding rules remain unchanged.
 
 Live evidence: full executable versions, source SHAs, scenario semantic-input manifest, generated N1/N2 digests, request/response Status and Locations, stream/Content-ID correlation, exact SMF context read and MAS step log, real RAN F-TEID, isolation and cleanup receipts. Publish no raw production subscriber identifiers or credentials.
 
-A **design-only PR** may merge after review, but its status remains \`Proposed / NOT_IMPLEMENTED / NOT_RUN\`. An implementation PR cannot close #66 or claim full E2E until actual evidence for its explicitly claimed scope is committed. \`SBI_PROCEDURE_SMOKE_PASS\` and \`FULL_INTERFACE_PARITY_PASS\` are intentionally different.
+A **design-only PR** may merge after review, but its status remains `Proposed / NOT_IMPLEMENTED / NOT_RUN`. An implementation PR cannot close #66 or claim full E2E until actual evidence for its explicitly claimed scope is committed. `SBI_PROCEDURE_SMOKE_PASS` and `FULL_INTERFACE_PARITY_PASS` are intentionally different.
 
-## 13. References
+## 14. References
 
 - [OpenAMSM AMF Scheme C Nsmf route rewriting](https://github.com/odango-chan/env-openamsm/blob/main/upstream/openamsm/src/amf/sbi-path.c)
 - [OpenAMSM AMF Create/Update/Release and callback builder](https://github.com/odango-chan/env-openamsm/blob/main/upstream/openamsm/src/amf/nsmf-build.c)
