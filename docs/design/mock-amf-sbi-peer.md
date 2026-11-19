@@ -1,7 +1,7 @@
 # Mock AMF SBI Test Peer — Design
 
 Status: Proposed  
-Version: v0.1  
+Version: v0.2  
 Date: 2026-11-19  
 Owner: `env-5gc-sim`  
 Tracking: [#66](https://github.com/odango-chan/env-5gc-sim/issues/66)
@@ -84,6 +84,21 @@ Evidence collector -> wire events + peer event ledger + real SMF facts
 
 The two targets are **alternatives**, not simultaneously authoritative proxies for one session. NW-Agent may internally relay Namf back to Mock AMF, but its own Nsmf facade and MAS operations are target-specific. An Agent Host target is eligible only once it provides compatible SBI ingress and outbound Namf connectivity. Inbound transport format must not be faked to bypass that gate.
 
+
+### 3.1.1 Location routing and the actual OpenAMSM AMF override
+
+**Critical implementation discovery.** The Create response `Location` contains the SM Context resource URI. Subsequent Update/Release ordinarily use that resource URI; it need not name the same host as the initial Nsmf Create target. The NW-Agent `Nnwagent_NsmfFacade.yaml` deliberately returns a **real SMF Location**. OpenAMSM's actual modified AMF implementation (`upstream/openamsm/src/amf/sbi-path.c`) nevertheless rewrites **all** Nsmf Create/Update/Release requests to NW-Agent in `agent_step` mode, replacing the URI apiRoot while retaining the path and SM Context reference. Direct business Update/Release to SMF can be **rejected** by `src/smf/nsmf-handler.c` in that mode.
+
+The Mock AMF must support **explicit test-side routing profiles**, not silently assume one of them:
+
+| Routing profile | Create and later operations | Use |
+| --- | --- | --- |
+| `location_follow` | Create to configured Nsmf apiRoot; later operations to the exact Create `Location` resource URI | General standard-style AMF behavior, may bypass Agent |
+| `openamsm_agent_step_override` | Create and all later Nsmf operations to Agent apiRoot; preserve the SM Context resource path/ref on Update/Release | Actual OpenAMSM Scheme C AMF behavior, required for NW-Agent parity |
+| `agent_owned_location` | Host returns an Agent-owned resource URI that subsequent operations follow | CA Agent option only after its full SBI lifecycle is verified |
+
+Always retain and assert both `logicalSmContextUri` (the actual Create `Location`) and `effectiveRequestUri` (the destination actually called). The routing profile belongs to the **scenario runner**, never to a proprietary field in a 3GPP request body. A generic, unmodified Location-follow AMF test that reaches the SMF and receives a `403 AGENT_STEP_NSMF_REJECTED` is an explicit routing-compatibility result, **not** an unexplained Mock AMF malfunction.
+
 ### 3.2 Authority matrix
 
 | Subject | Authority / responsibility | Explicit prohibition |
@@ -145,6 +160,17 @@ Nsmf request/response must preserve 3GPP content shape. Where N1/N2 is binary, r
 
 The Namf service's actual configured apiRoot is supplied explicitly. NW-Agent's existing `namf-comm` relay may be pointed at it; this peer **does not require** source-code modifications to the real OpenAMSM AMF or SMF.
 
+
+### 5.1 Contract-accurate Create and valid N2 response
+
+The real OpenAMSM `src/amf/nsmf-build.c::amf_nsmf_pdusession_build_create_sm_context` populates `supi`, `pduSessionId`, `dnn`, `sNssai`, `servingNfId`, `guami`, `servingNetwork`, `anType`, `ratType`, NR `ueLocation`, `smContextStatusUri` and `n1SmMsg` with the original binary N1 `5gnas-sm` multipart reference, subject to conditions. **These are fields seen in the actual builder, not a claim that all are unconditionally mandatory under every 3GPP version.** A minimal JSON that passes a lenient facade is not enough; a real OpenAMSM SMF must accept the same validated multipart fixture.
+
+OpenAMSM's `src/smf/mas/ssm/ssm_ran.c` keeps `SIGNAL_UE_AN` pending until it sees an actual **RAN F-TEID**. Namf N1N2MessageTransfer HTTP 200/201 by itself does **not** prove setup completion. P0 must supply valid binary **NGAP PDU Session Resource Setup Response Transfer** via multipart UpdateSMContext with `n2SmInfoType=PDU_RES_SETUP_RSP`, matching `n2SmInfo` Content-Id, an explicit RAN transport address and nonzero GTP-TEID. Use a verified ASN.1 APER codec or a real compatibility-tested golden binary. Evidence must show the real SMF consumed it and advanced its SSM/MAS step; traffic/UP reachability remains `NOT_RUN` without an actual user-plane probe.
+
+**Two distinct Locations:** Nsmf Create `Location` is the SM Context resource URI. A Namf N1N2 transfer's own response may yield a separate N1N2 resource URI used as `n1n2MsgDataUri` for failure-notification correlation. These are never interchangeable. A Namf 202/paging condition is not the same success path as a CM-CONNECTED 200/201 response.
+
+**Two distinct callbacks:** the AMF includes `smContextStatusUri` in Create and must expose the corresponding **SM Context status notification** receiver if the SMF issues one. A failed N1N2 transfer is notified **outbound from Mock AMF** to the NF consumer's `n1n2FailureTxfNotifURI`, if provided in the original Namf request and applicable to the scenario. Preserve their individual callback shapes, conditions and status codes. OpenAMSM SSM may ACK a FailureNotification while keeping the frame pending; successful callback delivery does not prove a session release.
+
 ## 6. Session correlation and local state
 
 ### 6.1 Identities
@@ -186,7 +212,7 @@ A Namf request may arrive before the Create response is processed, because the c
 
 ### 6.3 Event isolation and reset
 
-Each scenario run has an opaque `runEpoch`. Reset clears local associations and queues, moves to a new epoch, and rejects stale delayed callbacks/events. Do not recycle an old `smContextRef` into a new run.
+Each scenario run has an opaque `runEpoch`, but **this is local metadata and does not appear on ordinary SBI messages**. Reset must clear associations, rotate/drain the externally reachable listener or callback apiRoot/port as appropriate, and reject any callback without an exact unambiguous on-wire transaction match. Two indistinguishable old/new wire requests cannot be separated by an internal epoch check alone: reject/quarantine instead of silently consuming the wrong one. Keep bounded tombstones and do not recycle an old `smContextRef` into a new run while prior traffic can still arrive.
 
 - One HTTP/2 connection may carry concurrent streams. The connection or stream ID alone is not the 5GC session key.
 - Event/association queues have finite capacity and deterministic ordering.
@@ -241,7 +267,12 @@ This YAML is explanatory, **not** a released public scenario machine contract. A
 
 Expected evidence includes Create/Location, Namf request/response, Update request/response, MAS operation trace, real session read, and all request/callback correlation references.
 
+
 ### 8.2 Release and modify
+
+**Routing gate:** Release and business Modify must use the scenario's selected effective destination. With ordinary `location_follow`, an SMF `Location` may bypass NW-Agent; in `agent_step` mode the real SMF deliberately rejects some direct business Update/Release. With `openamsm_agent_step_override`, the correct parity path is to rewrite apiRoot to NW-Agent, as the actual OpenAMSM AMF does. Record either outcome explicitly and do not count a direct-to-SMF completion Update as successful Agent business orchestration.
+
+
 
 Release must call the actual Nsmf Release operation and independently verify authoritative SMF cleanup (including the expected lifecycle and absence/retention semantics). Modify must be driven by a specific contract-correct update condition; a generic empty Update is insufficient to certify a modify path. Neither path may be marked PASS solely because the Mock AMF replied with HTTP 2xx.
 
@@ -267,18 +298,28 @@ Release must call the actual Nsmf Release operation and independently verify aut
 
 These are **proposed case IDs** local to this design, not additions to the old S0–S7 canonical matrix and not evidence that any case has run.
 
+
+### 8.4 Additional mandatory review scenarios
+
+| Case ID | Scenario | Required assertion |
+| --- | --- | --- |
+| AMF-13 | Nsmf `Location` follow versus OpenAMSM Scheme C override | Both logical resource URI and effective network destination recorded; mismatched profile fails explicitly |
+| AMF-14 | SM Context status callback | Real callback to the AMF-provided `smContextStatusUri` is received and correlated; no fabricated notification |
+
+AMF-13, AMF-14 and binary N2 setup-response encode/decode are **P0** acceptance gates, along with the existing P0 cases. All case IDs remain **proposed / NOT_RUN**.
+
 ## 9. Test harness, evidence and comparison
 
 Each run must retain:
 
-- Exact source identity (repo/commit/tag), scenario fixture content digest, configured target, OpenAMSM build identity, runtime start/end, peer run epoch.
-- HTTP/2 method, path, status, stream-local transport identity, relevant content-type/Content-Id, sanitized body fixture digest and trace timestamps/order.
+- Exact source identity (repo/commit/tag), **routing profile**, scenario and N2 binary fixture digests, configured target, OpenAMSM build identity, runtime start/end, peer run epoch and actual callback endpoint identity.
+- HTTP/2 method, path, status, stream-local transport identity, **Create Location / logicalSmContextUri / effectiveRequestUri**, relevant content-type/Content-Id, N2 binary/RAN F-TEID, sanitized fixture digest and trace timestamps/order.
 - Exact `SUPI`, `pduSessionId`, `smContextRef`, request/callback correlation, per-event disposition and peer-ledger sequence.
 - The target's MAS invocation/evidence trace where available, plus real SMF/MAS state queries with their authoritative status/keys.
 - Explicit account of application-script behavior versus Fabric-owner network fault receipts if a Fabric lane was used.
 - An independent assertion report showing PASS/FAIL/BLOCKED for each criterion and missing evidence, not a success bit emitted by Mock AMF.
 
-The runner compares **semantic** results rather than demanding byte-identical internal workflows. NW-Agent currently uses `oes-dsl/1.3` with a step cursor; CA Agent uses CA-SL Procedure/Runtime. Those implementation details may differ while the externally visible SBI and authoritative SMF outcomes agree.
+The runner compares **semantic** results rather than demanding byte-identical internal workflows. NW-Agent currently uses `oes-dsl/1.3` with a step cursor; CA Agent uses CA-SL Procedure/Runtime. **Run baseline and candidate separately against the same pinned OpenAMSM build, with full cleanup and reseed between runs**, not as simultaneous controllers of one session. Report routing-profile and outbound effects separately; external SBI and authoritative SMF outcomes must be independently observed.
 
 Comparison must distinguish: transport accepted; Nsmf request accepted; MAS Operation committed; terminal SMF state observed; Runtime Outcome/Evidence (if applicable); and actual user-plane connectivity. These are not interchangeable.
 
@@ -287,7 +328,7 @@ Comparison must distinguish: transport accepted; Nsmf request accepted; MAS Oper
 - Bind on loopback by default. External bind requires explicit operator configuration and authenticated transport or isolated lab network.
 - No production subscriber data or credentials in fixtures or logs. Redact headers/tokens, sensitive body sections and any subscriber identifiers in published evidence.
 - No privileged introspection of SMF private State, no writing to real SMF memory, no bypassing OpenAMSM's query/invoke access control.
-- Reject unexpected origin, unknown operation/path, oversized multipart, inconsistent Content-Id, unsupported method and ambiguous correlation.
+- Reject unexpected origin, unknown operation/path, oversized multipart, inconsistent Content-Id, unsupported method, ambiguous correlation and unallowlisted callback destination; permit only explicit lab NF callback hosts to prevent callback-driven SSRF.
 - Network disconnect/timeout never implies backend `NOT_COMMITTED` and never authorizes automatic retry.
 - Bounded queues and clean process shutdown are mandatory. Any outstanding run is reported incomplete on abrupt restart; no imaginary durable recovery.
 - No test-only behavior enabled on the real OpenAMSM deployment except directing the configured SBI peer to the Mock AMF in an isolated test environment.
@@ -305,7 +346,12 @@ Comparison must distinguish: transport accepted; Nsmf request accepted; MAS Oper
 
 Do not merge D1/D2 into the old `serve` process or change canonical C2/C6 schemas to satisfy D3/D4. Implement new peer-only machine contracts after D0 approval; publish/version the scenario control schema only when a concrete consumer requires it.
 
+
 ### 11.1 Review questions before D1
+
+**P0 additions from formal review:** Pin OpenAMSM `src/amf/sbi-path.c` `agent_step` URI rewrite and both routing profiles; pin `src/amf/nsmf-build.c` full Create multipart and `smContextStatusUri`; obtain a real golden N2 PDU Session Resource Setup Response Transfer with RAN F-TEID, validate its decoder/encoder against OpenAMSM, and distinguish Namf N1N2 transfer Location from Nsmf Create Location. These are required before claiming a real Establish PASS. Confirm CA Agent Host's HTTP/2 SBI ingress and its Location/Modify/Release semantics independently; unverified readiness is `BLOCKED`.
+
+
 
 1. Which pinned TS 29.502 / TS 29.518 OpenAPI version and OpenAMSM build/fixture set is used for the first run? (Must verify the target; no protocol version chosen by prose alone.)
 2. What exact callback URI and N1/N2 success/failure payload combinations does the OpenAMSM build emit? Verify by recording the existing real AMF interchange; do not infer only from a façade spec.
@@ -326,7 +372,14 @@ Do not merge D1/D2 into the old `serve` process or change canonical C2/C6 schema
 - Implementing fault receipts inside the peer or claiming network drop from an application timeout.
 - Falling back to HTTP/1.1 or test-only custom JSON in lieu of real SBI.
 
+
 ## 13. References
+
+- [OpenAMSM AMF Scheme C Nsmf route rewriting](https://github.com/odango-chan/env-openamsm/blob/main/upstream/openamsm/src/amf/sbi-path.c)
+- [OpenAMSM AMF Create/Update/Release and callback builder](https://github.com/odango-chan/env-openamsm/blob/main/upstream/openamsm/src/amf/nsmf-build.c)
+- [OpenAMSM MAS SSM N1/N2 RAN F-TEID handling](https://github.com/odango-chan/env-openamsm/blob/main/upstream/openamsm/src/smf/mas/ssm/ssm_ran.c)
+- [OpenAMSM direct Nsmf business Update/Release guard](https://github.com/odango-chan/env-openamsm/blob/main/upstream/openamsm/src/smf/nsmf-handler.c)
+
 
 - [env-5gc-sim architecture](../architecture/env-5gc-sim-architecture.md)
 - [One Process One World](../decisions/ADR-0004-one-process-one-world.md)
