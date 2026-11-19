@@ -394,7 +394,7 @@ def validate_public_docs_manifest(schemas):
             raise ValueError("markdown may publish only metadata/body")
         if kind == "openapi" and not set(publish) <= {"metadata", "operations", "fields", "enums", "examples", "raw"}:
             raise ValueError("openapi has unsupported publish value")
-        if kind == "json-schema" and not set(publish) <= {"metadata", "fields", "enums", "examples", "raw":
+        if kind == "json-schema" and not set(publish) <= {"metadata", "fields", "enums", "examples", "raw"}:
             raise ValueError("json-schema has unsupported publish value")
 
         if role is not None:
