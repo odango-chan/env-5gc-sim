@@ -14,7 +14,7 @@ sources:
   - kind: openapi
     path: schemas/v1alpha1/control.openapi.yaml
     role: owner-control-http-api
-    publish: [metadata, operations]
+    publish: [metadata, operations, raw]
 
   - kind: json-schema
     path: schemas/v1alpha1/fivegc-sim-process-identity.schema.yaml
@@ -54,7 +54,7 @@ sources:
   - kind: json-schema
     path: schemas/v1alpha1/fivegc-sim-operation-request.schema.yaml
     role: operation-inventory
-    publish: [metadata, fields, enums, examples]
+    publish: [metadata, fields, enums, examples, raw]
 
   - kind: json-schema
     path: schemas/v1alpha1/fivegc-sim-operation-result.schema.yaml
@@ -69,7 +69,7 @@ sources:
   - kind: json-schema
     path: schemas/v1alpha1/fivegc-sim-world-reset-request.schema.yaml
     role: api-request-world-reset
-    publish: [metadata, fields, enums, examples]
+    publish: [metadata, fields, enums, examples, raw]
 
   - kind: json-schema
     path: schemas/v1alpha1/fivegc-sim-world-reset-result.schema.yaml
@@ -79,7 +79,7 @@ sources:
   - kind: json-schema
     path: schemas/v1alpha1/fivegc-sim-process-config.schema.yaml
     role: process-config
-    publish: [metadata, fields, enums, examples]
+    publish: [metadata, fields, enums, examples, raw]
 
   - kind: json-schema
     path: schemas/v1alpha1/fivegc-sim-common.schema.yaml
