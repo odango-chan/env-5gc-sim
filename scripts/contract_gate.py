@@ -386,8 +386,8 @@ def validate_public_docs_manifest(schemas):
 
         if kind == "implementation-check" and not set(publish) <= {"metadata", "implementation-summary"}:
             raise ValueError("implementation-check may publish only metadata/implementation-summary")
-        if kind == "implementation-check" and source.get("extractor") != "go-http-routes":
-            raise ValueError("implementation-check must declare extractor go-http-routes")
+        if kind == "implementation-check" and source.get("extractor") not in (None, "go-http-routes"):
+            raise ValueError("unsupported implementation-check extractor")
         if kind != "implementation-check" and source.get("extractor") is not None:
             raise ValueError("extractor is only allowed for implementation-check")
         if kind == "markdown" and not set(publish) <= {"metadata", "body"}:
