@@ -1,8 +1,8 @@
 # env-5gc-sim 文档规范与唯一正文
 
 Status: Accepted  
-Version: v1.3  
-Date: 2026-09-20
+Version: v1.4  
+Date: 2026-11-19
 
 ## 1. 目的
 
@@ -367,6 +367,7 @@ protocol-event mapping where relevant
 | C6 operation semantics | `docs/design/capabilities.md` | Accepted / owner-local producer and current Runtime consumer implemented |
 | C2 domain fact/read semantics | `docs/design/observations.md` | Accepted / canonical schema and owner-local read implementation present |
 | simulated protocol / Service Fabric | `docs/design/network-observation-and-service-fabric.md` | Accepted / semantic baseline |
+| Mock AMF HTTP/2 SBI test peer | `docs/design/mock-amf-sbi-peer.md` | Proposed / #66; design only, not implemented |
 | Versioning / Compatibility | `docs/design/versioning-and-compatibility.md` | Accepted |
 | S0 Contract Gate | `docs/design/contract-gate.md` | Accepted / implemented and PASS; CI contract gate active |
 | S2 Owner-local Core | `docs/design/owner-local-core.md` | Accepted / implemented; owner-local component acceptance PASS |

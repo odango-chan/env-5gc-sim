@@ -1,6 +1,6 @@
 # env-5gc-sim 当前工作状态
 
-Updated: 2026-10-21
+Updated: 2026-11-19
 
 ## 1. Overall
 
@@ -51,6 +51,7 @@ Active integration documentation uses `env-5gc-real` for the accepted adapter id
 | #21 Stable one-line console observability | IMPLEMENTED | Owner-local formatter tests PASS; historical process evidence is retained | Shared `internal/observability` formatter emits actual API/PFCP/SIM rows and no fabricated N11/N2/N3 events. Current YAML process stdout is retained under #33 REL-05. |
 | Owner-local 5GC transfer / virtual-group / QoS resources | IMPLEMENTED | PASS (owner-local) | #12 / #17 · `internal/operation/transfer.go` operations (participant resolve, edge cache ensure/reconcile, VG create/reconcile-create, assign/reconcile-members, release/reconcile-release, QoS boost/reconcile), `internal/world` EdgeCaches/VirtualGroups state + reset clearing, `internal/fact/reader.go` `TRANSFER_PARTICIPANTS`/`VIRTUAL_GROUP`/`TRANSFER_QOS` facts, and the extended transfer schemas. `docs/design/observations.md §3.12.2` now freezes the already-implemented `VIRTUAL_GROUP` owner value shape consumed as `virtual_group.snapshot`; Runtime/Lab normalization remains consumer-owned. `transferId` stays gateway-owned: it is read from the request subject and never re-allocated or aliased; reconcile reads never mutate; `NOT_COMMITTED` is returned only when owner state proves absence/mismatch |
 | N11 / N2 / N3 / broader QoS expansion | NOT_STARTED | NOT_RUN | outside #18 / #19 owner-local scope |
+| #66 reusable Mock AMF HTTP/2 SBI test peer | DESIGN_READY / PHASED_IMPLEMENTATION_READY; NOT_IMPLEMENTED | NOT_RUN | [Mock AMF peer design v0.4](design/mock-amf-sbi-peer.md) §§5,13; D1 independent h2c/scenario code can start; D2 dynamic N1 depends on `ca-client-tools#18` exported codec; D3 NW-Agent live smoke is distinct from full N1 semantic closure; D4 CA Agent full parity is BLOCKED by `ca-agent-demo#220`, original-N1 Owner binding and Runtime/Tool gates. Existing `serve`/WorldStore/C2/C6 unchanged |
 | #28 authoritative `EDGE_CACHE` C2 readiness fact | NOT_IMPLEMENTED | NOT_RUN | FUTURE_CAPABILITY; intentionally outside v0.1 baseline; keep open |
 
 ## 3. Current workstream / blockers
