@@ -322,7 +322,7 @@ Release must call the actual Nsmf Release operation and independently verify aut
 | AMF-11 | Transport response lost after side effect | Outcome ambiguity retained; no blind retry; real SMF reconciliation |
 | AMF-12 | Modify with specific update | Correct Update contract and real modified state |
 
-**P0:** AMF-01, 02 (lab routing override), 03, 05, 06, 07, 08, 09, 13, 14, with semantic-input NAS encode/decode round-trip and narrow NGAP N2 request validation + response encode plus real SMF decode verification. AMF-10 is blocked until CA Agent Host has verified HTTP/2 SBI ingress.  
+**P0:** AMF-01, 02 (lab routing override), 03, 05, 06, 07, 08, 09, 13, 14, 15, with semantic-input NAS encode/decode round-trip and narrow NGAP N2 request validation + response encode plus real SMF decode verification. AMF-10 is blocked until CA Agent Host has verified HTTP/2 SBI ingress.  
 **P1:** AMF-04, 11, 12 and expanded failure variants; AMF-10 end-to-end parity after CA Agent readiness.
 
 These are **proposed case IDs** local to this design, not additions to the old S0–S7 canonical matrix and not evidence that any case has run.
@@ -333,8 +333,9 @@ These are **proposed case IDs** local to this design, not additions to the old S
 | --- | --- | --- |
 | AMF-13 | Nsmf `Location` follow versus OpenAMSM Scheme C override | Both logical resource URI and effective network destination recorded; mismatched profile fails explicitly |
 | AMF-14 | SM Context status callback | Real callback to the AMF-provided `smContextStatusUri` is received and correlated; no fabricated notification |
+| AMF-15 | N1 optional-IE plan-selection parity | Compare Nsmf façade with/without ePCO against the separate NW-Agent Plan route; record observed plan selection and do not mark unsupported N1 semantic parity PASS |
 
-AMF-13, AMF-14 and binary N2 setup-response encode/decode are **P0** acceptance gates, along with the existing P0 cases. All case IDs remain **proposed / NOT_RUN**.
+AMF-13, AMF-14, AMF-15 (explicitly allowed to expose a known NW-Agent limitation), and binary N2 setup-response encode/decode are **P0** acceptance gates, along with the existing P0 cases. All case IDs remain **proposed / NOT_RUN**.
 
 ## 9. Test harness, evidence and comparison
 
@@ -347,7 +348,7 @@ Each run must retain:
 - Explicit account of application-script behavior versus Fabric-owner network fault receipts if a Fabric lane was used.
 - An independent assertion report showing PASS/FAIL/BLOCKED for each criterion and missing evidence, not a success bit emitted by Mock AMF.
 
-The runner compares **semantic** results rather than demanding byte-identical internal workflows. **A working Mock AMF and a successful NW-Agent smoke do not prove full preservation of original N1 semantics.** The current NW-Agent façade extracts selected information from multipart N1 (including PDU Session Type and a policy-first ePCO hint), while OpenAMSM MAS `/invoke` maps JSON scalar inputs into its input map. Additional IEs and original bytes are not generally transferred across that owner boundary. Record N1 semantic coverage and original-binary propagation explicitly, and mark full-interface parity **BLOCKED** until an authoritative Owner/Host handoff is implemented and verified. NW-Agent currently uses `oes-dsl/1.3` with a step cursor; CA Agent uses CA-SL Procedure/Runtime. **Run baseline and candidate separately against the same pinned OpenAMSM build, with full cleanup and reseed between runs**, not as simultaneous controllers of one session. Report routing-profile and outbound effects separately; external SBI and authoritative SMF outcomes must be independently observed.
+The runner compares **semantic** results rather than demanding byte-identical internal workflows. **A working Mock AMF and a successful NW-Agent smoke do not prove full preservation of original N1 semantics.** The actual NW-Agent Nsmf façade (`server.py::_handle_nsmf_facade`) parses multipart N1 and uses `enrich_create_msg_from_n1` for PDU Session Type, but currently selects `ESTABLISH_POLICY_FIRST` if that plan exists (falling back to `ESTABLISH`), **without using the ePCO policy-first scan for this façade path**. Its separate Plan/intent matching path (`match_plan`) does inspect the ePCO hint when `honor_n1` is enabled. These paths must not be conflated. OpenAMSM MAS `/invoke` maps JSON scalar inputs into its input map; additional IEs and original bytes are not generally transferred across that Owner boundary. Record N1 semantic coverage and original-binary propagation explicitly, and mark full-interface parity **BLOCKED** until an authoritative Owner/Host handoff is implemented and verified. NW-Agent currently uses `oes-dsl/1.3` with a step cursor; CA Agent uses CA-SL Procedure/Runtime. **Run baseline and candidate separately against the same pinned OpenAMSM build, with full cleanup and reseed between runs**, not as simultaneous controllers of one session. Report routing-profile and outbound effects separately; external SBI and authoritative SMF outcomes must be independently observed.
 
 Comparison must distinguish: transport accepted; Nsmf request accepted; MAS Operation committed; terminal SMF state observed; Runtime Outcome/Evidence (if applicable); and actual user-plane connectivity. These are not interchangeable.
 
@@ -367,7 +368,7 @@ Comparison must distinguish: transport accepted; Nsmf request accepted; MAS Oper
 | --- | --- | --- |
 | D0 | Freeze design/inputs and pin OpenAMSM source, TS 24.501/29.502/29.518/38.413 relevant contracts and reference vectors, Nsmf routing and callbacks | A written exact release/commit + source/fixture digest; no codec invention from memory |
 | D1 | Independent h2c peer, scenario runner seam, correlation, reset/listener fencing | Real h2c client/server test, known/unknown operations, duplicate/late/cross-UE, bounded multipart; no codec dependency for skeleton |
-| D2 | Import Client Tools protocol-only 5GSM codec; dynamically build Create N1, N2 request validation / response Transfer; Nsmf/Namf callbacks | `ca-client-tools#18` exported API gate + isolated round-trips, NGAP reference/differential checks, AMF-01/02/03/05/06/07/08/09/13/14 component/process PASS |
+| D2 | Import Client Tools protocol-only 5GSM codec; dynamically build Create N1, N2 request validation / response Transfer; Nsmf/Namf callbacks | `ca-client-tools#18` exported API gate + isolated round-trips, NGAP reference/differential checks, AMF-01/02/03/05/06/07/08/09/13/14 plus AMF-15 documented baseline behavior component/process PASS |
 | D3 | Live OpenAMSM against NW-Agent Scheme C | `openamsm_agent_step_override`, exact target source and N2 F-TEID, real SMF/MAS readback; label smoke versus full N1 semantic parity separately |
 | D4 | Live OpenAMSM against CA Agent Host | `ca-agent-demo#220` true h2c Nsmf ingress/Location + `ca-client-tools#18` original-N1/Owner binding, typed operations and Runtime readiness; same fixtures, AMF-10; missing items = BLOCKED |
 | D5 | Extended scenarios, optional Fabric-mediated fault, recovery diagnostics | AMF-04/11/12 and explicit owner Network Observation where applicable |
