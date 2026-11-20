@@ -246,16 +246,19 @@ func (p *Peer) handleNamfN1N2(w http.ResponseWriter, r *http.Request) {
 	contentType := r.Header.Get("Content-Type")
 	body, err := io.ReadAll(io.LimitReader(r.Body, int64(p.cfg.MaxBodyBytes)+1))
 	if err != nil {
-		p.rejectNamfN1N2(w, rawUEContextID, 0, http.StatusBadRequest, "INVALID_REQUEST", err.Error())
+		p.rejectNamfN1N2(
+			w, rawUEContextID, 0, http.StatusBadRequest, "INVALID_REQUEST", err.Error())
 		return
 	}
 	if len(body) > p.cfg.MaxBodyBytes {
-		p.rejectNamfN1N2(w, rawUEContextID, 0, http.StatusRequestEntityTooLarge, "BODY_TOO_LARGE", "request body exceeds limit")
+		p.rejectNamfN1N2(
+			w, rawUEContextID, 0, http.StatusRequestEntityTooLarge, "BODY_TOO_LARGE", "request body exceeds limit")
 		return
 	}
 	ueContextID, err := url.PathUnescape(rawUEContextID)
 	if err != nil || ueContextID == "" {
-		p.rejectNamfN1N2(w, rawUEContextID, 0, http.StatusBadRequest, "INVALID_REQUEST", "invalid ueContextId")
+		p.rejectNamfN1N2(
+			w, rawUEContextID, 0, http.StatusBadRequest, "INVALID_REQUEST", "invalid ueContextId")
 		return
 	}
 	bodyDigest := sha256.Sum256(body)
@@ -272,7 +275,8 @@ func (p *Peer) handleNamfN1N2(w http.ResponseWriter, r *http.Request) {
 		var err error
 		parts, err = ParseMultipartRelated(contentType, body, p.cfg.MaxBodyBytes)
 		if err != nil {
-			p.rejectNamfN1N2(w, ueContextID, 0, http.StatusBadRequest, "INVALID_MULTIPART", err.Error())
+			p.rejectNamfN1N2(
+				w, ueContextID, 0, http.StatusBadRequest, "INVALID_MULTIPART", err.Error())
 			return
 		}
 		jsonBody = nil
@@ -282,13 +286,15 @@ func (p *Peer) handleNamfN1N2(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 		if jsonBody == nil {
-			p.rejectNamfN1N2(w, ueContextID, 0, http.StatusBadRequest, "INVALID_MULTIPART", "missing JSON root part")
+			p.rejectNamfN1N2(
+			w, ueContextID, 0, http.StatusBadRequest, "INVALID_MULTIPART", "missing JSON root part")
 			return
 		}
 	}
 	var msg namfTransferBody
 	if err := json.Unmarshal(jsonBody, &msg); err != nil {
-		p.rejectNamfN1N2(w, ueContextID, 0, http.StatusBadRequest, "INVALID_JSON", err.Error())
+		p.rejectNamfN1N2(
+			w, ueContextID, 0, http.StatusBadRequest, "INVALID_JSON", err.Error())
 		return
 	}
 	psi := msg.PDUSessionID
@@ -306,7 +312,8 @@ func (p *Peer) handleNamfN1N2(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	if psi == 0 {
-		p.rejectNamfN1N2(w, ueContextID, 0, http.StatusBadRequest, "INVALID_REQUEST", "pduSessionId is required")
+		p.rejectNamfN1N2(
+			w, ueContextID, 0, http.StatusBadRequest, "INVALID_REQUEST", "pduSessionId is required")
 		return
 	}
 	if strings.HasPrefix(strings.ToLower(contentType), "multipart/") {
@@ -318,7 +325,8 @@ func (p *Peer) handleNamfN1N2(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 		if len(binary) == 0 {
-			p.rejectNamfN1N2(w, ueContextID, psi, http.StatusBadRequest, "INVALID_MULTIPART", "n2InfoContent.ngapData.contentId not present")
+			p.rejectNamfN1N2(
+			w, ueContextID, psi, http.StatusBadRequest, "INVALID_MULTIPART", "n2InfoContent.ngapData.contentId not present")
 			return
 		}
 	}
@@ -336,14 +344,16 @@ func (p *Peer) handleNamfN1N2(w http.ResponseWriter, r *http.Request) {
 		case "PDU_RES_SETUP_REQ":
 			req, err := n2transfer.DecodeSetupRequestTransfer(binary)
 			if err != nil {
-				p.rejectNamfN1N2(w, ueContextID, psi, http.StatusBadRequest, "INVALID_N2_TRANSFER", err.Error())
+				p.rejectNamfN1N2(
+				w, ueContextID, psi, http.StatusBadRequest, "INVALID_N2_TRANSFER", err.Error())
 				return
 			}
 			ev.UPFAddress = req.UPFAddress.String()
 			ev.UPFTeid = req.UPFTeid
 			ev.QosFlowIDs = req.QosFlowIDs
 		default:
-			p.rejectNamfN1N2(w, ueContextID, psi, http.StatusBadRequest, "UNSUPPORTED_N2_INFO", "unsupported ngapIeType "+ngapType)
+			p.rejectNamfN1N2(
+			w, ueContextID, psi, http.StatusBadRequest, "UNSUPPORTED_N2_INFO", "unsupported ngapIeType "+ngapType)
 			return
 		}
 	}
@@ -525,7 +535,7 @@ func (p *Peer) record(ev Event) {
 	p.mu.Unlock()
 
 	if p.logger != nil && (strings.HasPrefix(ev.Type, "namf.n1n2.") || ev.Type == "sbi.unmatched_request") {
-		p.logger.Printf("event=%s supi=%s psi=%d detail=%v", ev.Type, ev.SUPI, ev.PSI, ev.Detail)
+		p.logger.Printf("event=%s psi=%d detail=%v", ev.Type, ev.PSI, ev.Detail)
 	}
 }
 
