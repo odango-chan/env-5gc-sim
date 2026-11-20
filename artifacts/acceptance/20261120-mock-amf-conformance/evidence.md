@@ -35,6 +35,7 @@ this directory ends with its own `EXIT=` line.
 | Mock AMF tests | `go test -v ./internal/mockamf/...` | 51 top-level PASS, 0 FAIL | `mockamf-verbose-tests.log` |
 | Process tests | `go test -v ./cmd/mock-amf` | 5 PASS, 0 FAIL | `mockamf-process-verbose-tests.log` |
 | Windows native process | same process tests, real `mock-amf.exe` child processes | PASS | `windows-native-process.log` |
+| N2 encoder oracle | asn1c APER codec from `env-openamsm@594dec78`, rebuilt and driven by `oracle-driver.c` | PASS, 6 vectors byte-compared | `asn1c-oracle-vectors.txt`, `oracle-vectors-raw.txt` |
 
 `go test -race ./internal/...` covers the new state machine, waiters, failure
 notification sender and status callback path.
@@ -95,3 +96,15 @@ Cases with no evidence here: AMF-04, AMF-11, AMF-12 (`NOT_RUN`) and AMF-10
 - No CA Agent parity or `FULL_INTERFACE_PARITY_PASS`.
 - No user-plane / N3 traffic verification.
 - No CI PASS (#73).
+
+## 7. Independent N2 encoder oracle
+
+The pinned asn1c APER codec (the same generated code the real OpenAMSM SMF uses)
+was rebuilt from `env-openamsm@594dec78` and driven as an encoder oracle. Six
+vectors — IPv4/IPv6, one to three QoS flows, TEIDs `0x01020304`, `0x12345678`,
+`0x10203040`, and QFI 63 — are byte-compared in
+`TestEncodeSetupResponseTransferGoldenVectors` and decoded field by field in
+`TestDecodeSetupResponseTransferGoldenVectors`. The build recipe, source pin and
+raw outputs are in `asn1c-oracle-vectors.txt` / `oracle-vectors-raw.txt`; the
+driver is `oracle-driver.c`. This is still not a real-SMF acceptance: it proves
+the APER encoding, not that `smf/ngap-handler.c` consumed it.

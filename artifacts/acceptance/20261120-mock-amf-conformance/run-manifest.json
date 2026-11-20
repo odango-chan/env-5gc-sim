@@ -44,6 +44,7 @@
     "PACKAGE_BOUNDARY": "PASS",
     "EMBEDDED_CONTRACT_ASSETS": "PASS",
     "GIT_DIFF_CHECK": "PASS",
+    "N2_ASN1C_APER_ORACLE": "PASS",
     "CI_OWNER_VERIFY": "ENVIRONMENT_BLOCKED",
     "CI_WINDOWS_PROCESS_SMOKE": "ENVIRONMENT_BLOCKED",
     "D3_LIVE_REAL_SMF": "BLOCKED",
@@ -91,6 +92,7 @@
     "mockamfTests": "mockamf-verbose-tests.log",
     "processTests": "mockamf-process-verbose-tests.log",
     "windowsNativeProcess": "windows-native-process.log",
+    "n2Oracle": ["asn1c-oracle-vectors.txt", "oracle-vectors-raw.txt", "oracle-driver.c"],
     "environment": ["go-version.txt", "go-env.txt"]
   },
   "docsIntegrity": {

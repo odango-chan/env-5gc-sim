@@ -729,6 +729,7 @@ workspace-local `GOCACHE`; logs are in
 | Native build `./cmd/mock-amf`, `./cmd/env-5gc-sim` | PASS |
 | Native Windows process checks (`serve` health over h2c, `run` scenario, failure-notification scenario) | PASS (`cmd/mock-amf/process_test.go`) |
 | h2c integration + two-UE concurrency + duplicate/delayed callbacks | PASS (`internal/mockamf`) |
+| N2 response golden vectors from the pinned asn1c APER codec (independent encoder oracle) | PASS (6 vectors: IPv4/IPv6, 1–3 QoS flows, TEID `0x01020304`/`0x12345678`/`0x10203040`, QFI 63). Generator and vectors: `artifacts/acceptance/20261120-mock-amf-conformance/{oracle-driver.c,asn1c-oracle-vectors.txt}` |
 | `scripts/contract_gate.py`, `scripts/package_boundary.py`, `scripts/embedded_contract_assets.py` | PASS |
 | `git diff --check` | PASS |
 | GitHub Actions `Owner Verify` / `windows-process-smoke` | **NOT_RUN / ENVIRONMENT_BLOCKED**: jobs fail in ~2s with `The job was not started because recent account payments have failed…` (`env-5gc-sim#73`). No CI PASS is claimed. |
