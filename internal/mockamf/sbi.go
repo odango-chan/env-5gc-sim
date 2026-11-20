@@ -26,6 +26,11 @@ type Part struct {
 
 // BuildMultipartRelated builds a multipart/related body whose root part is
 // expected to be first (JSON) followed by binary N1/N2 parts.
+//
+// Content-ID is written bare ("5gnas-sm"), not bracketed ("<5gnas-sm>"): that is
+// the shape OpenAMSM/Open5GS sends and the only shape its multipart parser
+// resolves, because lib/sbi/message.c stores the header verbatim and
+// ogs_sbi_find_part_by_content_id() compares it to the JSON contentId string.
 func BuildMultipartRelated(parts []Part) (string, []byte, error) {
 	if len(parts) == 0 {
 		return "", nil, fmt.Errorf("%w: no parts", ErrInvalidInput)
@@ -41,7 +46,7 @@ func BuildMultipartRelated(parts []Part) (string, []byte, error) {
 		}
 		h := textproto.MIMEHeader{}
 		h.Set("Content-Type", p.ContentType)
-		h.Set("Content-ID", "<"+p.ContentID+">")
+		h.Set("Content-ID", p.ContentID)
 		w, err := mw.CreatePart(h)
 		if err != nil {
 			return "", nil, err
