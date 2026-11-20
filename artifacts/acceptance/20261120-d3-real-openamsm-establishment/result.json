@@ -1,0 +1,195 @@
+MOCK_AMF_READY listen=http://127.0.0.1:18092 amfApiRoot=http://127.0.0.1:18092 nsmfApiRoot=http://10.30.20.200:7777 routing=openamsm_agent_step_override
+{
+  "scenario": "d3-real-openamsm-establishment",
+  "runId": "d3-20261120-06",
+  "status": "PASS",
+  "steps": [
+    {
+      "index": 0,
+      "action": "create",
+      "ue": 0,
+      "status": "PASS"
+    },
+    {
+      "index": 1,
+      "action": "await-n1n2",
+      "ue": 0,
+      "status": "PASS"
+    },
+    {
+      "index": 2,
+      "action": "update-setup-response",
+      "ue": 0,
+      "status": "PASS"
+    }
+  ],
+  "sessions": [
+    {
+      "key": "imsi-999700000000001/6",
+      "runId": "d3-20261120-06",
+      "generation": 1,
+      "transactionId": "tx-1-1",
+      "supi": "imsi-999700000000001",
+      "pduSessionId": 6,
+      "state": "UPDATE_ACKNOWLEDGED",
+      "logicalSmContextUri": "http://10.30.20.4:7777/nsmf-pdusession/v1/sm-contexts/1",
+      "effectiveRequestUri": "http://10.30.20.200:7777/nsmf-pdusession/v1/sm-contexts/1/modify",
+      "createStatus": 201,
+      "n1n2": {
+        "receivedAt": "2026-11-20T06:41:57.760858201Z",
+        "transactionId": "tx-1-1",
+        "ngapIeType": "PDU_RES_SETUP_REQ",
+        "contentId": "ngap-sm",
+        "n2Digest": "sha256:4069f24a3238fbfa6fede47e4c12cd24049e9f7a486b013e8c5817d8da1493e1",
+        "n1Digest": "sha256:509c74c7d0535f8be70796de67a106ab108d0585c81592aa2b76d48fac0a0ac6",
+        "upfAddress": "10.30.20.7",
+        "upfTeid": 46299,
+        "qosFlowIds": "AQ==",
+        "responseStatus": 200,
+        "responseCause": "N1_N2_TRANSFER_INITIATED",
+        "disposition": "CONSUMED"
+      },
+      "n1n2Delivered": true,
+      "n1n2Duplicates": 0,
+      "n1n2Ambiguous": 0,
+      "smContextStatusDuplicates": 0,
+      "updateStatus": 204
+    }
+  ],
+  "events": [
+    {
+      "seq": 0,
+      "at": "2026-11-20T06:41:57.616753409Z",
+      "runId": "d3-20261120-06",
+      "type": "nsmf.create.pending",
+      "supi": "imsi-999700000000001",
+      "pduSessionId": 6,
+      "detail": {
+        "key": "imsi-999700000000001/6"
+      }
+    },
+    {
+      "seq": 1,
+      "at": "2026-11-20T06:41:57.74044428Z",
+      "runId": "d3-20261120-06",
+      "type": "nsmf.create.bound",
+      "supi": "imsi-999700000000001",
+      "pduSessionId": 6,
+      "detail": {
+        "generation": 1,
+        "location": "http://10.30.20.4:7777/nsmf-pdusession/v1/sm-contexts/1",
+        "status": 201,
+        "transactionId": "tx-1-1"
+      }
+    },
+    {
+      "seq": 2,
+      "at": "2026-11-20T06:41:57.760385817Z",
+      "runId": "d3-20261120-06",
+      "type": "namf.n1n2.request_received",
+      "supi": "imsi-999700000000001",
+      "detail": {
+        "bodyBytes": 670,
+        "bodySha256": "sha256:6f2a78b87e39e576dfb4998f24991a3609968becef0bf7a7b626a820942c5f21",
+        "contentType": "multipart/related; boundary=\"=-JR8UWdlWnGdCm45fNJxm7Q==\"",
+        "httpProto": "HTTP/2.0",
+        "method": "POST",
+        "path": "/namf-comm/v1/ue-contexts/{id}/n1-n2-messages",
+        "route": "POST /namf-comm/v1/ue-contexts/{ueContextId}/n1-n2-messages",
+        "ueContextIdHash": "sha256:0291e1753376"
+      }
+    },
+    {
+      "seq": 3,
+      "at": "2026-11-20T06:41:57.760836617Z",
+      "runId": "d3-20261120-06",
+      "type": "namf.n1n2.parsed",
+      "supi": "imsi-999700000000001",
+      "pduSessionId": 6,
+      "detail": {
+        "lastMsg": false,
+        "n1Bytes": 64,
+        "n1ContentId": "5gnas-sm",
+        "n1Digest": "sha256:509c74c7d0535f8be70796de67a106ab108d0585c81592aa2b76d48fac0a0ac6",
+        "n2Bytes": 47,
+        "n2ContentId": "ngap-sm",
+        "n2Digest": "sha256:4069f24a3238fbfa6fede47e4c12cd24049e9f7a486b013e8c5817d8da1493e1",
+        "ngapIeType": "PDU_RES_SETUP_REQ",
+        "partCount": 3,
+        "pduSessionId": 6,
+        "qosFlowIds": "AQ==",
+        "skipInd": false,
+        "upfAddress": "10.30.20.7",
+        "upfTeid": 46299
+      }
+    },
+    {
+      "seq": 4,
+      "at": "2026-11-20T06:41:57.760862357Z",
+      "runId": "d3-20261120-06",
+      "type": "namf.n1n2.received",
+      "supi": "imsi-999700000000001",
+      "pduSessionId": 6,
+      "detail": {
+        "contentId": "ngap-sm",
+        "n1Digest": "sha256:509c74c7d0535f8be70796de67a106ab108d0585c81592aa2b76d48fac0a0ac6",
+        "n2Digest": "sha256:4069f24a3238fbfa6fede47e4c12cd24049e9f7a486b013e8c5817d8da1493e1",
+        "ngapIeType": "PDU_RES_SETUP_REQ",
+        "qosFlowIds": "AQ==",
+        "transactionId": "tx-1-1",
+        "upfTeid": 46299
+      }
+    },
+    {
+      "seq": 5,
+      "at": "2026-11-20T06:41:57.760863209Z",
+      "runId": "d3-20261120-06",
+      "type": "namf.n1n2.accepted",
+      "supi": "imsi-999700000000001",
+      "pduSessionId": 6,
+      "detail": {
+        "cause": "N1_N2_TRANSFER_INITIATED",
+        "disposition": "CONSUMED",
+        "status": 200,
+        "transactionId": "tx-1-1"
+      }
+    },
+    {
+      "seq": 6,
+      "at": "2026-11-20T06:41:57.761260243Z",
+      "runId": "d3-20261120-06",
+      "type": "nsmf.routing.bound",
+      "supi": "imsi-999700000000001",
+      "pduSessionId": 6,
+      "detail": {
+        "effectiveRequestUri": "http://10.30.20.200:7777/nsmf-pdusession/v1/sm-contexts/1/modify",
+        "indirectCommunication": true,
+        "logicalSmContextUri": "http://10.30.20.4:7777/nsmf-pdusession/v1/sm-contexts/1",
+        "routingProfile": "openamsm_agent_step_override",
+        "sbiTargetApiRoot": "http://127.0.0.1:18091",
+        "userAgent": "AMF-mock-amf"
+      }
+    },
+    {
+      "seq": 7,
+      "at": "2026-11-20T06:41:57.778580691Z",
+      "runId": "d3-20261120-06",
+      "type": "nsmf.update",
+      "supi": "imsi-999700000000001",
+      "pduSessionId": 6,
+      "detail": {
+        "n2SetupResponseBytes": 13,
+        "n2SetupResponseDigest": "sha256:b3016cf15696960d92259f61a5c88fb46dbf5963040968ef62c55977f3abc196",
+        "n2SetupResponseHex": "0003e00a0a0008000003e90001",
+        "qosFlowIds": "AQ==",
+        "ranN3Address": "10.10.0.8",
+        "ranN3Teid": 1001,
+        "status": 204,
+        "transactionId": "tx-1-1",
+        "updateBodyDigest": "sha256:4edc3f922f01ba846ad7bb790ba64099cea6cf5eddbe933258955c9298973565",
+        "updateContentType": "multipart/related; type=\"application/json\"; boundary=\"cca9d7e48eb1b5206452e723e73e8cb9c28372d428f7c81674e9e6a90b0d\"",
+        "updateSmContextRequest": "PDU_RES_SETUP_RSP"
+      }
+    }
+  ]
+}
