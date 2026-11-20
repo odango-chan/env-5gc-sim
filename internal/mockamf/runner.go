@@ -242,7 +242,19 @@ func (p *Peer) createSMContext(ctx context.Context, s Scenario, ue UEScenario) e
 		p.AbortCreate(ue.SUPI, ue.PDUSessionID)
 		return fmt.Errorf("%w: Location %q has no SM Context path", ErrTransport, location)
 	}
-	if _, err := p.BindCreate(s.RunID, ue.SUPI, ue.PDUSessionID, status, loc.String()); err != nil {
+	if _, err := p.BindCreate(s.RunID, ue.SUPI, ue.PDUSessionID, status, loc.String(), map[string]any{
+		// Retain the exact Create request this peer sent, mirroring the update
+		// ledger, so the acceptance artifact can pin the Nsmf Create instead of
+		// reconstructing it from the scenario.
+		"createRequestDigest":  sha256Hex(body),
+		"createRequestHex":     hex.EncodeToString(body),
+		"createRequestBytes":   len(body),
+		"createContentType":    ct,
+		"createTargetUri":      target,
+		"createN1Digest":       sha256Hex(n1),
+		"createN1Bytes":        len(n1),
+		"createRoutingProfile": p.cfg.Routing,
+	}); err != nil {
 		return err
 	}
 	return nil

@@ -182,13 +182,36 @@ func TestIndirectCommunicationThroughSCP(t *testing.T) {
 
 	var routingDetail map[string]any
 	var updateDetail map[string]any
+	var createDetail map[string]any
 	for _, ev := range res.Events {
 		switch ev.Type {
 		case "nsmf.routing.bound":
 			routingDetail = ev.Detail
 		case "nsmf.update":
 			updateDetail = ev.Detail
+		case "nsmf.create.bound":
+			createDetail = ev.Detail
 		}
+	}
+	if createDetail == nil {
+		t.Fatal("no nsmf.create.bound event recorded")
+	}
+	// The Create request bytes must be the ones the facade received, and the
+	// N1 part must be the generated 5GSM message, not a reconstruction.
+	if createDetail["createRequestHex"] != hex.EncodeToString(smf.createRaw) {
+		t.Fatal("create ledger hex does not match the bytes the facade received")
+	}
+	if createDetail["createRequestDigest"] != sha256Hex(smf.createRaw) {
+		t.Fatalf("create ledger digest = %v, want %s", createDetail["createRequestDigest"], sha256Hex(smf.createRaw))
+	}
+	if createDetail["createRequestBytes"] != len(smf.createRaw) {
+		t.Fatalf("create ledger bytes = %v, want %d", createDetail["createRequestBytes"], len(smf.createRaw))
+	}
+	if createDetail["createN1Digest"] != sha256Hex(smf.createN1) {
+		t.Fatal("create ledger N1 digest does not match the N1 the facade received")
+	}
+	if createDetail["createRoutingProfile"] != RoutingOpenAMSMStepOverride {
+		t.Fatalf("create routing profile = %v", createDetail["createRoutingProfile"])
 	}
 	if routingDetail == nil {
 		t.Fatal("no nsmf.routing.bound event recorded")

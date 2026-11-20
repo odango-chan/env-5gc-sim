@@ -1,25 +1,25 @@
 ### ngap-handler entry (src/smf/ngap-handler.c:65)
-1013:11/20 14:41:57.772: [smf] DEBUG: PDUSessionResourceSetupResponseTransfer (../openamsm-source/src/smf/ngap-handler.c:65)
-1014:11/20 14:41:57.772: [smf] DEBUG: PDUSessionResourceSetupResponseTransfer (../openamsm-source/src/smf/ngap-handler.c:65)
+1015:11/20 14:53:20.854: [smf] DEBUG: PDUSessionResourceSetupResponseTransfer (../openamsm-source/src/smf/ngap-handler.c:65)
+1016:11/20 14:53:20.854: [smf] DEBUG: PDUSessionResourceSetupResponseTransfer (../openamsm-source/src/smf/ngap-handler.c:65)
 
 ### ngap-handler error branches (must be empty)
 
 ### Agent step s10 SKIN_UE_AN -> SMF (request)
-927:11/20 14:41:57.746: [sbi] DEBUG: {"sessionRef": "asr-ab6cadd56905447f", "stepId": "s10", "mas": "SSM", "op": "SIGNAL_UE_AN", "inputs": {"session_keys": "sess", "ue_addr": "1", "n4_seid": "3448"}, "idempotencyKey": "txn-b5990f2fe02e:s10:0", "smContextRef": "1"} (../openamsm-source/lib/sbi/nghttp2-server.c:1314)
-928:11/20 14:41:57.746: [sbi] DEBUG: {"sessionRef": "asr-ab6cadd56905447f", "stepId": "s10", "mas": "SSM", "op": "SIGNAL_UE_AN", "inputs": {"session_keys": "sess", "ue_addr": "1", "n4_seid": "3448"}, "idempotencyKey": "txn-b5990f2fe02e:s10:0", "smContextRef": "1"} (../openamsm-source/lib/sbi/nghttp2-server.c:1314)
+927:11/20 14:53:20.829: [sbi] DEBUG: {"sessionRef": "asr-3907925da3e743ed", "stepId": "s10", "mas": "SSM", "op": "SIGNAL_UE_AN", "inputs": {"session_keys": "sess", "ue_addr": "1", "n4_seid": "1500"}, "idempotencyKey": "txn-4b2adeee538a:s10:0", "smContextRef": "1"} (../openamsm-source/lib/sbi/nghttp2-server.c:1314)
+928:11/20 14:53:20.829: [sbi] DEBUG: {"sessionRef": "asr-3907925da3e743ed", "stepId": "s10", "mas": "SSM", "op": "SIGNAL_UE_AN", "inputs": {"session_keys": "sess", "ue_addr": "1", "n4_seid": "1500"}, "idempotencyKey": "txn-4b2adeee538a:s10:0", "smContextRef": "1"} (../openamsm-source/lib/sbi/nghttp2-server.c:1314)
 
 ### SSM SIGNAL_UE_AN response carrying the decoded RAN F-TEID
-1021:11/20 14:41:57.772: [sbi] DEBUG: {"outputs":{"ran_teid":"1001","an_tunnel":"1","an_tunnel_teid":"1001","an_tunnel_ip":"10.10.0.8"},"mas":"SSM","op":"SIGNAL_UE_AN","stepId":"s10","status":"OK"} (../openamsm-source/lib/sbi/nghttp2-server.c:711)
-1022:11/20 14:41:57.772: [sbi] DEBUG: {"outputs":{"ran_teid":"1001","an_tunnel":"1","an_tunnel_teid":"1001","an_tunnel_ip":"10.10.0.8"},"mas":"SSM","op":"SIGNAL_UE_AN","stepId":"s10","status":"OK"} (../openamsm-source/lib/sbi/nghttp2-server.c:711)
+1023:11/20 14:53:20.854: [sbi] DEBUG: {"outputs":{"ran_teid":"1001","an_tunnel":"1","an_tunnel_teid":"1001","an_tunnel_ip":"10.10.0.8"},"mas":"SSM","op":"SIGNAL_UE_AN","stepId":"s10","status":"OK"} (../openamsm-source/lib/sbi/nghttp2-server.c:711)
+1024:11/20 14:53:20.854: [sbi] DEBUG: {"outputs":{"ran_teid":"1001","an_tunnel":"1","an_tunnel_teid":"1001","an_tunnel_ip":"10.10.0.8"},"mas":"SSM","op":"SIGNAL_UE_AN","stepId":"s10","status":"OK"} (../openamsm-source/lib/sbi/nghttp2-server.c:711)
 1104:0050: 616e5f74 756e6e65 6c5f6970 223a2231   an_tunnel_ip":"1
 1115:0050: 616e5f74 756e6e65 6c5f6970 223a2231   an_tunnel_ip":"1
 
 ### PFCP build/handling
-1027:11/20 14:41:57.772: [smf] DEBUG: Session Modification Request (../openamsm-source/src/smf/n4-build.c:204)
-1028:11/20 14:41:57.772: [smf] DEBUG: Session Modification Request (../openamsm-source/src/smf/n4-build.c:204)
-1073:11/20 14:41:57.775: [smf] DEBUG: Session Modification Response [5gc] (../openamsm-source/src/smf/n4-handler.c:289)
-1074:11/20 14:41:57.775: [smf] DEBUG: Session Modification Response [5gc] (../openamsm-source/src/smf/n4-handler.c:289)
+1029:11/20 14:53:20.854: [smf] DEBUG: Session Modification Request (../openamsm-source/src/smf/n4-build.c:204)
+1030:11/20 14:53:20.854: [smf] DEBUG: Session Modification Request (../openamsm-source/src/smf/n4-build.c:204)
+1073:11/20 14:53:20.857: [smf] DEBUG: Session Modification Response [5gc] (../openamsm-source/src/smf/n4-handler.c:289)
+1074:11/20 14:53:20.857: [smf] DEBUG: Session Modification Response [5gc] (../openamsm-source/src/smf/n4-handler.c:289)
 
 ### every ERROR/FATAL in the window
-1041:11/20 14:41:57.774: [smf] ERROR: [6] OES.Start adapt failed (../openamsm-source/src/smf/gsm-sm.c:1462)
-1042:11/20 14:41:57.774: [smf] ERROR: [6] OES.Start adapt failed (../openamsm-source/src/smf/gsm-sm.c:1462)
+1043:11/20 14:53:20.856: [smf] ERROR: [6] OES.Start adapt failed (../openamsm-source/src/smf/gsm-sm.c:1462)
+1044:11/20 14:53:20.856: [smf] ERROR: [6] OES.Start adapt failed (../openamsm-source/src/smf/gsm-sm.c:1462)

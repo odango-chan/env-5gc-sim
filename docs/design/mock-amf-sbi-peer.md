@@ -778,8 +778,8 @@ session (PSI 6), against the real `env-openamsm@594dec78` stack:
 
 | Step | Result |
 | --- | --- |
-| CreateSMContext via SCP → NW-Agent Scheme C facade → real SMF | `201` + real SMF `Location` (`nc…/sm-contexts/1`) |
-| real SMF Namf `N1N2MessageTransfer` via the Agent relay | `200 {cause:N1_N2_TRANSFER_INITIATED}`, 3 multipart parts, PSI 6, QFI 1, UPF N3 `10.30.20.7:46299` |
+| CreateSMContext via SCP → NW-Agent Scheme C facade → real SMF | `201` + real SMF `Location` (`nc…/sm-contexts/1`); the 927-byte request body and its digest are retained in the ledger |
+| real SMF Namf `N1N2MessageTransfer` via the Agent relay | `200 {cause:N1_N2_TRANSFER_INITIATED}`, 3 multipart parts, PSI 6, QFI 1, UPF N3 `10.30.20.7:36083` |
 | Mock AMF `PDUSessionResourceSetupResponseTransfer` (RAN `10.10.0.8`/TEID `1001`/QFI 1) | 13 bytes, `sha256:b3016cf1…`, retained in the ledger |
 | UpdateSMContext (`PDU_RES_SETUP_RSP`) via SCP → Agent → real SMF | `204` |
 | real SMF `ngap_handle_pdu_session_resource_setup_response_transfer` | handler entered, `ogs_asn_decode` succeeded, no error branch, `mas_ssm_on_ran_fteid` trace `ON_RAN_FTEID result=0` |

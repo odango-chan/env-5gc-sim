@@ -170,6 +170,7 @@ type fakeSMF struct {
 	createJSON   map[string]any
 	createN1     []byte
 	createCT     string
+	createRaw    []byte
 	location     string
 	updateJSON   map[string]any
 	updateN2     []byte
@@ -249,6 +250,7 @@ func (f *fakeSMF) handleCreate(w http.ResponseWriter, r *http.Request) {
 	f.createJSON = rootJSON
 	f.createN1 = append([]byte(nil), n1...)
 	f.createCT = contentType
+	f.createRaw = append([]byte(nil), body...)
 	f.createUserAgent = r.Header.Get("User-Agent")
 	f.createTargetAPIRoot = r.Header.Get(sbiTargetAPIRootHeader)
 	f.location = fmt.Sprintf("%s/nsmf-pdusession/v1/sm-contexts/ref-%d", f.selfURL, f.creates)

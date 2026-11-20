@@ -156,7 +156,7 @@ func (p *Peer) AbortCreate(supi string, psi uint8) {
 }
 
 // BindCreate associates an SM Context Location with a session after Create.
-func (p *Peer) BindCreate(runID, supi string, psi uint8, status int, location string) (*Session, error) {
+func (p *Peer) BindCreate(runID, supi string, psi uint8, status int, location string, detail ...map[string]any) (*Session, error) {
 	if supi == "" || psi < 1 || location == "" {
 		return nil, fmt.Errorf("%w: supi, pduSessionId and Location are required", ErrInvalidInput)
 	}
@@ -181,9 +181,15 @@ func (p *Peer) BindCreate(runID, supi string, psi uint8, status int, location st
 		State: stateSMContextBound, LogicalURI: location, CreateStatus: status,
 	}
 	p.sessions[key] = s
-	p.event(Event{Type: "nsmf.create.bound", SUPI: supi, PSI: psi, Detail: map[string]any{
+	createDetail := map[string]any{
 		"status": status, "location": location, "generation": gen, "transactionId": tx,
-	}})
+	}
+	for _, d := range detail {
+		for k, v := range d {
+			createDetail[k] = v
+		}
+	}
+	p.event(Event{Type: "nsmf.create.bound", SUPI: supi, PSI: psi, Detail: createDetail})
 	if len(pending.Early) > 0 {
 		// Exactly one early transfer may exist; more than one is ambiguous and
 		// was already rejected at arrival time.
