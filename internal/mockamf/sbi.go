@@ -58,14 +58,17 @@ func BuildMultipartRelated(parts []Part) (string, []byte, error) {
 }
 
 // ParseMultipartRelated parses a bounded multipart/related body and returns its
-// parts in wire order. Duplicate Content-IDs are rejected.
+// parts in wire order. TS 29.518 SBI binary content is carried as
+// multipart/related; other multipart subtypes are rejected rather than treated
+// as equivalent. Duplicate Content-IDs, missing Content-IDs and parts without a
+// media type are rejected.
 func ParseMultipartRelated(contentType string, body []byte, maxBody int) ([]Part, error) {
 	mediaType, params, err := mime.ParseMediaType(contentType)
 	if err != nil {
 		return nil, fmt.Errorf("%w: content-type: %v", ErrInvalidInput, err)
 	}
-	if !strings.EqualFold(mediaType, "multipart/related") && !strings.HasPrefix(strings.ToLower(mediaType), "multipart/") {
-		return nil, fmt.Errorf("%w: content-type %q is not multipart", ErrInvalidInput, mediaType)
+	if !strings.EqualFold(mediaType, "multipart/related") {
+		return nil, fmt.Errorf("%w: content-type %q is not multipart/related", ErrInvalidInput, mediaType)
 	}
 	boundary := params["boundary"]
 	if boundary == "" {
@@ -100,9 +103,13 @@ func ParseMultipartRelated(contentType string, body []byte, maxBody int) ([]Part
 			return nil, fmt.Errorf("%w: duplicate Content-ID %q", ErrInvalidInput, cid)
 		}
 		seen[cid] = struct{}{}
+		partContentType := strings.TrimSpace(p.Header.Get("Content-Type"))
+		if partContentType == "" {
+			return nil, fmt.Errorf("%w: part %q has no Content-Type", ErrInvalidInput, cid)
+		}
 		parts = append(parts, Part{
 			ContentID:   cid,
-			ContentType: p.Header.Get("Content-Type"),
+			ContentType: partContentType,
 			Data:        data,
 		})
 	}

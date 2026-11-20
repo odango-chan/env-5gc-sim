@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 1,
+  "runId": "20261120-mock-amf-conformance",
+  "owner": "env-5gc-sim",
+  "issues": [66, 72, 73],
+  "ciBlockerIssue": 73,
+  "design": "docs/design/mock-amf-sbi-peer.md#16",
+  "date": "2026-11-20",
+  "implementationCommit": "ab0b05278f1e7b8eb6af97fd4d40918ba07c17bf",
+  "repositories": {
+    "env-5gc-sim": {
+      "branch": "work/mock-amf-conformance-20261120",
+      "pullRequest": 71,
+      "baseCommit": "171c8f263a266820eb116076c3f88999d3d0fd29",
+      "baseBranch": "fix/mock-amf-namf-diagnostics-20261120"
+    },
+    "ca-client-tools": {
+      "commit": "0001c61e9bf752acc4b59147a387e708f61dbe14",
+      "use": "protocol/nas5gsm only (public protocol package)"
+    },
+    "env-openamsm": {
+      "commit": "594dec78b95bff4fdc34deac8a3a9681fb41228f",
+      "use": "pinned TS 29.518/29.502/29.571 OpenAPI and asn1c NGAP APER codec"
+    }
+  },
+  "environment": {
+    "hostOS": "Windows 11 native",
+    "goVersion": "go1.26.6 windows/amd64",
+    "goWork": "off",
+    "goCache": "workspace-local .agent-tmp/gocache (host GOCACHE is not writable in this sandbox)",
+    "ci": "ENVIRONMENT_BLOCKED: GitHub Actions jobs fail before any step with a billing message (issue 73)"
+  },
+  "results": {
+    "GO_TEST": "PASS",
+    "GO_TEST_RACE_INTERNAL": "PASS",
+    "GO_TEST_RACE_ALL": "PASS",
+    "GO_VET": "PASS",
+    "GOFMT": "PASS",
+    "NATIVE_BUILD_MOCK_AMF": "PASS",
+    "NATIVE_BUILD_ENV_5GC_SIM": "PASS",
+    "WINDOWS_NATIVE_PROCESS_CHECK": "PASS",
+    "H2C_INTEGRATION": "PASS",
+    "TWO_UE_CONCURRENCY": "PASS",
+    "DUPLICATE_AND_DELAYED_CALLBACK": "PASS",
+    "CONTRACT_GATE": "PASS",
+    "PACKAGE_BOUNDARY": "PASS",
+    "EMBEDDED_CONTRACT_ASSETS": "PASS",
+    "GIT_DIFF_CHECK": "PASS",
+    "N2_ASN1C_APER_ORACLE": "PASS",
+    "STRICT_JSON_EOF": "PASS",
+    "CI_OWNER_VERIFY": "ENVIRONMENT_BLOCKED",
+    "CI_WINDOWS_PROCESS_SMOKE": "ENVIRONMENT_BLOCKED",
+    "D3_LIVE_REAL_SMF": "BLOCKED",
+    "D4_LIVE_CA_AGENT": "BLOCKED",
+    "SBI_PROCEDURE_SMOKE_PASS": "NOT_CLAIMED",
+    "FULL_INTERFACE_PARITY_PASS": "NOT_CLAIMED"
+  },
+  "amfCases": {
+    "AMF-01": "COMPONENT_PROCESS_PASS",
+    "AMF-02": "COMPONENT_PROCESS_PASS_SBI_ONLY",
+    "AMF-03": "COMPONENT_PROCESS_PASS",
+    "AMF-04": "NOT_RUN",
+    "AMF-05": "COMPONENT_PROCESS_PASS",
+    "AMF-06": "COMPONENT_PROCESS_PASS",
+    "AMF-07": "COMPONENT_PROCESS_PASS",
+    "AMF-08": "COMPONENT_PROCESS_PASS",
+    "AMF-09": "COMPONENT_PROCESS_PASS",
+    "AMF-10": "BLOCKED",
+    "AMF-11": "NOT_RUN",
+    "AMF-12": "NOT_RUN",
+    "AMF-13": "COMPONENT_PROCESS_PASS",
+    "AMF-14": "COMPONENT_PROCESS_PASS",
+    "AMF-15": "COMPONENT_PASS_N1_OPTIONAL_IE_PLAN_SELECTION_NOT_RUN"
+  },
+  "protocolFacts": [
+    "N1N2MessageTransfer success is 200 + {cause:N1_N2_TRANSFER_INITIATED} with no Location",
+    "asynchronous rejection is 202 + Location + {cause:ATTEMPTING_TO_REACH_UE}",
+    "N1N2MsgTxfrFailureNotification carries exactly {cause,n1n2MsgDataUri} and the URI equals the 202 Location",
+    "duplicate transfer is 409 + N1N2MessageTransferError",
+    "unknown or retired SM Context is 404 + ProblemDetails; malformed input 400; oversized body 413; wrong media type 415",
+    "SmContextStatusNotification requires statusInfo.resourceStatus from the TS 29.502 enum",
+    "N2 response Transfer is decoded independently and matches RAN address, nonzero TEID and the exact QFI set"
+  ],
+  "artifacts": {
+    "evidence": "evidence.md",
+    "goTest": "go-test.log",
+    "goTestRaceInternal": "go-test-race-internal.log",
+    "goTestRaceAll": "go-test-race-all.log",
+    "goVet": "go-vet.log",
+    "gofmt": "gofmt.log",
+    "builds": ["go-build-mock-amf.log", "go-build-env-5gc-sim.log"],
+    "contractGate": "contract-gate.log",
+    "packageBoundary": "package-boundary.log",
+    "embeddedContractAssets": "embedded-contract-assets.log",
+    "diffCheck": "git-diff-check.txt",
+    "mockamfTests": "mockamf-verbose-tests.log",
+    "processTests": "mockamf-process-verbose-tests.log",
+    "windowsNativeProcess": "windows-native-process.log",
+    "n2Oracle": ["asn1c-oracle-vectors.txt", "oracle-vectors-raw.txt", "oracle-driver.c"],
+    "strictJSONTests": "namf-strict-json-tests.log",
+    "environment": ["go-version.txt", "go-env.txt"]
+  },
+  "reviewFollowUp": {
+    "pullRequest": 71,
+    "item": "decodeStrictJSON() EOF judgement plus trailing-data tests",
+    "commit": "ab0b05278f1e7b8eb6af97fd4d40918ba07c17bf",
+    "defect": "the closing probe decoded into struct{} with DisallowUnknownFields, so a second JSON value or illegal trailing octets failed the probe and were reported as 'no trailing data'; a trailing object was rejected only by accident of the unknown-field rule",
+    "fix": "decode the remainder into json.RawMessage and accept only io.EOF; a second value reports a trailing JSON value, any other decoder error is returned",
+    "regression": "internal/mockamf/namf_wire_test.go::TestDecodeStrictJSONRequiresOneCompleteValue (25 cases) and ::TestNamfRejectsRootJSONWithTrailingValue (400 INVALID_JSON for a second object, a second scalar and illegal bytes)",
+    "gates": "all other rows in results were re-executed on this commit; see the refreshed logs"
+  },
+  "docsIntegrity": {
+    "issue": 72,
+    "repair": "docs/TRACEABILITY.md restored from bfec687 (last clean revision) with the #66 row and version/date refreshed; docs/design/mock-amf-sbi-peer.md restored from bfec687 and its section 15 from d95fa2f with lossy punctuation repaired",
+    "verification": "both files are valid UTF-8 with zero C0/C1 control characters and zero mojibake markers"
+  },
+  "nonClaims": [
+    "no real OpenAMSM SMF consumed any message in this run",
+    "no CA Agent parity or FULL_INTERFACE_PARITY_PASS",
+    "no user-plane or N3 verification",
+    "no CI PASS; Owner Verify and windows-process-smoke are ENVIRONMENT_BLOCKED"
+  ]
+}

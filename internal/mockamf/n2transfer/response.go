@@ -108,3 +108,120 @@ func ipBits(ip net.IP) ([]byte, int, error) {
 	}
 	return nil, 0, fmt.Errorf("%w: RAN address %q is not a valid IP", ErrInvalid, ip.String())
 }
+
+// DecodeSetupResponseTransfer decodes the narrow
+// PDUSessionResourceSetupResponseTransfer this package encodes. It exists so a
+// generated response can be checked field by field instead of trusting the
+// encoder to agree with itself: tests assert decoded fields against golden
+// vectors produced by the pinned OpenAMSM asn1c APER codec.
+func DecodeSetupResponseTransfer(data []byte) (SetupResponse, error) {
+	var out SetupResponse
+	r := &bitReader{buf: data}
+
+	// PDUSessionResourceSetupResponseTransfer: extension bit and the four root
+	// optional bits (additionalDLQosFlowPerTNLInformation, securityResult,
+	// qosFlowFailedToSetupList, iE-Extensions).
+	ext, err := r.readBit()
+	if err != nil {
+		return out, err
+	}
+	if ext != 0 {
+		return out, fmt.Errorf("%w: response transfer root extension bit set", ErrUnsupported)
+	}
+	optional, err := r.readBits(4)
+	if err != nil {
+		return out, err
+	}
+	if optional != 0 {
+		return out, fmt.Errorf("%w: optional response transfer fields are not supported", ErrUnsupported)
+	}
+
+	// QosFlowPerTNLInformation: iE-Extensions presence bit, extension bit.
+	qiExtPresent, err := r.readBit()
+	if err != nil {
+		return out, err
+	}
+	qiExt, err := r.readBit()
+	if err != nil {
+		return out, err
+	}
+	if qiExtPresent != 0 || qiExt != 0 {
+		return out, fmt.Errorf("%w: QosFlowPerTNLInformation optional fields are not supported", ErrUnsupported)
+	}
+
+	// UPTransportLayerInformation CHOICE: gTPTunnel (index 0).
+	choice, err := r.readBit()
+	if err != nil {
+		return out, err
+	}
+	if choice != 0 {
+		return out, fmt.Errorf("%w: UPTransportLayerInformation choice %d", ErrUnsupported, choice)
+	}
+
+	// GTPTunnel: iE-Extensions presence bit, extension bit.
+	gtpExtPresent, err := r.readBit()
+	if err != nil {
+		return out, err
+	}
+	gtpExt, err := r.readBit()
+	if err != nil {
+		return out, err
+	}
+	if gtpExtPresent != 0 || gtpExt != 0 {
+		return out, fmt.Errorf("%w: GTPTunnel optional fields are not supported", ErrUnsupported)
+	}
+
+	addr, err := decodeTransportLayerAddress(r)
+	if err != nil {
+		return out, err
+	}
+	teidBytes, err := r.readOctets(4)
+	if err != nil {
+		return out, err
+	}
+	teid := uint32(teidBytes[0])<<24 | uint32(teidBytes[1])<<16 | uint32(teidBytes[2])<<8 | uint32(teidBytes[3])
+	if teid == 0 {
+		return out, fmt.Errorf("%w: zero GTP-TEID in response", ErrMalformed)
+	}
+	out.RANAddress, out.RANTeid = addr, teid
+
+	// AssociatedQosFlowList: SEQUENCE (SIZE(1..64)) OF.
+	offset, err := r.readBits(6)
+	if err != nil {
+		return out, err
+	}
+	count := int(offset) + 1
+	seen := map[uint8]struct{}{}
+	for i := 0; i < count; i++ {
+		// AssociatedQosFlowItem: qosFlowMappingIndication presence bit,
+		// iE-Extensions presence bit, extension bit.
+		mappingPresent, err := r.readBit()
+		if err != nil {
+			return out, err
+		}
+		itemExtPresent, err := r.readBit()
+		if err != nil {
+			return out, err
+		}
+		itemExt, err := r.readBit()
+		if err != nil {
+			return out, err
+		}
+		if mappingPresent != 0 || itemExtPresent != 0 || itemExt != 0 {
+			return out, fmt.Errorf("%w: AssociatedQosFlowItem optional fields are not supported", ErrUnsupported)
+		}
+		qfi, err := decodeQosFlowIdentifier(r)
+		if err != nil {
+			return out, err
+		}
+		if _, dup := seen[qfi]; dup {
+			return out, fmt.Errorf("%w: duplicate QFI %d in response", ErrMalformed, qfi)
+		}
+		seen[qfi] = struct{}{}
+		out.QosFlowIDs = append(out.QosFlowIDs, qfi)
+	}
+	if r.remaining() >= 8 {
+		return out, fmt.Errorf("%w: %d trailing bits after response transfer", ErrMalformed, r.remaining())
+	}
+	return out, nil
+}

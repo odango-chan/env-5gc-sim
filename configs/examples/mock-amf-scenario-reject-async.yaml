@@ -1,0 +1,22 @@
+# AMF-03 asynchronous rejection: the peer answers 202 with
+# ATTEMPTING_TO_REACH_UE plus the N1N2 message data Location, then sends the
+# standard N1N2MsgTxfrFailureNotification to the request's
+# n1n2FailureTxfNotifURI. The notification's n1n2MsgDataUri is exactly the
+# Location it returned.
+version: mock-amf/v1alpha1
+name: reject-n1n2-async
+runId: local-reject-async-1
+ues:
+  - supi: imsi-999700000000001
+    pduSessionId: 1
+    dnn: internet
+    sNssai: {sst: 1, sd: "000001"}
+    nas: {pti: 1, pduSessionType: IPV4, sscMode: 1}
+    ran: {n3Address: 10.10.0.8, n3Teid: 1001, qosFlowIds: [1]}
+    n1n2:
+      disposition: reject_async
+      failureCause: N1_MSG_NOT_TRANSFERRED
+steps:
+  - {action: create, ue: 0}
+  - {action: await-n1n2, ue: 0}
+  - {action: notify-failure, ue: 0}

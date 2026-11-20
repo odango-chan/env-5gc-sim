@@ -1,19 +1,28 @@
 version: mock-amf/v1alpha1
-# Bind a lab-local callback endpoint. Port 0 is allowed; the process prints the
-# actual MOCK_AMF_READY address and, when this root uses port 0, rewrites it to
-# the bound port before any Create is sent.
-listen: 127.0.0.1:8095
-amfApiRoot: http://127.0.0.1:8095
-# Selected Nsmf target: real SMF, NW-Agent Scheme C facade, or CA Agent Host.
-nsmfApiRoot: http://127.0.0.1:8091
-# location_follow | openamsm_agent_step_override
+listen: 127.0.0.1:18092
+amfApiRoot: http://127.0.0.1:18092
+nsmfApiRoot: http://127.0.0.1:18091
 routing: openamsm_agent_step_override
-
-requestTimeout: 15s
-scenarioTimeout: 40s
+requestTimeout: 10s
+scenarioTimeout: 60s
 maxBodyBytes: 1048576
-maxEvents: 500
-
-# Lab-only outbound callback allowlist. Empty implies the AMF/Nsmf roots' hosts.
+maxEvents: 1000
 allowedCallbackHosts:
   - 127.0.0.1
+scenario:
+  version: mock-amf/v1alpha1
+  name: establish-one-ue
+  runId: local-establish-1
+  ues:
+    - supi: imsi-999700000000001
+      pduSessionId: 1
+      dnn: internet
+      sNssai: {sst: 1, sd: "000001"}
+      nas: {pti: 1, pduSessionType: IPV4, sscMode: 1}
+      ran: {n3Address: 10.10.0.8, n3Teid: 1001, qosFlowIds: [1]}
+      n1n2: {disposition: accept}
+  steps:
+    - {action: create, ue: 0}
+    - {action: await-n1n2, ue: 0}
+    - {action: update-setup-response, ue: 0}
+    - {action: release, ue: 0}

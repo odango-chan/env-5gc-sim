@@ -90,19 +90,49 @@ type EPCOOption struct {
 
 // RANInput binds the RAN-side N3 transport and QoS flows for this session.
 type RANInput struct {
-	N3Address  string  `yaml:"n3Address"`
+	N3Address string `yaml:"n3Address"`
+	// N3Teid is the RAN N3 GTP-TEID. Zero means "derive a deterministic,
+	// session-distinct value from the run identity".
 	N3Teid     uint32  `yaml:"n3Teid"`
 	QosFlowIDs []uint8 `yaml:"qosFlowIds"`
 }
 
+// N1N2Disposition values for the per-UE transfer policy.
+const (
+	// N1N2Accept consumes the transfer and answers 200 with
+	// N1_N2_TRANSFER_INITIATED.
+	N1N2Accept = "accept"
+	// N1N2RejectSync answers 200 with N1_MSG_NOT_TRANSFERRED: the standard
+	// synchronous "N1 message not transferred" result.
+	N1N2RejectSync = "reject_sync"
+	// N1N2RejectAsync answers 202 with ATTEMPTING_TO_REACH_UE plus an N1N2
+	// message data URI, and later sends the standard failure notification.
+	N1N2RejectAsync = "reject_async"
+)
+
+// N1N2Policy is the deterministic per-UE answer to an inbound
+// N1N2MessageTransfer. It is test-control input, not a 3GPP wire concept.
+type N1N2Policy struct {
+	Disposition  string `yaml:"disposition"`
+	FailureCause string `yaml:"failureCause"`
+}
+
+func (p N1N2Policy) failureCause() string {
+	if p.FailureCause != "" {
+		return p.FailureCause
+	}
+	return causeN1MsgNotTransferred
+}
+
 // UEScenario is one test UE / PDU session.
 type UEScenario struct {
-	SUPI         string   `yaml:"supi"`
-	PDUSessionID uint8    `yaml:"pduSessionId"`
-	DNN          string   `yaml:"dnn"`
-	SNSSAI       SNSSAI   `yaml:"sNssai"`
-	NAS          NASInput `yaml:"nas"`
-	RAN          RANInput `yaml:"ran"`
+	SUPI         string     `yaml:"supi"`
+	PDUSessionID uint8      `yaml:"pduSessionId"`
+	DNN          string     `yaml:"dnn"`
+	SNSSAI       SNSSAI     `yaml:"sNssai"`
+	NAS          NASInput   `yaml:"nas"`
+	RAN          RANInput   `yaml:"ran"`
+	N1N2         N1N2Policy `yaml:"n1n2"`
 }
 
 // Step is one explicit scenario action. UE is a zero-based index into UEs.
@@ -241,6 +271,7 @@ func (s *Scenario) Validate() error {
 		return fmt.Errorf("at least one UE is required")
 	}
 	seen := map[string]struct{}{}
+	usedTeids := map[uint32]int{}
 	for i := range s.UEs {
 		ue := &s.UEs[i]
 		if i == 0 {
@@ -284,15 +315,39 @@ func (s *Scenario) Validate() error {
 		if net.ParseIP(ue.RAN.N3Address) == nil {
 			return fmt.Errorf("ues[%d].ran.n3Address %q is not an IP", i, ue.RAN.N3Address)
 		}
-		if ue.RAN.N3Teid == 0 {
-			return fmt.Errorf("ues[%d].ran.n3Teid must be nonzero", i)
+		if ue.RAN.N3Teid != 0 {
+			if prev, dup := usedTeids[ue.RAN.N3Teid]; dup {
+				return fmt.Errorf("ues[%d].ran.n3Teid %d duplicates ues[%d]", i, ue.RAN.N3Teid, prev)
+			}
+			usedTeids[ue.RAN.N3Teid] = i
 		}
 		if len(ue.RAN.QosFlowIDs) == 0 {
 			ue.RAN.QosFlowIDs = []uint8{1}
 		}
+		seenQFI := map[uint8]struct{}{}
 		for _, q := range ue.RAN.QosFlowIDs {
 			if q < 1 || q > 63 {
 				return fmt.Errorf("ues[%d].ran.qosFlowIds value %d outside 1..63", i, q)
+			}
+			if _, dup := seenQFI[q]; dup {
+				return fmt.Errorf("ues[%d].ran.qosFlowIds value %d is duplicated", i, q)
+			}
+			seenQFI[q] = struct{}{}
+		}
+		switch ue.N1N2.Disposition {
+		case "", N1N2Accept, N1N2RejectSync, N1N2RejectAsync:
+		default:
+			return fmt.Errorf("ues[%d].n1n2.disposition %q is not supported", i, ue.N1N2.Disposition)
+		}
+		if ue.N1N2.FailureCause != "" {
+			switch ue.N1N2.FailureCause {
+			case causeN1MsgNotTransferred, causeN2MsgNotTransferred:
+			default:
+				return fmt.Errorf("ues[%d].n1n2.failureCause %q is not a supported N1N2MessageTransferCause",
+					i, ue.N1N2.FailureCause)
+			}
+			if ue.N1N2.Disposition == "" || ue.N1N2.Disposition == N1N2Accept {
+				return fmt.Errorf("ues[%d].n1n2.failureCause requires a rejecting disposition", i)
 			}
 		}
 	}
@@ -304,12 +359,24 @@ func (s *Scenario) Validate() error {
 			return fmt.Errorf("steps[%d].ue %d outside 0..%d", i, st.UE, len(s.UEs)-1)
 		}
 		switch st.Action {
-		case "create", "await-n1n2", "update-setup-response", "release", "reject-n1n2", "expect-no-n1n2":
+		case "create", "await-n1n2", "update-setup-response", "release", "notify-failure", "expect-no-n1n2":
 		default:
 			return fmt.Errorf("steps[%d].action %q is not supported", i, st.Action)
 		}
 	}
 	return nil
+}
+
+// policyFor returns the deterministic N1N2 answer configured for a session.
+func (c Config) policyFor(supi string, psi uint8) N1N2Policy {
+	if c.Scenario != nil {
+		for _, ue := range c.Scenario.UEs {
+			if ue.SUPI == supi && ue.PDUSessionID == psi {
+				return ue.N1N2
+			}
+		}
+	}
+	return N1N2Policy{}
 }
 
 // ParsePDUSessionType maps scenario strings to the TS 24.501 value.

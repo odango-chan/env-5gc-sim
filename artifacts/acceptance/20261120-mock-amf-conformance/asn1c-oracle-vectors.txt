@@ -1,0 +1,60 @@
+# Independent N2 golden vectors from the pinned asn1c APER codec
+
+The Mock AMF response encoder must not be validated only against its own
+decoder. These vectors are produced by the asn1c-generated APER codec that the
+real OpenAMSM SMF uses, compiled from the pinned snapshot and driven by
+`oracle-driver.c` (in this directory, evidence tooling only).
+
+## Source pin
+
+- `env-openamsm@594dec78b95bff4fdc34deac8a3a9681fb41228f`
+- generated code: `upstream/openamsm/lib/asn1c/ngap` (NGAP r19.2.0,
+  `38413-j20.asn`) and the asn1c runtime `upstream/openamsm/lib/asn1c/common`
+- type: `PDUSessionResourceSetupResponseTransfer`
+
+## Build notes
+
+1. Copy `common/` and `ngap/` to a scratch tree.
+2. In `common/asn_internal.h` flip the Open5GS allocator block back to libc
+   (`#if 0 /* modified by acetcom */` → `#if 1`) because the Open5GS core is not
+   built in this environment.
+3. Compile the transitive closure of generated `.c` files plus the runtime into
+   a static archive and link `oracle-driver.c` against it. The archive is
+   required because the full object list exceeds the Windows command line limit.
+4. `__STDC_NO_THREADS__=1` avoids the C11 `<threads.h>` dependency of this
+   toolchain.
+
+Toolchain: `gcc (TDM-GCC 10.3.0)`, Windows 11 native.
+
+## Vectors
+
+```
+$ oracle encode ipv4 10.10.0.8 1001 1
+0003e00a0a0008000003e90001
+$ oracle encode ipv4 10.10.0.9 1002 1
+0003e00a0a0009000003ea0001
+$ oracle encode ipv4 192.168.10.1 16909060 1,2
+0003e0c0a80a010102030404010080
+$ oracle encode ipv6 2001:db8::1 1003 1
+000fe020010db8000000000000000000000001000003eb0001
+$ oracle encode ipv4 10.20.30.40 305419896 1,5,9
+0003e00a141e28123456780801014090
+$ oracle encode ipv6 2001:db8::2 270544960 7,63
+000fe020010db80000000000000000000000021020304004070fc0
+```
+
+`16909060 = 0x01020304`, `305419896 = 0x12345678`,
+`270544960 = 0x10203040`.
+
+## Consumption in the Go tests
+
+`internal/mockamf/n2transfer/n2transfer_test.go`:
+
+- `TestEncodeSetupResponseTransferGoldenVectors` asserts byte equality for all
+  six vectors (IPv4/IPv6, one to three QoS flows, distinct TEIDs, a QFI-63 case).
+- `TestDecodeSetupResponseTransferGoldenVectors` decodes the same bytes and
+  asserts address, TEID and QFI list field by field.
+
+The two vectors added on 2026-11-20 (`ipv4 three qfi`, `ipv6 two qfi high
+values`) exercise paths that the earlier single/two-flow IPv4 vectors did not,
+so the encoder is no longer only self-consistent for dynamic TEID/IPv6 inputs.

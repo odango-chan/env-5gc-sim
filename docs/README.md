@@ -21,7 +21,7 @@
 - [design/simulated-ue-identity-anchors.md](design/simulated-ue-identity-anchors.md) — simulated UE identity anchors / Common Provider boundary (#4)。
 - [design/observations.md](design/observations.md) — C2 domain fact/read semantics。
 - [design/network-observation-and-service-fabric.md](design/network-observation-and-service-fabric.md) — simulated protocol / Service Fabric boundary。
-- [design/mock-amf-sbi-peer.md](design/mock-amf-sbi-peer.md) — Proposed: independent HTTP/2 Mock AMF test peer for real OpenAMSM/NW-Agent/CA Agent E2E (#66).
+- [design/mock-amf-sbi-peer.md](design/mock-amf-sbi-peer.md) — Accepted v0.5: independent HTTP/2 Mock AMF test peer for real OpenAMSM/NW-Agent/CA Agent E2E (#66), with the conformance record and AMF acceptance matrix in §16.
 - [design/versioning-and-compatibility.md](design/versioning-and-compatibility.md) — schema/profile/version compatibility。
 - [design/contract-gate.md](design/contract-gate.md) — S0 Contract Gate。
 - [design/owner-local-core.md](design/owner-local-core.md) — S2 owner-local production core。
