@@ -392,7 +392,6 @@ func TestResetRejectsStaleCallback(t *testing.T) {
 	}
 }
 
-
 func TestNamfN1N2MalformedRequestIsAudited(t *testing.T) {
 	cfg := Config{
 		Listen: "127.0.0.1:0", AMFApiRoot: "http://127.0.0.1:0",
