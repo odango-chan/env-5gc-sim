@@ -322,7 +322,20 @@ func (p *Peer) updateSetupResponse(ctx context.Context, _ Scenario, ue UEScenari
 	if status != http.StatusOK && status != http.StatusNoContent {
 		return fmt.Errorf("%w: UpdateSMContext returned %d: %s", ErrTransport, status, problemDetail(respBody))
 	}
-	p.MarkUpdate(ue.SUPI, ue.PDUSessionID, status)
+	// Retain the exact bytes this peer sent for the N2 setup response, and the
+	// multipart body they travelled in, so the acceptance artifact can pin the
+	// consumed transfer to a digest instead of a reconstruction.
+	p.MarkUpdate(ue.SUPI, ue.PDUSessionID, status, map[string]any{
+		"n2SetupResponseDigest":  sha256Hex(n2),
+		"n2SetupResponseHex":     hex.EncodeToString(n2),
+		"n2SetupResponseBytes":   len(n2),
+		"ranN3Address":           ue.RAN.N3Address,
+		"ranN3Teid":              teid,
+		"qosFlowIds":             ue.RAN.QosFlowIDs,
+		"updateBodyDigest":       sha256Hex(body),
+		"updateContentType":      ct,
+		"updateSmContextRequest": "PDU_RES_SETUP_RSP",
+	})
 	return nil
 }
 
@@ -359,6 +372,18 @@ func (p *Peer) rejectN1N2(ctx context.Context, ue UEScenario) error {
 	return nil
 }
 
+// applySBIHeaders sets the TS 29.500 headers this peer owes every SBI peer.
+// User-Agent is unconditional (the SCP needs it to attribute an indirect
+// request to the AMF NF type); 3gpp-Sbi-Target-ApiRoot is added only for the
+// Nsmf facade when the operator configured an indirect target, because that is
+// the request the SCP must forward to the facade instead of discovering an NF.
+func (p *Peer) applySBIHeaders(req *http.Request, facade bool) {
+	req.Header.Set("User-Agent", p.cfg.UserAgent)
+	if facade && p.cfg.SBITargetAPIRoot != "" {
+		req.Header.Set(sbiTargetAPIRootHeader, p.cfg.SBITargetAPIRoot)
+	}
+}
+
 func (p *Peer) doHTTP(ctx context.Context, method, target, contentType string, body []byte) (int, http.Header, []byte, error) {
 	req, err := http.NewRequestWithContext(ctx, method, target, strings.NewReader(string(body)))
 	if err != nil {
@@ -368,6 +393,7 @@ func (p *Peer) doHTTP(ctx context.Context, method, target, contentType string, b
 		req.Header.Set("Content-Type", contentType)
 	}
 	req.Header.Set("Accept", "application/json")
+	p.applySBIHeaders(req, true)
 	resp, err := p.client.Do(req)
 	if err != nil {
 		return 0, nil, nil, fmt.Errorf("%w: %v", ErrTransport, err)

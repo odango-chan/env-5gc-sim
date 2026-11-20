@@ -26,6 +26,11 @@ type Part struct {
 
 // BuildMultipartRelated builds a multipart/related body whose root part is
 // expected to be first (JSON) followed by binary N1/N2 parts.
+//
+// Content-ID is written bare ("5gnas-sm"), not bracketed ("<5gnas-sm>"): that is
+// the shape OpenAMSM/Open5GS sends and the only shape its multipart parser
+// resolves, because lib/sbi/message.c stores the header verbatim and
+// ogs_sbi_find_part_by_content_id() compares it to the JSON contentId string.
 func BuildMultipartRelated(parts []Part) (string, []byte, error) {
 	if len(parts) == 0 {
 		return "", nil, fmt.Errorf("%w: no parts", ErrInvalidInput)
@@ -41,7 +46,7 @@ func BuildMultipartRelated(parts []Part) (string, []byte, error) {
 		}
 		h := textproto.MIMEHeader{}
 		h.Set("Content-Type", p.ContentType)
-		h.Set("Content-ID", "<"+p.ContentID+">")
+		h.Set("Content-ID", p.ContentID)
 		w, err := mw.CreatePart(h)
 		if err != nil {
 			return "", nil, err
@@ -60,8 +65,13 @@ func BuildMultipartRelated(parts []Part) (string, []byte, error) {
 // ParseMultipartRelated parses a bounded multipart/related body and returns its
 // parts in wire order. TS 29.518 SBI binary content is carried as
 // multipart/related; other multipart subtypes are rejected rather than treated
-// as equivalent. Duplicate Content-IDs, missing Content-IDs and parts without a
-// media type are rejected.
+// as equivalent. Duplicate Content-IDs, a missing Content-ID on a binary part
+// and parts without a media type are rejected.
+//
+// The first part is the JSON root and is addressed structurally by the request
+// body, not by a Content-ID reference, so it may omit Content-ID. Open5GS
+// build_multipart() indeed emits only a Content-Type for it and writes the
+// remaining parts as "Content-ID: <id>" without angle brackets.
 func ParseMultipartRelated(contentType string, body []byte, maxBody int) ([]Part, error) {
 	mediaType, params, err := mime.ParseMediaType(contentType)
 	if err != nil {
@@ -95,17 +105,21 @@ func ParseMultipartRelated(contentType string, body []byte, maxBody int) ([]Part
 		if maxBody > 0 && len(data) > maxBody {
 			return nil, fmt.Errorf("%w: part exceeds limit %d", ErrInvalidInput, maxBody)
 		}
-		cid := strings.Trim(strings.TrimSpace(p.Header.Get("Content-ID")), "<>")
-		if cid == "" {
-			return nil, fmt.Errorf("%w: part without Content-ID", ErrInvalidInput)
-		}
-		if _, dup := seen[cid]; dup {
-			return nil, fmt.Errorf("%w: duplicate Content-ID %q", ErrInvalidInput, cid)
-		}
-		seen[cid] = struct{}{}
 		partContentType := strings.TrimSpace(p.Header.Get("Content-Type"))
 		if partContentType == "" {
-			return nil, fmt.Errorf("%w: part %q has no Content-Type", ErrInvalidInput, cid)
+			return nil, fmt.Errorf("%w: part %d has no Content-Type", ErrInvalidInput, len(parts))
+		}
+		cid := strings.Trim(strings.TrimSpace(p.Header.Get("Content-ID")), "<>")
+		if cid == "" {
+			rootType, _, mtErr := mime.ParseMediaType(partContentType)
+			if len(parts) != 0 || mtErr != nil || !isJSONMediaType(rootType) {
+				return nil, fmt.Errorf("%w: part %d without Content-ID", ErrInvalidInput, len(parts))
+			}
+		} else {
+			if _, dup := seen[cid]; dup {
+				return nil, fmt.Errorf("%w: duplicate Content-ID %q", ErrInvalidInput, cid)
+			}
+			seen[cid] = struct{}{}
 		}
 		parts = append(parts, Part{
 			ContentID:   cid,

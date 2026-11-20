@@ -189,10 +189,15 @@ func (p *Peer) BindCreate(runID, supi string, psi uint8, status int, location st
 		// was already rejected at arrival time.
 		ev := pending.Early[0]
 		ev.TransactionID = tx
+		// The transfer was accepted with N1_N2_TRANSFER_INITIATED when it
+		// arrived; binding the SM Context is what consumes it. Leaving the
+		// buffered marker in place would make the setup response unreachable
+		// for a session whose callback simply arrived before the 201.
+		ev.Disposition = dispositionConsumed
 		s.N1N2 = ev
 		s.State = stateN1N2Received
 		p.event(Event{Type: "namf.n1n2.attached_from_buffer", SUPI: supi, PSI: psi,
-			Detail: map[string]any{"transactionId": tx}})
+			Detail: map[string]any{"transactionId": tx, "disposition": dispositionConsumed}})
 		p.signalLocked(key)
 	}
 	if len(pending.Status) > 0 {
@@ -392,22 +397,34 @@ func (p *Peer) SetEffectiveURI(supi string, psi uint8, effective string) {
 	defer p.mu.Unlock()
 	if s, ok := p.sessions[sessionKey(supi, psi)]; ok {
 		s.EffectiveURI = effective
-		p.event(Event{Type: "nsmf.routing.bound", SUPI: supi, PSI: psi, Detail: map[string]any{
-			"logicalSmContextUri": s.LogicalURI, "effectiveRequestUri": effective, "routingProfile": p.cfg.Routing,
-		}})
+		detail := map[string]any{
+			"logicalSmContextUri": s.LogicalURI,
+			"effectiveRequestUri": effective,
+			"routingProfile":      p.cfg.Routing,
+			"userAgent":           p.cfg.UserAgent,
+		}
+		if p.cfg.SBITargetAPIRoot != "" {
+			detail["sbiTargetApiRoot"] = p.cfg.SBITargetAPIRoot
+			detail["indirectCommunication"] = true
+		}
+		p.event(Event{Type: "nsmf.routing.bound", SUPI: supi, PSI: psi, Detail: detail})
 	}
 }
 
-// MarkUpdate / MarkRelease update local protocol state and ledger.
-func (p *Peer) MarkUpdate(supi string, psi uint8, status int) {
+// MarkUpdate / MarkRelease update local protocol state and ledger. The optional
+// detail carries the bytes this peer actually put on the wire for the update so
+// the artifact can pin them to a digest.
+func (p *Peer) MarkUpdate(supi string, psi uint8, status int, detail map[string]any) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	if s, ok := p.sessions[sessionKey(supi, psi)]; ok {
 		s.UpdateStatus = status
 		s.State = stateUpdateAcknowledged
-		p.event(Event{Type: "nsmf.update", SUPI: supi, PSI: psi, Detail: map[string]any{
-			"status": status, "transactionId": s.TransactionID,
-		}})
+		d := map[string]any{"status": status, "transactionId": s.TransactionID}
+		for k, v := range detail {
+			d[k] = v
+		}
+		p.event(Event{Type: "nsmf.update", SUPI: supi, PSI: psi, Detail: d})
 	}
 }
 

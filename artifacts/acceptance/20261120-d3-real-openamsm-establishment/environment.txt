@@ -1,0 +1,31 @@
+date_utc=2026-11-20T06:42:52Z
+host=Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+distro=Ubuntu 26.04 LTS
+env_openamsm_commit=594dec78b95bff4fdc34deac8a3a9681fb41228f
+env_openamsm_tree=?? patches/openamsm/0002-pfcp-compensation-delete-response.patch;
+adfc4fb0d3bf554415eb1247e26f766a6253850f2297e972cb0a2f438e53ca0a  .runtime/install/bin/open5gs-smfd
+80ff9761feb6b9ea98ff4935de51e156e3ab08415feedcaa85180ce7b8bd9d4d  .runtime/install/bin/open5gs-upfd
+0f2d2fa40dec1b057a571c783cdd017c930a074719abb052ea0efd44517b63ca  .runtime/install/bin/open5gs-scpd
+80a844acc2d0bb53b26fbc520095d7f1deb86af879908c500b030eb0231d0f25  .runtime/install/bin/open5gs-amfd
+smf_config_original=5caa47c7baea4b6e1db2cbe31851f905700c8d600a31414b6e2a16a9c0ee901b
+mock_amf_binary_sha256=fb5338ef0dac57043776d6ff9b6e3a469f357cbabbb84ebf09a0054440745020
+mock_amf_repo_commit=0dbddd5623962ba0b36548124ae0f361a6f936e5
+mock_amf_go=go version go1.26.8 linux/amd64
+nw_agent_sha256=b5575dcb7874010565b0125ea9ebf28dc47afd01635252dc6f487ebf7503381a
+nw_agent_orch_sha256=cb673a55a8f79e7830dcf8e103059f3e83ae80563319f4de32dc2529bcb25717
+python_h2=4.4.1 3.14.4
+nf_processes_after_baseline_restore:
+ 335748 root     Fri Nov 20 14:42:41 2026 open5gs-nrfd
+ 335751 root     Fri Nov 20 14:42:41 2026 open5gs-scpd
+ 335753 root     Fri Nov 20 14:42:42 2026 open5gs-ausfd
+ 335755 root     Fri Nov 20 14:42:42 2026 open5gs-udmd
+ 335757 root     Fri Nov 20 14:42:42 2026 open5gs-udrd
+ 335761 root     Fri Nov 20 14:42:42 2026 open5gs-pcfd
+ 335764 root     Fri Nov 20 14:42:42 2026 open5gs-nssfd
+ 335766 root     Fri Nov 20 14:42:43 2026 open5gs-bsfd
+ 335768 root     Fri Nov 20 14:42:43 2026 open5gs-amfd
+ 335770 root     Fri Nov 20 14:42:43 2026 open5gs-smfd
+ 335808 root     Fri Nov 20 14:42:43 2026 open5gs-upfd
+patches:
+0001-mas-query-token-lowercase.patch
+0002-pfcp-compensation-delete-response.patch

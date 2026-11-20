@@ -1,15 +1,16 @@
 # Mock AMF SBI Test Peer — Design
 
 Status: Accepted (implementation tracked by #66)  
-Version: v0.5  
+Version: v0.6
 Date: 2026-11-20  
 Owner: `env-5gc-sim`  
 Tracking: [#66](https://github.com/odango-chan/env-5gc-sim/issues/66)
 
 Implementation status: D0–D2 are implemented and owner-local PASS for the
-claimed scope (§16). D3 (real OpenAMSM NW-Agent Scheme C) and D4 (CA Agent
-parity) remain **BLOCKED** for external reasons recorded in §15. No real-SMF
-E2E or `FULL_INTERFACE_PARITY_PASS` is claimed by this document.
+claimed scope (§16). **D3 is PASS**: a real OpenAMSM SMF decoded the Mock AMF's
+N2 Setup Response, committed the RAN F-TEID to its MAS/SSM state and completed
+the PFCP Session Modification (§17). D4 (CA Agent parity) remains **BLOCKED**
+(§15.5). No `FULL_INTERFACE_PARITY_PASS` is claimed by this document.
 
 ## 1. Purpose and status
 
@@ -623,9 +624,10 @@ window. Interpret the result explicitly:
 - accepted event: proceed to prove Nsmf UpdateSMContext response and real
   SMF/MAS state advancement.
 
-D3 remains **BLOCKED**; **SBI_PROCEDURE_SMOKE_PASS is NOT claimed**. A Namf
-2xx alone is not proof of a successful PDU Session establishment or RAN
-F-TEID consumption.
+D3 was **BLOCKED** at that point; **SBI_PROCEDURE_SMOKE_PASS was not claimed**.
+A Namf 2xx alone is not proof of a successful PDU Session establishment or RAN
+F-TEID consumption. This historical result was superseded on 2026-11-20 by the
+real establishment recorded in §17.
 
 ### 15.5 D4 result — BLOCKED
 
@@ -750,7 +752,8 @@ workspace-local `GOCACHE`; logs are in
 ### 16.5 Operator entry points
 
 - `configs/examples/mock-amf-local.yaml` — single-UE establishment, Scheme C
-  routing.
+  routing; documents the TS 29.500 indirect (SCP) form of `nsmfApiRoot` +
+  `sbiTargetApiRoot` next to the default direct form.
 - `configs/examples/mock-amf-scenario-establish-two-ue.yaml` — two UEs / two
   sessions.
 - `configs/examples/mock-amf-scenario-reject-async.yaml` — 202 asynchronous
@@ -759,3 +762,70 @@ workspace-local `GOCACHE`; logs are in
 `mock-amf run --config … --scenario … --json` executes one scenario and exits
 with the scenario status; `mock-amf serve --config …` keeps the SBI listener and
 test-control endpoints available for an external runner.
+
+## 17. D3 record — real OpenAMSM establishment (2026-11-20)
+
+Status: **PASS** (`D3_REAL_OPENAMSM_ESTABLISHMENT_PASS`,
+`SBI_PROCEDURE_SMOKE_PASS` for this procedure). Evidence:
+`artifacts/acceptance/20261120-d3-real-openamsm-establishment/` (manifest,
+narrative, peer ledger, PFCP capture, SMF/UPF windows, MAS trace, independent
+state reads, and the five earlier failing attempts).
+
+### 17.1 What was proven
+
+One Mock AMF process completed, for one UE (`imsi-999700000000001`) and one PDU
+session (PSI 6), against the real `env-openamsm@594dec78` stack:
+
+| Step | Result |
+| --- | --- |
+| CreateSMContext via SCP → NW-Agent Scheme C facade → real SMF | `201` + real SMF `Location` (`nc…/sm-contexts/1`) |
+| real SMF Namf `N1N2MessageTransfer` via the Agent relay | `200 {cause:N1_N2_TRANSFER_INITIATED}`, 3 multipart parts, PSI 6, QFI 1, UPF N3 `10.30.20.7:46299` |
+| Mock AMF `PDUSessionResourceSetupResponseTransfer` (RAN `10.10.0.8`/TEID `1001`/QFI 1) | 13 bytes, `sha256:b3016cf1…`, retained in the ledger |
+| UpdateSMContext (`PDU_RES_SETUP_RSP`) via SCP → Agent → real SMF | `204` |
+| real SMF `ngap_handle_pdu_session_resource_setup_response_transfer` | handler entered, `ogs_asn_decode` succeeded, no error branch, `mas_ssm_on_ran_fteid` trace `ON_RAN_FTEID result=0` |
+| SSM → UP session → PFCP Session Modification | `Update FAR` FORW, destination Access, Outer Header Creation GTP-U/UDP/IPv4 `10.10.0.8` TEID `1001`; response `53` |
+| no unexpected PFCP DELETE | no `54`/`55` in the capture |
+| independent SMF state | `/pdu-info`: PSI 6, QFI 1/5QI 9, `n3.gnb 1001@[10.10.0.8]:2152`, `pdu_state=active` |
+
+### 17.2 Topology and SCP
+
+The Create and Update are sent to the SCP (`10.30.20.200:7777`) and reach the
+Agent through TS 29.500 indirect communication: the peer sends
+`User-Agent: AMF-mock-amf` and `3gpp-Sbi-Target-ApiRoot: http://127.0.0.1:18091`,
+which `src/scp/sbi-path.c` requires and honours. The Namf return hop is the
+environment's own `namf_peer=agent_relay` direct SMF→Agent delivery, because the
+Agent is not an NRF-registered NF; that is the same path the real AMF uses in
+Scheme C. Two new configuration fields carry this
+(`userAgent`, `sbiTargetApiRoot`); an empty `sbiTargetApiRoot` keeps direct
+communication and sends no target header, and a target-less SCP call still fails
+closed.
+
+### 17.3 Interop defects the run exposed (all fixed in this repository)
+
+1. A real SMF multipart root part carries **no** Content-ID (Open5GS
+   `build_multipart()` emits only a Content-Type there).
+2. `PDUSessionAggregateMaximumBitRate` (id 130) and the other members of
+   `PDUSessionResourceSetupRequestTransferIEs` are **known** IEs, not unknown
+   ones; only a genuinely unknown reject IE may fail the transfer.
+3. `Content-ID` must be written **bare** (`ngap-sm`), because Open5GS stores the
+   header verbatim and compares it to the JSON `contentId`.
+4. A buffered early `N1N2MessageTransfer` must become `CONSUMED` when the SM
+   Context binds; otherwise a fast SMF makes the Setup Response unreachable.
+
+### 17.4 External observations (not patched here)
+
+- `[OES] plan library (oes-dsl/1.3) failed to load` / `plan file missing:
+  tools/nw-agent/plans/...` at SMF start (`src/smf/oes/plan_provider.c:770`,
+  `runtime.c:76`), logged since 2026-11-17; the library reloads on demand and the
+  plan executed.
+- `[6] OES.Start adapt failed` (`src/smf/gsm-sm.c:1462`) after the PFCP
+  modification completed: the 5GSM FSM's local `OES.Start` fallback cannot
+  resolve a plan in `agent_step`, where the NW-Agent owns it. It does not change
+  the N2 decode, the F-TEID commit, the PFCP modification or the `204`.
+- `CREATE_CHARGING` reports `E_NOT_IMPL`/`stub` (documented simplification).
+
+### 17.5 Not claimed
+
+No real gNB/UE access, NAS security, NGAP/SCTP or user-plane ping; no N1 accept
+assessment; no Modify/Release beyond the establishment Update; no D4 parity and
+no `FULL_INTERFACE_PARITY_PASS`; no CI PASS (`#73`).

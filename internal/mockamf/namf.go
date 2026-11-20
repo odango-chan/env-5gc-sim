@@ -341,11 +341,16 @@ func (p *Peer) parseN1N2Request(supi, contentType string, body []byte) (*resolve
 
 	// Every multipart part must be the JSON root or a part referenced by the
 	// JSON body; an unreferenced part would be silently dropped otherwise.
-	referenced := map[string]struct{}{parts[0].ContentID: {}, n2Part.ContentID: {}}
+	// Index 0 is the root and is addressed structurally, so it is allowed to
+	// carry no Content-ID at all.
+	referenced := map[string]struct{}{n2Part.ContentID: {}}
 	if out.N1 != nil {
 		referenced[out.N1.ContentID] = struct{}{}
 	}
-	for _, part := range parts {
+	for i, part := range parts {
+		if i == 0 {
+			continue
+		}
 		if _, ok := referenced[part.ContentID]; !ok {
 			return nil, rejectf(http.StatusBadRequest, "UNREFERENCED_BINARY_PART",
 				"multipart part %q is not referenced by the JSON body", part.ContentID)

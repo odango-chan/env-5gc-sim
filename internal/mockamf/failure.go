@@ -62,6 +62,10 @@ func (p *Peer) SendFailureNotification(ctx context.Context, supi string, psi uin
 	}
 	req.Header.Set("Content-Type", mimeJSON)
 	req.Header.Set("Accept", mimeJSON)
+	// The failure notification targets the SMF's own notification entry point,
+	// which is not an indirect facade hop, so only the mandatory User-Agent is
+	// added.
+	p.applySBIHeaders(req, false)
 	resp, err := p.client.Do(req)
 	if err != nil {
 		return 0, fmt.Errorf("%w: %v", ErrTransport, err)

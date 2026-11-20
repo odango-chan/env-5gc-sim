@@ -181,6 +181,12 @@ type fakeSMF struct {
 	n1Part       bool
 	n2Part       bool
 	omitFailure  bool
+	// Indirect-communication headers observed on the Nsmf facade requests.
+	createUserAgent     string
+	createTargetAPIRoot string
+	updateUserAgent     string
+	updateTargetAPIRoot string
+	userAgentsOnFailure string
 }
 
 func newFakeSMF(t *testing.T) *fakeSMF {
@@ -243,6 +249,8 @@ func (f *fakeSMF) handleCreate(w http.ResponseWriter, r *http.Request) {
 	f.createJSON = rootJSON
 	f.createN1 = append([]byte(nil), n1...)
 	f.createCT = contentType
+	f.createUserAgent = r.Header.Get("User-Agent")
+	f.createTargetAPIRoot = r.Header.Get(sbiTargetAPIRootHeader)
 	f.location = fmt.Sprintf("%s/nsmf-pdusession/v1/sm-contexts/ref-%d", f.selfURL, f.creates)
 	location := f.location
 	f.mu.Unlock()
@@ -370,6 +378,8 @@ func (f *fakeSMF) handleModify(w http.ResponseWriter, r *http.Request) {
 	f.updateN2 = append([]byte(nil), n2...)
 	f.updateN2Dec = decoded
 	f.updateTarget = r.URL.Path
+	f.updateUserAgent = r.Header.Get("User-Agent")
+	f.updateTargetAPIRoot = r.Header.Get(sbiTargetAPIRootHeader)
 	f.mu.Unlock()
 	w.WriteHeader(http.StatusOK)
 	_, _ = w.Write([]byte(`{}`))
@@ -416,6 +426,7 @@ func (f *fakeSMF) handleFailureNotification(w http.ResponseWriter, r *http.Reque
 	f.failures = append(f.failures, failureNotify{
 		Body: notification, Raw: body, MatchedTarget: matched, Status: status,
 	})
+	f.userAgentsOnFailure = r.Header.Get("User-Agent")
 	f.mu.Unlock()
 	w.WriteHeader(status)
 }

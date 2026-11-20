@@ -98,6 +98,59 @@ func TestEncodeSetupResponseTransferRejectsInvalid(t *testing.T) {
 // fiveQI 9, priority 8).
 const goldenSetupRequest = "000003008b000a01f00a0a0001000007d100860001000088000700010000091c00"
 
+// rawIE is one ProtocolIE-Field of the aligned-PER container: 16-bit id, the
+// criticality in the top two bits of the next octet (six padding bits), then
+// the open type as an octet-aligned length determinant plus value.
+type rawIE struct {
+	id    uint16
+	crit  byte
+	value []byte
+}
+
+func splitSetupRequestIEs(t *testing.T, data []byte) []rawIE {
+	t.Helper()
+	if len(data) < 3 || data[0] != 0x00 {
+		t.Fatalf("unexpected container preamble %x", data[:3])
+	}
+	count := int(data[1])<<8 | int(data[2])
+	pos := 3
+	var ies []rawIE
+	for i := 0; i < count; i++ {
+		if pos+3 > len(data) {
+			t.Fatalf("IE %d: truncated header", i)
+		}
+		id := uint16(data[pos])<<8 | uint16(data[pos+1])
+		crit := data[pos+2] >> 6
+		pos += 3
+		if pos >= len(data) {
+			t.Fatalf("IE %d: missing length", i)
+		}
+		length := int(data[pos])
+		pos++
+		if length&0x80 != 0 {
+			t.Fatalf("IE %d: fragmented length is not expected in this vector", i)
+		}
+		if pos+length > len(data) {
+			t.Fatalf("IE %d: value overruns the buffer", i)
+		}
+		ies = append(ies, rawIE{id: id, crit: crit, value: data[pos : pos+length]})
+		pos += length
+	}
+	if pos != len(data) {
+		t.Fatalf("%d trailing bytes after the last IE", len(data)-pos)
+	}
+	return ies
+}
+
+func joinSetupRequestIEs(ies []rawIE) []byte {
+	buf := []byte{0x00, byte(len(ies) >> 8), byte(len(ies))}
+	for _, ie := range ies {
+		buf = append(buf, byte(ie.id>>8), byte(ie.id), ie.crit<<6, byte(len(ie.value)))
+		buf = append(buf, ie.value...)
+	}
+	return buf
+}
+
 func TestDecodeSetupRequestTransferGoldenVector(t *testing.T) {
 	req, err := DecodeSetupRequestTransfer(decodeHex(t, goldenSetupRequest))
 	if err != nil {
@@ -115,6 +168,57 @@ func TestDecodeSetupRequestTransferGoldenVector(t *testing.T) {
 	if len(req.QosFlowIDs) != 1 || req.QosFlowIDs[0] != 1 {
 		t.Fatalf("QFI list = %v", req.QosFlowIDs)
 	}
+}
+
+// TestDecodeSetupRequestTransferKnownUninterpretedIEs is the D3 interop
+// regression: the real OpenAMSM SMF prepends
+// PDUSessionAggregateMaximumBitRate (id 130, criticality reject) and may add
+// SecurityIndication (id 138, reject) and NetworkInstance (id 129, reject).
+// Those are specification members of this IE set, not unknown IEs, so they must
+// be skipped by their open-type length instead of failing the transfer.
+func TestDecodeSetupRequestTransferKnownUninterpretedIEs(t *testing.T) {
+	base := splitSetupRequestIEs(t, decodeHex(t, goldenSetupRequest))
+	wrap := func(extra ...rawIE) []byte {
+		return joinSetupRequestIEs(append(append([]rawIE(nil), extra...), base...))
+	}
+
+	t.Run("real SMF IE order", func(t *testing.T) {
+		req, err := DecodeSetupRequestTransfer(wrap(
+			rawIE{id: 130, crit: criticalityReject, value: []byte{0x02, 0x00, 0x00, 0x0f, 0xa0, 0x00, 0x00, 0x0f, 0xa0}},
+			rawIE{id: 138, crit: criticalityReject, value: []byte{0x00, 0x00, 0x00}},
+			rawIE{id: 129, crit: criticalityReject, value: []byte{0x00}},
+		))
+		if err != nil {
+			t.Fatalf("decode: %v", err)
+		}
+		if !req.UPFAddress.Equal(net.ParseIP("10.10.0.1")) || req.UPFTeid != 2001 {
+			t.Fatalf("decoded UPF %v/%d", req.UPFAddress, req.UPFTeid)
+		}
+		if len(req.QosFlowIDs) != 1 || req.QosFlowIDs[0] != 1 {
+			t.Fatalf("QFI list = %v", req.QosFlowIDs)
+		}
+	})
+
+	t.Run("unknown reject IE still fails closed", func(t *testing.T) {
+		_, err := DecodeSetupRequestTransfer(wrap(rawIE{id: 999, crit: criticalityReject, value: []byte{0}}))
+		if !errors.Is(err, ErrUnsupported) {
+			t.Fatalf("error = %v, want ErrUnsupported", err)
+		}
+	})
+
+	t.Run("known IE with wrong criticality is malformed", func(t *testing.T) {
+		_, err := DecodeSetupRequestTransfer(wrap(rawIE{id: 130, crit: criticalityIgnore, value: []byte{0, 0, 0, 0}}))
+		if !errors.Is(err, ErrMalformed) {
+			t.Fatalf("error = %v, want ErrMalformed", err)
+		}
+	})
+
+	t.Run("additional UL TNL is refused", func(t *testing.T) {
+		_, err := DecodeSetupRequestTransfer(wrap(rawIE{id: 126, crit: criticalityReject, value: []byte{0}}))
+		if !errors.Is(err, ErrUnsupported) {
+			t.Fatalf("error = %v, want ErrUnsupported", err)
+		}
+	})
 }
 
 func TestDecodeSetupRequestTransferRejectsMalformed(t *testing.T) {

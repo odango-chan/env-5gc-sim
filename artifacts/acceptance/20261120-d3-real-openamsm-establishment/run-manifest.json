@@ -1,0 +1,169 @@
+{
+  "schemaVersion": 1,
+  "runId": "20261120-d3-real-openamsm-establishment",
+  "owner": "env-5gc-sim",
+  "issue": 66,
+  "design": "docs/design/mock-amf-sbi-peer.md#17",
+  "date": "2026-11-20",
+  "verdict": "D3_REAL_OPENAMSM_ESTABLISHMENT_PASS",
+  "implementationCommit": "0dbddd5623962ba0b36548124ae0f361a6f936e5",
+  "baseCommit": "a87b777cfc1496a0181b1461e43b1d03adab70a8",
+  "baseNote": "PR #71 merged main; every D3 prerequisite fix is a follow-up commit on that base",
+  "pullRequest": 74,
+  "singleRun": {
+    "runId": "d3-20261120-06",
+    "supi": "imsi-999700000000001",
+    "pduSessionId": 6,
+    "dnn": "internet",
+    "snssai": "sst=1/sd=000001",
+    "mockAmfProcess": "mock-amf-linux fb5338ef, single process, one scenario, three steps",
+    "windowUtc": "2026-11-20T06:41:57Z"
+  },
+  "topology": {
+    "createAndUpdate": "Mock AMF -> SCP (10.30.20.200:7777, TS 29.500 indirect, 3gpp-Sbi-Target-ApiRoot) -> NW-Agent Scheme C facade (127.0.0.1:18091) -> real OpenAMSM SMF (10.30.20.4:7777)",
+    "namf": "real SMF -> NW-Agent Namf relay (agent_relay_url http://127.0.0.1:18091) -> Mock AMF (127.0.0.1:18092)",
+    "pfcp": "SMF 10.30.20.4 -> UPF 10.30.20.7, UDP 8805",
+    "scp": "mandatory lab profile (scp_required: true, sbi.mode indirect, SCP 10.30.20.200:7777 running); the SCP is the first hop of both Nsmf facade calls and forwards them only because the peer sends User-Agent: AMF-mock-amf and 3gpp-Sbi-Target-ApiRoot: http://127.0.0.1:18091"
+  },
+  "repositories": {
+    "env-5gc-sim": {
+      "branch": "work/d3-real-establishment-20261120",
+      "commits": [
+        "109a516 fix(mock-amf): consume a buffered N1N2 transfer when the SM Context binds",
+        "ff4fc70 feat(mock-amf): carry TS 29.500 indirect-communication headers for an SCP hop",
+        "eafb280 fix(mock-amf): accept a real-SMF multipart root without Content-ID",
+        "f88c040 fix(mock-amf): skip specification IEs the setup request decoder does not interpret",
+        "94f6da6 fix(mock-amf): write Content-ID bare so the real SMF can resolve it",
+        "0dbddd5 feat(mock-amf): pin the setup-response bytes in the update ledger"
+      ]
+    },
+    "env-openamsm": {
+      "commit": "594dec78b95bff4fdc34deac8a3a9681fb41228f",
+      "patches": ["0001-mas-query-token-lowercase.patch", "0002-pfcp-compensation-delete-response.patch"],
+      "role": "real OpenAMSM SMF/UPF/SCP/NRF + NW-Agent tools/nw-agent; not modified by this work",
+      "binaries": {
+        "open5gs-smfd": "adfc4fb0d3bf554415eb1247e26f766a6253850f2297e972cb0a2f438e53ca0a",
+        "open5gs-upfd": "80ff9761feb6b9ea98ff4935de51e156e3ab08415feedcaa85180ce7b8bd9d4d",
+        "open5gs-scpd": "0f2d2fa40dec1b057a571c783cdd017c930a074719abb052ea0efd44517b63ca",
+        "open5gs-amfd": "80a844acc2d0bb53b26fbc520095d7f1deb86af879908c500b030eb0231d0f25"
+      },
+      "nwAgentSource": {
+        "server.py": "b5575dcb7874010565b0125ea9ebf28dc47afd01635252dc6f487ebf7503381a",
+        "orch_engine.py": "cb673a55a8f79e7830dcf8e103059f3e83ae80563319f4de32dc2529bcb25717"
+      }
+    },
+    "ca-client-tools": {
+      "commit": "0001c61e9bf752acc4b59147a387e708f61dbe14",
+      "use": "protocol/nas5gsm N1 encoding only"
+    }
+  },
+  "environment": {
+    "host": "Windows 11 native build host, WSL2 Ubuntu 26.04 LTS, kernel 6.18.58.1-microsoft-standard-WSL2",
+    "goBuild": "go1.26.6 windows/amd64, GOOS=linux GOARCH=amd64 CGO_ENABLED=0, -trimpath",
+    "goWork": "off",
+    "goCache": "workspace-local .agent-tmp/gocache (host GOCACHE is not writable in this sandbox)",
+    "python": "3.14.4 + h2 4.4.1 in a private venv",
+    "capture": "tcpdump -i lo (the lab assigns 10.30.20.0/32 addresses to lo); loopback 127.0.0.1 SBI packets are not visible to tcpdump in this WSL build, so SBI evidence is the peer ledger plus SMF/Agent logs",
+    "ci": "ENVIRONMENT_BLOCKED: GitHub Actions jobs fail before any step with a billing message (issue 73)"
+  },
+  "results": {
+    "MOCK_AMF_COMPONENT_PASS": "PASS",
+    "MOCK_AMF_PROCESS_PASS": "PASS",
+    "D3_REAL_OPENAMSM_ESTABLISHMENT_PASS": "PASS",
+    "SBI_PROCEDURE_SMOKE_PASS": "PASS",
+    "FULL_INTERFACE_PARITY_PASS": "NOT_CLAIMED",
+    "CREATE_SM_CONTEXT": "PASS 201 + real SMF Location http://10.30.20.4:7777/nsmf-pdusession/v1/sm-contexts/1 via SCP -> NW-Agent",
+    "NAMF_N1N2_TRANSFER": "PASS 200 N1_N2_TRANSFER_INITIATED, HTTP/2, 3 parts, N1 64 B, N2 47 B, PSI 6, QFI 1, UPF N3 10.30.20.7:46299",
+    "N2_SETUP_REQUEST_DECODE": "PASS; known-but-uninterpreted IEs (AMBR id 130, SecurityIndication id 138) skipped, mandatory IEs decoded",
+    "N2_SETUP_RESPONSE_SENT": "PASS; 13 raw bytes 0003e00a0a0008000003e90001, sha256:b3016cf15696960d92259f61a5c88fb46dbf5963040968ef62c55977f3abc196, carried in multipart body sha256:4edc3f922f01ba846ad7bb790ba64099cea6cf5eddbe933258955c9298973565",
+    "UPDATE_SM_CONTEXT": "PASS 204, effective URI http://10.30.20.200:7777/nsmf-pdusession/v1/sm-contexts/1/modify via SCP",
+    "REAL_SMF_NGAP_DECODE": "PASS; src/smf/ngap-handler.c ngap_handle_pdu_session_resource_setup_response_transfer entered (debug line at :65), every error branch silent, SSM ON_RAN_FTEID result 0",
+    "SMF_FTEID_TO_MAS": "PASS; SSM SIGNAL_UE_AN outputs {ran_teid:1001, an_tunnel_teid:1001, an_tunnel_ip:10.10.0.8} status OK, then OES MODIFY_UP_SESSION inputs an_tunnel_teid=1001 an_tunnel_ip=10.10.0.8, outputs n3_synced=1",
+    "PFCP_SESSION_MODIFICATION": "PASS; pfcp 52 Session Modification Request with Update FAR (FORW, destination Access) Outer Header Creation GTP-U/UDP/IPv4 TEID 0x3e9=1001 IPv4 10.10.0.8, then 53 Session Modification Response",
+    "PFCP_SESSION_ESTABLISHMENT": "PASS; pfcp 50/51 with UPF F-SEID 0x496/0xd78",
+    "NO_PFCP_DELETE": "PASS; the capture has no 54/55 and no session deletion",
+    "UPF_N3": "PASS; upf log gtp_connect() [10.10.0.8]:2152 after the modification, UE F-SEID matches the establishment",
+    "SMF_INDEPENDENT_STATE": "PASS; GET /pdu-info shows psi 6, qfi 1/5qi 9, n3.gnb teid 1001 addr [10.10.0.8]:2152, n3.upf teid 46299, pdu_state active, ue_activity active",
+    "MAS_STATE": "PASS; trace has no E_VALIDATE/E_MAS/E_PFCP/E_AGENT/E_COMPAT and no compensation; only E_PENDING (parked) and the documented CREATE_CHARGING stub (E_NOT_IMPL)",
+    "SAME_RUN_IDENTITY": "PASS; one process, one runId d3-20261120-06, one SUPI, one PSI 6 across peer ledger, SMF /pdu-info and PFCP",
+    "UPF_METRICS_ENDPOINT": "NOT_APPLICABLE; this OpenAMSM UPF exposes /metrics only (no /upf-info), so UPF state is proven by its log and by the PFCP exchange"
+  },
+  "fixesRequiredByTheRun": [
+    {
+      "attempt": 1,
+      "symptom": "namf.n1n2.rejected INVALID_MULTIPART 'part without Content-ID'",
+      "cause": "ParseMultipartRelated required a Content-ID on the JSON root; Open5GS build_multipart sends only a Content-Type there",
+      "commit": "eafb280"
+    },
+    {
+      "attempt": 2,
+      "symptom": "namf.n1n2.rejected UNSUPPORTED_N2_TRANSFER 'unknown IE id 130 with criticality reject'",
+      "cause": "PDUSessionAggregateMaximumBitRate is a specification member of the setup request IE set, not an unknown IE",
+      "commit": "f88c040"
+    },
+    {
+      "attempt": 3,
+      "symptom": "UpdateSMContext 400 {\"title\":\"No N2 SM Content\"}",
+      "cause": "the peer wrote Content-ID: <ngap-sm>; Open5GS compares the Content-ID header verbatim with the JSON contentId",
+      "commit": "94f6da6"
+    },
+    {
+      "attempt": 4,
+      "symptom": "PASS, but the setup-response bytes were not retained and the SCP hop was absent",
+      "cause": "feature gap, closed by 0dbddd5 (byte ledger) and ff4fc70 (SCP indirect headers)",
+      "commit": "0dbddd5"
+    }
+  ],
+  "externalObservations": [
+    {
+      "id": "OES-PLAN-LIB-START",
+      "locator": "env-openamsm:src/smf/oes/plan_provider.c:770 / runtime.c:76",
+      "symptom": "[OES] plan file missing: tools/nw-agent/plans/establish/pdu-internet-v3.json + FATAL plan library failed to load on every SMF start since 2026-11-17",
+      "classification": "pre-existing external environment defect; the library reloads successfully on demand and the plan executed; not caused by this run and not patched here",
+      "evidence": "artifacts/acceptance/20261120-d3-real-openamsm-establishment/smf-window.log (the FATALs precede this window's offset; reproduced at every start since 2026-11-17 in .runtime/state/log/smf.log)"
+    },
+    {
+      "id": "OES-START-ADAPT",
+      "locator": "env-openamsm:src/smf/gsm-sm.c:1462",
+      "symptom": "[6] OES.Start adapt failed at 14:41:57.774, after the PFCP modification completed",
+      "classification": "pre-existing external fallback path (also logged in local plan_provider runs on 2026-11-17); in agent_step the plan is owned by the NW-Agent, so the 5GSM FSM's local Start cannot resolve a plan. It did not affect the N2 decode, the F-TEID commit, the PFCP modification or the 204",
+      "evidence": "smf-window.log:1041; mas-trace.jsonl shows the OES/SSM/UPN spans with result 0"
+    },
+    {
+      "id": "CHARGING-STUB",
+      "locator": "env-openamsm:src/smf/mas",
+      "symptom": "MAS trace CREATE_CHARGING result 6 (SMF_MAS_E_NOT_IMPL), detail stub",
+      "classification": "documented environment simplification, unrelated to N2/N4",
+      "evidence": "mas-trace.jsonl"
+    }
+  ],
+  "nonClaims": [
+    "no real gNB/UE access, NAS security, NGAP/SCTP or user-plane ping",
+    "no N1 PDU Session Establishment Accept delivery assessment; the Mock AMF consumes the Namf transfer but is not a UE",
+    "no Release or Modify procedure",
+    "no D4 CA Agent parity and no FULL_INTERFACE_PARITY_PASS",
+    "no CI PASS; Owner Verify and windows-process-smoke remain ENVIRONMENT_BLOCKED (#73)"
+  ],
+  "artifacts": {
+    "manifest": "run-manifest.json",
+    "narrative": "evidence.md",
+    "peerConfig": "mock-amf.yaml",
+    "peerLog": "mock-amf.log",
+    "peerLedger": "result.json",
+    "nwAgentLog": "nw-agent.log",
+    "operatorLog": "run.log",
+    "smfWindow": "smf-window.log",
+    "smfKeyLines": "smf-key-lines.txt",
+    "upfWindow": "upf-window.log",
+    "masTrace": "mas-trace.jsonl",
+    "pfcpCapture": "pfcp.pcap",
+    "pfcpMessages": "pfcp-messages.tsv",
+    "pfcpDetail": "pfcp-detail.txt",
+    "smfStateRead": "pdu-info.json",
+    "iamQuery": "iam-query-session.json",
+    "smfConfig": ["smf-config-used.yaml", "smf-config.diff", "patch-smf-scheme-c.py", "patch-smf-trace-debug.py"],
+    "environment": "environment.txt",
+    "decodeSource": "decode-source-locators.txt",
+    "previousAttempts": "attempts/attempt-1..5/result.json + mock-amf.log"
+  }
+}

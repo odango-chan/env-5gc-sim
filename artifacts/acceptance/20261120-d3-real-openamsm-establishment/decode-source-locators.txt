@@ -1,0 +1,20 @@
+env-openamsm@594dec7 -> upstream/openamsm
+56:    NGAP_AssociatedQosFlowList_t *associatedQosFlowList = NULL;
+67:    rv = ogs_asn_decode(
+124:    rv = ogs_asn_BIT_STRING_to_ip(
+142:    ogs_asn_OCTET_STRING_to_uint32(&gTPTunnel->gTP_TEID, &remote_dl_teid);
+178:        associatedQosFlowList =
+179:            dLQosFlowPerTNLInformation->associatedQosFlowList;
+180:        if (!associatedQosFlowList) {
+189:        for (i = 0; i < OGS_ASN_LIST_COUNT(associatedQosFlowList); i++) {
+191:            associatedQosFlowItem = OGS_ASN_LIST_GET(associatedQosFlowList, i);
+238:        (void)mas_ssm_on_ran_fteid(sess, remote_dl_teid, &remote_dl_ip);
+408:    rv = ogs_asn_decode(
+549:    rv = ogs_asn_decode(
+---
+41:    SMF_MAS_TRACE_API(sess, SMF_TRACE_ACTOR_SSM,
+67:    SMF_MAS_TRACE_API(sess, SMF_TRACE_ACTOR_SSM,
+68:            "ON_RAN_FTEID", 0, NULL);
+131:        SMF_MAS_TRACE_API(sess, SMF_TRACE_ACTOR_SSM,
+199:        SMF_MAS_TRACE_API(sess, SMF_TRACE_ACTOR_SSM,
+234:    SMF_MAS_TRACE_API(sess, SMF_TRACE_ACTOR_SSM,

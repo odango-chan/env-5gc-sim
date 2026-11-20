@@ -1,0 +1,120 @@
+=== cleanup 2026-11-20T06:41:42Z ===
+leftover listeners:
+=== restore baseline config and stop ===
+[PASS] stopped upf pid=334816
+[PASS] stopped udr pid=334766
+[PASS] stopped udm pid=334764
+[PASS] stopped smf pid=334778
+[PASS] stopped scp pid=334760
+[PASS] stopped pcf pid=334769
+[PASS] stopped nssf pid=334772
+[PASS] stopped nrf pid=334757
+[PASS] stopped bsf pid=334774
+[PASS] stopped ausf pid=334762
+[PASS] stopped amf pid=334776
+=== configure Scheme C + trace ===
+patched trace+debug: .runtime/config/openamsm/local/smf.yaml /home/z00587616/d3-run/attempt-6/mas-trace.jsonl
+  mas:
+    plan_provider: agent_step
+    trace: true
+    trace_path: /home/z00587616/d3-run/attempt-6/mas-trace.jsonl
+    mas_orchestration:
+      enabled: true
+      allow_tokens:
+      - <lab-orch-token>
+      agent_relay_url: http://127.0.0.1:18091
+      namf_peer: agent_relay
+      sbi_public_base: http://10.30.20.4:7777
+    plan_library_dir: /home/z00587616/env-openamsm/upstream/openamsm/tools/nw-agent/plans
+    agent_base_url: http://127.0.0.1:8091
+    agent_timeout_ms: 200
+    fallback_on_error: true
+    context_query:
+      enabled: true
+      allow_tokens:
+      - <lab-orch-token>
+      sc: true
+      pa: true
+      upn: true
+      ssm: true
+      iam: true
+      ups: true
+      ca: true
+      saa: true
+  dns:
+=== start 2026-11-20T06:41:47Z ===
+[PASS] environment: WSL2
+[PASS] distribution: Ubuntu 26.04 LTS 26.04
+[INFO] kernel: 6.18.58.1-microsoft-standard-WSL2
+[PASS] architecture: x86_64
+[PASS] repository filesystem: Linux filesystem (ext2/ext3)
+[PASS] command: git
+[PASS] command: curl
+[PASS] command: tar
+[PASS] command: sha256sum
+[PASS] command: cc
+[PASS] command: c++
+[PASS] command: pkg-config
+[PASS] command: ip
+[PASS] command: python3
+[PASS] Python YAML parser: available
+[PASS] sudo: available
+[PASS] /dev/net/tun: usable by current user
+[PASS] loopback: available
+[PASS] iproute2: link and route queries work
+[PASS] WSL network interface: an active non-loopback interface exists
+[PASS] IPv4 forwarding: enabled
+[PASS] SCTP: kernel protocol and socket creation available
+[PASS] systemd: running (optional; not required by this CLI)
+[WARN] MongoDB: binary missing
+[PASS] upstream: OpenAMSM 2.8.0 (c27e1761ae09957a474cc2b0208d227cde64aabf)
+[PASS] archive SHA256 recorded: 6b61b330c15e01464039fed3b916507f94f760303fb8aeedf9b9a8bfa380547f
+[PASS] normalized tree SHA256: 7dfe5a3db4d4bc920bfaa7b844b80336698f90f6c7086b060b93afa4c8556c8d
+[PASS] started nrf pid=335340
+[PASS] started scp pid=335343
+[PASS] started ausf pid=335345
+[PASS] started udm pid=335347
+[PASS] started udr pid=335349
+[PASS] started pcf pid=335352
+[PASS] started nssf pid=335355
+[PASS] started bsf pid=335361
+[PASS] started amf pid=335363
+[PASS] started smf pid=335365
+[PASS] started upf pid=335403
+[PASS] full-5gc processes started for profile local; SCP is required
+stack ready after 100ms
+  16734 .runtime/state/log/smf.log
+    986 .runtime/state/log/upf.log
+  17720 total
+=== captures 2026-11-20T06:41:54Z ===
+capture pid: 335430
+=== start nw-agent 2026-11-20T06:41:56Z ===
+nw-agent healthz=200 after 200ms
+NW Agent listening http2-prior-knowledge on http://127.0.0.1:18091 (per-stream workers) honor_n1=on smf_sbi=http://10.30.20.4:7777 query_token=set
+=== copy peer 2026-11-20T06:41:57Z ===
+fb5338ef0dac57043776d6ff9b6e3a469f357cbabbb84ebf09a0054440745020  /home/z00587616/d3-run/attempt-6/mock-amf-linux
+listen: 127.0.0.1:18092
+amfApiRoot: http://127.0.0.1:18092
+nsmfApiRoot: http://10.30.20.200:7777
+sbiTargetApiRoot: http://127.0.0.1:18091
+routing: openamsm_agent_step_override
+userAgent: AMF-mock-amf
+  runId: d3-20261120-06
+      pduSessionId: 6
+      ran: {n3Address: 10.10.0.8, n3Teid: 1001, qosFlowIds: [1]}
+=== run 2026-11-20T06:41:57Z ===
+mock_amf_exit=0
+=== run end 2026-11-20T06:41:57Z ===
+total 11480
+-rw-r--r-- 1 z00587616 z00587616       84 Nov 20 14:41 log-offsets-before.txt
+-rw-r--r-- 1 root      root         16821 Nov 20 14:41 mas-trace.jsonl
+-rwxr-xr-x 1 z00587616 z00587616 11687417 Nov 20 14:41 mock-amf-linux
+-rw-r--r-- 1 z00587616 z00587616      677 Nov 20 14:41 mock-amf.log
+-rw-r--r-- 1 z00587616 z00587616      987 Nov 20 14:41 mock-amf.yaml
+-rw-r--r-- 1 z00587616 z00587616      147 Nov 20 14:41 nw-agent.log
+-rw-r--r-- 1 tcpdump   tcpdump       1551 Nov 20 14:41 pfcp.pcap
+-rw-r--r-- 1 z00587616 z00587616     6377 Nov 20 14:41 result.json
+-rw-r--r-- 1 z00587616 z00587616     3796 Nov 20 14:41 run.log
+-rw-r--r-- 1 z00587616 z00587616     1549 Nov 20 14:41 smf-config-used.yaml
+-rw-r--r-- 1 z00587616 z00587616      162 Nov 20 14:41 tcpdump-pfcp.log
+-rw-r--r-- 1 z00587616 z00587616        7 Nov 20 14:41 tcpdump-pfcp.pid

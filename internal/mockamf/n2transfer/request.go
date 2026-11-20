@@ -52,13 +52,48 @@ const (
 	criticalityNotify = 2
 )
 
+// AdditionalUL-NGU-UP-TNLInformation (id 126) is a second uplink TNL for the
+// same PDU session. It changes which UPF transport is authoritative for the
+// F-TEID this peer reports, so it is rejected rather than silently ignored.
+const ieIDAdditionalULNGUUPInfo = 126
+
+// setupRequestTransferKnownIEs lists the remaining members of
+// PDUSessionResourceSetupRequestTransferIEs (TS 38.413, pinned
+// ngap-r19.2.0/38413-j20.asn) that a real SMF may legitimately include and that
+// this narrow decoder does not interpret. Their presence is not an unknown-IE
+// condition, so they are skipped; a wire criticality that disagrees with the
+// specification is still rejected instead of trusted.
+var setupRequestTransferKnownIEs = map[uint16]struct {
+	name        string
+	criticality uint64
+}{
+	130: {"PDUSessionAggregateMaximumBitRate", criticalityReject},
+	127: {"DataForwardingNotPossible", criticalityReject},
+	129: {"NetworkInstance", criticalityReject},
+	138: {"SecurityIndication", criticalityReject},
+	166: {"CommonNetworkInstance", criticalityIgnore},
+	22:  {"DirectForwardingPathAvailability", criticalityIgnore},
+	195: {"RedundantUL-NGU-UP-TNLInformation", criticalityIgnore},
+	186: {"AdditionalRedundantUL-NGU-UP-TNLInformation", criticalityIgnore},
+	190: {"RedundantCommonNetworkInstance", criticalityIgnore},
+	197: {"RedundantPDUSessionInformation", criticalityIgnore},
+	318: {"MBSSessionSetupRequestList", criticalityIgnore},
+	394: {"DownlinkTLContainer", criticalityIgnore},
+}
+
 // DecodeSetupRequestTransfer decodes the root IEs of a
 // PDUSessionResourceSetupRequestTransfer that this test peer can act on.
 //
-// Supported subset: UL-NGU-UP-TNLInformation (gTPTunnel), PDUSessionType, and
-// QosFlowSetupRequestList with 1..64 items whose optional e-RAB-ID and
-// iE-Extensions are absent. Anything outside that subset fails closed as
-// ErrUnsupported rather than being partially interpreted.
+// Interpreted subset: UL-NGU-UP-TNLInformation (gTPTunnel), PDUSessionType, and
+// QosFlowSetupRequestList with exactly 1 item whose optional e-RAB-ID and
+// iE-Extensions are absent. The other members of the IE set that a real SMF may
+// legally include (PDUSessionAggregateMaximumBitRate, SecurityIndication,
+// NetworkInstance, DataForwardingNotPossible, the ignore-criticality redundancy
+// IEs) are known and are skipped by their open-type length; their wire
+// criticality must still match TS 38.413. AdditionalUL-NGU-UP-TNLInformation is
+// refused because it would change which uplink transport is authoritative, and
+// a genuinely unknown IE with criticality reject fails closed as ErrUnsupported.
+// Multi-flow setup requests fail closed instead of being partially interpreted.
 func DecodeSetupRequestTransfer(data []byte) (SetupRequest, error) {
 	var out SetupRequest
 	r := &bitReader{buf: data}
@@ -121,10 +156,23 @@ func DecodeSetupRequestTransfer(data []byte) (SetupRequest, error) {
 			out.QosFlowIDs = qfis
 			haveFlows = true
 		default:
-			if criticality == criticalityReject {
-				return out, fmt.Errorf("%w: unknown IE id %d with criticality reject", ErrUnsupported, id)
+			if id == ieIDAdditionalULNGUUPInfo {
+				return out, fmt.Errorf("%w: AdditionalUL-NGU-UP-TNLInformation (id %d) is not supported",
+					ErrUnsupported, id)
 			}
-			_ = criticalityNotify // notify/ignore IEs are safely skipped.
+			spec, known := setupRequestTransferKnownIEs[uint16(id)]
+			if !known {
+				if criticality == criticalityReject {
+					return out, fmt.Errorf("%w: unknown IE id %d with criticality reject", ErrUnsupported, id)
+				}
+				_ = criticalityNotify // notify/ignore IEs are safely skipped.
+				continue
+			}
+			if criticality != spec.criticality {
+				return out, fmt.Errorf("%w: IE %s (id %d) criticality %d, specification %d",
+					ErrMalformed, spec.name, id, criticality, spec.criticality)
+			}
+			// Known, specification-legal and not interpreted by this peer.
 		}
 	}
 	if !haveUL || !haveType || !haveFlows {

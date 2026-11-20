@@ -3,6 +3,15 @@ listen: 127.0.0.1:18092
 amfApiRoot: http://127.0.0.1:18092
 nsmfApiRoot: http://127.0.0.1:18091
 routing: openamsm_agent_step_override
+# TS 29.500 User-Agent. Must start with the AMF NF type; an SCP reads it to
+# attribute an indirectly communicated request. Defaults to AMF-MockAMF.
+userAgent: AMF-mock-amf
+# TS 29.500 indirect communication: point nsmfApiRoot at an SCP and name the
+# final facade here, and the SCP forwards Create/Update to the facade without
+# NRF discovery (the env-openamsm D3 topology):
+#   nsmfApiRoot: http://10.30.20.200:7777
+#   sbiTargetApiRoot: http://127.0.0.1:18091
+# Leave sbiTargetApiRoot unset to call the facade directly.
 requestTimeout: 10s
 scenarioTimeout: 60s
 maxBodyBytes: 1048576
