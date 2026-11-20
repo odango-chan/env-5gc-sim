@@ -49,6 +49,9 @@ type Peer struct {
 	events         []Event
 	seq            uint64
 	waiters        map[string]chan struct{}
+	// controlCh is the armed "await-control" scenario barrier. It is nil when
+	// no step is waiting for the runner.
+	controlCh chan struct{}
 }
 
 // NewPeer creates a peer. The caller owns process lifecycle.
@@ -125,6 +128,7 @@ var registeredRoutes = []routeSpec{
 	{http.MethodGet, "/mock-amf/v1/events"},
 	{http.MethodGet, "/mock-amf/v1/sessions"},
 	{http.MethodPost, "/mock-amf/v1/reset"},
+	{http.MethodPost, "/mock-amf/v1/continue"},
 }
 
 // Handler returns the h2c SBI + test-control handler.
@@ -136,6 +140,7 @@ func (p *Peer) Handler() http.Handler {
 	mux.HandleFunc("GET /mock-amf/v1/events", p.handleEvents)
 	mux.HandleFunc("GET /mock-amf/v1/sessions", p.handleSessions)
 	mux.HandleFunc("POST /mock-amf/v1/reset", p.handleReset)
+	mux.HandleFunc("POST /mock-amf/v1/continue", p.handleContinue)
 	// Keep unmatched requests observable. A missing route must be
 	// distinguishable from a matched route that rejected its request body.
 	mux.HandleFunc("/", p.handleUnmatched)
@@ -216,6 +221,7 @@ var safePathSegments = map[string]struct{}{
 	"modify":            {},
 	"release":           {},
 	"ue-contexts":       {},
+	"continue":          {},
 }
 
 func safeRequestPath(path string) string {
@@ -284,6 +290,14 @@ func (p *Peer) handleReset(w http.ResponseWriter, r *http.Request) {
 	}
 	p.mu.Unlock()
 	writeJSON(w, http.StatusOK, map[string]any{"generation": gen, "reusedKeys": reused})
+}
+
+func (p *Peer) handleContinue(w http.ResponseWriter, _ *http.Request) {
+	if err := p.ContinueControl(); err != nil {
+		writeProblem(w, http.StatusConflict, "NO_SCENARIO_BARRIER", err.Error())
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"continued": true})
 }
 
 // record appends one ledger event and emits a redacted log line. The ledger is

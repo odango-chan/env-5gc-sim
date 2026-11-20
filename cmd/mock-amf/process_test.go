@@ -357,6 +357,139 @@ steps:
 	}
 }
 
+// TestProcessRunReleaseLifecycleWithControlBarrier drives the real binary
+// through the full real-world lifecycle shape: the scenario stops at an
+// explicit await-control barrier after the Update, the harness reads the peer's
+// independent state, then releases the barrier and the Release is sent.
+func TestProcessRunReleaseLifecycleWithControlBarrier(t *testing.T) {
+	bin := buildBinary(t)
+	smf := newProcessFakeSMF(t)
+	smfURL, closeSMF := startProcessH2CServer(t, smf.handler())
+	defer closeSMF()
+	smf.selfURL = smfURL
+
+	dir := t.TempDir()
+	scenario := `version: mock-amf/v1alpha1
+name: process-release-lifecycle
+runId: run-process-release
+ues:
+  - supi: imsi-999700000000001
+    pduSessionId: 6
+    dnn: internet
+    sNssai: {sst: 1, sd: "000001"}
+    nas: {pti: 1, pduSessionType: IPV4, sscMode: 1}
+    ran: {n3Address: 10.10.0.8, n3Teid: 1001, qosFlowIds: [1]}
+steps:
+  - {action: create, ue: 0}
+  - {action: await-n1n2, ue: 0}
+  - {action: update-setup-response, ue: 0}
+  - {action: await-control, ue: 0, timeout: 10s}
+  - {action: release, ue: 0}
+`
+	cfgPath, scenarioPath := writeConfigAndScenario(t, dir, smfURL, scenario)
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, bin, "run", "--config", cfgPath, "--scenario", scenarioPath)
+	stdout, err := cmd.StdoutPipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	var stderr strings.Builder
+	cmd.Stderr = &stderr
+	if err := cmd.Start(); err != nil {
+		t.Fatal(err)
+	}
+
+	lines := make(chan string, 16)
+	go func() {
+		sc := bufio.NewScanner(stdout)
+		for sc.Scan() {
+			lines <- sc.Text()
+		}
+		close(lines)
+	}()
+
+	listen := ""
+	deadline := time.After(10 * time.Second)
+	for listen == "" {
+		select {
+		case line, ok := <-lines:
+			if !ok {
+				t.Fatalf("stdout ended before MOCK_AMF_READY\nstderr=%s", stderr.String())
+			}
+			if strings.HasPrefix(line, "MOCK_AMF_READY ") {
+				for _, field := range strings.Fields(line) {
+					if v, ok := strings.CutPrefix(field, "listen=http://"); ok {
+						listen = v
+					}
+				}
+			}
+		case <-deadline:
+			t.Fatalf("timeout waiting for MOCK_AMF_READY\nstderr=%s", stderr.String())
+		}
+	}
+	peerBase := "http://" + listen
+	client := mockamf.NewH2CClient()
+
+	// Wait until the peer is established and parked at the barrier.
+	barrier := time.Now().Add(10 * time.Second)
+	for {
+		resp, err := client.Get(peerBase + "/mock-amf/v1/sessions")
+		if err == nil {
+			var body struct {
+				Sessions []struct {
+					State string `json:"state"`
+				} `json:"sessions"`
+			}
+			_ = json.NewDecoder(resp.Body).Decode(&body)
+			resp.Body.Close()
+			if len(body.Sessions) == 1 && body.Sessions[0].State == "UPDATE_ACKNOWLEDGED" {
+				break
+			}
+		}
+		if time.Now().After(barrier) {
+			t.Fatalf("peer never reached UPDATE_ACKNOWLEDGED\nstderr=%s", stderr.String())
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	smf.mu.Lock()
+	releasesBefore := smf.releases
+	smf.mu.Unlock()
+	if releasesBefore != 0 {
+		t.Fatalf("Release was sent before the barrier: %d", releasesBefore)
+	}
+
+	resp, err := client.Post(peerBase+"/mock-amf/v1/continue", "application/json", strings.NewReader("{}"))
+	if err != nil {
+		t.Fatalf("continue: %v", err)
+	}
+	resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("continue status = %d", resp.StatusCode)
+	}
+
+	// Drain the remaining stdout (the scenario result) and wait for the exit.
+	var result strings.Builder
+	for line := range lines {
+		if !strings.HasPrefix(line, "MOCK_AMF_READY ") {
+			result.WriteString(line)
+			result.WriteString("\n")
+		}
+	}
+	if err := cmd.Wait(); err != nil {
+		t.Fatalf("exit: %v\nstdout=%s\nstderr=%s", err, result.String(), stderr.String())
+	}
+	if !strings.Contains(result.String(), "SCENARIO process-release-lifecycle status=PASS") {
+		t.Fatalf("stdout missing PASS:\n%s\nstderr=%s", result.String(), stderr.String())
+	}
+	smf.mu.Lock()
+	releases, updates := smf.releases, smf.updates
+	smf.mu.Unlock()
+	if releases != 1 || updates != 1 {
+		t.Fatalf("SMF saw updates=%d releases=%d, want 1/1", updates, releases)
+	}
+}
+
 func TestProcessRunFailureNotificationScenario(t *testing.T) {
 	bin := buildBinary(t)
 	smf := newProcessFakeSMF(t)

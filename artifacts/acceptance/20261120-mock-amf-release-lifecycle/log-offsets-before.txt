@@ -1,0 +1,3 @@
+5636977 /home/z00587616/env-openamsm/.runtime/state/log/smf.log
+ 162918 /home/z00587616/env-openamsm/.runtime/state/log/upf.log
+5799895 total

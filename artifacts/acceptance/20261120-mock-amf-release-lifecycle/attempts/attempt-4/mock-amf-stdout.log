@@ -1,0 +1,40 @@
+MOCK_AMF_READY listen=http://127.0.0.1:18092 amfApiRoot=http://127.0.0.1:18092 nsmfApiRoot=http://10.30.20.200:7777 routing=openamsm_agent_step_override
+{
+  "scenario": "release-lifecycle",
+  "runId": "rel-20261120-01",
+  "status": "FAIL",
+  "steps": [
+    {
+      "index": 0,
+      "action": "create",
+      "ue": 0,
+      "status": "FAIL",
+      "detail": "mockamf: transport failure: CreateSMContext returned 500: {\"title\":\"response_handler() failed\",\"status\":500}"
+    }
+  ],
+  "sessions": [],
+  "events": [
+    {
+      "seq": 0,
+      "at": "2026-11-20T07:45:02.141042851Z",
+      "runId": "rel-20261120-01",
+      "type": "nsmf.create.pending",
+      "supi": "imsi-999700000000001",
+      "pduSessionId": 6,
+      "detail": {
+        "key": "imsi-999700000000001/6"
+      }
+    },
+    {
+      "seq": 1,
+      "at": "2026-11-20T07:45:13.146633757Z",
+      "runId": "rel-20261120-01",
+      "type": "nsmf.create.aborted",
+      "supi": "imsi-999700000000001",
+      "pduSessionId": 6,
+      "detail": {
+        "bufferedN1N2": 0
+      }
+    }
+  ]
+}

@@ -182,6 +182,14 @@ type fakeSMF struct {
 	n1Part       bool
 	n2Part       bool
 	omitFailure  bool
+	// Release request capture and deterministic response control.
+	releaseTarget    string
+	releaseContent   string
+	releaseBody      []byte
+	releaseUserAgent string
+	releaseStatus    int
+	releaseResponse  []byte
+	releaseDelay     time.Duration
 	// Indirect-communication headers observed on the Nsmf facade requests.
 	createUserAgent     string
 	createTargetAPIRoot string
@@ -387,11 +395,45 @@ func (f *fakeSMF) handleModify(w http.ResponseWriter, r *http.Request) {
 	_, _ = w.Write([]byte(`{}`))
 }
 
-func (f *fakeSMF) handleRelease(w http.ResponseWriter, _ *http.Request) {
+func (f *fakeSMF) handleRelease(w http.ResponseWriter, r *http.Request) {
+	body, _ := io.ReadAll(r.Body)
 	f.mu.Lock()
 	f.releases++
+	f.releaseTarget = r.URL.Path
+	f.releaseContent = r.Header.Get("Content-Type")
+	f.releaseUserAgent = r.Header.Get("User-Agent")
+	f.releaseBody = append([]byte(nil), body...)
+	status := f.releaseStatus
+	respBody := append([]byte(nil), f.releaseResponse...)
+	delay := f.releaseDelay
 	f.mu.Unlock()
-	w.WriteHeader(http.StatusNoContent)
+	if delay > 0 {
+		time.Sleep(delay)
+	}
+	if status == 0 {
+		status = http.StatusNoContent
+	}
+	if len(respBody) > 0 {
+		w.Header().Set("Content-Type", "application/json")
+	}
+	w.WriteHeader(status)
+	_, _ = w.Write(respBody)
+}
+
+// setReleaseResponse configures the deterministic Release answer.
+func (f *fakeSMF) setReleaseResponse(status int, body []byte, delay time.Duration) {
+	f.mu.Lock()
+	f.releaseStatus = status
+	f.releaseResponse = append([]byte(nil), body...)
+	f.releaseDelay = delay
+	f.mu.Unlock()
+}
+
+// lastRelease returns the captured Release request.
+func (f *fakeSMF) lastRelease() (target, contentType, userAgent string, body []byte) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return f.releaseTarget, f.releaseContent, f.releaseUserAgent, append([]byte(nil), f.releaseBody...)
 }
 
 func (f *fakeSMF) handleFailureNotification(w http.ResponseWriter, r *http.Request) {

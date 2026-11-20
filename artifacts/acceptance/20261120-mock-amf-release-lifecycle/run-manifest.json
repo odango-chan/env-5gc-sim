@@ -1,0 +1,163 @@
+{
+  "schemaVersion": 1,
+  "runId": "20261120-mock-amf-release-lifecycle",
+  "owner": "env-5gc-sim",
+  "issue": 66,
+  "design": "docs/design/mock-amf-sbi-peer.md#18",
+  "date": "2026-11-20",
+  "verdict": "MOCK_AMF_RELEASE_SBI_PASS__REAL_SMF_RELEASE_STATE_BLOCKED",
+  "baseCommit": "8825187b01646f388f10c8b7c8f6ea8321d099b8",
+  "implementationCommit": "PENDING_SEE_PULL_REQUEST",
+  "pullRequest": "PENDING",
+  "supersedesNothing": "The D3 establishment evidence in artifacts/acceptance/20261120-d3-real-openamsm-establishment is retained unchanged.",
+  "singleRun": {
+    "runId": "rel-20261120-01",
+    "supi": "imsi-999700000000001",
+    "pduSessionId": 6,
+    "dnn": "internet",
+    "snssai": "sst=1/sd=000001",
+    "ran": "10.10.0.8 / TEID 1001 / QFI 1",
+    "mockAmfProcess": "mock-amf-linux 767fcb36, single process, one scenario, five steps (create, await-n1n2, update-setup-response, await-control, release)",
+    "windowUtc": "2026-11-20T08:00:47Z..2026-11-20T08:01:50Z",
+    "intermediateReads": "The independent SMF read that must precede the Release was taken at the explicit await-control barrier, after Update 204 and before the Release request."
+  },
+  "topology": {
+    "createUpdateRelease": "Mock AMF 127.0.0.1:18092 -> SCP 10.30.20.200:7777 (TS 29.500 indirect, User-Agent AMF-mock-amf, 3gpp-Sbi-Target-ApiRoot http://127.0.0.1:18091) -> NW-Agent Scheme C facade 127.0.0.1:18091 -> real OpenAMSM SMF 10.30.20.4:7777 via /nsmf-mas-orchestration/v1/invoke",
+    "releasePlan": "wf-certified-pdu-rel-v4 r1..r6 (DELETE_CHARGING, UPN DELETE_UP_SESSION, SSM SIGNAL_UE_AN trigger=6, PA DELETE_SM_POLICY, SC RELEASE_SM_CONTEXT, SE EMIT_EVENTS RELEASED)",
+    "namf": "real SMF -> NW-Agent Namf relay (agent_relay_url http://127.0.0.1:18091) -> Mock AMF 127.0.0.1:18092",
+    "pfcp": "SMF 10.30.20.4 -> UPF 10.30.20.7, UDP 8805",
+    "scp": "mandatory first hop for every Nsmf call; scp_required=true, sbi.mode=indirect; the SCP forwards only because the peer sends the two TS 29.500 headers"
+  },
+  "repositories": {
+    "env-5gc-sim": {
+      "base": "8825187b01646f388f10c8b7c8f6ea8321d099b8 (PR #75 merge)",
+      "change": "release hardening (fail-closed duplicate release, release request/response ledger), explicit await-control scenario barrier, tests, docs, this evidence",
+      "binarySha256": "767fcb362b1e9d672d3a9d4adf10d84461741e29845f2bb00bc4d17996fb39b1"
+    },
+    "env-openamsm": {
+      "commit": "594dec78b95bff4fdc34deac8a3a9681fb41228f",
+      "patches": ["0001-mas-query-token-lowercase.patch", "0002-pfcp-compensation-delete-response.patch"],
+      "role": "real SMF/UPF/SCP/PCF/UDM/NRF + NW-Agent tools/nw-agent; not modified by this work",
+      "binaries": {
+        "open5gs-smfd": "adfc4fb0d3bf554415eb1247e26f766a6253850f2297e972cb0a2f438e53ca0a",
+        "open5gs-upfd": "80ff9761feb6b9ea98ff4935de51e156e3ab08415feedcaa85180ce7b8bd9d4d",
+        "open5gs-scpd": "0f2d2fa40dec1b057a571c783cdd017c930a074719abb052ea0efd44517b63ca",
+        "open5gs-pcfd": "ac3648d1ab03eaf5bc1f2c0641a34e81398290f0c662180a29e6aa5c638cfbf4",
+        "open5gs-udmd": "655a40d53dc8d12b95026653dc652ccc63b8407101e93e23ef15efe27f07a96c",
+        "open5gs-nrfd": "ba1681a33517ac0074e74884501a713bd602b409a191722f3f6f23e18f643940"
+      },
+      "nwAgentSource": {
+        "server.py": "b5575dcb7874010565b0125ea9ebf28dc47afd01635252dc6f487ebf7503381a",
+        "orch_engine.py": "cb673a55a8f79e7830dcf8e103059f3e83ae80563319f4de32dc2529bcb25717"
+      },
+      "releasePlan": {
+        "pdu-rel-v4.yaml": "2cfbbf27735bb7b5c190b679f5c8e092fe89a55e677259be68fc15b2f6021c18"
+      }
+    },
+    "ca-client-tools": {
+      "commit": "0001c61e9bf752acc4b59147a387e708f61dbe14",
+      "use": "protocol/nas5gsm N1 encoding only"
+    }
+  },
+  "environment": {
+    "host": "Windows 11 native build host, WSL2 Ubuntu 26.04 LTS, kernel 6.18.58.1-microsoft-standard-WSL2",
+    "goBuild": "go1.26.8 linux/amd64, GOOS=linux GOARCH=amd64 CGO_ENABLED=0 -trimpath, GOWORK=off",
+    "python": "3.14.4 + h2 4.4.1 in the private venv /home/z00587616/d3-run/venv-h2",
+    "capture": "tcpdump -i lo -U 'udp port 8805'; SBI packets on 127.0.0.1 are not visible to this WSL tcpdump build, so SBI evidence is the peer ledger plus the NW-Agent/SMF logs",
+    "smfConfig": {
+      "baselineSha256": "5caa47c7baea4b6e1db2cbe31851f905700c8d600a31414b6e2a16a9c0ee901b",
+      "schemeCUsedSha256": "48b33e469fb88d53812c330b2aa6192047aad7d8fed806bf27fb475299d46241",
+      "diff": "smf-config.diff",
+      "token": "<lab-orch-token> (redacted)"
+    },
+    "ci": "ENVIRONMENT_BLOCKED: GitHub Actions jobs fail before any step with a billing message (issue 73); no CI PASS is claimed"
+  },
+  "acceptance": {
+    "MOCK_AMF_COMPONENT_PASS": {"status": "PASS", "evidence": "go test ./internal/mockamf ./cmd/mock-amf; gate-logs/"},
+    "MOCK_AMF_PROCESS_PASS": {"status": "PASS", "evidence": "cmd/mock-amf/process_test.go::TestProcessRunReleaseLifecycleWithControlBarrier"},
+    "MOCK_AMF_CREATE_PASS": {"status": "PASS", "evidence": "run result step 0; 201 + real SMF Location via SCP; sbi-trace.json create transaction"},
+    "MOCK_AMF_UPDATE_PASS": {"status": "PASS", "evidence": "run result step 2; 204; SMF committed RAN 10.10.0.8/1001; PFCP 52/53; smf-state-before-release.json pdu_state=active"},
+    "MOCK_AMF_RELEASE_SBI_PASS": {"status": "PASS", "evidence": "run result step 4; POST .../sm-contexts/1/release through the SCP, application/json, 2-byte empty SmContextReleaseData, 200 {\"smContextRef\": \"1\"}; sbi-trace.json release transaction"},
+    "REAL_OPENAMSM_RELEASE_PASS": {
+      "status": "FAIL",
+      "detail": "The real SMF executed the release plan (PFCP deletion 54/55, PCF policy terminated, UDM UECM deregistered, SC lifecycle RELEASING) but retained the SM Context: /pdu-info returned pdu_state=active in all 60 post-release samples and pfcp_sessions_active stayed 1; no [Removed] Number of SMF-Sessions line.",
+      "owner": "odango-chan/env-openamsm#10",
+      "classification": "external OpenAMSM Scheme-C (agent_step) release-state defect; not a Mock AMF protocol defect and not an environment/transport fault"
+    },
+    "REAL_PFCP_DELETION_PASS": {
+      "status": "PASS",
+      "evidence": "frames 12/13: PFCP Session Deletion Request (54) SEID 0x37b and Response (55) SEID 0x6f0, matching the establishment F-SEIDs 0x6f0/0x37b; pfcp-trace.json verdict"
+    },
+    "REAL_UPF_CLEANUP_PASS": {
+      "status": "PASS",
+      "evidence": "UPF [Removed] Number of UPF-sessions is now 0 at 08:00:48.458Z; fivegs_upffunction_upf_sessionnbr 0 after release; upf-state.json"
+    },
+    "CREATE_UPDATE_RELEASE_LIFECYCLE_PASS": {
+      "status": "FAIL",
+      "detail": "Blocked by REAL_OPENAMSM_RELEASE_PASS: the control-plane SM Context is not released, although the N4/UPF and PCF/UDM resources are.",
+      "owner": "odango-chan/env-openamsm#10"
+    },
+    "MOCK_AMF_V1_LIFECYCLE_ACCEPTED": {"status": "NOT_CLAIMED", "detail": "Deferred until env-openamsm#10 is fixed and a fresh run proves SMF-side release state."}
+  },
+  "independenceOfTheIntermediateRead": {
+    "barrier": "scenario await-control step: the peer blocks after Update 204 and records scenario.await_control; the runner reads /pdu-info and the N4 capture, then POST /mock-amf/v1/continue releases the barrier.",
+    "orderingProof": "peer ledger: nsmf.update (204) < scenario.await_control < scenario.continued < nsmf.release; the Release request was sent only after the active-state read."
+  },
+  "externalObservations": [
+    {
+      "id": "ENV-PFCP-ASSOC-RACE",
+      "symptom": "A Create issued within ~2 s of stack start fails with 'No UPFs are PFCP associated that are suited to RR' because the UPF completes the PFCP association ~2.5 s after its listeners appear.",
+      "classification": "environment startup race, not a product defect",
+      "handling": "the runner now waits for the real PFCP association line in upf.log before starting the scenario; the association exchange is inside the capture",
+      "evidence": "n4-association.txt, pfcp-frames.tsv frames 1-7"
+    },
+    {
+      "id": "ENV-PLAN-LIB-FATAL",
+      "symptom": "[OES] plan file missing / plan library failed to load at every SMF start",
+      "classification": "pre-existing external defect (env-openamsm#9), not caused by this run",
+      "evidence": "smf-window.log"
+    },
+    {
+      "id": "ENV-CREATE-CHARGING-STUB",
+      "symptom": "CREATE_CHARGING / DELETE_CHARGING report the documented E_NOT_IMPL stub",
+      "classification": "documented environment simplification",
+      "evidence": "mas-trace.jsonl"
+    }
+  ],
+  "nonClaims": [
+    "No MOCK_AMF_V1_LIFECYCLE_ACCEPTED freeze: the real SMF control-plane release state is not proven (env-openamsm#10).",
+    "No D4 CA Agent parity, no FULL_INTERFACE_PARITY_PASS and no CA Agent D4 PASS; D4 remains gated by ca-agent-demo#220/#215/#216 and the original-N1 Owner binding.",
+    "No real gNB/UE access, NAS security, NGAP/SCTP or user-plane probe; the Mock AMF is an SBI peer, not a UE.",
+    "No CI PASS: Owner Verify / windows-process-smoke are ENVIRONMENT_BLOCKED by GitHub Actions billing (#73).",
+    "No manual deletion of SMF/UPF resources was used to make any check pass."
+  ],
+  "artifacts": {
+    "manifest": "run-manifest.json",
+    "summary": "summary.json",
+    "narrative": "evidence.md",
+    "peerConfig": "mock-amf.yaml",
+    "peerLedger": "result.json",
+    "peerStdout": "mock-amf-stdout.log",
+    "peerLog": "mock-amf.log",
+    "operatorLog": "run.log",
+    "operatorScript": "run-lifecycle.sh",
+    "sbiTrace": "sbi-trace.json",
+    "pfcpTrace": "pfcp-trace.json",
+    "pfcpCapture": "pfcp.pcap",
+    "pfcpMessages": "pfcp-messages.tsv",
+    "pfcpFrames": "pfcp-frames.tsv",
+    "pfcpDetail": "pfcp-detail.txt",
+    "smfState": "smf-state.json",
+    "upfState": "upf-state.json",
+    "smfWindow": "smf-window.log",
+    "smfReleaseSteps": "smf-release-steps.txt",
+    "upfWindow": "upf-window.log",
+    "upfSessionSteps": "upf-session-steps.txt",
+    "masTrace": "mas-trace.jsonl",
+    "nwAgentLog": "nw-agent.log",
+    "environment": "environment.txt",
+    "gateResults": "gate-results.json",
+    "gateLogs": "gate-logs/",
+    "smfConfig": ["smf-config-used.yaml", "smf-config.diff"]
+  }
+}

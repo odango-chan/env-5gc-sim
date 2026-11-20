@@ -1,0 +1,63 @@
+2026-11-20T07:28:07Z === 1. pre-state ===
+2026-11-20T07:28:07Z === 2. restore baseline config and stop the lab stack ===
+[PASS] stopped upf pid=337021
+[PASS] stopped udr pid=336971
+[PASS] stopped udm pid=336969
+[PASS] stopped smf pid=336983
+[PASS] stopped scp pid=336965
+[PASS] stopped pcf pid=336974
+[PASS] stopped nssf pid=336977
+[PASS] stopped nrf pid=336962
+[PASS] stopped bsf pid=336979
+[PASS] stopped ausf pid=336967
+[PASS] stopped amf pid=336981
+2026-11-20T07:28:08Z === 3. configure Scheme C + MAS trace ===
+patched: /home/z00587616/env-openamsm/.runtime/config/openamsm/local/smf.yaml
+plan_provider=agent_step relay=http://127.0.0.1:18091 public=http://10.30.20.4:7777 token=<lab-orch-token>
+patched trace+debug: /home/z00587616/env-openamsm/.runtime/config/openamsm/local/smf.yaml /home/z00587616/release-run/attempt-1/mas-trace.jsonl
+2026-11-20T07:28:09Z smf config digest: 48b33e469fb88d53812c330b2aa6192047aad7d8fed806bf27fb475299d46241  smf-config-used.yaml
+2026-11-20T07:28:09Z === 4. start the lab stack ===
+[PASS] environment: WSL2
+[PASS] distribution: Ubuntu 26.04 LTS 26.04
+[INFO] kernel: 6.18.58.1-microsoft-standard-WSL2
+[PASS] architecture: x86_64
+[PASS] repository filesystem: Linux filesystem (ext2/ext3)
+[PASS] command: git
+[PASS] command: curl
+[PASS] command: tar
+[PASS] command: sha256sum
+[PASS] command: cc
+[PASS] command: c++
+[PASS] command: pkg-config
+[PASS] command: ip
+[PASS] command: python3
+[PASS] Python YAML parser: available
+[PASS] sudo: available
+[PASS] /dev/net/tun: usable by current user
+[PASS] loopback: available
+[PASS] iproute2: link and route queries work
+[PASS] WSL network interface: an active non-loopback interface exists
+[PASS] IPv4 forwarding: enabled
+[PASS] SCTP: kernel protocol and socket creation available
+[PASS] systemd: running (optional; not required by this CLI)
+[WARN] MongoDB: binary missing
+[PASS] upstream: OpenAMSM 2.8.0 (c27e1761ae09957a474cc2b0208d227cde64aabf)
+[PASS] archive SHA256 recorded: 6b61b330c15e01464039fed3b916507f94f760303fb8aeedf9b9a8bfa380547f
+[PASS] normalized tree SHA256: 7dfe5a3db4d4bc920bfaa7b844b80336698f90f6c7086b060b93afa4c8556c8d
+[PASS] started nrf pid=343800
+[PASS] started scp pid=343803
+[PASS] started ausf pid=343805
+[PASS] started udm pid=343807
+[PASS] started udr pid=343809
+[PASS] started pcf pid=343812
+[PASS] started nssf pid=343815
+[PASS] started bsf pid=343817
+[PASS] started amf pid=343823
+[PASS] started smf pid=343825
+[PASS] started upf pid=343863
+[PASS] full-5gc processes started for profile local; SCP is required
+2026-11-20T07:28:13Z === 5. capture N4 (PFCP) on lo ===
+2026-11-20T07:28:14Z === 6. start NW-Agent Scheme C facade + Namf relay ===
+2026-11-20T07:28:14Z === 7. start Mock AMF scenario (create/update, then explicit barrier) ===
+2202de6d227f807900611706b65b9c108f7de6e4bfec1926d2481e5b5372ab5d  mock-amf-linux
+2026-11-20T07:28:15Z FAIL: peer never reached UPDATE_ACKNOWLEDGED (see mock-amf.log)

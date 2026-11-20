@@ -75,6 +75,7 @@ func (s *scpProxy) handler() http.Handler {
 		s.mu.Lock()
 		s.forwarded = append(s.forwarded, scpForward{
 			Method: r.Method, Path: r.URL.Path, UserAgent: userAgent, TargetRoot: target,
+			ContentType: r.Header.Get("Content-Type"),
 		})
 		s.mu.Unlock()
 
@@ -128,7 +129,9 @@ func TestIndirectCommunicationThroughSCP(t *testing.T) {
 	defer closePeer()
 	smf.peerURL = peerURL
 
-	res, err := p.RunScenario(t.Context(), baseScenario())
+	sc := baseScenario()
+	sc.Steps = append(sc.Steps, Step{Action: "release", UE: 0})
+	res, err := p.RunScenario(t.Context(), sc)
 	if err != nil {
 		t.Fatalf("scenario: %v", err)
 	}
@@ -136,9 +139,9 @@ func TestIndirectCommunicationThroughSCP(t *testing.T) {
 		t.Fatalf("scenario status = %s steps=%+v", res.Status, res.Steps)
 	}
 
-	creates, updates, _ := smf.snapshot()
-	if creates != 1 || updates != 1 {
-		t.Fatalf("facade saw creates=%d updates=%d, want 1/1", creates, updates)
+	creates, updates, releases := smf.snapshot()
+	if creates != 1 || updates != 1 || releases != 1 {
+		t.Fatalf("facade saw creates=%d updates=%d releases=%d, want 1/1/1", creates, updates, releases)
 	}
 	if smf.createUserAgent != "AMF-mockamf-test" || smf.updateUserAgent != "AMF-mockamf-test" {
 		t.Fatalf("facade User-Agent create=%q update=%q", smf.createUserAgent, smf.updateUserAgent)
@@ -149,14 +152,30 @@ func TestIndirectCommunicationThroughSCP(t *testing.T) {
 	}
 
 	forwarded := scp.snapshot()
-	if len(forwarded) != 2 {
-		t.Fatalf("SCP forwarded %d requests, want 2 (Create, Update): %+v", len(forwarded), forwarded)
+	if len(forwarded) != 3 {
+		t.Fatalf("SCP forwarded %d requests, want 3 (Create, Update, Release): %+v", len(forwarded), forwarded)
 	}
 	if forwarded[0].Path != "/nsmf-pdusession/v1/sm-contexts" {
 		t.Fatalf("first forwarded path = %q", forwarded[0].Path)
 	}
 	if !strings.HasSuffix(forwarded[1].Path, "/modify") {
 		t.Fatalf("second forwarded path = %q, want the SM Context modify path", forwarded[1].Path)
+	}
+	if !strings.HasSuffix(forwarded[2].Path, "/sm-contexts/ref-1/release") {
+		t.Fatalf("third forwarded path = %q, want the SM Context release path", forwarded[2].Path)
+	}
+	if forwarded[2].ContentType != releaseContentType {
+		t.Fatalf("forwarded release Content-Type = %q, want %q", forwarded[2].ContentType, releaseContentType)
+	}
+	releaseTarget, releaseCT, _, releaseBody := smf.lastRelease()
+	if !strings.HasSuffix(releaseTarget, "/sm-contexts/ref-1/release") {
+		t.Fatalf("facade received release target = %q", releaseTarget)
+	}
+	if releaseCT != releaseContentType || string(releaseBody) != releaseEmptyBody {
+		t.Fatalf("facade received release body = %q (%s)", releaseBody, releaseCT)
+	}
+	if smf.releaseUserAgent != "AMF-mockamf-test" {
+		t.Fatalf("facade release User-Agent = %q", smf.releaseUserAgent)
 	}
 	for i, f := range forwarded {
 		if f.TargetRoot != smfURL {

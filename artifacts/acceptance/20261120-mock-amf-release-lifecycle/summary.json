@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "runId": "20261120-mock-amf-release-lifecycle",
+  "verdict": "MOCK_AMF_RELEASE_SBI_PASS__REAL_SMF_RELEASE_STATE_BLOCKED",
+  "freeze": "NOT_CLAIMED",
+  "freezeTarget": "MOCK_AMF_V1_LIFECYCLE_ACCEPTED",
+  "acceptance": [
+    {"id": "MOCK_AMF_CREATE_PASS", "status": "PASS", "basis": "real SMF 201 + Location through the SCP; create request bytes retained"},
+    {"id": "MOCK_AMF_UPDATE_PASS", "status": "PASS", "basis": "real SMF 204; N2 setup response decoded; RAN F-TEID 10.10.0.8/1001 committed; PFCP modification 52/53"},
+    {"id": "MOCK_AMF_RELEASE_SBI_PASS", "status": "PASS", "basis": "SCP-routed POST .../sm-contexts/1/release, application/json, TS 29.502 body, 200"},
+    {"id": "REAL_OPENAMSM_RELEASE_PASS", "status": "FAIL", "basis": "SMF executed the release plan but retained the SM Context (pdu_state=active for 60 s, pfcp_sessions_active=1)", "owner": "odango-chan/env-openamsm#10"},
+    {"id": "REAL_PFCP_DELETION_PASS", "status": "PASS", "basis": "PFCP 54/55 with the establishment SEIDs 0x37b/0x6f0"},
+    {"id": "REAL_UPF_CLEANUP_PASS", "status": "PASS", "basis": "UPF session removed; fivegs_upffunction_upf_sessionnbr 0"},
+    {"id": "CREATE_UPDATE_RELEASE_LIFECYCLE_PASS", "status": "FAIL", "basis": "control-plane SM Context not released", "owner": "odango-chan/env-openamsm#10"}
+  ],
+  "mockAmf": {
+    "create": "PASS",
+    "update": "PASS",
+    "releaseSbi": "PASS",
+    "independentStateBeforeRelease": "PASS (pdu_state=active at the explicit barrier)",
+    "duplicateReleaseFailClosed": "PASS (component/process tests; second Release is refused locally, no second SMF request)",
+    "releaseFailureAndTimeoutFailClosed": "PASS (component tests; no false RELEASED state)"
+  },
+  "backend": {
+    "pfcpDeletion": "PASS",
+    "upfCleanup": "PASS",
+    "smfSmContextRelease": "FAIL (external)",
+    "leftoverResources": "UPF/PFCP and PCF/UDM resources cleaned; the SMF retains the SM Context object and its PFCP session counter"
+  },
+  "blocker": {
+    "owner": "odango-chan/env-openamsm#10",
+    "title": "agent_step ReleaseSMContext keeps the SM Context active after the RELEASE plan",
+    "impact": "Mock AMF V1 lifecycle freeze is deferred; the Mock AMF SBI release itself is accepted",
+    "unblock": "SMF must clear the SM Context (and pfcp_sessions_active) after the RELEASE plan; then re-run run-lifecycle.sh and re-evaluate MOCK_AMF_V1_LIFECYCLE_ACCEPTED"
+  },
+  "d4": {
+    "status": "BLOCKED",
+    "independentDependencies": ["ca-agent-demo#220 native Nsmf ingress", "ca-agent-demo#215 same-Run continuation", "ca-agent-demo#216 Runtime/Temporal gates", "original-N1 Owner binding (ca-client-tools#18)"]
+  }
+}

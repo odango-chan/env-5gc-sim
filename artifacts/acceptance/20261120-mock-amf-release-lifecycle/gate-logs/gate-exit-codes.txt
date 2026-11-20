@@ -1,0 +1,12 @@
+﻿go-test=0
+go-vet=0
+go-test-race-internal=0
+go-test-race-all=0
+build-mock-amf=0
+build-env-5gc-sim=0
+contract-gate=0
+package-boundary=0
+embedded-contract-assets=0
+gofmt=0
+git-diff-check-working-tree=0
+git-diff-check-cached=0

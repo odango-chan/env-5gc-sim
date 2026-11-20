@@ -434,7 +434,7 @@ func (p *Peer) MarkUpdate(supi string, psi uint8, status int, detail map[string]
 	}
 }
 
-func (p *Peer) MarkRelease(supi string, psi uint8, status int) {
+func (p *Peer) MarkRelease(supi string, psi uint8, status int, detail ...map[string]any) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	s, ok := p.sessions[sessionKey(supi, psi)]
@@ -443,9 +443,61 @@ func (p *Peer) MarkRelease(supi string, psi uint8, status int) {
 	}
 	s.ReleaseStatus = status
 	s.State = stateReleased
-	p.event(Event{Type: "nsmf.release", SUPI: supi, PSI: psi, Detail: map[string]any{
-		"status": status, "transactionId": s.TransactionID,
-	}})
+	d := map[string]any{"status": status, "transactionId": s.TransactionID}
+	for _, extra := range detail {
+		for k, v := range extra {
+			d[k] = v
+		}
+	}
+	p.event(Event{Type: "nsmf.release", SUPI: supi, PSI: psi, Detail: d})
+}
+
+// AwaitControl is the explicit `await-control` scenario barrier. It blocks
+// until the runner posts /mock-amf/v1/continue or the step deadline expires.
+// It is an external event, never a wall-clock sleep, so the runner can read
+// independent backend state at a deterministic point in the scenario.
+func (p *Peer) AwaitControl(ctx context.Context) error {
+	p.mu.Lock()
+	if p.controlCh != nil {
+		p.mu.Unlock()
+		return fmt.Errorf("%w: a scenario control barrier is already armed", ErrConflict)
+	}
+	ch := make(chan struct{})
+	p.controlCh = ch
+	p.event(Event{Type: "scenario.await_control"})
+	p.mu.Unlock()
+
+	defer func() {
+		p.mu.Lock()
+		if p.controlCh == ch {
+			p.controlCh = nil
+		}
+		p.mu.Unlock()
+	}()
+
+	select {
+	case <-ch:
+		p.record(Event{Type: "scenario.continued"})
+		return nil
+	case <-ctx.Done():
+		return fmt.Errorf("%w: waiting for the runner control signal", ErrTimeout)
+	}
+}
+
+// ContinueControl releases the armed barrier. It fails closed when nothing is
+// waiting, so a stray control request cannot satisfy a later step.
+func (p *Peer) ContinueControl() error {
+	p.mu.Lock()
+	ch := p.controlCh
+	if ch == nil {
+		p.mu.Unlock()
+		return fmt.Errorf("%w: no scenario is awaiting control", ErrConflict)
+	}
+	p.controlCh = nil
+	p.mu.Unlock()
+	close(ch)
+	p.record(Event{Type: "mock-amf.control.continue"})
+	return nil
 }
 
 // signalSession wakes waiters after the protocol response has been written and

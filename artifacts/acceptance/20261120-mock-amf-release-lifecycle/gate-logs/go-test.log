@@ -1,0 +1,23 @@
+﻿ok  	github.com/odango-chan/env-5gc-sim/cmd/env-5gc-sim	3.674s
+ok  	github.com/odango-chan/env-5gc-sim/cmd/mock-amf	17.136s
+ok  	github.com/odango-chan/env-5gc-sim/internal/app	4.055s
+ok  	github.com/odango-chan/env-5gc-sim/internal/binding	4.449s
+ok  	github.com/odango-chan/env-5gc-sim/internal/config	1.783s
+?   	github.com/odango-chan/env-5gc-sim/internal/contract	[no test files]
+?   	github.com/odango-chan/env-5gc-sim/internal/contractcodec	[no test files]
+?   	github.com/odango-chan/env-5gc-sim/internal/contractschema	[no test files]
+ok  	github.com/odango-chan/env-5gc-sim/internal/contracttest	3.827s
+ok  	github.com/odango-chan/env-5gc-sim/internal/endpoint	1.801s
+ok  	github.com/odango-chan/env-5gc-sim/internal/fact	1.305s
+?   	github.com/odango-chan/env-5gc-sim/internal/fixture	[no test files]
+ok  	github.com/odango-chan/env-5gc-sim/internal/httpapi	1.676s
+ok  	github.com/odango-chan/env-5gc-sim/internal/mockamf	5.114s
+ok  	github.com/odango-chan/env-5gc-sim/internal/mockamf/n2transfer	1.735s
+ok  	github.com/odango-chan/env-5gc-sim/internal/observability	1.063s
+ok  	github.com/odango-chan/env-5gc-sim/internal/operation	1.168s
+ok  	github.com/odango-chan/env-5gc-sim/internal/pfcp	1.736s
+ok  	github.com/odango-chan/env-5gc-sim/internal/scheduler	1.379s
+?   	github.com/odango-chan/env-5gc-sim/internal/smf	[no test files]
+ok  	github.com/odango-chan/env-5gc-sim/internal/testkit	1.084s
+?   	github.com/odango-chan/env-5gc-sim/internal/upf	[no test files]
+ok  	github.com/odango-chan/env-5gc-sim/internal/world	1.420s

@@ -1,0 +1,39 @@
+{
+  "scenario": "release-lifecycle",
+  "runId": "rel-20261120-01",
+  "status": "FAIL",
+  "steps": [
+    {
+      "index": 0,
+      "action": "create",
+      "ue": 0,
+      "status": "FAIL",
+      "detail": "mockamf: transport failure: CreateSMContext returned 403: ACL: Invalid Orch token"
+    }
+  ],
+  "sessions": [],
+  "events": [
+    {
+      "seq": 0,
+      "at": "2026-11-20T07:28:14.8303851Z",
+      "runId": "rel-20261120-01",
+      "type": "nsmf.create.pending",
+      "supi": "imsi-999700000000001",
+      "pduSessionId": 6,
+      "detail": {
+        "key": "imsi-999700000000001/6"
+      }
+    },
+    {
+      "seq": 1,
+      "at": "2026-11-20T07:28:14.882299202Z",
+      "runId": "rel-20261120-01",
+      "type": "nsmf.create.aborted",
+      "supi": "imsi-999700000000001",
+      "pduSessionId": 6,
+      "detail": {
+        "bufferedN1N2": 0
+      }
+    }
+  ]
+}
