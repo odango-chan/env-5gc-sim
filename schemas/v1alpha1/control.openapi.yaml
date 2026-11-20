@@ -4,8 +4,8 @@ info:
   version: v1alpha1
   description: Privileged process lifecycle and trusted internal control API.
 servers:
-- url: http://127.0.0.1:8788
-  description: Local Control listener example; deployment supplies the actual admitted endpoint.
+- url: /
+  description: Relative Control listener base URL; deployment supplies the actual admitted endpoint.
 paths:
   /management/v1/identity:
     get:
