@@ -1,4 +1,4 @@
-apiVersion: connectionagent.io/v1alpha1
+apiVersion: connectionagent.io/v1alpha2
 kind: PublicDocsManifest
 component: env-5gc-sim
 title:
@@ -9,89 +9,91 @@ sources:
   - kind: openapi
     path: schemas/v1alpha1/provider.openapi.yaml
     role: owner-provider-http-api
-    publish: [metadata, operations]
+    publish: [metadata, operations, raw]
 
   - kind: openapi
     path: schemas/v1alpha1/control.openapi.yaml
     role: owner-control-http-api
-    publish: [metadata, operations]
+    publish: [metadata, operations, raw]
 
   - kind: json-schema
     path: schemas/v1alpha1/fivegc-sim-process-identity.schema.yaml
     role: api-response-process-identity
-    publish: [metadata, fields, enums]
+    publish: [metadata, fields, enums, raw]
 
   - kind: json-schema
     path: schemas/v1alpha1/fivegc-sim-process-health.schema.yaml
     role: api-response-process-health
-    publish: [metadata, fields, enums]
+    publish: [metadata, fields, enums, raw]
 
   - kind: json-schema
     path: schemas/v1alpha1/fivegc-sim-process-error.schema.yaml
     role: api-response-process-error
-    publish: [metadata, fields, enums]
+    publish: [metadata, fields, enums, raw]
 
   - kind: json-schema
     path: schemas/v1alpha1/fivegc-sim-world.schema.yaml
     role: api-response-world
-    publish: [metadata, fields, enums]
+    publish: [metadata, fields, enums, raw]
 
   - kind: json-schema
     path: schemas/v1alpha1/fivegc-sim-fact-read-request.schema.yaml
     role: fact-inventory
-    publish: [metadata, fields, enums, examples]
+    publish: [metadata, fields, enums, examples, raw]
 
   - kind: json-schema
     path: schemas/v1alpha1/fivegc-sim-fact-read-result.schema.yaml
     role: api-response-fact-read
-    publish: [metadata, fields, enums]
+    publish: [metadata, fields, enums, raw]
 
   - kind: json-schema
     path: schemas/v1alpha1/fivegc-sim-fact-read-error.schema.yaml
     role: api-response-fact-read-error
-    publish: [metadata, fields, enums]
+    publish: [metadata, fields, enums, raw]
 
   - kind: json-schema
     path: schemas/v1alpha1/fivegc-sim-operation-request.schema.yaml
     role: operation-inventory
-    publish: [metadata, fields, enums, examples]
+    publish: [metadata, fields, enums, examples, raw]
 
   - kind: json-schema
     path: schemas/v1alpha1/fivegc-sim-operation-result.schema.yaml
     role: api-response-operation
-    publish: [metadata, fields, enums]
+    publish: [metadata, fields, enums, raw]
 
   - kind: json-schema
     path: schemas/v1alpha1/fivegc-sim-operation-error.schema.yaml
     role: api-response-operation-error
-    publish: [metadata, fields, enums]
+    publish: [metadata, fields, enums, raw]
 
   - kind: json-schema
     path: schemas/v1alpha1/fivegc-sim-world-reset-request.schema.yaml
     role: api-request-world-reset
-    publish: [metadata, fields, enums, examples]
+    publish: [metadata, fields, enums, examples, raw]
 
   - kind: json-schema
     path: schemas/v1alpha1/fivegc-sim-world-reset-result.schema.yaml
     role: api-response-world-reset
-    publish: [metadata, fields, enums]
+    publish: [metadata, fields, enums, raw]
 
   - kind: json-schema
     path: schemas/v1alpha1/fivegc-sim-process-config.schema.yaml
     role: process-config
-    publish: [metadata, fields, enums, examples]
+    publish: [metadata, fields, enums, examples, raw]
 
   - kind: json-schema
     path: schemas/v1alpha1/fivegc-sim-common.schema.yaml
     role: shared-api-types
-    publish: [metadata, fields, enums]
+    publish: [metadata, fields, enums, raw]
 
   - kind: json-schema
     path: schemas/v1alpha1/fivegc-sim-source-fact.schema.yaml
     role: source-fact
-    publish: [metadata, fields, enums]
+    publish: [metadata, fields, enums, raw]
 
   - kind: implementation-check
     path: internal/httpapi/server.go
     role: http-route-registration
     publish: [metadata, implementation-summary]
+
+releases: []
