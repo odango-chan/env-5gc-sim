@@ -158,7 +158,35 @@ func (p *Peer) Handler() http.Handler {
 	mux.HandleFunc("GET /mock-amf/v1/events", p.handleEvents)
 	mux.HandleFunc("GET /mock-amf/v1/sessions", p.handleSessions)
 	mux.HandleFunc("POST /mock-amf/v1/reset", p.handleReset)
+	// Keep unmatched requests observable. A missing route must be distinguishable
+	// from a matched SBI route that rejected its request body.
+	mux.HandleFunc("/", p.handleUnmatched)
 	return mux
+}
+
+func (p *Peer) handleUnmatched(w http.ResponseWriter, r *http.Request) {
+	p.record(Event{Type: "sbi.unmatched_request", Detail: map[string]any{
+		"method":      r.Method,
+		"path":        safeRequestPath(r.URL.Path),
+		"contentType": r.Header.Get("Content-Type"),
+	}})
+	http.NotFound(w, r)
+}
+
+func safeRequestPath(path string) string {
+	for _, prefix := range []string{
+		"/namf-comm/v1/ue-contexts/",
+		"/namf-callback/v1/",
+	} {
+		if strings.HasPrefix(path, prefix) {
+			rest := strings.TrimPrefix(path, prefix)
+			if slash := strings.IndexByte(rest, '/'); slash >= 0 {
+				return prefix + "{id}" + rest[slash:]
+			}
+			return prefix + "{id}"
+		}
+	}
+	return path
 }
 
 func (p *Peer) handleHealth(w http.ResponseWriter, _ *http.Request) {
@@ -214,23 +242,29 @@ type namfTransferBody struct {
 }
 
 func (p *Peer) handleNamfN1N2(w http.ResponseWriter, r *http.Request) {
+	rawUEContextID := r.PathValue("ueContextId")
+	contentType := r.Header.Get("Content-Type")
 	body, err := io.ReadAll(io.LimitReader(r.Body, int64(p.cfg.MaxBodyBytes)+1))
 	if err != nil {
-		writeProblem(w, http.StatusBadRequest, "INVALID_REQUEST", err.Error())
+		p.rejectNamfN1N2(w, rawUEContextID, 0, http.StatusBadRequest, "INVALID_REQUEST", err.Error())
 		return
 	}
 	if len(body) > p.cfg.MaxBodyBytes {
-		writeProblem(w, http.StatusRequestEntityTooLarge, "BODY_TOO_LARGE", "request body exceeds limit")
+		p.rejectNamfN1N2(w, rawUEContextID, 0, http.StatusRequestEntityTooLarge, "BODY_TOO_LARGE", "request body exceeds limit")
 		return
 	}
-	ueContextID, err := url.PathUnescape(r.PathValue("ueContextId"))
+	ueContextID, err := url.PathUnescape(rawUEContextID)
 	if err != nil || ueContextID == "" {
-		writeProblem(w, http.StatusBadRequest, "INVALID_REQUEST", "invalid ueContextId")
+		p.rejectNamfN1N2(w, rawUEContextID, 0, http.StatusBadRequest, "INVALID_REQUEST", "invalid ueContextId")
 		return
 	}
+	bodyDigest := sha256.Sum256(body)
+	p.record(Event{Type: "namf.n1n2.request_received", SUPI: ueContextID, Detail: map[string]any{
+		"method": r.Method, "route": r.Pattern, "contentType": contentType,
+		"bodyBytes": len(body), "bodySha256": hex.EncodeToString(bodyDigest[:]),
+	}})
 
 	jsonBody := body
-	contentType := r.Header.Get("Content-Type")
 	var binary []byte
 	var binaryContentID string
 	var parts []Part
@@ -238,7 +272,7 @@ func (p *Peer) handleNamfN1N2(w http.ResponseWriter, r *http.Request) {
 		var err error
 		parts, err = ParseMultipartRelated(contentType, body, p.cfg.MaxBodyBytes)
 		if err != nil {
-			writeProblem(w, http.StatusBadRequest, "INVALID_MULTIPART", err.Error())
+			p.rejectNamfN1N2(w, ueContextID, 0, http.StatusBadRequest, "INVALID_MULTIPART", err.Error())
 			return
 		}
 		jsonBody = nil
@@ -248,13 +282,13 @@ func (p *Peer) handleNamfN1N2(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 		if jsonBody == nil {
-			writeProblem(w, http.StatusBadRequest, "INVALID_MULTIPART", "missing JSON root part")
+			p.rejectNamfN1N2(w, ueContextID, 0, http.StatusBadRequest, "INVALID_MULTIPART", "missing JSON root part")
 			return
 		}
 	}
 	var msg namfTransferBody
 	if err := json.Unmarshal(jsonBody, &msg); err != nil {
-		writeProblem(w, http.StatusBadRequest, "INVALID_JSON", err.Error())
+		p.rejectNamfN1N2(w, ueContextID, 0, http.StatusBadRequest, "INVALID_JSON", err.Error())
 		return
 	}
 	psi := msg.PDUSessionID
@@ -272,7 +306,7 @@ func (p *Peer) handleNamfN1N2(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	if psi == 0 {
-		writeProblem(w, http.StatusBadRequest, "INVALID_REQUEST", "pduSessionId is required")
+		p.rejectNamfN1N2(w, ueContextID, 0, http.StatusBadRequest, "INVALID_REQUEST", "pduSessionId is required")
 		return
 	}
 	if strings.HasPrefix(strings.ToLower(contentType), "multipart/") {
@@ -284,7 +318,7 @@ func (p *Peer) handleNamfN1N2(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 		if len(binary) == 0 {
-			writeProblem(w, http.StatusBadRequest, "INVALID_MULTIPART", "n2InfoContent.ngapData.contentId not present")
+			p.rejectNamfN1N2(w, ueContextID, psi, http.StatusBadRequest, "INVALID_MULTIPART", "n2InfoContent.ngapData.contentId not present")
 			return
 		}
 	}
@@ -302,16 +336,14 @@ func (p *Peer) handleNamfN1N2(w http.ResponseWriter, r *http.Request) {
 		case "PDU_RES_SETUP_REQ":
 			req, err := n2transfer.DecodeSetupRequestTransfer(binary)
 			if err != nil {
-				p.record(Event{Type: "namf.n1n2.rejected", SUPI: ueContextID, PSI: psi, Detail: map[string]any{"reason": err.Error()}})
-				writeProblem(w, http.StatusBadRequest, "INVALID_N2_TRANSFER", err.Error())
+				p.rejectNamfN1N2(w, ueContextID, psi, http.StatusBadRequest, "INVALID_N2_TRANSFER", err.Error())
 				return
 			}
 			ev.UPFAddress = req.UPFAddress.String()
 			ev.UPFTeid = req.UPFTeid
 			ev.QosFlowIDs = req.QosFlowIDs
 		default:
-			p.record(Event{Type: "namf.n1n2.rejected", SUPI: ueContextID, PSI: psi, Detail: map[string]any{"reason": "unsupported ngapIeType " + ngapType}})
-			writeProblem(w, http.StatusBadRequest, "UNSUPPORTED_N2_INFO", "unsupported ngapIeType "+ngapType)
+			p.rejectNamfN1N2(w, ueContextID, psi, http.StatusBadRequest, "UNSUPPORTED_N2_INFO", "unsupported ngapIeType "+ngapType)
 			return
 		}
 	}
@@ -321,11 +353,23 @@ func (p *Peer) handleNamfN1N2(w http.ResponseWriter, r *http.Request) {
 		cause := "SESSION_NOT_FOUND"
 		if errors.Is(err, ErrCorrelation) {
 			status, cause = http.StatusGone, "STALE_CORRELATION_REJECTED"
+		} else if errors.Is(err, ErrConflict) {
+			status, cause = http.StatusConflict, "SESSION_CORRELATION_CONFLICT"
 		}
-		writeProblem(w, status, cause, err.Error())
+		p.rejectNamfN1N2(w, ueContextID, psi, status, cause, err.Error())
 		return
 	}
+	p.record(Event{Type: "namf.n1n2.accepted", SUPI: ueContextID, PSI: psi, Detail: map[string]any{
+		"status": http.StatusOK, "ngapIeType": ev.NGAPIEType, "contentId": ev.ContentID,
+	}})
 	writeJSON(w, http.StatusOK, map[string]any{"status": "ACCEPTED"})
+}
+
+func (p *Peer) rejectNamfN1N2(w http.ResponseWriter, supi string, psi uint8, status int, cause, detail string) {
+	p.record(Event{Type: "namf.n1n2.rejected", SUPI: supi, PSI: psi, Detail: map[string]any{
+		"status": status, "cause": cause, "detail": detail,
+	}})
+	writeProblem(w, status, cause, detail)
 }
 
 func (p *Peer) acceptN1N2(supi string, psi uint8, ev *N1N2Event) error {
@@ -479,8 +523,12 @@ func (p *Peer) MarkRelease(supi string, psi uint8, status int) {
 
 func (p *Peer) record(ev Event) {
 	p.mu.Lock()
-	defer p.mu.Unlock()
 	p.event(ev)
+	p.mu.Unlock()
+
+	if p.logger != nil && (strings.HasPrefix(ev.Type, "namf.n1n2.") || ev.Type == "sbi.unmatched_request") {
+		p.logger.Printf("event=%s supi=%s psi=%d detail=%v", ev.Type, ev.SUPI, ev.PSI, ev.Detail)
+	}
 }
 
 func (p *Peer) handleSMContextStatus(w http.ResponseWriter, r *http.Request) {
