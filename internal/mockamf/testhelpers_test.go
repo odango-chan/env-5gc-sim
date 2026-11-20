@@ -14,6 +14,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/odango-chan/ca-client-tools/protocol/nas5gsm"
 	"github.com/odango-chan/env-5gc-sim/internal/mockamf/n2transfer"
 )
 
@@ -190,6 +191,14 @@ type fakeSMF struct {
 	releaseStatus    int
 	releaseResponse  []byte
 	releaseDelay     time.Duration
+	// UE-requested release exchange.
+	ueReleaseRequest   int
+	ueReleaseComplete  int
+	ueReleaseN2        int
+	ueCommandN1        []byte
+	ueRequestN1        []byte
+	ueReleaseN2Part    []byte
+	commandPSIOverride uint8
 	// Indirect-communication headers observed on the Nsmf facade requests.
 	createUserAgent     string
 	createTargetAPIRoot string
@@ -368,6 +377,34 @@ func (f *fakeSMF) handleModify(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 	}
+
+	// UE-requested release: N1 Release Request / Release Complete.
+	if ref, ok := rootJSON["n1SmMsg"].(map[string]any); ok {
+		cid, _ := ref["contentId"].(string)
+		n1 := byID[cid]
+		if len(n1) < 4 {
+			http.Error(w, "missing n1SmMsg part", http.StatusBadRequest)
+			return
+		}
+		f.handleUEReleaseUpdate(w, n1)
+		return
+	}
+	// RAN N2 Release Response.
+	if got, _ := rootJSON["n2SmInfoType"].(string); got == "PDU_RES_REL_RSP" {
+		ref, _ := rootJSON["n2SmInfo"].(map[string]any)
+		cid, _ := ref["contentId"].(string)
+		if len(byID[cid]) == 0 {
+			http.Error(w, "missing N2 release response", http.StatusBadRequest)
+			return
+		}
+		f.mu.Lock()
+		f.ueReleaseN2++
+		f.ueReleaseN2Part = append([]byte(nil), byID[cid]...)
+		f.mu.Unlock()
+		w.WriteHeader(http.StatusNoContent)
+		return
+	}
+
 	if ref, ok := rootJSON["n2SmInfo"].(map[string]any); ok {
 		contentID, _ := ref["contentId"].(string)
 		n2 = byID[contentID]
@@ -393,6 +430,50 @@ func (f *fakeSMF) handleModify(w http.ResponseWriter, r *http.Request) {
 	f.mu.Unlock()
 	w.WriteHeader(http.StatusOK)
 	_, _ = w.Write([]byte(`{}`))
+}
+
+// handleUEReleaseUpdate mirrors the real SMF's UE-requested release answers:
+// the Release Request returns 200 with the N1 Release Command + N2
+// PDU_RES_REL_CMD; the Release Complete is answered with 204.
+func (f *fakeSMF) handleUEReleaseUpdate(w http.ResponseWriter, n1 []byte) {
+	psi := n1[1]
+	pti := n1[2]
+	switch n1[3] {
+	case nas5gsm.MessageTypePDUSessionReleaseRequest:
+		f.mu.Lock()
+		f.ueReleaseRequest++
+		f.ueRequestN1 = append([]byte(nil), n1...)
+		if f.commandPSIOverride != 0 {
+			psi = f.commandPSIOverride
+		}
+		cmd := []byte{0x2e, psi, pti, 0xd3, 0x58, 0x01, 0x00}
+		f.ueCommandN1 = append([]byte(nil), cmd...)
+		f.mu.Unlock()
+		root := mustMarshal(f.t, map[string]any{
+			"n1SmMsg":      map[string]any{"contentId": contentID5GNAS},
+			"n2SmInfoType": "PDU_RES_REL_CMD",
+			"n2SmInfo":     map[string]any{"contentId": contentIDNGAP},
+		})
+		ct, body, err := BuildMultipartRelated([]Part{
+			{ContentID: "root", ContentType: mimeJSON, Data: root},
+			{ContentID: contentID5GNAS, ContentType: mime5GNAS, Data: cmd},
+			{ContentID: contentIDNGAP, ContentType: mimeNGAP, Data: []byte{0x00}},
+		})
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+		w.Header().Set("Content-Type", ct)
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write(body)
+	case nas5gsm.MessageTypePDUSessionReleaseComplete:
+		f.mu.Lock()
+		f.ueReleaseComplete++
+		f.mu.Unlock()
+		w.WriteHeader(http.StatusNoContent)
+	default:
+		http.Error(w, "unsupported N1 message", http.StatusBadRequest)
+	}
 }
 
 func (f *fakeSMF) handleRelease(w http.ResponseWriter, r *http.Request) {

@@ -1,0 +1,21 @@
+--- a/src/smf/sbi-path.c
++++ b/src/smf/sbi-path.c
+@@ -1004,7 +1004,17 @@
+ 
+     ogs_assert(sess);
+     client = sess->namf.client;
+-    ogs_assert(client);
++    if (!client) {
++        /*
++         * Scheme C (agent_step): the AMF-facing callback is owned by the
++         * Agent relay and no AMF NF client is registered on this session.
++         * A UE-requested release must still complete, so skip the status
++         * notification instead of aborting the SMF.
++         */
++        ogs_warn("[%d] no AMF client for SM Context status notification; skipped",
++                sess->psi);
++        return false;
++    }
+ 
+     request = smf_namf_callback_build_sm_context_status(sess, NULL);
+     if (!request) {

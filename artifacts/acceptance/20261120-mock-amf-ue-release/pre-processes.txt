@@ -1,0 +1,14 @@
+  14254 Tue Nov 17 10:23:03 2026 ./.runtime/install/bin/mongod --dbpath /home/z00587616/env-open5gs/.runtime/state/data/mongodb --bind_ip 127.0.0.1 --port 27017 --logpath /home/z00587616/env-open5gs/.runtime/state/log/mongodb.log --fork
+ 379803 Fri Nov 20 17:41:38 2026 /home/z00587616/env-openamsm/.runtime/install/bin/open5gs-nrfd -c /home/z00587616/env-openamsm/.runtime/config/openamsm/local/nrf.yaml
+ 379805 Fri Nov 20 17:41:38 2026 /home/z00587616/env-openamsm/.runtime/install/bin/open5gs-scpd -c /home/z00587616/env-openamsm/.runtime/config/openamsm/local/scp.yaml
+ 379814 Fri Nov 20 17:41:38 2026 /home/z00587616/env-openamsm/.runtime/install/bin/open5gs-ausfd -c /home/z00587616/env-openamsm/.runtime/config/openamsm/local/ausf.yaml
+ 379816 Fri Nov 20 17:41:38 2026 /home/z00587616/env-openamsm/.runtime/install/bin/open5gs-udmd -c /home/z00587616/env-openamsm/.runtime/config/openamsm/local/udm.yaml
+ 379818 Fri Nov 20 17:41:38 2026 /home/z00587616/env-openamsm/.runtime/install/bin/open5gs-udrd -c /home/z00587616/env-openamsm/.runtime/config/openamsm/local/udr.yaml
+ 379821 Fri Nov 20 17:41:39 2026 /home/z00587616/env-openamsm/.runtime/install/bin/open5gs-pcfd -c /home/z00587616/env-openamsm/.runtime/config/openamsm/local/pcf.yaml
+ 379824 Fri Nov 20 17:41:39 2026 /home/z00587616/env-openamsm/.runtime/install/bin/open5gs-nssfd -c /home/z00587616/env-openamsm/.runtime/config/openamsm/local/nssf.yaml
+ 379826 Fri Nov 20 17:41:39 2026 /home/z00587616/env-openamsm/.runtime/install/bin/open5gs-bsfd -c /home/z00587616/env-openamsm/.runtime/config/openamsm/local/bsf.yaml
+ 379828 Fri Nov 20 17:41:39 2026 /home/z00587616/env-openamsm/.runtime/install/bin/open5gs-amfd -c /home/z00587616/env-openamsm/.runtime/config/openamsm/local/amf.yaml
+ 379830 Fri Nov 20 17:41:39 2026 /home/z00587616/env-openamsm/.runtime/install/bin/open5gs-smfd -c /home/z00587616/env-openamsm/.runtime/config/openamsm/local/smf.yaml
+ 379868 Fri Nov 20 17:41:40 2026 /home/z00587616/env-openamsm/.runtime/install/bin/open5gs-upfd -c /home/z00587616/env-openamsm/.runtime/config/openamsm/local/upf.yaml
+ 382592 Fri Nov 20 17:46:58 2026 bash -lc mkdir -p /home/z00587616/release-run/ue-attempt-6; MOCK_AMF_BIN=/home/z00587616/release-run/bin/mock-amf-linux-ue ART=/mnt/c/Users/z00587616/Documents/ConnectionAgent/ca-5gc-sim/artifacts/acceptance/20261120-mock-amf-ue-release bash /mnt/c/Users/z00587616/Documents/ConnectionAgent/ca-5gc-sim/artifacts/acceptance/20261120-mock-amf-ue-release/run-ue-release.sh /home/z00587616/release-run/ue-attempt-6 > /home/z00587616/release-run/ue-attempt-6.console.log 2>&1; echo EXIT=$?
+ 382638 Fri Nov 20 17:46:58 2026 bash /mnt/c/Users/z00587616/Documents/ConnectionAgent/ca-5gc-sim/artifacts/acceptance/20261120-mock-amf-ue-release/run-ue-release.sh /home/z00587616/release-run/ue-attempt-6

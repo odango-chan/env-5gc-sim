@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "readInterfaces": [
+    "GET http://10.30.20.7:9090/metrics (real UPF)",
+    ".runtime/state/log/upf.log window"
+  ],
+  "metricsBeforeRelease": {
+    "fivegs_upffunction_upf_sessionnbr": "1"
+  },
+  "metricsAfterRelease": {
+    "fivegs_upffunction_upf_sessionnbr": "0"
+  },
+  "logWindow": [
+    "11/20 17:47:09.360: [upf] INFO: [Added] Number of UPF-Sessions is now 1 (../openamsm-source/src/upf/context.c:212)",
+    "11/20 17:47:09.360: [gtp] INFO: gtp_connect() [10.30.20.4]:2152 (../openamsm-source/lib/gtp/path.c:60)",
+    "11/20 17:47:09.360: [upf] INFO: UE F-SEID[UP:0xbe2 CP:0xe40] APN[internet] PDN-Type[3] IPv4[10.45.0.2] IPv6[2001:db8:cafe:1::2] (../openamsm-source/src/upf/context.c:498)",
+    "11/20 17:47:09.424: [gtp] INFO: gtp_connect() [10.10.0.8]:2152 (../openamsm-source/lib/gtp/path.c:60)",
+    "11/20 17:47:10.035: [upf] INFO: [Removed] Number of UPF-sessions is now 0 (../openamsm-source/src/upf/context.c:256)"
+  ],
+  "observed": {
+    "sessionAdded": true,
+    "sessionRemoved": true,
+    "activeSessionsAfterRelease": "0"
+  }
+}

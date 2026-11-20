@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "readInterface": "GET http://10.30.20.4:9090/pdu-info?page_size=10 (real SMF, not the peer)",
+  "beforeRelease": {
+    "items": [
+      {
+        "supi": "imsi-999700000000001",
+        "pdu": [
+          {
+            "psi": 6,
+            "dnn": "internet",
+            "ipv4": "10.45.0.2",
+            "ipv6": "2001:db8:cafe:1::2",
+            "snssai": {
+              "sst": 1,
+              "sd": "000001"
+            },
+            "qos_flows": [
+              {
+                "qfi": 1,
+                "5qi": 9
+              }
+            ],
+            "n3": {
+              "gnb": {
+                "teid": 1001,
+                "addr": "[10.10.0.8]:2152"
+              },
+              "upf": {
+                "teid": 5253,
+                "addr": "[10.30.20.7]:2152",
+                "pdr_id": 2
+              }
+            },
+            "pdu_state": "active",
+            "ue_location_timestamp": 0
+          }
+        ],
+        "ue_activity": "active"
+      }
+    ],
+    "pager": {
+      "page": 0,
+      "page_size": 10,
+      "count": 1
+    }
+  },
+  "afterRelease": {
+    "items": [],
+    "pager": {
+      "page": 0,
+      "page_size": 10,
+      "count": 0
+    }
+  },
+  "afterReleaseTimeline": [
+    {
+      "at": "2026-11-20T09:47:10Z",
+      "session": "absent",
+      "pduState": "-"
+    }
+  ],
+  "observed": {
+    "pduStateBeforeRelease": "active",
+    "sessionStillListedAfterRelease": false,
+    "pduStateAfterRelease": "absent"
+  },
+  "smfMetricsAfterRelease": {
+    "pfcp_sessions_active": "0"
+  }
+}

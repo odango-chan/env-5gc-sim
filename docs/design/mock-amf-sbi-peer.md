@@ -955,3 +955,92 @@ association exchange is inside the capture.
 and a fresh run proves the SMF-side release state. No D4 parity, no
 `FULL_INTERFACE_PARITY_PASS`, no CI PASS (`#73`); all gates in this round are
 local (`LOCAL_ACCEPTANCE_PASS`).
+
+## 19. UE-requested release record — real OpenAMSM (2026-11-20)
+
+Status: **`UE_REQUESTED_RELEASE_LIFECYCLE_PASS`**.
+Evidence: `artifacts/acceptance/20261120-mock-amf-ue-release/` (manifest,
+summary, SBI/PFCP/SMF/UPF traces, narrative, the operator script, and the
+OpenAMSM patch set under `openamsm-patches/`).
+
+### 19.1 Procedure and why it differs from §18
+
+§18 is the **network-requested** release: the AMF decides, invokes
+`Nsmf_PDUSession_ReleaseSMContext` (`POST …/release`) and OpenAMSM uses delete
+trigger 6. This section is the **UE-requested** release (TS 23.502 §4.3.4.2):
+
+1. UE → AMF → SMF: `UpdateSMContext` with the 5GSM PDU Session Release Request
+   (N1 type 0xd1).
+2. SMF → AMF: the Update answer carries the 5GSM Release Command (0xd3) and the
+   NGAP PDU Session Resource Release Command (`PDU_RES_REL_CMD`).
+3. AMF/RAN → SMF: `UpdateSMContext` with the N2 Release Response
+   (`PDU_RES_REL_RSP`, empty `PDUSessionResourceReleaseResponseTransfer`).
+4. UE → AMF → SMF: `UpdateSMContext` with the 5GSM Release Complete (0xd4).
+   Steps 3 and 4 are independent and may arrive in either order.
+5. The SMF runs the local release plan with trigger 2 (`UE_REQUESTED`), deletes
+   the PFCP session, deregisters UECM, deletes the PCF policy and removes the SM
+   context.
+
+The peer models only this narrow control-plane exchange; it is not a UE or a
+RAN, and the N2 payloads are the minimum the procedure needs.
+
+### 19.2 Peer additions
+
+- Scenario actions `ue-release-request`, `ue-release-complete`,
+  `ue-release-n2-response`; the request validates the SMF answer (N1 Release
+  Command PSI/PTI and the N2 `PDU_RES_REL_CMD` part) and fails closed on a
+  mismatch, a duplicate completion, or a network Release layered on an in-flight
+  UE release.
+- States `RELEASE_COMMAND_RECEIVED`, `N1_RELEASE_COMPLETE_SENT`,
+  `N2_RELEASE_SENT`; the session projection records `releaseMode=ue_requested`,
+  the command/complete/N2 statuses and digests.
+- `n2transfer.EncodeReleaseResponseTransfer` (APER `0x00` for the empty
+  transfer).
+- `ca-client-tools@d4a88b0` adds the 5GSM Release Request/Complete encoders and
+  the Release Command header decoder, with the message types pinned to
+  `lib/nas/5gs/message.h` (209/211/212).
+
+### 19.3 Real result
+
+One run `ue-rel-20261120-01` (SUPI `imsi-999700000000001`, PSI 6) through the
+SCP → patched NW-Agent facade → real `env-openamsm@594dec78`:
+
+| Item | Result |
+| --- | --- |
+| UE Release Request | `UpdateSMContext` 200 with N1 `2e0601d3…` + N2 `PDU_RES_REL_CMD` |
+| N2 Release Response | `204` |
+| N1 Release Complete | `204` |
+| SMF plan | `plan_source=local wf-certified-pdu-rel-v4` r1..r6 |
+| PFCP deletion | 54/55 with SEIDs `0xbe2`/`0xe40` matching the establishment |
+| UPF | `[Removed] Number of UPF-sessions is now 0`, metric 0 |
+| SM context | removed: `/pdu-info` empty, `[Removed] Number of SMF-Sessions is now 0`, `pfcp_sessions_active 0` |
+
+Acceptance: `MOCK_AMF_UE_RELEASE_PASS`, `REAL_OPENAMSM_UE_RELEASE_PASS`,
+`REAL_PFCP_DELETION_PASS`, `REAL_UPF_CLEANUP_PASS`,
+`UE_REQUESTED_RELEASE_LIFECYCLE_PASS` all PASS. The outbound SM Context status
+notification is `NOT_RUN` in this mode (no AMF NF client; see 19.4).
+
+### 19.4 OpenAMSM support delivered as patches
+
+The Scheme C environment did not support the UE-release ingress; the run exposed
+four gaps and the fixes are delivered as six patch files (source not committed):
+
+- `0003` agent_step guard allows N1 0xd1/0xd4 and N2 `PDU_RES_REL_RSP`;
+- `0004` the release plan declares `start_inputs.trigger`, seeded from the
+  intent's delete trigger;
+- `0005` the NW-Agent facade forwards the UE-release Updates to the SMF;
+- `0006` no AMF client: the SM Context status notification is skipped instead of
+  `ogs_assert(client)` aborting the SMF;
+- `0007` the OES executor honours `async_ok` so the plan completes;
+- `0008` the OES instance is released before `SMF_SESS_CLEAR`, otherwise
+  `smf_sess_clear()` skips with `reason=oes_owns_release`.
+
+`openamsm-patches/README.md` documents applying them, pointing the SMF at the
+staged plan library and running the Agent from a patched copy.
+
+### 19.5 Not claimed
+
+No outbound status notification in Scheme C; no real gNB/UE, NAS security,
+NGAP/SCTP or user-plane probe; no CI PASS (`#73`). The network-requested
+`ReleaseSMContext` SMF-state limitation (§18, `env-openamsm#10`) is unchanged —
+this section proves the other procedure, not that one.

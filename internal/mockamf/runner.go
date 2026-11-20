@@ -85,6 +85,12 @@ func (p *Peer) runStep(ctx context.Context, s Scenario, step Step) error {
 		return p.updateSetupResponse(ctx, s, ue)
 	case "release":
 		return p.releaseSMContext(ctx, s, ue)
+	case "ue-release-request":
+		return p.ueReleaseRequest(ctx, ue)
+	case "ue-release-complete":
+		return p.ueReleaseComplete(ctx, ue)
+	case "ue-release-n2-response":
+		return p.ueReleaseN2Response(ctx, ue)
 	case "await-control":
 		return p.AwaitControl(ctx)
 	case "notify-failure":
@@ -371,6 +377,10 @@ func (p *Peer) releaseSMContext(ctx context.Context, _ Scenario, ue UEScenario) 
 	// the conflict instead of inventing a successful second release.
 	if p.isTerminalState(sess.State) {
 		return fmt.Errorf("%w: session %s is already %s; the release is not replayed",
+			ErrConflict, sess.Key, sess.State)
+	}
+	if p.isUEReleaseInProgress(sess.State) {
+		return fmt.Errorf("%w: session %s has a UE-requested release in progress (%s); a network release cannot be layered on it",
 			ErrConflict, sess.Key, sess.State)
 	}
 	eff, err := p.effectiveURL(sess.LogicalURI)

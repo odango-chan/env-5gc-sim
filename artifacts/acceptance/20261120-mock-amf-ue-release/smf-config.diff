@@ -1,0 +1,28 @@
+--- /home/z00587616/d3-run/smf.yaml.original	2026-11-19 20:18:00.655424466 +0800
++++ smf-config-used.yaml	2026-11-20 17:47:01.212664133 +0800
+@@ -1,4 +1,5 @@
+ logger:
++  level: debug
+   file:
+     path: /home/z00587616/env-openamsm/.runtime/state/log/smf.log
+ global:
+@@ -34,8 +35,17 @@
+   - subnet: 2001:db8:cafe::/48
+     gateway: 2001:db8:cafe::1
+   mas:
+-    plan_provider: local
+-    plan_library_dir: /home/z00587616/env-openamsm/upstream/openamsm/tools/nw-agent/plans
++    plan_provider: agent_step
++    trace: true
++    trace_path: /home/z00587616/release-run/ue-attempt-6/mas-trace.jsonl
++    mas_orchestration:
++      enabled: true
++      allow_tokens:
++      - <lab-orch-token>
++      agent_relay_url: http://127.0.0.1:18091
++      namf_peer: agent_relay
++      sbi_public_base: http://10.30.20.4:7777
++    plan_library_dir: /home/z00587616/env-openamsm/build/openamsm-source/tools/nw-agent/plans
+     agent_base_url: http://127.0.0.1:8091
+     agent_timeout_ms: 200
+     fallback_on_error: true

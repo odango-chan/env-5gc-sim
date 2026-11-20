@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "runId": "20261120-mock-amf-ue-release",
+  "date": "2026-11-20",
+  "host": "Windows 11 native build host, WSL2 Ubuntu 26.04 LTS",
+  "goWork": "off",
+  "goVersion": "go1.26.6 windows/amd64 (host); go1.26.8 linux/amd64 (real-run build)",
+  "gates": [
+    {"id": "go-test", "command": "GOWORK=off go test ./...", "status": "PASS", "log": "gate-logs/go-test.log"},
+    {"id": "go-vet", "command": "GOWORK=off go vet ./...", "status": "PASS", "log": "gate-logs/go-vet.log"},
+    {"id": "go-test-race-internal", "command": "GOWORK=off go test -race ./internal/...", "status": "PASS", "log": "gate-logs/go-test-race-internal.log"},
+    {"id": "go-test-race-all", "command": "GOWORK=off go test -race ./...", "status": "PASS", "log": "gate-logs/go-test-race-all.log"},
+    {"id": "native-build-mock-amf", "command": "GOWORK=off go build ./cmd/mock-amf", "status": "PASS", "log": "gate-logs/go-build-mock-amf.log"},
+    {"id": "native-build-env-5gc-sim", "command": "GOWORK=off go build ./cmd/env-5gc-sim", "status": "PASS", "log": "gate-logs/go-build-env-5gc-sim.log"},
+    {"id": "contract-gate", "command": "python scripts/contract_gate.py", "status": "PASS", "log": "gate-logs/contract-gate.log"},
+    {"id": "package-boundary-gate", "command": "python scripts/package_boundary.py", "status": "PASS", "log": "gate-logs/package-boundary.log"},
+    {"id": "embedded-contract-assets-gate", "command": "python scripts/embedded_contract_assets.py", "status": "PASS", "log": "gate-logs/embedded-contract-assets.log"},
+    {"id": "ca-client-tools-nas5gsm-tests", "command": "GOWORK=off go test ./protocol/nas5gsm (ca-client-tools@d4a88b0)", "status": "PASS", "log": "gate-logs/ca-client-tools-tests.log"},
+    {"id": "gofmt", "command": "gofmt -l over the LF content of the staged index (core.autocrlf makes the Windows tree CRLF)", "status": "PASS", "log": "gate-logs/gofmt.log"},
+    {"id": "git-diff-check", "command": "git diff --cached --check", "status": "PASS", "log": "gate-logs/git-diff-check.log"},
+    {"id": "real-ue-release-lifecycle", "command": "artifacts/acceptance/20261120-mock-amf-ue-release/run-ue-release.sh (real SCP + patched OpenAMSM + UPF)", "status": "PASS", "log": "run.log"}
+  ],
+  "openamsmBuild": {
+    "command": "./bin/env-openamsm build with patches 0001-0008",
+    "result": "PASS; SMF/UPF/SCP installed, binary hashes in environment.txt"
+  },
+  "ci": {
+    "status": "ENVIRONMENT_BLOCKED",
+    "reason": "GitHub Actions jobs fail before any step with an account billing message (issue #73)",
+    "claimed": false
+  },
+  "localAcceptance": "LOCAL_ACCEPTANCE_PASS (all executable local gates above) — not a CI PASS"
+}

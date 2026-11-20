@@ -1,0 +1,176 @@
+{
+  "schemaVersion": 1,
+  "capture": {
+    "file": "pfcp.pcap",
+    "filter": "udp port 8805 on lo",
+    "packets": 13
+  },
+  "correlatedSession": {
+    "smfFSeid": "0x0000000000000e40",
+    "upfFSeid": "0x0000000000000be2",
+    "ranFTeid": "10.10.0.8/1001"
+  },
+  "lifecycle": {
+    "establishmentRequest": {
+      "frame": 8,
+      "timeEpoch": 1795168029.360012,
+      "seids": [
+        "0x0000000000000000",
+        "0x0000000000000e40"
+      ]
+    },
+    "deletionRequest": {
+      "frame": 12,
+      "timeEpoch": 1795168030.035214,
+      "seids": [
+        "0x0000000000000be2"
+      ]
+    },
+    "deletionResponse": {
+      "frame": 13,
+      "timeEpoch": 1795168030.035457,
+      "seids": [
+        "0x0000000000000e40"
+      ]
+    }
+  },
+  "frames": [
+    {
+      "frame": 1,
+      "timeEpoch": 1795168025.085291,
+      "source": "10.30.20.4",
+      "destination": "10.30.20.7",
+      "messageType": 5,
+      "messageName": "PFCP Association Setup Request",
+      "seids": []
+    },
+    {
+      "frame": 2,
+      "timeEpoch": 1795168027.588146,
+      "source": "10.30.20.4",
+      "destination": "10.30.20.7",
+      "messageType": 5,
+      "messageName": "PFCP Association Setup Request",
+      "seids": []
+    },
+    {
+      "frame": 3,
+      "timeEpoch": 1795168027.589066,
+      "source": "10.30.20.7",
+      "destination": "10.30.20.4",
+      "messageType": 6,
+      "messageName": "PFCP Association Setup Response",
+      "seids": []
+    },
+    {
+      "frame": 4,
+      "timeEpoch": 1795168027.590518,
+      "source": "10.30.20.7",
+      "destination": "10.30.20.4",
+      "messageType": 1,
+      "messageName": "PFCP Heartbeat Request",
+      "seids": []
+    },
+    {
+      "frame": 5,
+      "timeEpoch": 1795168027.590707,
+      "source": "10.30.20.4",
+      "destination": "10.30.20.7",
+      "messageType": 1,
+      "messageName": "PFCP Heartbeat Request",
+      "seids": []
+    },
+    {
+      "frame": 6,
+      "timeEpoch": 1795168027.590884,
+      "source": "10.30.20.4",
+      "destination": "10.30.20.7",
+      "messageType": 2,
+      "messageName": "PFCP Heartbeat Response",
+      "seids": []
+    },
+    {
+      "frame": 7,
+      "timeEpoch": 1795168027.590999,
+      "source": "10.30.20.7",
+      "destination": "10.30.20.4",
+      "messageType": 2,
+      "messageName": "PFCP Heartbeat Response",
+      "seids": []
+    },
+    {
+      "frame": 8,
+      "timeEpoch": 1795168029.360012,
+      "source": "10.30.20.4",
+      "destination": "10.30.20.7",
+      "messageType": 50,
+      "messageName": "PFCP Session Establishment Request",
+      "seids": [
+        "0x0000000000000000",
+        "0x0000000000000e40"
+      ]
+    },
+    {
+      "frame": 9,
+      "timeEpoch": 1795168029.360523,
+      "source": "10.30.20.7",
+      "destination": "10.30.20.4",
+      "messageType": 51,
+      "messageName": "PFCP Session Establishment Response",
+      "seids": [
+        "0x0000000000000e40",
+        "0x0000000000000be2"
+      ]
+    },
+    {
+      "frame": 10,
+      "timeEpoch": 1795168029.424025,
+      "source": "10.30.20.4",
+      "destination": "10.30.20.7",
+      "messageType": 52,
+      "messageName": "PFCP Session Modification Request",
+      "seids": [
+        "0x0000000000000be2"
+      ]
+    },
+    {
+      "frame": 11,
+      "timeEpoch": 1795168029.424326,
+      "source": "10.30.20.7",
+      "destination": "10.30.20.4",
+      "messageType": 53,
+      "messageName": "PFCP Session Modification Response",
+      "seids": [
+        "0x0000000000000e40"
+      ]
+    },
+    {
+      "frame": 12,
+      "timeEpoch": 1795168030.035214,
+      "source": "10.30.20.4",
+      "destination": "10.30.20.7",
+      "messageType": 54,
+      "messageName": "PFCP Session Deletion Request",
+      "seids": [
+        "0x0000000000000be2"
+      ]
+    },
+    {
+      "frame": 13,
+      "timeEpoch": 1795168030.035457,
+      "source": "10.30.20.7",
+      "destination": "10.30.20.4",
+      "messageType": 55,
+      "messageName": "PFCP Session Deletion Response",
+      "seids": [
+        "0x0000000000000e40"
+      ]
+    }
+  ],
+  "verdict": {
+    "sessionDeletionRequestType54": true,
+    "sessionDeletionResponseType55": true,
+    "deletionAfterEstablishment": true,
+    "seidCorrelation": true
+  }
+}

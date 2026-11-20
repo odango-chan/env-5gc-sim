@@ -1,0 +1,94 @@
+{
+  "schemaVersion": 1,
+  "runId": "20261120-mock-amf-ue-release",
+  "owner": "env-5gc-sim",
+  "issue": 66,
+  "design": "docs/design/mock-amf-sbi-peer.md#19",
+  "date": "2026-11-20",
+  "verdict": "UE_REQUESTED_RELEASE_LIFECYCLE_PASS",
+  "procedure": "UE-requested PDU Session Release (TS 23.502 §4.3.4.2): N1 Release Request -> Nsmf UpdateSMContext -> SMF N1 Release Command + N2 PDU_RES_REL_CMD -> N1 Release Complete + N2 PDU_RES_REL_RSP -> PFCP deletion -> SM context removed",
+  "singleRun": {
+    "runId": "ue-rel-20261120-01",
+    "supi": "imsi-999700000000001",
+    "pduSessionId": 6,
+    "dnn": "internet",
+    "snssai": "sst=1/sd=000001",
+    "ran": "10.10.0.8 / TEID 1001 / QFI 1",
+    "windowUtc": "2026-11-20T09:23:22Z..2026-11-20T09:23:25Z",
+    "steps": ["create", "await-n1n2", "update-setup-response", "await-control", "ue-release-request", "ue-release-n2-response", "ue-release-complete"],
+    "intermediateRead": "the independent /pdu-info read at the await-control barrier proved pdu_state=active before the UE release"
+  },
+  "topology": {
+    "createUpdate": "Mock AMF -> SCP 10.30.20.200:7777 (TS 29.500 indirect, 3gpp-Sbi-Target-ApiRoot) -> NW-Agent Scheme C facade 127.0.0.1:18091 -> real OpenAMSM SMF 10.30.20.4:7777",
+    "ueRelease": "the three UpdateSMContext calls take the same SCP -> Agent path; the patched Agent forwards UE-release updates to the SMF, which runs the local release plan (plan_source=local wf-certified-pdu-rel-v4) with trigger=2 (UE_REQUESTED)",
+    "namf": "real SMF -> NW-Agent Namf relay -> Mock AMF (establishment only; trigger=2 UE release needs no N1/N2 release command to the UE)",
+    "pfcp": "SMF 10.30.20.4 -> UPF 10.30.20.7 UDP 8805"
+  },
+  "repositories": {
+    "env-5gc-sim": {
+      "base": "8825187b01646f388f10c8b7c8f6ea8321d099b8",
+      "change": "UE-requested release scenario actions (ue-release-request/-complete/-n2-response), N2 release-response encoder, state machine, tests; acceptance evidence",
+      "binarySha256": "63abb9a48ef3f7ad48c53b8896e36472545c1205406fc96a2cd502fff9b60dc5"
+    },
+    "ca-client-tools": {
+      "commit": "d4a88b0e25d41b621f2e18d5930ed2b3dfe27507",
+      "change": "5GSM Release Request (0xd1) / Release Complete (0xd4) encoders and Release Command (0xd3) header decoder",
+      "moduleVersion": "v1.0.1-0.20261120091000-d4a88b0e25d4"
+    },
+    "env-openamsm": {
+      "commit": "594dec78b95bff4fdc34deac8a3a9681fb41228f",
+      "role": "real SMF/UPF/SCP/PCF/UDM/NRF + NW-Agent; source NOT committed, only patch files",
+      "patches": [
+        {"file": "0003-ue-requested-release-guard.patch", "sha256": "5bb6e21cf62009305cc8e445e335f43199116308d0baa7a394c395a3cfabff25", "purpose": "agent_step Update guard allows N1 Release Request/Complete and N2 PDU_RES_REL_RSP"},
+        {"file": "0004-ue-requested-release-plan.patch", "sha256": "49b2fe7c6830dec16a470b7243cb2906a6d2214eb0f0234ded09094cb63a9714", "purpose": "release plan declares start_inputs.trigger; local OES seeds it from the intent"},
+        {"file": "0005-nw-agent-ue-requested-release.patch", "sha256": "243e932ceb42d723afd1ffb38c2740096ca80702d27ade7e8947dccc3a558ad9", "purpose": "NW-Agent facade forwards UE-release UpdateSMContext to the SMF"},
+        {"file": "0006-sm-context-status-notify-no-client.patch", "sha256": "59ae6cf9b262cfac90cb39ae64612581a75d04a06af6c2b7507f0a4b017ae161", "purpose": "no AMF client in Scheme C: skip the SM Context status notification instead of ogs_assert(client)"},
+        {"file": "0007-oes-async-ok-step.patch", "sha256": "19dc8a45fcb5bade4b0487d5c4c062bf7d6d3da4c2d1a045a655d3cea8546a89", "purpose": "honour plan step async_ok so the release plan completes"},
+        {"file": "0008-oes-finish-clears-session.patch", "sha256": "2b16e15062f314da10ff398ee11918b1529e036c45cad5b5f64a6979e69b34b2", "purpose": "release the OES instance before SMF_SESS_CLEAR so the session is actually removed"}
+      ],
+      "binaries": {
+        "open5gs-smfd": "d6d2466eb18f4c7a02839d57cc97f1f50d68d442f5f9525c2ef346f1ec1d2807",
+        "open5gs-upfd": "80ff9761feb6b9ea98ff4935de51e156e3ab08415feedcaa85180ce7b8bd9d4d",
+        "open5gs-scpd": "0f2d2fa40dec1b057a571c783cdd017c930a074719abb052ea0efd44517b63ca",
+        "open5gs-pcfd": "ac3648d1ab03eaf5bc1f2c0641a34e81398290f0c662180a29e6aa5c638cfbf4"
+      },
+      "nwAgent": {
+        "upstreamServerPy": "b5575dcb7874010565b0125ea9ebf28dc47afd01635252dc6f487ebf7503381a",
+        "patchedRunCopyServerPy": "f2b03d999e0f9c26382c0521c0261a3fcbd8b58f4c48e1db03c9784c0e85381b"
+      }
+    }
+  },
+  "acceptance": {
+    "MOCK_AMF_UE_RELEASE_PASS": {"status": "PASS", "evidence": "run result steps 4-6; sbi-trace.json: N1 0xd1 request -> 200 with N1 0xd3 + N2 PDU_RES_REL_CMD -> N1 0xd4 204 -> N2 PDU_RES_REL_RSP 204"},
+    "REAL_OPENAMSM_UE_RELEASE_PASS": {"status": "PASS", "evidence": "SMF plan_source=local wf-certified-pdu-rel-v4 r1..r6; /pdu-info empty; [Removed] Number of SMF-Sessions is now 0; pfcp_sessions_active 0"},
+    "REAL_PFCP_DELETION_PASS": {"status": "PASS", "evidence": "PFCP 54/55 frames 12/13, SEIDs 0xbe2/0xe40 matching the establishment"},
+    "REAL_UPF_CLEANUP_PASS": {"status": "PASS", "evidence": "UPF [Removed] sessions 0; fivegs_upffunction_upf_sessionnbr 0"},
+    "UE_REQUESTED_RELEASE_LIFECYCLE_PASS": {"status": "PASS", "evidence": "one run, one UE/PSI: create 201, update 204, active read, UE release, PFCP/UPF cleanup, SM context removed"},
+    "SM_CONTEXT_STATUS_NOTIFICATION": {"status": "NOT_RUN", "detail": "Scheme C has no AMF NF client on the SMF session; the patched SMF logs a warning and skips the notification (outbound). Inbound status callback remains COMPONENT-tested (AMF-14)."}
+  },
+  "environmentObservations": [
+    {"id": "ENV-SMF-STATUS-NOTIFY-ASSERT", "symptom": "SMF aborted with smf_sbi_send_sm_context_status_notify: Assertion `client' failed during the UE-release ACK", "classification": "OpenAMSM Scheme-C gap (no AMF client), fixed by patch 0006", "evidence": "attempt-2 smf-window.log"},
+    {"id": "OES-ASYNC-OK-UNUSED", "symptom": "release plan parked on the async_ok r6 step, so finish_release was never reached", "classification": "OpenAMSM OES engine gap, fixed by patch 0007", "evidence": "attempt-3/4"},
+    {"id": "OES-FINISH-CLEAR-GATE", "symptom": "finish_release called SMF_SESS_CLEAR while the OES instance still owned the release; smf_sess_clear skipped with reason=oes_owns_release", "classification": "OpenAMSM OES finish gap, fixed by patch 0008", "evidence": "attempt-3/4/5 smf-window.log"},
+    {"id": "ENV-STALE-NF-STOP", "symptom": "env-openamsm stop reported no managed processes while this environment's NFs still held 10.30.20.7:8805", "classification": "environment CLI tracking gap; the runner now pkills this environment's NFs before start", "evidence": "attempt-1 run.log"},
+    {"id": "ENV-OES-START-ADAPT", "symptom": "[6] OES.Start adapt failed after establishment", "classification": "pre-existing env-openamsm#9", "evidence": "smf-window.log"}
+  ],
+  "nonClaims": [
+    "No SmContextStatusNotification delivery from the SMF in this Scheme C run (no AMF client); the receiver is component-tested only.",
+    "No real gNB/UE, NAS security, NGAP/SCTP or user-plane probe; the peer models the AMF plus the narrow UE/RAN release responses.",
+    "No CI PASS (billing #73); local gates only.",
+    "The network-requested ReleaseSMContext SMF-state limitation (env-openamsm#10) is unchanged; this run proves the UE-requested procedure, not that path."
+  ],
+  "artifacts": {
+    "manifest": "run-manifest.json", "summary": "summary.json", "narrative": "evidence.md",
+    "sbiTrace": "sbi-trace.json", "pfcpTrace": "pfcp-trace.json",
+    "smfState": "smf-state.json", "upfState": "upf-state.json",
+    "peerConfig": "mock-amf.yaml", "peerLedger": "result.json", "peerStdout": "mock-amf-stdout.log",
+    "operatorScript": "run-ue-release.sh", "operatorLog": "run.log",
+    "pfcpCapture": "pfcp.pcap", "pfcpMessages": "pfcp-messages.tsv", "pfcpFrames": "pfcp-frames.tsv", "pfcpDetail": "pfcp-detail.txt",
+    "smfWindow": "smf-window.log", "smfReleaseSteps": "smf-release-steps.txt", "smfMetrics": "smf-metrics-after-release.txt",
+    "upfWindow": "upf-window.log", "upfMetrics": "upf-metrics-after-release.txt",
+    "masTrace": "mas-trace.jsonl", "nwAgentLog": "nw-agent.log",
+    "environment": "environment.txt", "openamsmPatches": "openamsm-patches/", "patchReadme": "openamsm-patches/README.md"
+  }
+}

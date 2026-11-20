@@ -11,7 +11,7 @@ require golang.org/x/text v0.43.0 // indirect
 
 require (
 	github.com/free5gc/tlv v1.1.1 // indirect
-	github.com/odango-chan/ca-client-tools v1.0.1-0.20261119093147-0001c61e9bf7
+	github.com/odango-chan/ca-client-tools v1.0.1-0.20261120091000-d4a88b0e25d4
 	github.com/sirupsen/logrus v1.8.3 // indirect
 	github.com/tim-ywliu/nested-logrus-formatter v1.3.2 // indirect
 	golang.org/x/net v0.62.0

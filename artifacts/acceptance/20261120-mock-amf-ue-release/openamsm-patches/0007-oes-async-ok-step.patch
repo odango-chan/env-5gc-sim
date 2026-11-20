@@ -1,0 +1,29 @@
+--- a/src/smf/oes/runtime.c
++++ b/src/smf/oes/runtime.c
+@@ -1301,10 +1301,22 @@
+         inst->last_error = rv;
+ 
+         if (rv == SMF_MAS_E_PENDING) {
+-            inst->awaiting_mas = true;
+-            if (inst->sess)
+-                inst->sess->mas_oes_step = inst->cursor;
+-            return SMF_MAS_OK;
++            if (step->async_ok) {
++                /*
++                 * async_ok step: a parked MAS invoke must not hold the
++                 * workflow. Drop the frame and continue to the next step;
++                 * the eventual completion is telemetry only.
++                 */
++                if (inst->sess)
++                    smf_mas_frame_destroy(inst->sess);
++                inst->awaiting_mas = false;
++                rv = SMF_MAS_OK;
++            } else {
++                inst->awaiting_mas = true;
++                if (inst->sess)
++                    inst->sess->mas_oes_step = inst->cursor;
++                return SMF_MAS_OK;
++            }
+         }
+ 
+         if (rv == SMF_MAS_E_WAIT) {
