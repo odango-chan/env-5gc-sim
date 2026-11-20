@@ -710,6 +710,10 @@ header. Paths are templated per segment against a closed set of literal route
 segments, so an unmatched or malformed path cannot leak a subscriber identity or
 an opaque resource reference (`/namf-comm/v1/ue-contexts/{id}/{id}`).
 
+The protocol response is written and flushed *before* scenario waiters are
+released, so a later step (for example `notify-failure`) cannot act on a transfer
+that the requester has not yet been told about.
+
 Operator logs (`--log-level`) are a redacted projection: full SUPI is replaced by
 a truncated SHA-256 (`supi=sha256:…`), the raw `Content-Type` header is replaced
 by its parsed media type (or `<invalid>`), and only an allowlist of scalar detail
@@ -731,6 +735,7 @@ workspace-local `GOCACHE`; logs are in
 | Gate | Result |
 | --- | --- |
 | `go test ./...` | PASS (all packages) |
+| `go test -race ./...` | PASS (all packages, including the native process tests) |
 | `go test -race ./internal/...` | PASS |
 | `go vet ./...` | PASS |
 | `gofmt -l` over LF-normalized sources | PASS (no output) |

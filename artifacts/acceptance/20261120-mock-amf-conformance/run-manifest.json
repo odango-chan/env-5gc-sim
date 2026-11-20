@@ -33,6 +33,7 @@
   "results": {
     "GO_TEST": "PASS",
     "GO_TEST_RACE_INTERNAL": "PASS",
+    "GO_TEST_RACE_ALL": "PASS",
     "GO_VET": "PASS",
     "GOFMT": "PASS",
     "NATIVE_BUILD_MOCK_AMF": "PASS",
@@ -83,6 +84,7 @@
     "evidence": "evidence.md",
     "goTest": "go-test.log",
     "goTestRaceInternal": "go-test-race-internal.log",
+    "goTestRaceAll": "go-test-race-all.log",
     "goVet": "go-vet.log",
     "gofmt": "gofmt.log",
     "builds": ["go-build-mock-amf.log", "go-build-env-5gc-sim.log"],

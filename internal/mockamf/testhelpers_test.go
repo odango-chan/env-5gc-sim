@@ -395,9 +395,19 @@ func (f *fakeSMF) handleFailureNotification(w http.ResponseWriter, r *http.Reque
 	if notification.Cause == "" || notification.N1N2MsgDataURI == "" {
 		status = http.StatusBadRequest
 	} else {
-		f.mu.Lock()
-		matched = f.paging[notification.N1N2MsgDataURI]
-		f.mu.Unlock()
+		// The notification may arrive while the 202 response is still being
+		// processed on this side. Wait for the paging URI to be recorded, with a
+		// bounded deadline, exactly as a real SMF would already have done.
+		deadline := time.Now().Add(2 * time.Second)
+		for {
+			f.mu.Lock()
+			matched = f.paging[notification.N1N2MsgDataURI]
+			f.mu.Unlock()
+			if matched != "" || time.Now().After(deadline) {
+				break
+			}
+			time.Sleep(5 * time.Millisecond)
+		}
 		if matched == "" {
 			status = http.StatusNotFound
 		}

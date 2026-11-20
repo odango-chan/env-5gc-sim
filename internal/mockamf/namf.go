@@ -137,6 +137,12 @@ func (p *Peer) handleNamfN1N2(w http.ResponseWriter, r *http.Request) {
 		"status": status, "cause": cause, "disposition": disposition, "transactionId": ev.TransactionID,
 	}})
 	writeN1N2Response(w, status, cause, ev.MsgDataURI)
+	// The response must be on the wire before a caller (for example the
+	// failure-notification step) can observe the accepted transfer.
+	if flusher, ok := w.(http.Flusher); ok {
+		flusher.Flush()
+	}
+	p.signalSession(ueContextID, req.PSI)
 }
 
 // parseN1N2Request validates the SBI body against TS 29.518 and returns the

@@ -9,6 +9,49 @@ import (
 	"time"
 )
 
+func TestSameUEMultiplePDUSessionsStayIndependent(t *testing.T) {
+	p, _, closePeer := startPeerForTest(t, Config{
+		AMFApiRoot: "http://127.0.0.1:0", NsmfApiRoot: "http://127.0.0.1:1", Routing: RoutingLocationFollow,
+	})
+	defer closePeer()
+	bindSession(t, p, testSUPI, 1)
+	bindSession(t, p, testSUPI, 2)
+
+	if _, _, _, err := p.acceptN1N2(testSUPI, 1, &N1N2Event{
+		NGAPIEType: "PDU_RES_SETUP_REQ", UPFTeid: 3001, QosFlowIDs: []uint8{1},
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if _, _, _, err := p.acceptN1N2(testSUPI, 2, &N1N2Event{
+		NGAPIEType: "PDU_RES_SETUP_REQ", UPFTeid: 3002, QosFlowIDs: []uint8{9},
+	}); err != nil {
+		t.Fatal(err)
+	}
+	one, _ := p.Session(testSUPI, 1)
+	two, _ := p.Session(testSUPI, 2)
+	if one.N1N2 == nil || one.N1N2.UPFTeid != 3001 || one.N1N2.QosFlowIDs[0] != 1 {
+		t.Fatalf("PSI 1 = %+v", one.N1N2)
+	}
+	if two.N1N2 == nil || two.N1N2.UPFTeid != 3002 || two.N1N2.QosFlowIDs[0] != 9 {
+		t.Fatalf("PSI 2 = %+v", two.N1N2)
+	}
+	if one.TransactionID == two.TransactionID {
+		t.Fatal("PDU sessions of one UE share a transaction identity")
+	}
+	if one.Key == two.Key {
+		t.Fatal("PDU sessions of one UE share a session key")
+	}
+	// Releasing one PDU session must not retire the other.
+	p.MarkRelease(testSUPI, 1, http.StatusNoContent)
+	if _, _, _, err := p.acceptN1N2(testSUPI, 1, &N1N2Event{NGAPIEType: "PDU_RES_SETUP_REQ"}); err == nil {
+		t.Fatal("released PSI 1 accepted another transfer")
+	}
+	two, _ = p.Session(testSUPI, 2)
+	if two.State != stateN1N2Received {
+		t.Fatalf("PSI 2 was affected by PSI 1 release: %s", two.State)
+	}
+}
+
 func TestTwoSessionsDoNotCrossDeliver(t *testing.T) {
 	p, _, closePeer := startPeerForTest(t, Config{
 		AMFApiRoot: "http://127.0.0.1:0", NsmfApiRoot: "http://127.0.0.1:1", Routing: RoutingLocationFollow,

@@ -292,7 +292,6 @@ func (p *Peer) acceptN1N2(supi string, psi uint8, ev *N1N2Event) (string, int, s
 		p.event(Event{Type: "namf.n1n2.rejected_sync", SUPI: supi, PSI: psi, Detail: map[string]any{
 			"cause": ev.ResponseCause, "transactionId": s.TransactionID, "ngapIeType": ev.NGAPIEType,
 		}})
-		p.signalLocked(key)
 		return dispositionRejectedSync, http.StatusOK, ev.ResponseCause, nil
 	case N1N2RejectAsync:
 		p.txCounter++
@@ -306,7 +305,6 @@ func (p *Peer) acceptN1N2(supi string, psi uint8, ev *N1N2Event) (string, int, s
 		p.event(Event{Type: "namf.n1n2.pending_async", SUPI: supi, PSI: psi, Detail: map[string]any{
 			"cause": ev.ResponseCause, "transactionId": s.TransactionID, "n1n2MsgDataUri": ev.MsgDataURI,
 		}})
-		p.signalLocked(key)
 		return dispositionPendingAsync, http.StatusAccepted, ev.ResponseCause, nil
 	default:
 		ev.Disposition = dispositionConsumed
@@ -319,7 +317,6 @@ func (p *Peer) acceptN1N2(supi string, psi uint8, ev *N1N2Event) (string, int, s
 			"upfTeid": ev.UPFTeid, "qosFlowIds": ev.QosFlowIDs, "contentId": ev.ContentID,
 			"transactionId": s.TransactionID,
 		}})
-		p.signalLocked(key)
 		return dispositionConsumed, http.StatusOK, causeTransferInitiated, nil
 	}
 }
@@ -426,6 +423,15 @@ func (p *Peer) MarkRelease(supi string, psi uint8, status int) {
 	p.event(Event{Type: "nsmf.release", SUPI: supi, PSI: psi, Detail: map[string]any{
 		"status": status, "transactionId": s.TransactionID,
 	}})
+}
+
+// signalSession wakes waiters after the protocol response has been written and
+// flushed. Signaling before the response is on the wire would let a caller act
+// on a result the peer has not yet told the requester about.
+func (p *Peer) signalSession(supi string, psi uint8) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	p.signalLocked(sessionKey(supi, psi))
 }
 
 func (p *Peer) signalLocked(key string) {

@@ -220,9 +220,26 @@ func (f *processFakeSMF) handleFailure(w http.ResponseWriter, r *http.Request) {
 	}
 	status := http.StatusNoContent
 	f.mu.Lock()
-	if payload["cause"] == nil || payload["n1n2MsgDataUri"] == nil || payload["n1n2MsgDataUri"] != f.paging {
+	matched := payload["n1n2MsgDataUri"]
+	known := matched == f.paging
+	f.mu.Unlock()
+	if payload["cause"] == nil || matched == nil {
 		status = http.StatusNotFound
+	} else if !known {
+		// The 202 response may still be in flight on this side when the
+		// notification arrives; wait for the paging URI, bounded.
+		deadline := time.Now().Add(2 * time.Second)
+		for !known && time.Now().Before(deadline) {
+			time.Sleep(5 * time.Millisecond)
+			f.mu.Lock()
+			known = matched == f.paging
+			f.mu.Unlock()
+		}
+		if !known {
+			status = http.StatusNotFound
+		}
 	}
+	f.mu.Lock()
 	f.failures = append(f.failures, payload)
 	f.mu.Unlock()
 	w.WriteHeader(status)
