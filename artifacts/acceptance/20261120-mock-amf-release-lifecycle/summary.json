@@ -32,7 +32,8 @@
     "owner": "odango-chan/env-openamsm#10",
     "title": "agent_step ReleaseSMContext keeps the SM Context active after the RELEASE plan",
     "impact": "Mock AMF V1 lifecycle freeze is deferred; the Mock AMF SBI release itself is accepted",
-    "unblock": "SMF must clear the SM Context (and pfcp_sessions_active) after the RELEASE plan; then re-run run-lifecycle.sh and re-evaluate MOCK_AMF_V1_LIFECYCLE_ACCEPTED"
+    "unblock": "SMF must clear the SM Context (and pfcp_sessions_active) after the RELEASE plan; then re-run run-lifecycle.sh and re-evaluate MOCK_AMF_V1_LIFECYCLE_ACCEPTED",
+    "attributionControl": "attempts/attempt-8-hold-after-release — peer held 25 s after Release; no SMF callback, no clear, so the peer request/lifetime is not the cause"
   },
   "d4": {
     "status": "BLOCKED",

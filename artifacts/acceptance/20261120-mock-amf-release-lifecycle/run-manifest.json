@@ -104,6 +104,14 @@
     "barrier": "scenario await-control step: the peer blocks after Update 204 and records scenario.await_control; the runner reads /pdu-info and the N4 capture, then POST /mock-amf/v1/continue releases the barrier.",
     "orderingProof": "peer ledger: nsmf.update (204) < scenario.await_control < scenario.continued < nsmf.release; the Release request was sent only after the active-state read."
   },
+  "attribution": {
+    "verdict": "independent of the Mock AMF request and lifetime; owner-side OpenAMSM agent_step release path",
+    "requestAcceptedAndExecuted": "Agent RELEASE plan r1..r6 status OK, 200 {\"smContextRef\":\"1\"}; no 4xx/5xx, no compensation",
+    "requestBodyCannotInfluence": "the Agent /release branch ignores the body and hardcodes entry.start_inputs = {\"trigger\": \"6\"} (tools/nw-agent/server.py); the SMF never receives the Nsmf body in this mode",
+    "lifetimeControl": "attempts/attempt-8-hold-after-release: peer kept alive 25 s after Release; no SMF callback (expect-no-n1n2 PASS, no namf.* event, no request to 127.0.0.1:18092); SMF still pdu_state=active ~85 s after Release",
+    "smfClearPath": "smf_uecm_oes_release_handoff (src/smf/smf-sm.c:44-70) consumes the agent RELEASE_SM_CONTEXT frame and returns true; callers break before smf_sess_clear_if_may; the local-OES completion hook smf_oes_finish_release (runtime.c:1348) needs an OES instance that agent_step does not create",
+    "falsifiersNotObserved": ["4xx/5xx on Release", "failed/compensated release plan", "missing PFCP 54/55", "missing UPF removal", "failed SMF callback to the peer"]
+  },
   "externalObservations": [
     {
       "id": "ENV-PFCP-ASSOC-RACE",
@@ -159,6 +167,7 @@
     "environment": "environment.txt",
     "gateResults": "gate-results.json",
     "gateLogs": "gate-logs/",
-    "smfConfig": ["smf-config-used.yaml", "smf-config.diff"]
+    "smfConfig": ["smf-config-used.yaml", "smf-config.diff"],
+    "attributionControl": "attempts/attempt-8-hold-after-release/README.md"
   }
 }

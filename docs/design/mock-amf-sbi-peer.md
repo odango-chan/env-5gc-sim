@@ -918,6 +918,29 @@ plan `trigger` input and `#9` for the pre-existing OES startup noise). No
 OpenAMSM source/config/runtime state was patched and no resource was removed by
 hand to make a check pass.
 
+**Attribution control (peer is not the cause).** Three checks separate the peer
+from the defect:
+
+1. The Agent executed the whole RELEASE plan (`r1..r6 status OK`) and returned
+   `200 {"smContextRef":"1"}`; a malformed/mis-addressed request would fail at
+   the SBI/plan layer, which did not happen.
+2. The Agent's `/release` branch ignores the request body and hardcodes
+   `entry.start_inputs = {"trigger": "6"}` (`tools/nw-agent/server.py`), so the
+   SMF-side MAS op sequence cannot depend on the `{}` body or any other JSON.
+3. A control run (`attempts/attempt-8-hold-after-release/`) keeps the Mock AMF
+   alive for 25 s after the Release. The SMF sends **no** callback
+   (`expect-no-n1n2` PASS, no `namf.*` event, no request to `127.0.0.1:18092`),
+   yet `/pdu-info` still reports `active` ~85 s after the Release.
+
+The source explains why no AMF action can reach the clear path in this mode:
+`smf_uecm_oes_release_handoff()` (`src/smf/smf-sm.c:44-70`) sees the agent
+`RELEASE_SM_CONTEXT` frame, answers the MAS waiter via `smf_mas_on_southbound()`
+and returns `true`; the callers then `break` before `smf_sess_clear_if_may()`.
+The other clear hook, `smf_oes_finish_release()`
+(`src/smf/oes/runtime.c:1120`, invoked at `runtime.c:1348` when a local OES
+workflow completes), needs an OES release instance that `agent_step`
+deliberately does not create (the SMF's own comment at `smf-sm.c:44-56`).
+
 ### 18.4 Environment observation (recorded, not patched)
 
 A Create issued within ~2 s of stack start fails with `No UPFs are PFCP associated

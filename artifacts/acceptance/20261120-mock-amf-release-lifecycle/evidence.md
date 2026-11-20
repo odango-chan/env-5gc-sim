@@ -219,6 +219,37 @@ Classification (explicit, not merged):
 Tracked as [env-openamsm#10](https://github.com/odango-chan/env-openamsm/issues/10). No
 OpenAMSM source, config or runtime state was patched, and no resource was deleted by hand.
 
+#### 4.6.1 Control — the peer's request and lifetime are not the cause
+
+Three independent checks rule out "the Mock AMF did something wrong":
+
+1. **The request is accepted and fully executed.** The Agent plan ran `r1..r6` with `status: OK`
+   and returned `200 {"smContextRef": "1"}`. A malformed or mis-addressed request would fail at
+   the SBI/plan layer (`4xx`, `PLAN_REJECTED`, compensation), which did not happen.
+2. **The request body cannot influence the SMF.** The Agent's `/release` branch does not use the
+   body at all: it selects the fixed RELEASE plan and sets `entry.start_inputs = {"trigger": "6"}`
+   (`tools/nw-agent/server.py`, release branch of `_handle_nsmf_facade`). The SMF never receives
+   the Nsmf body in this mode, so `{}` vs any other JSON cannot change the MAS op sequence.
+3. **The peer's lifetime is not the cause.** A control run
+   (`attempts/attempt-8-hold-after-release/`) repeats the identical scenario and keeps the Mock
+   AMF alive for 25 s **after** the Release (`expect-no-n1n2`). In that window:
+   - the peer received **no** callback (`expect-no-n1n2` PASS, no post-release `namf.*` event);
+   - the SMF window contains no request to `127.0.0.1:18092` at all;
+   - the SMF still reported `pdu_state=active` in every sample, ~85 s after the Release.
+
+The source chain also shows why no AMF action could reach the clear path in this mode: on the
+UECM-deregistration completion, `smf_uecm_oes_release_handoff()` (`src/smf/smf-sm.c:44-70`) sees
+the agent `RELEASE_SM_CONTEXT` frame, answers the MAS waiter via `smf_mas_on_southbound()` and
+returns `true`; the callers (`smf-sm.c:1270,1280,1328,1370`) then `break` before
+`smf_sess_clear_if_may(sess)`. The only other clear hook, `smf_oes_finish_release()`
+(`src/smf/oes/runtime.c:1120`, called at `runtime.c:1348` when a local OES workflow completes),
+needs an OES release instance, which `agent_step` deliberately does not create (the SMF's own
+comment at `smf-sm.c:44-56` says the Orch release "parks a Frame without an OES release workflow
+instance").
+
+Falsifiers checked and **not** observed: a 4xx/5xx on the Release, a failed/compensated plan, a
+missing PFCP deletion, a missing UPF removal, or a failed SMF→AMF callback.
+
 ### 4.7 CREATE_UPDATE_RELEASE_LIFECYCLE_PASS — **FAIL**
 
 The protocol lifecycle is complete and the user-plane resources are cleaned, but the
@@ -308,3 +339,5 @@ The lab orchestration token is redacted in every packaged artifact.
 | `upf-window.log`, `upf-session-steps.txt`, `upf-metrics-*.txt` | real UPF window and metrics |
 | `mas-trace.jsonl`, `nw-agent.log` | SMF MAS trace and NW-Agent log |
 | `smf-config-used.yaml`, `smf-config.diff`, `environment.txt` | exact config and identity of the run |
+| `attempts/attempt-8-hold-after-release/` | control run: peer held 25 s after the Release; no SMF callback, no clear — attribution evidence |
+| `smf-window.log` | full SMF window of the acceptance run |
