@@ -1,7 +1,9 @@
 package mockamf
 
 import (
+	"encoding/hex"
 	"io"
+	"net"
 	"net/http"
 	"strings"
 	"sync"
@@ -179,9 +181,13 @@ func TestIndirectCommunicationThroughSCP(t *testing.T) {
 	}
 
 	var routingDetail map[string]any
+	var updateDetail map[string]any
 	for _, ev := range res.Events {
-		if ev.Type == "nsmf.routing.bound" {
+		switch ev.Type {
+		case "nsmf.routing.bound":
 			routingDetail = ev.Detail
+		case "nsmf.update":
+			updateDetail = ev.Detail
 		}
 	}
 	if routingDetail == nil {
@@ -192,6 +198,27 @@ func TestIndirectCommunicationThroughSCP(t *testing.T) {
 	}
 	if routingDetail["indirectCommunication"] != true {
 		t.Fatalf("routing event indirectCommunication = %v, want true", routingDetail["indirectCommunication"])
+	}
+	if updateDetail == nil {
+		t.Fatal("no nsmf.update event recorded")
+	}
+	// The ledger must pin the exact Setup Response bytes the facade received,
+	// not a reconstruction, so the acceptance artifact can be tied to a digest.
+	if updateDetail["n2SetupResponseDigest"] != sha256Hex(smf.updateN2) {
+		t.Fatalf("ledger digest = %v, want %s", updateDetail["n2SetupResponseDigest"], sha256Hex(smf.updateN2))
+	}
+	if updateDetail["n2SetupResponseHex"] != hex.EncodeToString(smf.updateN2) {
+		t.Fatalf("ledger hex does not match the bytes the facade received")
+	}
+	if updateDetail["ranN3Address"] != "10.10.0.8" || updateDetail["ranN3Teid"] != uint32(1001) {
+		t.Fatalf("ledger RAN identity = %v/%v", updateDetail["ranN3Address"], updateDetail["ranN3Teid"])
+	}
+	if updateDetail["updateSmContextRequest"] != "PDU_RES_SETUP_RSP" {
+		t.Fatalf("ledger request type = %v", updateDetail["updateSmContextRequest"])
+	}
+	decoded := smf.updateN2Dec
+	if !decoded.RANAddress.Equal(net.ParseIP("10.10.0.8")) || decoded.RANTeid != 1001 {
+		t.Fatalf("facade decoded RAN %v/%d", decoded.RANAddress, decoded.RANTeid)
 	}
 }
 

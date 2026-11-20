@@ -322,7 +322,20 @@ func (p *Peer) updateSetupResponse(ctx context.Context, _ Scenario, ue UEScenari
 	if status != http.StatusOK && status != http.StatusNoContent {
 		return fmt.Errorf("%w: UpdateSMContext returned %d: %s", ErrTransport, status, problemDetail(respBody))
 	}
-	p.MarkUpdate(ue.SUPI, ue.PDUSessionID, status)
+	// Retain the exact bytes this peer sent for the N2 setup response, and the
+	// multipart body they travelled in, so the acceptance artifact can pin the
+	// consumed transfer to a digest instead of a reconstruction.
+	p.MarkUpdate(ue.SUPI, ue.PDUSessionID, status, map[string]any{
+		"n2SetupResponseDigest":  sha256Hex(n2),
+		"n2SetupResponseHex":     hex.EncodeToString(n2),
+		"n2SetupResponseBytes":   len(n2),
+		"ranN3Address":           ue.RAN.N3Address,
+		"ranN3Teid":              teid,
+		"qosFlowIds":             ue.RAN.QosFlowIDs,
+		"updateBodyDigest":       sha256Hex(body),
+		"updateContentType":      ct,
+		"updateSmContextRequest": "PDU_RES_SETUP_RSP",
+	})
 	return nil
 }
 

@@ -411,16 +411,20 @@ func (p *Peer) SetEffectiveURI(supi string, psi uint8, effective string) {
 	}
 }
 
-// MarkUpdate / MarkRelease update local protocol state and ledger.
-func (p *Peer) MarkUpdate(supi string, psi uint8, status int) {
+// MarkUpdate / MarkRelease update local protocol state and ledger. The optional
+// detail carries the bytes this peer actually put on the wire for the update so
+// the artifact can pin them to a digest.
+func (p *Peer) MarkUpdate(supi string, psi uint8, status int, detail map[string]any) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	if s, ok := p.sessions[sessionKey(supi, psi)]; ok {
 		s.UpdateStatus = status
 		s.State = stateUpdateAcknowledged
-		p.event(Event{Type: "nsmf.update", SUPI: supi, PSI: psi, Detail: map[string]any{
-			"status": status, "transactionId": s.TransactionID,
-		}})
+		d := map[string]any{"status": status, "transactionId": s.TransactionID}
+		for k, v := range detail {
+			d[k] = v
+		}
+		p.event(Event{Type: "nsmf.update", SUPI: supi, PSI: psi, Detail: d})
 	}
 }
 
