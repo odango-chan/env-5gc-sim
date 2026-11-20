@@ -44,6 +44,17 @@ const (
 	DefaultMaxEvents       = 1000
 )
 
+// TS 29.500 §5.2.2.2 mandates the User-Agent header on every SBI request and
+// requires it to start with the requester NF type. An SCP uses that prefix to
+// identify the request's NF type during indirect communication, so this peer
+// always sends one.
+const defaultUserAgent = "AMF-MockAMF"
+
+// sbiTargetAPIRootHeader is the TS 29.500 §6.10.3.2 header that names the final
+// target of an indirect-communication hop. A delegated-discovery SCP forwards
+// the request to that apiRoot instead of selecting an NF from the NRF.
+const sbiTargetAPIRootHeader = "3gpp-Sbi-Target-ApiRoot"
+
 // Config is the Mock AMF process configuration. It contains no credentials and
 // only loopback defaults; external binds require explicit operator input.
 type Config struct {
@@ -55,6 +66,16 @@ type Config struct {
 	// NsmfApiRoot is the selected Nsmf target (SMF or NW-Agent/Agent Host).
 	NsmfApiRoot string `yaml:"nsmfApiRoot"`
 	Routing     string `yaml:"routing"`
+
+	// UserAgent is the TS 29.500 §5.2.2.2 User-Agent sent on every outbound
+	// SBI request. It must start with this peer's NF type ("AMF"), which is what
+	// an SCP reads to classify an indirectly communicated request.
+	UserAgent string `yaml:"userAgent"`
+	// SBITargetAPIRoot, when set, adds the TS 29.500 §6.10.3.2
+	// 3gpp-Sbi-Target-ApiRoot header to every Nsmf facade request. Point
+	// NsmfApiRoot at an SCP and this at the facade to use indirect
+	// communication instead of calling the facade directly.
+	SBITargetAPIRoot string `yaml:"sbiTargetApiRoot"`
 
 	RequestTimeout  Duration `yaml:"requestTimeout"`
 	ScenarioTimeout Duration `yaml:"scenarioTimeout"`
@@ -216,6 +237,17 @@ func (c *Config) NormalizeAndValidate() error {
 	default:
 		return fmt.Errorf("unsupported routing profile %q", c.Routing)
 	}
+	if c.UserAgent == "" {
+		c.UserAgent = defaultUserAgent
+	}
+	if err := validateUserAgent(c.UserAgent); err != nil {
+		return err
+	}
+	if c.SBITargetAPIRoot != "" {
+		if err := validateHTTPRoot("sbiTargetApiRoot", c.SBITargetAPIRoot); err != nil {
+			return err
+		}
+	}
 	if c.RequestTimeout == 0 {
 		c.RequestTimeout = Duration(DefaultRequestTimeout)
 	}
@@ -252,6 +284,27 @@ func validateHTTPRoot(name, raw string) error {
 	}
 	if u.Host == "" {
 		return fmt.Errorf("%s must include a host", name)
+	}
+	return nil
+}
+
+// validateUserAgent enforces the TS 29.500 User-Agent shape this peer can send:
+// a single header value that starts with the AMF NF type. An SCP silently
+// cannot attribute a request whose User-Agent carries no known NF type, so a
+// misconfigured value must fail before any network I/O.
+func validateUserAgent(v string) error {
+	if v == "" || strings.TrimSpace(v) != v {
+		return fmt.Errorf("userAgent must be non-empty without surrounding whitespace")
+	}
+	for _, r := range v {
+		if r < 0x20 || r == 0x7f {
+			return fmt.Errorf("userAgent contains a control character")
+		}
+	}
+	nfType, _, _ := strings.Cut(v, "-")
+	if nfType != "AMF" {
+		return fmt.Errorf("userAgent %q must start with the AMF NF type (for example %q); "+
+			"an SCP derives the requester NF type from it", v, defaultUserAgent)
 	}
 	return nil
 }
