@@ -13,6 +13,94 @@ import (
 	"time"
 )
 
+// open5gsStyleRequest rebuilds the multipart body exactly the way the real
+// OpenAMSM SMF does it (lib/sbi/message.c::build_multipart): the JSON root part
+// carries only a Content-Type, and the binary parts carry a bare Content-ID
+// without angle brackets.
+func open5gsStyleRequest(t *testing.T, supi string, psi uint8) (string, []byte) {
+	t.Helper()
+	root := map[string]any{
+		"pduSessionId": psi,
+		"n1MessageContainer": map[string]any{
+			"n1MessageClass":   "SM",
+			"n1MessageContent": map[string]any{"contentId": "5gnas-sm"},
+		},
+		"n2InfoContainer": map[string]any{
+			"n2InformationClass": "SM",
+			"smInfo": map[string]any{
+				"pduSessionId": psi,
+				"n2InfoContent": map[string]any{
+					"ngapIeType": "PDU_RES_SETUP_REQ",
+					"ngapData":   map[string]any{"contentId": "ngap-sm"},
+				},
+			},
+		},
+	}
+	var buf bytes.Buffer
+	mw := multipart.NewWriter(&buf)
+	rootHeader := textproto.MIMEHeader{}
+	rootHeader.Set("Content-Type", mimeJSON)
+	rootPart, err := mw.CreatePart(rootHeader)
+	if err != nil {
+		t.Fatalf("root part: %v", err)
+	}
+	if _, err := rootPart.Write(mustMarshal(t, root)); err != nil {
+		t.Fatalf("root write: %v", err)
+	}
+	for _, bin := range []struct {
+		cid  string
+		ct   string
+		data []byte
+	}{
+		{"5gnas-sm", mime5GNAS, testN1(psi)},
+		{"ngap-sm", mimeNGAP, mustDecodeHex(t, testN2SetupRequest)},
+	} {
+		h := textproto.MIMEHeader{}
+		h.Set("Content-ID", bin.cid)
+		h.Set("Content-Type", bin.ct)
+		part, err := mw.CreatePart(h)
+		if err != nil {
+			t.Fatalf("part %s: %v", bin.cid, err)
+		}
+		if _, err := part.Write(bin.data); err != nil {
+			t.Fatalf("part %s write: %v", bin.cid, err)
+		}
+	}
+	if err := mw.Close(); err != nil {
+		t.Fatalf("close: %v", err)
+	}
+	return `multipart/related; type="application/json"; boundary=` + mw.Boundary(), buf.Bytes()
+}
+
+// TestNamfAcceptsOpen5GSStyleMultipartRootWithoutContentID pins the interop
+// rule: a real SMF root part has no Content-ID, because the root is addressed
+// structurally by the JSON body. Rejecting it made every real N1N2 transfer a
+// 400 and stopped the establishment at the first protocol step.
+func TestNamfAcceptsOpen5GSStyleMultipartRootWithoutContentID(t *testing.T) {
+	p, peerURL, closePeer := startPeerForTest(t, Config{
+		AMFApiRoot: "http://127.0.0.1:0", NsmfApiRoot: "http://127.0.0.1:1", Routing: RoutingLocationFollow,
+	})
+	defer closePeer()
+	if _, err := p.BeginCreate(testSUPI, 1); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := p.BindCreate("run", testSUPI, 1, http.StatusCreated,
+		"http://smf/nsmf-pdusession/v1/sm-contexts/x"); err != nil {
+		t.Fatal(err)
+	}
+	ct, body := open5gsStyleRequest(t, testSUPI, 1)
+	resp, responseBody := postNamf(t, peerURL, testSUPI, ct, body)
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("status = %d body=%s", resp.StatusCode, responseBody)
+	}
+	if !strings.Contains(string(responseBody), causeTransferInitiated) {
+		t.Fatalf("body = %s, want cause %s", responseBody, causeTransferInitiated)
+	}
+	if s, _ := p.Session(testSUPI, 1); s.N1N2 == nil || s.N1N2.Disposition != dispositionConsumed {
+		t.Fatalf("transfer not consumed: %+v", s.N1N2)
+	}
+}
+
 func TestNamfRejectsPartWithoutContentID(t *testing.T) {
 	p, _, closePeer := startPeerForTest(t, Config{
 		AMFApiRoot: "http://127.0.0.1:0", NsmfApiRoot: "http://127.0.0.1:1", Routing: RoutingLocationFollow,
@@ -20,10 +108,16 @@ func TestNamfRejectsPartWithoutContentID(t *testing.T) {
 	defer closePeer()
 	var buf bytes.Buffer
 	mw := multipart.NewWriter(&buf)
+	rootHeader := textproto.MIMEHeader{}
+	rootHeader.Set("Content-Type", mimeJSON)
+	rootPart, _ := mw.CreatePart(rootHeader)
+	_, _ = rootPart.Write([]byte(`{"pduSessionId":1,"n2InfoContainer":{"n2InformationClass":"SM","smInfo":{"pduSessionId":1,"n2InfoContent":{"ngapIeType":"PDU_RES_SETUP_REQ","ngapData":{"contentId":"ngap-sm"}}}}}`))
+	// A binary part that is referenced by the JSON body but carries no
+	// Content-ID can never be resolved; it must be rejected.
 	h := textproto.MIMEHeader{}
-	h.Set("Content-Type", mimeJSON)
+	h.Set("Content-Type", mimeNGAP)
 	w, _ := mw.CreatePart(h)
-	_, _ = w.Write([]byte(`{"pduSessionId":1}`))
+	_, _ = w.Write(mustDecodeHex(t, testN2SetupRequest))
 	_ = mw.Close()
 	req := httptest.NewRequest(http.MethodPost,
 		"/namf-comm/v1/ue-contexts/"+testSUPI+"/n1-n2-messages", &buf)
