@@ -1,6 +1,7 @@
 {
   "schemaVersion": 1,
   "runId": "20261120-mock-amf-release-lifecycle",
+  "pullRequest": 76,
   "verdict": "MOCK_AMF_RELEASE_SBI_PASS__REAL_SMF_RELEASE_STATE_BLOCKED",
   "freeze": "NOT_CLAIMED",
   "freezeTarget": "MOCK_AMF_V1_LIFECYCLE_ACCEPTED",
