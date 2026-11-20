@@ -1,5 +1,5 @@
 --- /home/z00587616/d3-run/smf.yaml.original	2026-11-19 20:18:00.655424466 +0800
-+++ /home/z00587616/d3-run/artifact/smf-config-used.yaml	2026-11-20 14:42:51.487819100 +0800
++++ /home/z00587616/d3-run/artifact/smf-config-used.yaml	2026-11-20 14:53:55.873298188 +0800
 @@ -1,4 +1,5 @@
  logger:
 +  level: debug

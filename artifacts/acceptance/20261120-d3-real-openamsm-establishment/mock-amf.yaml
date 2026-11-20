@@ -17,7 +17,7 @@ allowedCallbackHosts:
 scenario:
   version: mock-amf/v1alpha1
   name: d3-real-openamsm-establishment
-  runId: d3-20261120-06
+  runId: d3-20261120-07
   ues:
     - supi: imsi-999700000000001
       pduSessionId: 6

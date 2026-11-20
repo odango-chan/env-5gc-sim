@@ -13,14 +13,14 @@ Mock AMF defects the run exposed, and what is deliberately **not** claimed.
 
 | Item | Value |
 | --- | --- |
-| Run id | `d3-20261120-06` |
+| Run id | `d3-20261120-07` |
 | UE / PDU session | `imsi-999700000000001` / PSI **6**, DNN `internet`, S-NSSAI 1/000001 |
 | RAN N3 (scenario) | `10.10.0.8`, TEID **1001**, QFI **1** |
-| Mock AMF | `env-5gc-sim@0dbddd5`, Linux binary `fb5338ef…45020`, config `mock-amf.yaml` |
+| Mock AMF | `env-5gc-sim@e9beede`, Linux binary `5e6ee2a0…26d48`, config `mock-amf.yaml` |
 | Real core | `env-openamsm@594dec78` + patches 0001/0002, `open5gs-{smf,upf,scp,nrf,amf,…}d` |
 | NW-Agent | `env-openamsm:upstream/openamsm/tools/nw-agent/server.py` (sha256 `b5575dcb…`), `agent_step`, h2c `127.0.0.1:18091` |
 | Host | WSL2 Ubuntu 26.04, kernel 6.18.58.1-microsoft-standard-WSL2 |
-| Window | 2026-11-20T06:41:57Z (14:41:57 +08:00) |
+| Window | 2026-11-20T06:53:20Z (14:53:20 +08:00) |
 
 ## 2. Topology actually used
 
@@ -79,6 +79,12 @@ HTTP/2 to the SCP, `201`, and the `Location` is the **real SMF** SM Context URI
 `logicalSmContextUri` and keeps the SCP as `effectiveRequestUri`
 (`smf-key-lines.txt`, `result.json` → `nsmf.routing.bound`).
 
+The exact request is retained too (`result.json` → `nsmf.create.bound`): the
+927-byte `multipart/related` body, `sha256:fe0f0433…0d7259e7`, sent to
+`http://10.30.20.200:7777/nsmf-pdusession/v1/sm-contexts`, with the generated
+8-byte N1 part `sha256:95d8896d…`. `createRequestHex` holds the whole body, so the
+Create is pinned by bytes rather than described from the scenario.
+
 ### 3.2 Namf N1N2MessageTransfer — PASS
 
 Peer ledger, in order:
@@ -87,9 +93,9 @@ Peer ledger, in order:
   `route=/namf-comm/v1/ue-contexts/{ueContextId}/n1-n2-messages`, 670-byte body
   `sha256:a68661…`, `multipart/related` with boundary.
 * `namf.n1n2.parsed` — `partCount=3`, `n1ContentId=5gnas-sm` (64 B,
-  `sha256:509c74…`), `n2ContentId=ngap-sm` (47 B, `sha256:4069f2…`),
+  `sha256:509c74…`), `n2ContentId=ngap-sm` (47 B, `sha256:1578bf47…`),
   `ngapIeType=PDU_RES_SETUP_REQ`, `pduSessionId=6`, `qosFlowIds=[1]`,
-  `upfAddress=10.30.20.7`, `upfTeid=46299`.
+  `upfAddress=10.30.20.7`, `upfTeid=36083`.
 * `namf.n1n2.accepted` — `status=200`, `cause=N1_N2_TRANSFER_INITIATED`,
   `disposition=CONSUMED`.
 
@@ -104,7 +110,7 @@ The single-part QFI check is the real SMF's QoS flow set: `/pdu-info` reports
 "n2SetupResponseHex": "0003e00a0a0008000003e90001",
 "n2SetupResponseBytes": 13,
 "n2SetupResponseDigest": "sha256:b3016cf15696960d92259f61a5c88fb46dbf5963040968ef62c55977f3abc196",
-"updateBodyDigest": "sha256:4edc3f922f01ba846ad7bb790ba64099cea6cf5eddbe933258955c9298973565",
+"updateBodyDigest": "sha256:328a51ce2f01ba846ad7bb790ba64099cea6cf5eddbe933258955c9298973565",
 "ranN3Address": "10.10.0.8", "ranN3Teid": 1001, "qosFlowIds": "AQ=="
 ```
 
@@ -142,7 +148,7 @@ Observed evidence for each link:
 | handler entered, decode did not fail | `smf-window.log:1013` `DEBUG: PDUSessionResourceSetupResponseTransfer (ngap-handler.c:65)`; **no** `Cannot decode NGAP`, `No DLQosFlowPerTNLInformation`, `No UPTransportLayerInformation`, `No GTPTunnel`, `No transportLayerAddress`, `No AssociatedQosFlowList`, `No matching QoS flow` anywhere in the window (`smf-key-lines.txt`) |
 | F-TEID committed to SSM | `mas-trace.jsonl` span `src=NW-Agent dst=SSM op=ON_RAN_FTEID result=0 psi=6` |
 | same values returned to the Agent | `smf-window.log:1021` `{"outputs":{"ran_teid":"1001","an_tunnel":"1","an_tunnel_teid":"1001","an_tunnel_ip":"10.10.0.8"},"mas":"SSM","op":"SIGNAL_UE_AN","stepId":"s10","status":"OK"}` |
-| F-TEID handed to the UP session operation | `smf-window.log:1155` `{"stepId":"s11","mas":"UPN","op":"MODIFY_UP_SESSION","inputs":{"an_tunnel_teid":"1001","an_tunnel_ip":"10.10.0.8","n4_seid":"3448"}}`; `mas-trace.jsonl` OES span with `outputs:{"n3_synced":"1","n4_seid":"3448"}` |
+| F-TEID handed to the UP session operation | `smf-window.log:1155` `{"stepId":"s11","mas":"UPN","op":"MODIFY_UP_SESSION","inputs":{"an_tunnel_teid":"1001","an_tunnel_ip":"10.10.0.8","n4_seid":"1500"}}`; `mas-trace.jsonl` OES span with `outputs:{"n3_synced":"1","n4_seid":"1500"}` |
 | decoded values equal the scenario | `10.10.0.8` / `1001` are exactly the `mock-amf.yaml` `ran` inputs; the SMF had no other source for them |
 
 `associatedQosFlowList` matching is proven by the modification itself: the FAR is
@@ -158,10 +164,10 @@ and `/pdu-info` reports QFI 1.
 1 SMF->UPF  type 5   PFCP Association Setup Request
 2 UPF->SMF  type 6   PFCP Association Setup Response
 3,5 UPF->SMF type 1  Heartbeat Request        4,6 SMF->UPF type 2 Heartbeat Response
-7 SMF->UPF  type 50  Session Establishment Request  SEID 0x0            -> 0x496
-8 UPF->SMF  type 51  Session Establishment Response SEID 0x496          -> 0xd78
-9 SMF->UPF  type 52  Session Modification Request   SEID 0xd78
-10 UPF->SMF type 53  Session Modification Response  SEID 0x496
+7 SMF->UPF  type 50  Session Establishment Request  SEID 0x0            -> 0x265
+8 UPF->SMF  type 51  Session Establishment Response SEID 0x265          -> 0x5dc
+9 SMF->UPF  type 52  Session Modification Request   SEID 0x5dc
+10 UPF->SMF type 53  Session Modification Response  SEID 0x265
 ```
 
 Frame 9 contains the decoded RAN tunnel:
@@ -184,9 +190,9 @@ No `54`/`55` (Session Deletion) appears: **no unexpected PFCP DELETE**.
 `upf-window.log`:
 
 ```text
-14:41:57.727 [Added] Number of UPF-Sessions is now 1
-14:41:57.727 UE F-SEID[UP:0xd78 CP:0x496] APN[internet] PDN-Type[3] IPv4[10.45.0.2] IPv6[2001:db8:cafe:1::2]
-14:41:57.772 [gtp] gtp_connect() [10.10.0.8]:2152
+14:53:20.727 [Added] Number of UPF-Sessions is now 1
+14:53:20.727 UE F-SEID[UP:0x5dc CP:0x265] APN[internet] PDN-Type[3] IPv4[10.45.0.2] IPv6[2001:db8:cafe:1::2]
+14:53:20.772 [gtp] gtp_connect() [10.10.0.8]:2152
 ```
 
 The UPF learns `10.10.0.8:2152` only from the PFCP modification, and the F-SEID
@@ -203,7 +209,7 @@ proven by the log and the PFCP exchange rather than a JSON dumper.
          "snssai":{"sst":1,"sd":"000001"},
          "qos_flows":[{"qfi":1,"5qi":9}],
          "n3":{"gnb":{"teid":1001,"addr":"[10.10.0.8]:2152"},
-               "upf":{"teid":46299,"addr":"[10.30.20.7]:2152","pdr_id":2}},
+               "upf":{"teid":36083,"addr":"[10.30.20.7]:2152","pdr_id":2}},
          "pdu_state":"active"}],
  "ue_activity":"active"}
 ```
@@ -234,7 +240,8 @@ ledgers and logs.
 | 3 | `UpdateSMContext 400 {"title":"No N2 SM Content"}` | the peer wrote `Content-ID: <ngap-sm>`; Open5GS compares the header verbatim to the JSON `contentId` | `94f6da6` write the bare Content-ID (parser accepts both) |
 | 4 | PASS but no SCP hop and no retained response bytes | feature gaps for the target topology and the evidence set | `ff4fc70` (TS 29.500 indirect headers) and `0dbddd5` (byte-accurate update ledger) |
 | 5 | PASS with trace/debug, 13-byte response not yet in the ledger | sequence before `0dbddd5` | superseded by attempt 6 |
-| 6 | **PASS**, authoritative | — | `0dbddd5` |
+| 6 | PASS, first complete artifact | — | `0dbddd5` |
+| 7 | **PASS**, authoritative | Create request bytes were still not retained | `e9beede` (create ledger) |
 
 A sixth defect was fixed before the run: a buffered early `N1N2MessageTransfer`
 kept disposition `BUFFERED` after binding, so a fast SMF made the Update
@@ -252,7 +259,7 @@ this run and neither blocks D3.
    loads successfully on demand (`plan_source=local workflow_id=wf-certified-pdu-est-v3`)
    and the plan executed. Likely a relative plan path resolved from the
    environment root.
-2. **`[6] OES.Start adapt failed`** (`src/smf/gsm-sm.c:1462`) at 14:41:57.774,
+2. **`[6] OES.Start adapt failed`** (`src/smf/gsm-sm.c:1462`) at 14:53:20.774,
    i.e. **after** the PFCP modification completed at .772. It is the 5GSM FSM's
    local `OES.Start` fallback: in `agent_step` the plan is owned by the NW-Agent,
    so the local provider cannot resolve one. The same line appears in local
