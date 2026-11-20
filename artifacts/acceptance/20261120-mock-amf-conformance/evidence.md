@@ -36,6 +36,7 @@ this directory ends with its own `EXIT=` line.
 | Process tests | `go test -v ./cmd/mock-amf` | 5 PASS, 0 FAIL | `mockamf-process-verbose-tests.log` |
 | Windows native process | same process tests, real `mock-amf.exe` child processes | PASS | `windows-native-process.log` |
 | N2 encoder oracle | asn1c APER codec from `env-openamsm@594dec78`, rebuilt and driven by `oracle-driver.c` | PASS, 6 vectors byte-compared | `asn1c-oracle-vectors.txt`, `oracle-vectors-raw.txt` |
+| Strict JSON tail | `go test ./internal/mockamf/ -run 'TestDecodeStrictJSON|TestNamfRejectsRootJSONWithTrailingValue'` | PASS, 25 + 3 cases | `namf-strict-json-tests.log` |
 
 `go test -race ./internal/...` covers the new state machine, waiters, failure
 notification sender and status callback path.
@@ -96,6 +97,25 @@ Cases with no evidence here: AMF-04, AMF-11, AMF-12 (`NOT_RUN`) and AMF-10
 - No CA Agent parity or `FULL_INTERFACE_PARITY_PASS`.
 - No user-plane / N3 traffic verification.
 - No CI PASS (#73).
+
+## 6.1 PR #71 closing review item — strict JSON tail
+
+`decodeStrictJSON()` used to prove "nothing follows the body" by decoding the
+remainder into `struct{}` with `DisallowUnknownFields`. That probe answers a
+different question: it only tolerated unknown *properties*, so a second JSON
+value or illegal trailing octets made it fail and the function then returned
+"no trailing data". A trailing object was rejected only by accident of the
+unknown-field rule.
+
+The function now decodes the remainder into `json.RawMessage` and accepts only
+`io.EOF`; a second value is reported as a trailing JSON value and every other
+decoder error is returned unchanged. `TestDecodeStrictJSONRequiresOneCompleteValue`
+pins 25 cases across the accept/reject boundary, and
+`TestNamfRejectsRootJSONWithTrailingValue` proves the ingress answers
+`400 INVALID_JSON` for a contract-shaped transfer whose root part is followed by
+a second object, a second scalar or illegal bytes. Evidence:
+`namf-strict-json-tests.log`; all other gates in §2 were re-executed on this
+commit (`ab0b052`).
 
 ## 7. Independent N2 encoder oracle
 

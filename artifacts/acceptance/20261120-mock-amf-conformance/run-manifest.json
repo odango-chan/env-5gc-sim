@@ -6,7 +6,7 @@
   "ciBlockerIssue": 73,
   "design": "docs/design/mock-amf-sbi-peer.md#16",
   "date": "2026-11-20",
-  "implementationCommit": "9d384077cba9f6d61881e8587e277c70108c2d85",
+  "implementationCommit": "ab0b05278f1e7b8eb6af97fd4d40918ba07c17bf",
   "repositories": {
     "env-5gc-sim": {
       "branch": "work/mock-amf-conformance-20261120",
@@ -47,6 +47,7 @@
     "EMBEDDED_CONTRACT_ASSETS": "PASS",
     "GIT_DIFF_CHECK": "PASS",
     "N2_ASN1C_APER_ORACLE": "PASS",
+    "STRICT_JSON_EOF": "PASS",
     "CI_OWNER_VERIFY": "ENVIRONMENT_BLOCKED",
     "CI_WINDOWS_PROCESS_SMOKE": "ENVIRONMENT_BLOCKED",
     "D3_LIVE_REAL_SMF": "BLOCKED",
@@ -96,7 +97,17 @@
     "processTests": "mockamf-process-verbose-tests.log",
     "windowsNativeProcess": "windows-native-process.log",
     "n2Oracle": ["asn1c-oracle-vectors.txt", "oracle-vectors-raw.txt", "oracle-driver.c"],
+    "strictJSONTests": "namf-strict-json-tests.log",
     "environment": ["go-version.txt", "go-env.txt"]
+  },
+  "reviewFollowUp": {
+    "pullRequest": 71,
+    "item": "decodeStrictJSON() EOF judgement plus trailing-data tests",
+    "commit": "ab0b05278f1e7b8eb6af97fd4d40918ba07c17bf",
+    "defect": "the closing probe decoded into struct{} with DisallowUnknownFields, so a second JSON value or illegal trailing octets failed the probe and were reported as 'no trailing data'; a trailing object was rejected only by accident of the unknown-field rule",
+    "fix": "decode the remainder into json.RawMessage and accept only io.EOF; a second value reports a trailing JSON value, any other decoder error is returned",
+    "regression": "internal/mockamf/namf_wire_test.go::TestDecodeStrictJSONRequiresOneCompleteValue (25 cases) and ::TestNamfRejectsRootJSONWithTrailingValue (400 INVALID_JSON for a second object, a second scalar and illegal bytes)",
+    "gates": "all other rows in results were re-executed on this commit; see the refreshed logs"
   },
   "docsIntegrity": {
     "issue": 72,
