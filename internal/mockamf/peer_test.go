@@ -312,6 +312,21 @@ func TestScenarioEstablishSuccess(t *testing.T) {
 	if sess.EffectiveURI != sess.LogicalURI+"/release" {
 		t.Fatalf("effective URI = %s", sess.EffectiveURI)
 	}
+	var sawRequest, sawAccepted bool
+	for _, ev := range res.Events {
+		switch ev.Type {
+		case "namf.n1n2.request_received":
+			sawRequest = true
+			if ev.Detail["route"] != "POST /namf-comm/v1/ue-contexts/{ueContextId}/n1-n2-messages" {
+				t.Fatalf("Namf route audit = %v", ev.Detail["route"])
+			}
+		case "namf.n1n2.accepted":
+			sawAccepted = ev.SUPI == testSUPI && ev.PSI == 1
+		}
+	}
+	if !sawRequest || !sawAccepted {
+		t.Fatalf("Namf audit missing: request=%v accepted=%v events=%+v", sawRequest, sawAccepted, res.Events)
+	}
 }
 
 func TestRoutingOverrideRetargetsHostKeepsPath(t *testing.T) {
@@ -374,5 +389,88 @@ func TestResetRejectsStaleCallback(t *testing.T) {
 	err := p.acceptN1N2(testSUPI, 1, &N1N2Event{NGAPIEType: "PDU_RES_SETUP_REQ"})
 	if err == nil {
 		t.Fatal("expected stale rejection")
+	}
+}
+
+
+func TestNamfN1N2MalformedRequestIsAudited(t *testing.T) {
+	cfg := Config{
+		Listen: "127.0.0.1:0", AMFApiRoot: "http://127.0.0.1:0",
+		NsmfApiRoot: "http://127.0.0.1:1", Routing: RoutingLocationFollow,
+	}
+	peer, peerURL, closePeer := startPeerForTest(t, cfg)
+	defer closePeer()
+
+	body := "not-a-multipart-body"
+	req, err := http.NewRequest(http.MethodPost,
+		peerURL+"/namf-comm/v1/ue-contexts/"+testSUPI+"/n1-n2-messages",
+		strings.NewReader(body))
+	if err != nil {
+		t.Fatal(err)
+	}
+	req.Header.Set("Content-Type", "multipart/related; boundary=broken")
+	resp, err := NewH2CClient().Do(req)
+	if err != nil {
+		t.Fatalf("POST Namf: %v", err)
+	}
+	defer resp.Body.Close()
+	responseBody, _ := io.ReadAll(resp.Body)
+	if resp.StatusCode != http.StatusBadRequest {
+		t.Fatalf("status=%d body=%s", resp.StatusCode, responseBody)
+	}
+
+	var sawRequest, sawRejected bool
+	for _, ev := range peer.Events() {
+		switch ev.Type {
+		case "namf.n1n2.request_received":
+			sawRequest = true
+			if ev.Detail["route"] != "POST /namf-comm/v1/ue-contexts/{ueContextId}/n1-n2-messages" {
+				t.Fatalf("route=%v", ev.Detail["route"])
+			}
+			if ev.Detail["bodyBytes"] != len(body) || ev.Detail["bodySha256"] == "" {
+				t.Fatalf("request evidence=%v", ev.Detail)
+			}
+		case "namf.n1n2.rejected":
+			sawRejected = true
+			if ev.Detail["status"] != http.StatusBadRequest || ev.Detail["cause"] != "INVALID_MULTIPART" {
+				t.Fatalf("rejection evidence=%v", ev.Detail)
+			}
+		}
+	}
+	if !sawRequest || !sawRejected {
+		t.Fatalf("audit missing: request=%v rejected=%v events=%+v", sawRequest, sawRejected, peer.Events())
+	}
+}
+
+func TestUnmatchedNamfPathIsAudited(t *testing.T) {
+	cfg := Config{
+		Listen: "127.0.0.1:0", AMFApiRoot: "http://127.0.0.1:0",
+		NsmfApiRoot: "http://127.0.0.1:1", Routing: RoutingLocationFollow,
+	}
+	peer, peerURL, closePeer := startPeerForTest(t, cfg)
+	defer closePeer()
+
+	req, err := http.NewRequest(http.MethodPost,
+		peerURL+"/namf-comm/v1/ue-contexts/"+testSUPI+"/n1-n2-message",
+		strings.NewReader("{}"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	req.Header.Set("Content-Type", "application/json")
+	resp, err := NewH2CClient().Do(req)
+	if err != nil {
+		t.Fatalf("POST unmatched Namf path: %v", err)
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusNotFound {
+		t.Fatalf("status=%d, want 404", resp.StatusCode)
+	}
+
+	events := peer.Events()
+	if len(events) != 1 || events[0].Type != "sbi.unmatched_request" {
+		t.Fatalf("unmatched request audit=%+v", events)
+	}
+	if events[0].Detail["path"] != "/namf-comm/v1/ue-contexts/{id}/n1-n2-message" {
+		t.Fatalf("unmatched path audit=%v", events[0].Detail["path"])
 	}
 }
