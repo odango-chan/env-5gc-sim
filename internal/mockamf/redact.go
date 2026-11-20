@@ -4,6 +4,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"fmt"
+	"mime"
 	"net/url"
 	"sort"
 	"strings"
@@ -29,6 +30,28 @@ func sanitizeURI(raw string) string {
 	return u.Scheme + "://" + u.Host + u.Path
 }
 
+// sanitizeContentType returns a parsed media type, or "<invalid>". A raw
+// Content-Type header is client-controlled and may embed arbitrary data, so the
+// log projection must never print it verbatim.
+func sanitizeContentType(raw string) string {
+	mt, _, err := mime.ParseMediaType(raw)
+	if err != nil {
+		return "<invalid>"
+	}
+	mt = strings.ToLower(mt)
+	for _, ch := range mt {
+		if (ch >= 'a' && ch <= 'z') || (ch >= '0' && ch <= '9') ||
+			ch == '/' || ch == '.' || ch == '+' || ch == '-' {
+			continue
+		}
+		return "<invalid>"
+	}
+	if len(mt) > 120 {
+		return "<invalid>"
+	}
+	return mt
+}
+
 // safeLogDetail projects an event detail onto the keys that are safe to log.
 // Everything else is omitted: an event may carry a full SUPI, a 3GPP URI or an
 // error string that echoes request data.
@@ -39,12 +62,16 @@ func safeLogDetail(detail map[string]any) string {
 	safe := map[string]any{}
 	for k, v := range detail {
 		switch k {
-		case "method", "route", "path", "httpProto", "tls", "contentType",
+		case "method", "route", "path", "httpProto", "tls",
 			"bodyBytes", "status", "cause", "pduSessionId", "generation",
 			"transactionId", "ngapIeType", "upfTeid", "qosFlowIds", "skipInd",
 			"lastMsg", "duplicates", "buffered", "partCount", "disposition",
 			"allow", "resourceStatus", "oldGeneration", "existingDigest":
 			safe[k] = logScalar(v)
+		case "contentType":
+			if raw, ok := v.(string); ok {
+				safe[k] = sanitizeContentType(raw)
+			}
 		}
 	}
 	if len(safe) == 0 {

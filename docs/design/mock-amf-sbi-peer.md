@@ -704,15 +704,23 @@ Every Namf transfer produces ordered ledger events:
 - `namf.n1n2.accepted` or `namf.n1n2.rejected`: exact status, cause and
   transaction identity.
 
-Requests that match no route are recorded as `sbi.unmatched_request` (path
-template with the identity segment redacted); a known path with a wrong method
-is recorded as `sbi.method_not_allowed` with the `Allow` header.
+Requests that match no route are recorded as `sbi.unmatched_request`; a known path
+with a wrong method is recorded as `sbi.method_not_allowed` with the `Allow`
+header. Paths are templated per segment against a closed set of literal route
+segments, so an unmatched or malformed path cannot leak a subscriber identity or
+an opaque resource reference (`/namf-comm/v1/ue-contexts/{id}/{id}`).
 
 Operator logs (`--log-level`) are a redacted projection: full SUPI is replaced by
-a truncated SHA-256 (`supi=sha256:…`), and only an allowlist of scalar detail
+a truncated SHA-256 (`supi=sha256:…`), the raw `Content-Type` header is replaced
+by its parsed media type (or `<invalid>`), and only an allowlist of scalar detail
 keys is printed. Raw NAS/N2 octets, request bodies and callback URLs with query
 strings are never logged. The event ledger itself (test-control endpoint, loop
 back only) keeps the exact values required as evidence.
+
+Regression: `TestRedactedLoggingNeverPrintsFullSUPIOrBody` injects a synthetic
+SUPI, an opaque session reference and a malformed `Content-Type` that embeds a
+SUPI, then asserts none of them, no raw N2 bytes and no body digest appear in the
+process log; `TestSanitizeContentTypeAndPath` pins the sanitizers.
 
 ### 16.4 Quality gates for this round
 

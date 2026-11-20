@@ -195,21 +195,44 @@ func pathMatches(pattern, path string) bool {
 	return true
 }
 
+// safePathSegments is the closed set of literal path segments that may appear
+// in a logged route. Anything else is replaced by "{id}", so an unmatched or
+// malformed path can never leak a subscriber identity or an opaque reference.
+var safePathSegments = map[string]struct{}{
+	"namf-comm":         {},
+	"namf-callback":     {},
+	"nsmf-pdusession":   {},
+	"sm-contexts":       {},
+	"n1-n2-messages":    {},
+	"sm-context-status": {},
+	"n1n2-transfers":    {},
+	"subscriptions":     {},
+	"mock-amf":          {},
+	"v1":                {},
+	"healthz":           {},
+	"events":            {},
+	"sessions":          {},
+	"reset":             {},
+	"modify":            {},
+	"release":           {},
+	"ue-contexts":       {},
+}
+
 func safeRequestPath(path string) string {
-	for _, prefix := range []string{
-		"/namf-comm/v1/ue-contexts/",
-		"/namf-callback/v1/",
-		"/namf-comm/v1/n1n2-transfers/",
-	} {
-		if strings.HasPrefix(path, prefix) {
-			rest := strings.TrimPrefix(path, prefix)
-			if slash := strings.IndexByte(rest, '/'); slash >= 0 {
-				return prefix + "{id}" + rest[slash:]
-			}
-			return prefix + "{id}"
-		}
+	trimmed := strings.Trim(path, "/")
+	if trimmed == "" {
+		return "/"
 	}
-	return path
+	segments := strings.Split(trimmed, "/")
+	out := make([]string, len(segments))
+	for i, segment := range segments {
+		if _, ok := safePathSegments[strings.ToLower(segment)]; ok {
+			out[i] = segment
+			continue
+		}
+		out[i] = "{id}"
+	}
+	return "/" + strings.Join(out, "/")
 }
 
 func (p *Peer) handleHealth(w http.ResponseWriter, _ *http.Request) {

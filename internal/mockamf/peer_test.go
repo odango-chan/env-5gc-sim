@@ -529,7 +529,7 @@ func TestUnmatchedNamfPathIsAudited(t *testing.T) {
 	if len(events) != 1 || events[0].Type != "sbi.unmatched_request" {
 		t.Fatalf("unmatched request audit=%+v", events)
 	}
-	if events[0].Detail["path"] != "/namf-comm/v1/ue-contexts/{id}/n1-n2-message" {
+	if events[0].Detail["path"] != "/namf-comm/v1/ue-contexts/{id}/{id}" {
 		t.Fatalf("unmatched path audit=%v", events[0].Detail["path"])
 	}
 }
@@ -573,18 +573,88 @@ func TestRedactedLoggingNeverPrintsFullSUPIOrBody(t *testing.T) {
 	peer, peerURL, closePeer := startPeerForTestWithLogger(t, cfg, &logBuf)
 	defer closePeer()
 
+	// 1. A valid request whose body must not appear in the log.
 	ct, body := validN1N2Request(t, testSUPI, 1, nil)
 	postNamf(t, peerURL, testSUPI, ct, body)
 	_ = peer
+
+	// 2. An unmatched path carrying a synthetic SUPI and an opaque reference.
+	const bogusSUPI = "imsi-999700000000777"
+	const opaqueRef = "opaqueSessionRefABC123"
+	req, err := http.NewRequest(http.MethodGet,
+		peerURL+"/namf-comm/v1/ue-contexts/"+bogusSUPI+"/"+opaqueRef+"/n1-n2-messages", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	resp, err := NewH2CClient().Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	resp.Body.Close()
+	if resp.StatusCode != http.StatusNotFound {
+		t.Fatalf("unmatched status = %d", resp.StatusCode)
+	}
+
+	// 3. A rejected request whose client-controlled Content-Type embeds a SUPI.
+	const headerSUPI = "imsi-999700000000888"
+	req, err = http.NewRequest(http.MethodPost,
+		peerURL+"/namf-comm/v1/ue-contexts/"+testSUPI+"/n1-n2-messages", strings.NewReader("x"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	req.Header.Set("Content-Type", "multipart/related; boundary="+headerSUPI)
+	resp, err = NewH2CClient().Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	resp.Body.Close()
+	if resp.StatusCode != http.StatusBadRequest {
+		t.Fatalf("malformed Content-Type status = %d", resp.StatusCode)
+	}
 
 	logged := logBuf.String()
 	if logged == "" {
 		t.Fatal("expected protocol log lines")
 	}
-	if strings.Contains(logged, testSUPI) {
-		t.Fatalf("log leaked the full SUPI: %s", logged)
+	for _, forbidden := range []string{
+		testSUPI, bogusSUPI, headerSUPI, opaqueRef,
+		testN2SetupRequest, "bodySha256=sha256:",
+	} {
+		if strings.Contains(logged, forbidden) {
+			t.Fatalf("log leaked %q: %s", forbidden, logged)
+		}
 	}
-	if strings.Contains(logged, testN2SetupRequest) || strings.Contains(logged, "bodySha256=sha256:") {
-		t.Fatalf("log leaked raw or digested body evidence: %s", logged)
+	if !strings.Contains(logged, "/namf-comm/v1/ue-contexts/{id}/{id}/n1-n2-messages") {
+		t.Fatalf("unmatched path was not templated: %s", logged)
+	}
+	if !strings.Contains(logged, "contentType=multipart/related") {
+		t.Fatalf("sanitized media type missing: %s", logged)
+	}
+}
+
+func TestSanitizeContentTypeAndPath(t *testing.T) {
+	for _, tc := range []struct{ raw, want string }{
+		{"multipart/related; type=\"application/json\"; boundary=abc", "multipart/related"},
+		{"application/json", "application/json"},
+		{"application/vnd.3gpp.ngap", "application/vnd.3gpp.ngap"},
+		{"multipart/related; boundary=imsi-999700000000001", "multipart/related"},
+		{"text/plain\r\nX-Injected: 1", "<invalid>"},
+		{"totally broken", "<invalid>"},
+	} {
+		if got := sanitizeContentType(tc.raw); got != tc.want {
+			t.Fatalf("sanitizeContentType(%q) = %q, want %q", tc.raw, got, tc.want)
+		}
+	}
+	for _, tc := range []struct{ raw, want string }{
+		{"/namf-comm/v1/ue-contexts/imsi-999700000000001/n1-n2-messages", "/namf-comm/v1/ue-contexts/{id}/n1-n2-messages"},
+		{"/namf-callback/v1/imsi-999700000000001/sm-context-status/1", "/namf-callback/v1/{id}/sm-context-status/{id}"},
+		{"/nsmf-pdusession/v1/sm-contexts/ref-1/modify", "/nsmf-pdusession/v1/sm-contexts/{id}/modify"},
+		{"/custom/namf-comm/v1/unknown", "/{id}/namf-comm/v1/{id}"},
+		{"/", "/"},
+		{"", "/"},
+	} {
+		if got := safeRequestPath(tc.raw); got != tc.want {
+			t.Fatalf("safeRequestPath(%q) = %q, want %q", tc.raw, got, tc.want)
+		}
 	}
 }
