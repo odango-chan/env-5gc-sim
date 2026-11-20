@@ -143,7 +143,9 @@ in `openamsm-patches/` with a README:
 
 The patches were applied to a disposable `build/openamsm-source`; the OpenAMSM
 source tree was not committed. `environment.txt` records the exact patch hashes
-and rebuilt binary hashes.
+and rebuilt binary hashes. Delivery: `env-openamsm#12` adds the six patch files
+and the README (tracked by `env-openamsm#11`); the 5GSM codec is
+`ca-client-tools#22`; this repository's change is PR #76.
 
 ## 6. Environment observations
 

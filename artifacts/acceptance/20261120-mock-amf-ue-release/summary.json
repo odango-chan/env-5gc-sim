@@ -1,6 +1,7 @@
 {
   "schemaVersion": 1,
   "runId": "20261120-mock-amf-ue-release",
+  "pullRequests": {"env-5gc-sim": 76, "ca-client-tools": 22, "env-openamsm": 12, "env-openamsmIssue": 11},
   "verdict": "UE_REQUESTED_RELEASE_LIFECYCLE_PASS",
   "procedure": "UE-requested PDU Session Release (Nsmf_PDUSession_UpdateSMContext)",
   "acceptance": [

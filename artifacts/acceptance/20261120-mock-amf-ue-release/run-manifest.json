@@ -6,6 +6,12 @@
   "design": "docs/design/mock-amf-sbi-peer.md#19",
   "date": "2026-11-20",
   "verdict": "UE_REQUESTED_RELEASE_LIFECYCLE_PASS",
+  "pullRequests": {
+    "env-5gc-sim": 76,
+    "ca-client-tools": 22,
+    "env-openamsm": 12,
+    "env-openamsmIssue": 11
+  },
   "procedure": "UE-requested PDU Session Release (TS 23.502 §4.3.4.2): N1 Release Request -> Nsmf UpdateSMContext -> SMF N1 Release Command + N2 PDU_RES_REL_CMD -> N1 Release Complete + N2 PDU_RES_REL_RSP -> PFCP deletion -> SM context removed",
   "singleRun": {
     "runId": "ue-rel-20261120-01",
