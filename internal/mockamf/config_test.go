@@ -7,10 +7,10 @@ import (
 
 func baseConfig() Config {
 	return Config{
-		Listen:     "127.0.0.1:0",
-		AMFApiRoot: "http://127.0.0.1:19092",
+		Listen:      "127.0.0.1:0",
+		AMFApiRoot:  "http://127.0.0.1:19092",
 		NsmfApiRoot: "http://127.0.0.1:18091",
-		Routing:    RoutingOpenAMSMStepOverride,
+		Routing:     RoutingOpenAMSMStepOverride,
 	}
 }
 

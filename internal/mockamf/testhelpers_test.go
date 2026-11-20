@@ -182,11 +182,11 @@ type fakeSMF struct {
 	n2Part       bool
 	omitFailure  bool
 	// Indirect-communication headers observed on the Nsmf facade requests.
-	createUserAgent      string
-	createTargetAPIRoot  string
-	updateUserAgent      string
-	updateTargetAPIRoot  string
-	userAgentsOnFailure  string
+	createUserAgent     string
+	createTargetAPIRoot string
+	updateUserAgent     string
+	updateTargetAPIRoot string
+	userAgentsOnFailure string
 }
 
 func newFakeSMF(t *testing.T) *fakeSMF {
