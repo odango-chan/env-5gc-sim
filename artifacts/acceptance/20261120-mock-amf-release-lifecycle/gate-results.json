@@ -21,7 +21,12 @@
   ],
   "ci": {
     "status": "ENVIRONMENT_BLOCKED",
-    "reason": "GitHub Actions jobs fail before any step with an account billing message (issue 73)",
+    "run": "https://github.com/odango-chan/env-5gc-sim/actions/runs/44701882332 (PR #76)",
+    "jobs": [
+      {"name": "verify", "conclusion": "failure", "executedSteps": 0},
+      {"name": "windows-process-smoke", "conclusion": "failure", "executedSteps": 0}
+    ],
+    "reason": "both jobs fail ~1-2 s after creation without executing a single step, matching the account billing block tracked in issue #73; no CI result is a code verdict",
     "claimed": false
   },
   "localAcceptance": "LOCAL_ACCEPTANCE_PASS (all executable local gates above) — not a CI PASS"
