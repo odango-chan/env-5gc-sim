@@ -1,10 +1,13 @@
 package mockamf
 
 import (
+	"bytes"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"io"
 	"mime"
 	"strings"
 
@@ -203,21 +206,31 @@ var resourceStatusValues = map[string]struct{}{
 	resourceStatusAltAnchor:   {},
 }
 
-// decodeStrictJSON decodes a single JSON object and rejects unknown properties.
+// decodeStrictJSON decodes exactly one JSON value and rejects unknown
+// properties.
+//
+// The whole input must be consumed. Only trailing whitespace is acceptable:
+// json.Decoder reports a clean end of input (and trailing whitespace) as
+// io.EOF, so every other outcome of the verification decode is a rejection.
+// In particular a second JSON value and illegal trailing octets must not be
+// treated as "no more values" — the previous struct{}/DisallowUnknownFields
+// probe reported such inputs as success because it only tolerated unknown
+// fields, not an exhaustive parse.
 func decodeStrictJSON(data []byte, v any) error {
-	dec := json.NewDecoder(strings.NewReader(string(data)))
+	dec := json.NewDecoder(bytes.NewReader(data))
 	dec.DisallowUnknownFields()
 	if err := dec.Decode(v); err != nil {
 		return err
 	}
-	if dec.More() {
-		return fmt.Errorf("trailing JSON data after object")
+	var extra json.RawMessage
+	switch err := dec.Decode(&extra); {
+	case err == nil:
+		return fmt.Errorf("trailing JSON value after object")
+	case errors.Is(err, io.EOF):
+		return nil
+	default:
+		return fmt.Errorf("trailing data after JSON object: %w", err)
 	}
-	var extra struct{}
-	if err := dec.Decode(&extra); err == nil {
-		return fmt.Errorf("trailing JSON object")
-	}
-	return nil
 }
 
 // mediaType normalizes a Content-Type header.
