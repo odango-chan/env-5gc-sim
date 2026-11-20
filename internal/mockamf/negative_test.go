@@ -94,13 +94,65 @@ func TestEarlyN1N2BufferedThenAttached(t *testing.T) {
 		t.Fatal(err)
 	}
 	s, _ := p.Session(testSUPI, 1)
-	if s.N1N2 == nil || s.N1N2.UPFTeid != 2001 || s.N1N2.Disposition != "BUFFERED" {
-		t.Fatalf("buffered event not attached: %+v", s.N1N2)
+	// Binding consumes the buffered transfer: the 200 N1_N2_TRANSFER_INITIATED
+	// response was already returned on arrival, so the session must be usable
+	// for the setup response once the SM Context exists. Keeping the BUFFERED
+	// marker here made every early callback a dead end.
+	if s.N1N2 == nil || s.N1N2.UPFTeid != 2001 || s.N1N2.Disposition != dispositionConsumed {
+		t.Fatalf("buffered event not attached as consumed: %+v", s.N1N2)
+	}
+	if s.State != stateN1N2Received {
+		t.Fatalf("state after attach = %s, want %s", s.State, stateN1N2Received)
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
 	defer cancel()
 	if _, err := p.WaitForN1N2(ctx, testSUPI, 1, time.Second); err != nil {
 		t.Fatalf("wait: %v", err)
+	}
+}
+
+// TestBufferedEarlyCallbackCompletesSetupResponse is the end-to-end regression
+// for the early-callback ordering a fast real SMF produces: the N1N2 transfer
+// arrives while the Create is still in flight, is buffered, and is attached when
+// the SM Context binds. The session must then be able to send the setup
+// response, which is what advances the real SMF's F-TEID handling.
+func TestBufferedEarlyCallbackCompletesSetupResponse(t *testing.T) {
+	smf := newFakeSMF(t)
+	smfURL, stopSMF := startH2CServer(t, smf.handler())
+	defer stopSMF()
+	smf.selfURL = smfURL
+
+	p, peerURL, closePeer := startPeerForTest(t, Config{
+		AMFApiRoot: "http://127.0.0.1:0", NsmfApiRoot: smfURL, Routing: RoutingLocationFollow,
+	})
+	defer closePeer()
+
+	if _, err := p.BeginCreate(testSUPI, 1); err != nil {
+		t.Fatal(err)
+	}
+	ct, body := validN1N2Request(t, testSUPI, 1, nil)
+	if resp, rb := postNamf(t, peerURL, testSUPI, ct, body); resp.StatusCode != http.StatusOK {
+		t.Fatalf("early status = %d body=%s", resp.StatusCode, rb)
+	}
+	loc := smfURL + "/nsmf-pdusession/v1/sm-contexts/early-1"
+	if _, err := p.BindCreate("run-early", testSUPI, 1, http.StatusCreated, loc); err != nil {
+		t.Fatal(err)
+	}
+
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	if _, err := p.WaitForN1N2(ctx, testSUPI, 1, 5*time.Second); err != nil {
+		t.Fatalf("wait: %v", err)
+	}
+	s := baseScenario()
+	if err := p.updateSetupResponse(ctx, s, s.UEs[0]); err != nil {
+		t.Fatalf("setup response after an early callback: %v", err)
+	}
+	if _, updates, _ := smf.snapshot(); updates != 1 {
+		t.Fatalf("facade saw %d updates, want 1", updates)
+	}
+	if session, _ := p.Session(testSUPI, 1); session.State != stateUpdateAcknowledged {
+		t.Fatalf("session state = %s, want %s", session.State, stateUpdateAcknowledged)
 	}
 }
 

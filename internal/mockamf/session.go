@@ -189,10 +189,15 @@ func (p *Peer) BindCreate(runID, supi string, psi uint8, status int, location st
 		// was already rejected at arrival time.
 		ev := pending.Early[0]
 		ev.TransactionID = tx
+		// The transfer was accepted with N1_N2_TRANSFER_INITIATED when it
+		// arrived; binding the SM Context is what consumes it. Leaving the
+		// buffered marker in place would make the setup response unreachable
+		// for a session whose callback simply arrived before the 201.
+		ev.Disposition = dispositionConsumed
 		s.N1N2 = ev
 		s.State = stateN1N2Received
 		p.event(Event{Type: "namf.n1n2.attached_from_buffer", SUPI: supi, PSI: psi,
-			Detail: map[string]any{"transactionId": tx}})
+			Detail: map[string]any{"transactionId": tx, "disposition": dispositionConsumed}})
 		p.signalLocked(key)
 	}
 	if len(pending.Status) > 0 {
@@ -392,9 +397,17 @@ func (p *Peer) SetEffectiveURI(supi string, psi uint8, effective string) {
 	defer p.mu.Unlock()
 	if s, ok := p.sessions[sessionKey(supi, psi)]; ok {
 		s.EffectiveURI = effective
-		p.event(Event{Type: "nsmf.routing.bound", SUPI: supi, PSI: psi, Detail: map[string]any{
-			"logicalSmContextUri": s.LogicalURI, "effectiveRequestUri": effective, "routingProfile": p.cfg.Routing,
-		}})
+		detail := map[string]any{
+			"logicalSmContextUri": s.LogicalURI,
+			"effectiveRequestUri": effective,
+			"routingProfile":      p.cfg.Routing,
+			"userAgent":           p.cfg.UserAgent,
+		}
+		if p.cfg.SBITargetAPIRoot != "" {
+			detail["sbiTargetApiRoot"] = p.cfg.SBITargetAPIRoot
+			detail["indirectCommunication"] = true
+		}
+		p.event(Event{Type: "nsmf.routing.bound", SUPI: supi, PSI: psi, Detail: detail})
 	}
 }
 
