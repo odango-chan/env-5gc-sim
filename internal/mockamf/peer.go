@@ -353,8 +353,6 @@ func (p *Peer) handleNamfN1N2(w http.ResponseWriter, r *http.Request) {
 		cause := "SESSION_NOT_FOUND"
 		if errors.Is(err, ErrCorrelation) {
 			status, cause = http.StatusGone, "STALE_CORRELATION_REJECTED"
-		} else if errors.Is(err, ErrConflict) {
-			status, cause = http.StatusConflict, "SESSION_CORRELATION_CONFLICT"
 		}
 		p.rejectNamfN1N2(w, ueContextID, psi, status, cause, err.Error())
 		return
