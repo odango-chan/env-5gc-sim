@@ -1,4 +1,4 @@
-# Mock AMF SBI Test Peer �?Design
+# Mock AMF SBI Test Peer â€?Design
 
 Status: Accepted (implementation tracked by #66)  
 Version: v0.4  
@@ -10,7 +10,7 @@ Tracking: [#66](https://github.com/odango-chan/env-5gc-sim/issues/66)
 
 This document defines a reusable AMF-side **SBI test peer** for 5GC PDU Session lifecycle integration tests. Its first consumers are the existing OpenAMSM NW-Agent (baseline) and the CA Agent Host (replacement candidate), both driving the **same real OpenAMSM SMF/MAS**. The peer lives in `env-5gc-sim` to share deterministic network-simulation engineering, fixtures, and maintenance ownership; it must not become a second SMF, orchestration engine, Runtime, or E2E Harness.
 
-This is a **design proposal**, not a published OpenAPI or implemented feature. As of this proposal, the first slice is **NOT_IMPLEMENTED / NOT_RUN**. **Implementation is stage-ready**, but real full-interface parity has independently tracked external dependencies; see §14. The existing `env-5gc-sim` deterministic reference world, C2/C6, PFCP/UDP process and its previously verified N4 slice are unchanged.
+This is a **design proposal**, not a published OpenAPI or implemented feature. As of this proposal, the first slice is **NOT_IMPLEMENTED / NOT_RUN**. **Implementation is stage-ready**, but real full-interface parity has independently tracked external dependencies; see Â§14. The existing `env-5gc-sim` deterministic reference world, C2/C6, PFCP/UDP process and its previously verified N4 slice are unchanged.
 
 ### 1.1 Verified starting point
 
@@ -174,7 +174,7 @@ A **golden binary is a regression vector, not the universal test request**. Test
 
 **Existing dependency:** [ca-client-tools#18](https://github.com/odango-chan/ca-client-tools/issues/18) already tracks scoped N1 5GSM **decode**, preservation of the original N1 artifact and private Owner ingestion. Deterministic **encode** for simulator-created requests is a proposed extension to that protocol scope, not a claim that a codec or callable has shipped. Mock AMF cannot import `ca-client-tools/internal/*`; the implementation decision is to use a narrowly exported protocol-only **Go package** from `ca-client-tools`, proposed import path `github.com/odango-chan/ca-client-tools/protocol/nas5gsm`. It must be independently importable and must not depend on Provider, Catalog, Runtime, Host, network endpoints, credentials, or Artifact Store. The repository currently has no such public package; its creation and compatibility tests are `ca-client-tools#18` work. If API publication is blocked, stop the dynamic-NAS E2E gate rather than copy a second decoder. Encoding is **not** automatically an Agent-callable Tool or a Production mutation capability.
 
-**N2 scope:** Do **not** introduce a complete NGAP codec or NGAP/SCTP stack into `ca-client-tools` for this use case. The production Host needs Content-ID/media/length/digest validation, **not** deep N2 parsing to perform the AMF–SMF SBI handoff. For the positive simulator test, a single frozen APER binary is valid only when every relevant RAN address, TEID, QFI and transfer IE is identical. The test peer needs a **narrow reader** for the incoming `PDUSessionResourceSetupRequestTransfer` (at least enough to validate supported QoS Flow IDs) plus a **narrow encoder** for `PDUSessionResourceSetupResponseTransfer`; neither requires a full NGAP message stack. Multi-UE, multi-session or changed transport addresses require binding those values into an ASN.1 structure and re-encoding; never patch arbitrary APER byte offsets or claim dynamic coverage from one hardcoded sample.
+**N2 scope:** Do **not** introduce a complete NGAP codec or NGAP/SCTP stack into `ca-client-tools` for this use case. The production Host needs Content-ID/media/length/digest validation, **not** deep N2 parsing to perform the AMFâ€“SMF SBI handoff. For the positive simulator test, a single frozen APER binary is valid only when every relevant RAN address, TEID, QFI and transfer IE is identical. The test peer needs a **narrow reader** for the incoming `PDUSessionResourceSetupRequestTransfer` (at least enough to validate supported QoS Flow IDs) plus a **narrow encoder** for `PDUSessionResourceSetupResponseTransfer`; neither requires a full NGAP message stack. Multi-UE, multi-session or changed transport addresses require binding those values into an ASN.1 structure and re-encoding; never patch arbitrary APER byte offsets or claim dynamic coverage from one hardcoded sample.
 
 OpenAMSM includes reference builders at `upstream/openamsm/tests/common/ngap-build.c::testngap_build_pdu_session_resource_setup_response_trasfer` and the consuming parser at `src/smf/ngap-handler.c::ngap_handle_pdu_session_resource_setup_response_transfer`. Use the pinned source/fixtures as differential acceptance oracles. It is acceptable to implement only this **N2 Transfer** IE and not any complete outer NGAP message; the SBI payload has an N2 SM Transfer, not an NGAP/SCTP network connection.
 
@@ -325,7 +325,7 @@ Release must call the actual Nsmf Release operation and independently verify aut
 **P0:** AMF-01, 02 (lab routing override), 03, 05, 06, 07, 08, 09, 13, 14, 15, with semantic-input NAS encode/decode round-trip and narrow NGAP N2 request validation + response encode plus real SMF decode verification. AMF-10 is blocked until CA Agent Host has verified HTTP/2 SBI ingress.  
 **P1:** AMF-04, 11, 12 and expanded failure variants; AMF-10 end-to-end parity after CA Agent readiness.
 
-These are **proposed case IDs** local to this design, not additions to the old S0–S7 canonical matrix and not evidence that any case has run.
+These are **proposed case IDs** local to this design, not additions to the old S0â€“S7 canonical matrix and not evidence that any case has run.
 
 ### 8.4 Additional mandatory review scenarios
 
@@ -333,7 +333,7 @@ These are **proposed case IDs** local to this design, not additions to the old S
 | --- | --- | --- |
 | AMF-13 | Nsmf `Location` follow versus OpenAMSM Scheme C override | Both logical resource URI and effective network destination recorded; mismatched profile fails explicitly |
 | AMF-14 | SM Context status callback | Real callback to the AMF-provided `smContextStatusUri` is received and correlated; no fabricated notification |
-| AMF-15 | N1 optional-IE plan-selection parity | Compare Nsmf façade with/without ePCO against the separate NW-Agent Plan route; record observed plan selection and do not mark unsupported N1 semantic parity PASS |
+| AMF-15 | N1 optional-IE plan-selection parity | Compare Nsmf faÃ§ade with/without ePCO against the separate NW-Agent Plan route; record observed plan selection and do not mark unsupported N1 semantic parity PASS |
 
 AMF-13, AMF-14, AMF-15 (explicitly allowed to expose a known NW-Agent limitation), and binary N2 setup-response encode/decode are **P0** acceptance gates, along with the existing P0 cases. All case IDs remain **proposed / NOT_RUN**.
 
@@ -348,7 +348,7 @@ Each run must retain:
 - Explicit account of application-script behavior versus Fabric-owner network fault receipts if a Fabric lane was used.
 - An independent assertion report showing PASS/FAIL/BLOCKED for each criterion and missing evidence, not a success bit emitted by Mock AMF.
 
-The runner compares **semantic** results rather than demanding byte-identical internal workflows. **A working Mock AMF and a successful NW-Agent smoke do not prove full preservation of original N1 semantics.** The actual NW-Agent Nsmf façade (`server.py::_handle_nsmf_facade`) parses multipart N1 and uses `enrich_create_msg_from_n1` for PDU Session Type, but currently selects `ESTABLISH_POLICY_FIRST` if that plan exists (falling back to `ESTABLISH`), **without using the ePCO policy-first scan for this façade path**. Its separate Plan/intent matching path (`match_plan`) does inspect the ePCO hint when `honor_n1` is enabled. These paths must not be conflated. OpenAMSM MAS `/invoke` maps JSON scalar inputs into its input map; additional IEs and original bytes are not generally transferred across that Owner boundary. Record N1 semantic coverage and original-binary propagation explicitly, and mark full-interface parity **BLOCKED** until an authoritative Owner/Host handoff is implemented and verified. NW-Agent currently uses `oes-dsl/1.3` with a step cursor; CA Agent uses CA-SL Procedure/Runtime. **Run baseline and candidate separately against the same pinned OpenAMSM build, with full cleanup and reseed between runs**, not as simultaneous controllers of one session. Report routing-profile and outbound effects separately; external SBI and authoritative SMF outcomes must be independently observed.
+The runner compares **semantic** results rather than demanding byte-identical internal workflows. **A working Mock AMF and a successful NW-Agent smoke do not prove full preservation of original N1 semantics.** The actual NW-Agent Nsmf faÃ§ade (`server.py::_handle_nsmf_facade`) parses multipart N1 and uses `enrich_create_msg_from_n1` for PDU Session Type, but currently selects `ESTABLISH_POLICY_FIRST` if that plan exists (falling back to `ESTABLISH`), **without using the ePCO policy-first scan for this faÃ§ade path**. Its separate Plan/intent matching path (`match_plan`) does inspect the ePCO hint when `honor_n1` is enabled. These paths must not be conflated. OpenAMSM MAS `/invoke` maps JSON scalar inputs into its input map; additional IEs and original bytes are not generally transferred across that Owner boundary. Record N1 semantic coverage and original-binary propagation explicitly, and mark full-interface parity **BLOCKED** until an authoritative Owner/Host handoff is implemented and verified. NW-Agent currently uses `oes-dsl/1.3` with a step cursor; CA Agent uses CA-SL Procedure/Runtime. **Run baseline and candidate separately against the same pinned OpenAMSM build, with full cleanup and reseed between runs**, not as simultaneous controllers of one session. Report routing-profile and outbound effects separately; external SBI and authoritative SMF outcomes must be independently observed.
 
 Comparison must distinguish: transport accepted; Nsmf request accepted; MAS Operation committed; terminal SMF state observed; Runtime Outcome/Evidence (if applicable); and actual user-plane connectivity. These are not interchangeable.
 
@@ -380,7 +380,7 @@ Do not merge D1/D2 into the old `serve` process or change canonical C2/C6 schema
 **P0 additions from formal review:** Pin OpenAMSM `src/amf/sbi-path.c` `agent_step` URI rewrite and both routing profiles; pin `src/amf/nsmf-build.c` full Create multipart and `smContextStatusUri`; validate dynamically generated NAS against pinned OpenAMSM reference vectors, and a narrow NGAP N2 PDU Session Resource Setup Response Transfer builder against the actual OpenAMSM parser; distinguish Namf N1N2 transfer Location from Nsmf Create Location. These are required before claiming a real Establish PASS. Confirm CA Agent Host's HTTP/2 SBI ingress and its Location/Modify/Release semantics independently; unverified readiness is `BLOCKED`.
 
 1. Which pinned TS 29.502 / TS 29.518 OpenAPI version and OpenAMSM build/fixture set is used for the first run? (Must verify the target; no protocol version chosen by prose alone.)
-2. What exact callback URI and N1/N2 success/failure payload combinations does the OpenAMSM build emit? Verify by recording the existing real AMF interchange; do not infer only from a façade spec.
+2. What exact callback URI and N1/N2 success/failure payload combinations does the OpenAMSM build emit? Verify by recording the existing real AMF interchange; do not infer only from a faÃ§ade spec.
 3. Does CA Agent Host expose the 3GPP SBI Nsmf endpoint in HTTP/2 now? If not, mark D4 `BLOCKED` until it does. An HTTP/1-to-2 compatibility proxy does not meet parity.
 4. Who owns the actual runner and Lab composition for D3/D4? Mock AMF must remain runnable without either target.
 5. Does `env-fabric` support the desired SBI test topology? If not, keep first-slice application-level failure cases distinct and defer transport fault qualification.
@@ -437,7 +437,7 @@ func DecodeEstablishmentRequest([]byte) (EstablishmentRequest, error)
 
 The actual public semantic type/enums and optional IE bounds must follow pinned TS 24.501/OpenAMSM. Do not silently discard or normalize unsupported IEs. A mock-generated request may call Encode, but production ingress must keep the **original** N1 byte artifact; Decode does not authorize Re-Encode before forwarding to Owner.
 
-Codec tests: two distinct PSIs/PTIs and PDU Session Types, supported SSC modes, with/without ePCO; multiple well-formed supported IE variants; malformed/truncated headers and length overflows; exact semantic Encode→Decode round-trip; differential vectors against the pinned OpenAMSM decoder. Prove an independent `env-5gc-sim` Go import works. The package must have **no** network, Host Artifact Store, Provider Catalog or Runtime dependencies. An importable Go helper is not an Agent-callable Tool.
+Codec tests: two distinct PSIs/PTIs and PDU Session Types, supported SSC modes, with/without ePCO; multiple well-formed supported IE variants; malformed/truncated headers and length overflows; exact semantic Encodeâ†’Decode round-trip; differential vectors against the pinned OpenAMSM decoder. Prove an independent `env-5gc-sim` Go import works. The package must have **no** network, Host Artifact Store, Provider Catalog or Runtime dependencies. An importable Go helper is not an Agent-callable Tool.
 
 ### 13.3 N2 Transfer builder contract for the Mock AMF
 
@@ -473,12 +473,12 @@ This demonstrates **semantic-input fixtures**. PDU Session Type and SSC Mode are
 
 ### 13.5 Tasks in dependency order; safe stopping rules
 
-1. **D0 �?Contract inventory:** Record exact source SHA, supported OpenAPI/TS revision, binary fixtures, N1 required IE matrix, supported N2 request/response transfer, callback endpoints and effective Location routing. Add focused case names and a machine-readable scenario schema only in the owning mock-test scope. Do not make additional OpenAMSM source patches by assumption.
-2. **D1 �?Mock server skeleton:** Implement a separate h2c client/server, bounded multipart, exact per-session correlation, configurable routes, epoch/listener isolation, deterministic scenario actions, readiness and events. Test locally against a deliberately minimal protocol fixture. Do **not** call this E2E or fabricate an Owner response.
-3. **D2a �?ca-client-tools codec:** Implement and accept the narrow 5GSM Decode/Encode API and source-validated tests. Coordinate original-N1 Host Artifact Store and Owner binding separately; do not mix them into a public Go codec.
-4. **D2b �?Mock N2 builder:** Implement only supported N2 Transfer subset and dynamic NAS-backed Create, run per-case component/process tests and compare with OpenAMSM reference parser. If client codec remains unavailable, stop the dynamic-NAS gate and report `DEPENDENCY_BLOCKED`; do not embed a duplicate NAS decoder in the mock.
-5. **D3 �?NW-Agent real smoke:** Point an isolated real OpenAMSM NW-Agent/SMF to this mock callback endpoint, send Create with N1, respond with N2 Setup Response Transfer, then verify actual MAS and SMF states. The live NF proves **SBI_PROCEDURE_SMOKE** only if accepted; independently record which N1 semantics were actually consumed by the scalar-only Owner path.
-6. **D4 �?CA Agent parity:** Wait for native Host Nsmf ingress, 201/Location continuation, original-N1 Owner closure, typed Provider/Runtime dependencies. Run the exact same semantic scenario in a fresh isolated real backend, compare SBI and SMF states, and require actual evidence to claim `FULL_INTERFACE_PARITY_PASS`. A successful Mock AMF component test or NW-Agent smoke **cannot** substitute for this.
+1. **D0 â€?Contract inventory:** Record exact source SHA, supported OpenAPI/TS revision, binary fixtures, N1 required IE matrix, supported N2 request/response transfer, callback endpoints and effective Location routing. Add focused case names and a machine-readable scenario schema only in the owning mock-test scope. Do not make additional OpenAMSM source patches by assumption.
+2. **D1 â€?Mock server skeleton:** Implement a separate h2c client/server, bounded multipart, exact per-session correlation, configurable routes, epoch/listener isolation, deterministic scenario actions, readiness and events. Test locally against a deliberately minimal protocol fixture. Do **not** call this E2E or fabricate an Owner response.
+3. **D2a â€?ca-client-tools codec:** Implement and accept the narrow 5GSM Decode/Encode API and source-validated tests. Coordinate original-N1 Host Artifact Store and Owner binding separately; do not mix them into a public Go codec.
+4. **D2b â€?Mock N2 builder:** Implement only supported N2 Transfer subset and dynamic NAS-backed Create, run per-case component/process tests and compare with OpenAMSM reference parser. If client codec remains unavailable, stop the dynamic-NAS gate and report `DEPENDENCY_BLOCKED`; do not embed a duplicate NAS decoder in the mock.
+5. **D3 â€?NW-Agent real smoke:** Point an isolated real OpenAMSM NW-Agent/SMF to this mock callback endpoint, send Create with N1, respond with N2 Setup Response Transfer, then verify actual MAS and SMF states. The live NF proves **SBI_PROCEDURE_SMOKE** only if accepted; independently record which N1 semantics were actually consumed by the scalar-only Owner path.
+6. **D4 â€?CA Agent parity:** Wait for native Host Nsmf ingress, 201/Location continuation, original-N1 Owner closure, typed Provider/Runtime dependencies. Run the exact same semantic scenario in a fresh isolated real backend, compare SBI and SMF states, and require actual evidence to claim `FULL_INTERFACE_PARITY_PASS`. A successful Mock AMF component test or NW-Agent smoke **cannot** substitute for this.
 
 If dependency readiness is unknown: implement only the locally owned code and tests; open/update the correct owner Issue, mark `BLOCKED` with exact locator, and never invent a private wire DTO or move a production boundary into the simulator.
 
@@ -508,7 +508,7 @@ A **design-only PR** may merge after review, but its status remains `Proposed / 
 - [OpenAMSM NW-Agent README](https://github.com/odango-chan/env-openamsm/blob/main/upstream/openamsm/tools/nw-agent/README.md)
 - [NW-Agent orchestration engine](https://github.com/odango-chan/env-openamsm/blob/main/upstream/openamsm/tools/nw-agent/orch_engine.py)
 - [Namf relay note](https://github.com/odango-chan/env-openamsm/blob/main/upstream/openamsm/tools/nw-agent/openapi/Nnwagent_Relay.md)
-- [Nsmf façade proposal implemented in NW-Agent](https://github.com/odango-chan/env-openamsm/blob/main/upstream/openamsm/tools/nw-agent/openapi/Nnwagent_NsmfFacade.yaml)
+- [Nsmf faÃ§ade proposal implemented in NW-Agent](https://github.com/odango-chan/env-openamsm/blob/main/upstream/openamsm/tools/nw-agent/openapi/Nnwagent_NsmfFacade.yaml)
 - [Real OpenAMSM acceptance evidence](https://github.com/odango-chan/env-openamsm/blob/main/docs/acceptance-20261117.md)
 
 ## 15. Implementation record (2026-11-19)
@@ -564,26 +564,54 @@ does not change the design contract above. Status authority remains
 - No full 5GMM/NAS security, NGAP/SCTP, outer NGAP PDU, UPF/user-plane probe or
   second SMF/Runtime exists.
 
-### 15.4 D3 result �� BLOCKED in the real OpenAMSM environment
+### 15.4 D3 result — BLOCKED; live Namf ingress is not yet attributed
 
-The NW-Agent Scheme C path was exercised against the real lab:
+There are two distinct real-lab observations and they must not be conflated:
 
-1. Mock AMF generated N1 from the semantic scenario and sent standard
-   multipart CreateSMContext to NW-Agent.
-2. NW-Agent accepted it, executed the real MAS plan through the SMF
-   orchestration endpoint, and returned `201 Created` with a real OpenAMSM SMF
-   `Location` (`.../sm-contexts/1`).
-3. The real SMF then failed before emitting `N1N2MessageTransfer`:
-   `[6] Unexpected PFCP type [55] in initial` (`smf/gsm-sm.c:739`) �� a PFCP
-   Session Deletion Response arrives in the initial N4 state after the UPF
-   session is added and immediately removed. No Namf request reached Mock AMF.
+1. The first D3 attempt recorded in
+   `artifacts/acceptance/20261119-mock-amf-d1-d3/run-manifest.json`
+   returned Create `201`, then the real SMF failed with
+   `Unexpected PFCP type [55] in initial` before emitting Namf. This is the
+   pre-PFCP-fix run and remains historical evidence.
+2. The later 19:15 run after the OpenAMSM PFCP response fix logged
+   `N1N2 xact without amf_nf_id`, followed by MAS compensation and PFCP
+   deletion. The Mock AMF scenario result still contains only
+   `nsmf.create.bound`; it has no `namf.n1n2.*` event. The exact HTTP response
+   status and ProblemDetails body from the relay-to-peer hop were not retained.
 
-This is a real OpenAMSM/N4 environment failure, not a Mock AMF or HTTP/2
-failure. D3 remains **BLOCKED**; **SBI_PROCEDURE_SMOKE_PASS is NOT claimed**.
-The exact log excerpt, run JSON and environment actions are in
-`artifacts/acceptance/20261119-mock-amf-d1-d3/`.
+**Source correction:** the statement that Mock AMF has no N1N2 route is not
+supported by the current source. At implementation commit `9881a4e` (merged
+as `83c06e8`), `Peer.Handler()` registers
+`POST /namf-comm/v1/ue-contexts/{ueContextId}/n1-n2-messages`, the command
+serves `peer.Handler()`, and `TestScenarioEstablishSuccess` exercises a
+multipart Namf request through that route. Therefore, do not add a duplicate
+route based only on a non-2xx response. The unresolved possibilities are a
+wrong relay target/listener, a path mismatch, or request rejection before the
+existing acceptance event.
 
-### 15.5 D4 result �� BLOCKED
+The diagnostics change on the current D3 follow-up branch adds:
+- `namf.n1n2.request_received`: matched route, content type, body size and
+  SHA-256 (never raw NAS/N2 bytes);
+- `namf.n1n2.rejected`: exact HTTP status, cause and validation detail;
+- `sbi.unmatched_request`: redacted path for an unmatched route/404.
+
+These are source-level diagnostics, not live E2E evidence. The next real run
+must rebuild the peer from the diagnostic commit and retain the resolved
+`OPENAMSM_AMF_BASE`, Mock AMF events, NW-Agent response status/body and SMF
+window. Interpret the result explicitly:
+
+- no request event: request did not reach this Mock AMF process/listener;
+- unmatched event: relay path/method does not match the registered SBI route;
+- request + rejected event: inspect the recorded ProblemDetails cause and
+  contract/multipart/N2 validation;
+- accepted event: proceed to prove Nsmf UpdateSMContext response and real
+  SMF/MAS state advancement.
+
+D3 remains **BLOCKED**; **SBI_PROCEDURE_SMOKE_PASS is NOT claimed**. A Namf
+2xx alone is not proof of a successful PDU Session establishment or RAN
+F-TEID consumption.
+
+### 15.5 D4 result ¡ª BLOCKED
 
 `ca-agent-demo#220` (native Nsmf ingress), `#215`/`#216` (same-Run continuation
 and Runtime/Temporal gates) remain open, and `ca-client-tools#18` still lacks
