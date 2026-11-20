@@ -145,3 +145,119 @@ func TestResponseAddressFamilies(t *testing.T) {
 		}
 	}
 }
+
+// TestDecodeSetupResponseTransferGoldenVectors verifies that the decoder reads
+// the pinned asn1c golden bytes field by field: encode/decode agreement alone
+// cannot prove the wire shape.
+func TestDecodeSetupResponseTransferGoldenVectors(t *testing.T) {
+	cases := []struct {
+		name    string
+		hex     string
+		address string
+		teid    uint32
+		qfis    []uint8
+	}{
+		{"ipv4 single qfi", "0003e00a0a0008000003e90001", "10.10.0.8", 1001, []uint8{1}},
+		{"ipv4 second teid", "0003e00a0a0009000003ea0001", "10.10.0.9", 1002, []uint8{1}},
+		{"ipv4 two qfi", "0003e0c0a80a010102030404010080", "192.168.10.1", 0x01020304, []uint8{1, 2}},
+		{"ipv6 single qfi", "000fe020010db8000000000000000000000001000003eb0001", "2001:db8::1", 1003, []uint8{1}},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			got, err := DecodeSetupResponseTransfer(decodeHex(t, tc.hex))
+			if err != nil {
+				t.Fatalf("decode: %v", err)
+			}
+			if !got.RANAddress.Equal(net.ParseIP(tc.address)) {
+				t.Fatalf("address = %v, want %s", got.RANAddress, tc.address)
+			}
+			if got.RANTeid != tc.teid {
+				t.Fatalf("teid = %d, want %d", got.RANTeid, tc.teid)
+			}
+			if !equalQFIs(got.QosFlowIDs, tc.qfis) {
+				t.Fatalf("qfis = %v, want %v", got.QosFlowIDs, tc.qfis)
+			}
+		})
+	}
+}
+
+func TestEncodeDecodeSetupResponseMultiQFI(t *testing.T) {
+	cases := [][]uint8{
+		{1},
+		{1, 2},
+		{1, 5, 9, 63},
+		func() []uint8 {
+			out := make([]uint8, 0, 64)
+			for i := uint8(1); i <= 63; i++ {
+				out = append(out, i)
+			}
+			return out
+		}(),
+	}
+	for _, qfis := range cases {
+		in := SetupResponse{RANAddress: net.ParseIP("2001:db8::2"), RANTeid: 0xa0b0c0d0, QosFlowIDs: qfis}
+		encoded, err := EncodeSetupResponseTransfer(in)
+		if err != nil {
+			t.Fatalf("%d qfis: %v", len(qfis), err)
+		}
+		decoded, err := DecodeSetupResponseTransfer(encoded)
+		if err != nil {
+			t.Fatalf("%d qfis: %v", len(qfis), err)
+		}
+		if !decoded.RANAddress.Equal(in.RANAddress) || decoded.RANTeid != in.RANTeid || !equalQFIs(decoded.QosFlowIDs, qfis) {
+			t.Fatalf("%d qfis round trip = %+v", len(qfis), decoded)
+		}
+	}
+}
+
+func TestDecodeSetupResponseRejectsMalformed(t *testing.T) {
+	valid := decodeHex(t, "0003e00a0a0008000003e90001")
+	cases := []struct {
+		name string
+		data []byte
+	}{
+		{"empty", nil},
+		{"truncated", valid[:len(valid)-2]},
+		{"root extension", func() []byte { c := append([]byte(nil), valid...); c[0] |= 0x80; return c }()},
+		{"optional field present", func() []byte { c := append([]byte(nil), valid...); c[0] |= 0x08; return c }()},
+		{"zero teid", func() []byte {
+			c := append([]byte(nil), valid...)
+			c[7], c[8], c[9], c[10] = 0, 0, 0, 0
+			return c
+		}()},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			if _, err := DecodeSetupResponseTransfer(tc.data); err == nil {
+				t.Fatal("expected error")
+			}
+		})
+	}
+}
+
+// TestDecodeSetupRequestTransferRejectsMultiQFI proves that a multi-flow setup
+// request fails closed rather than being partially interpreted.
+func TestDecodeSetupRequestTransferRejectsMultiQFI(t *testing.T) {
+	// Same golden request with the QosFlowSetupRequestList count field bumped
+	// from 1 to 2 (6-bit count-1 at the start of the IE 136 payload).
+	multi := decodeHex(t, "000003008b000a01f00a0a0001000007d100860001000088000702010000091c00")
+	_, err := DecodeSetupRequestTransfer(multi)
+	if err == nil {
+		t.Fatal("expected multi-QFI rejection")
+	}
+	if !errors.Is(err, ErrUnsupported) {
+		t.Fatalf("error = %v, want ErrUnsupported", err)
+	}
+}
+
+func equalQFIs(a, b []uint8) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	for i := range a {
+		if a[i] != b[i] {
+			return false
+		}
+	}
+	return true
+}

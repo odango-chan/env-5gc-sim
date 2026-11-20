@@ -1,0 +1,470 @@
+package main
+
+import (
+	"bufio"
+	"context"
+	"encoding/hex"
+	"encoding/json"
+	"fmt"
+	"io"
+	"net"
+	"net/http"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
+	"sync"
+	"testing"
+	"time"
+
+	"github.com/odango-chan/env-5gc-sim/internal/mockamf"
+	"github.com/odango-chan/env-5gc-sim/internal/mockamf/n2transfer"
+)
+
+// asn1c-generated PDUSessionResourceSetupRequestTransfer (UPF 10.10.0.1/2001,
+// IPv4, QFI 1) used as the real SMF's N2 SM information.
+const processTestN2SetupRequest = "000003008b000a01f00a0a0001000007d100860001000088000700010000091c00"
+
+type processFakeSMF struct {
+	t        *testing.T
+	client   *http.Client
+	selfURL  string
+	mu       sync.Mutex
+	creates  int
+	updates  int
+	releases int
+	n2       []byte
+	namf     chan namfOutcome
+	failures []map[string]any
+	paging   string
+}
+
+type namfOutcome struct {
+	status int
+	body   []byte
+	loc    string
+}
+
+func newProcessFakeSMF(t *testing.T) *processFakeSMF {
+	return &processFakeSMF{t: t, client: mockamf.NewH2CClient(), namf: make(chan namfOutcome, 4)}
+}
+
+func (f *processFakeSMF) handler() http.Handler {
+	mux := http.NewServeMux()
+	mux.HandleFunc("POST /nsmf-pdusession/v1/sm-contexts", f.handleCreate)
+	mux.HandleFunc("POST /nsmf-pdusession/v1/sm-contexts/{ref}/modify", f.handleModify)
+	mux.HandleFunc("POST /nsmf-pdusession/v1/sm-contexts/{ref}/release", f.handleRelease)
+	mux.HandleFunc("POST /nsmf-callback/v1/n1-n2-failure-notify", f.handleFailure)
+	return mux
+}
+
+func (f *processFakeSMF) handleCreate(w http.ResponseWriter, r *http.Request) {
+	body, _ := io.ReadAll(r.Body)
+	parts, err := mockamf.ParseMultipartRelated(r.Header.Get("Content-Type"), body, 1<<20)
+	if err != nil {
+		f.t.Errorf("create multipart: %v", err)
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+	var root map[string]any
+	byID := map[string][]byte{}
+	for _, p := range parts {
+		byID[p.ContentID] = p.Data
+		if strings.HasPrefix(p.ContentType, "application/json") {
+			if err := json.Unmarshal(p.Data, &root); err != nil {
+				f.t.Errorf("create JSON: %v", err)
+			}
+		}
+	}
+	if root == nil {
+		http.Error(w, "missing root", http.StatusBadRequest)
+		return
+	}
+	supi, _ := root["supi"].(string)
+	psi := uint8(root["pduSessionId"].(float64))
+	n1Ref, _ := root["n1SmMsg"].(map[string]any)
+	if len(byID[n1Ref["contentId"].(string)]) == 0 {
+		f.t.Errorf("create: N1 part missing")
+		http.Error(w, "missing N1", http.StatusBadRequest)
+		return
+	}
+	statusURI, _ := root["smContextStatusUri"].(string)
+	amfRoot := ""
+	if i := strings.Index(statusURI, "/namf-callback/"); i > 0 {
+		amfRoot = statusURI[:i]
+	}
+	if amfRoot == "" {
+		f.t.Errorf("create: smContextStatusUri %q has no AMF apiRoot", statusURI)
+		http.Error(w, "bad status uri", http.StatusBadRequest)
+		return
+	}
+
+	f.mu.Lock()
+	f.creates++
+	location := fmt.Sprintf("%s/nsmf-pdusession/v1/sm-contexts/ref-%d", f.selfURL, f.creates)
+	f.mu.Unlock()
+
+	w.Header().Set("Location", location)
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusCreated)
+	_, _ = w.Write([]byte(`{}`))
+
+	go f.deliverNamf(amfRoot, supi, psi)
+}
+
+func (f *processFakeSMF) deliverNamf(amfRoot, supi string, psi uint8) {
+	root := map[string]any{
+		"pduSessionId": psi,
+		"n1MessageContainer": map[string]any{
+			"n1MessageClass":   "SM",
+			"n1MessageContent": map[string]any{"contentId": "5gnas-sm"},
+		},
+		"n2InfoContainer": map[string]any{
+			"n2InformationClass": "SM",
+			"smInfo": map[string]any{
+				"pduSessionId": psi,
+				"n2InfoContent": map[string]any{
+					"ngapIeType": "PDU_RES_SETUP_REQ",
+					"ngapData":   map[string]any{"contentId": "ngap-sm"},
+				},
+			},
+		},
+		"n1n2FailureTxfNotifURI": f.selfURL + "/nsmf-callback/v1/n1-n2-failure-notify",
+	}
+	rootJSON, err := json.Marshal(root)
+	if err != nil {
+		f.t.Errorf("namf root: %v", err)
+		return
+	}
+	n2, err := hex.DecodeString(processTestN2SetupRequest)
+	if err != nil {
+		f.t.Errorf("namf n2: %v", err)
+		return
+	}
+	ct, body, err := mockamf.BuildMultipartRelated([]mockamf.Part{
+		{ContentID: "root", ContentType: "application/json", Data: rootJSON},
+		{ContentID: "5gnas-sm", ContentType: "application/vnd.3gpp.5gnas", Data: []byte{0x2e, psi, 0x01, 0xc2, 0x00}},
+		{ContentID: "ngap-sm", ContentType: "application/vnd.3gpp.ngap", Data: n2},
+	})
+	if err != nil {
+		f.t.Errorf("namf multipart: %v", err)
+		return
+	}
+	req, err := http.NewRequest(http.MethodPost,
+		amfRoot+"/namf-comm/v1/ue-contexts/"+supi+"/n1-n2-messages", strings.NewReader(string(body)))
+	if err != nil {
+		f.t.Errorf("namf request: %v", err)
+		return
+	}
+	req.Header.Set("Content-Type", ct)
+	resp, err := f.client.Do(req)
+	if err != nil {
+		f.t.Errorf("namf delivery: %v", err)
+		return
+	}
+	defer resp.Body.Close()
+	responseBody, _ := io.ReadAll(resp.Body)
+	outcome := namfOutcome{status: resp.StatusCode, body: responseBody, loc: resp.Header.Get("Location")}
+	if resp.StatusCode == http.StatusAccepted && outcome.loc != "" {
+		f.mu.Lock()
+		f.paging = outcome.loc
+		f.mu.Unlock()
+	}
+	f.namf <- outcome
+}
+
+func (f *processFakeSMF) handleModify(w http.ResponseWriter, r *http.Request) {
+	body, _ := io.ReadAll(r.Body)
+	parts, err := mockamf.ParseMultipartRelated(r.Header.Get("Content-Type"), body, 1<<20)
+	if err != nil {
+		f.t.Errorf("modify multipart: %v", err)
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+	var n2 []byte
+	for _, p := range parts {
+		if p.ContentID == "ngap-sm" {
+			n2 = p.Data
+		}
+	}
+	if n2 == nil {
+		http.Error(w, "missing ngap-sm", http.StatusBadRequest)
+		return
+	}
+	if _, err := n2transfer.DecodeSetupResponseTransfer(n2); err != nil {
+		f.t.Errorf("modify N2 decode: %v", err)
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+	f.mu.Lock()
+	f.updates++
+	f.n2 = n2
+	f.mu.Unlock()
+	w.WriteHeader(http.StatusOK)
+	_, _ = w.Write([]byte(`{}`))
+}
+
+func (f *processFakeSMF) handleRelease(w http.ResponseWriter, _ *http.Request) {
+	f.mu.Lock()
+	f.releases++
+	f.mu.Unlock()
+	w.WriteHeader(http.StatusNoContent)
+}
+
+func (f *processFakeSMF) handleFailure(w http.ResponseWriter, r *http.Request) {
+	body, _ := io.ReadAll(r.Body)
+	var payload map[string]any
+	if err := json.Unmarshal(body, &payload); err != nil {
+		http.Error(w, "bad json", http.StatusBadRequest)
+		return
+	}
+	status := http.StatusNoContent
+	f.mu.Lock()
+	if payload["cause"] == nil || payload["n1n2MsgDataUri"] == nil || payload["n1n2MsgDataUri"] != f.paging {
+		status = http.StatusNotFound
+	}
+	f.failures = append(f.failures, payload)
+	f.mu.Unlock()
+	w.WriteHeader(status)
+}
+
+func writeConfigAndScenario(t *testing.T, dir, nsmfRoot string, scenario string) (string, string) {
+	t.Helper()
+	cfgPath := filepath.Join(dir, "config.yaml")
+	cfg := fmt.Sprintf(`version: mock-amf/v1alpha1
+listen: 127.0.0.1:0
+amfApiRoot: http://127.0.0.1:0
+nsmfApiRoot: %s
+routing: location_follow
+requestTimeout: 3s
+scenarioTimeout: 15s
+maxBodyBytes: 1048576
+maxEvents: 500
+`, nsmfRoot)
+	if err := os.WriteFile(cfgPath, []byte(cfg), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	scenarioPath := filepath.Join(dir, "scenario.yaml")
+	if err := os.WriteFile(scenarioPath, []byte(scenario), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	return cfgPath, scenarioPath
+}
+
+// startAndRun starts the real binary in run mode and returns its exit code and
+// stdout/stderr. The process must terminate on its own after the scenario.
+func startAndRun(t *testing.T, bin, cfgPath, scenarioPath string) (int, string, string) {
+	t.Helper()
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	cmd := exec.CommandContext(ctx, bin, "run", "--config", cfgPath, "--scenario", scenarioPath)
+	var stdout, stderr strings.Builder
+	cmd.Stdout = &stdout
+	cmd.Stderr = &stderr
+	err := cmd.Run()
+	if ctx.Err() != nil {
+		t.Fatalf("process did not exit: stdout=%s stderr=%s", stdout.String(), stderr.String())
+	}
+	code := 0
+	if ee, ok := err.(*exec.ExitError); ok {
+		code = ee.ExitCode()
+	} else if err != nil {
+		t.Fatalf("run: %v\nstderr=%s", err, stderr.String())
+	}
+	return code, stdout.String(), stderr.String()
+}
+
+func TestProcessRunEstablishScenarioOverH2C(t *testing.T) {
+	bin := buildBinary(t)
+	smf := newProcessFakeSMF(t)
+	smfURL, closeSMF := startProcessH2CServer(t, smf.handler())
+	defer closeSMF()
+	smf.selfURL = smfURL
+
+	dir := t.TempDir()
+	scenario := `version: mock-amf/v1alpha1
+name: process-establish
+runId: run-process-1
+ues:
+  - supi: imsi-999700000000001
+    pduSessionId: 1
+    dnn: internet
+    sNssai: {sst: 1, sd: "000001"}
+    nas: {pti: 1, pduSessionType: IPV4, sscMode: 1}
+    ran: {n3Address: 10.10.0.8, n3Teid: 1001, qosFlowIds: [1]}
+steps:
+  - {action: create, ue: 0}
+  - {action: await-n1n2, ue: 0}
+  - {action: update-setup-response, ue: 0}
+  - {action: release, ue: 0}
+`
+	cfgPath, scenarioPath := writeConfigAndScenario(t, dir, smfURL, scenario)
+	code, stdout, stderr := startAndRun(t, bin, cfgPath, scenarioPath)
+	if code != 0 {
+		t.Fatalf("exit = %d\nstdout=%s\nstderr=%s", code, stdout, stderr)
+	}
+	if !strings.Contains(stdout, "SCENARIO process-establish status=PASS") {
+		t.Fatalf("stdout missing PASS:\n%s", stdout)
+	}
+
+	select {
+	case outcome := <-smf.namf:
+		if outcome.status != http.StatusOK {
+			t.Fatalf("Namf status = %d body=%s", outcome.status, outcome.body)
+		}
+		var rsp struct {
+			Cause string `json:"cause"`
+		}
+		if err := json.Unmarshal(outcome.body, &rsp); err != nil {
+			t.Fatalf("Namf body %s: %v", outcome.body, err)
+		}
+		if rsp.Cause != "N1_N2_TRANSFER_INITIATED" {
+			t.Fatalf("Namf cause = %q", rsp.Cause)
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("no Namf delivery")
+	}
+
+	smf.mu.Lock()
+	creates, updates, releases, n2 := smf.creates, smf.updates, smf.releases, append([]byte(nil), smf.n2...)
+	smf.mu.Unlock()
+	if creates != 1 || updates != 1 || releases != 1 {
+		t.Fatalf("creates=%d updates=%d releases=%d", creates, updates, releases)
+	}
+	decoded, err := n2transfer.DecodeSetupResponseTransfer(n2)
+	if err != nil {
+		t.Fatalf("decode N2: %v", err)
+	}
+	if decoded.RANTeid != 1001 || len(decoded.QosFlowIDs) != 1 || decoded.QosFlowIDs[0] != 1 {
+		t.Fatalf("decoded N2 = %+v", decoded)
+	}
+}
+
+func TestProcessRunFailureNotificationScenario(t *testing.T) {
+	bin := buildBinary(t)
+	smf := newProcessFakeSMF(t)
+	smfURL, closeSMF := startProcessH2CServer(t, smf.handler())
+	defer closeSMF()
+	smf.selfURL = smfURL
+
+	dir := t.TempDir()
+	scenario := `version: mock-amf/v1alpha1
+name: process-reject-async
+runId: run-process-2
+ues:
+  - supi: imsi-999700000000001
+    pduSessionId: 1
+    dnn: internet
+    sNssai: {sst: 1, sd: "000001"}
+    nas: {pti: 1, pduSessionType: IPV4, sscMode: 1}
+    ran: {n3Address: 10.10.0.8, n3Teid: 1001, qosFlowIds: [1]}
+    n1n2: {disposition: reject_async}
+steps:
+  - {action: create, ue: 0}
+  - {action: await-n1n2, ue: 0}
+  - {action: notify-failure, ue: 0}
+`
+	cfgPath, scenarioPath := writeConfigAndScenario(t, dir, smfURL, scenario)
+	code, stdout, stderr := startAndRun(t, bin, cfgPath, scenarioPath)
+	if code != 0 {
+		t.Fatalf("exit = %d\nstdout=%s\nstderr=%s", code, stdout, stderr)
+	}
+	if !strings.Contains(stdout, "SCENARIO process-reject-async status=PASS") {
+		t.Fatalf("stdout missing PASS:\n%s", stdout)
+	}
+
+	select {
+	case outcome := <-smf.namf:
+		if outcome.status != http.StatusAccepted {
+			t.Fatalf("Namf status = %d body=%s", outcome.status, outcome.body)
+		}
+		if outcome.loc == "" {
+			t.Fatal("202 response has no Location")
+		}
+		var rsp struct {
+			Cause string `json:"cause"`
+		}
+		if err := json.Unmarshal(outcome.body, &rsp); err != nil {
+			t.Fatal(err)
+		}
+		if rsp.Cause != "ATTEMPTING_TO_REACH_UE" {
+			t.Fatalf("Namf cause = %q", rsp.Cause)
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("no Namf delivery")
+	}
+
+	smf.mu.Lock()
+	failures := append([]map[string]any(nil), smf.failures...)
+	smf.mu.Unlock()
+	if len(failures) != 1 {
+		t.Fatalf("failure notifications = %d", len(failures))
+	}
+	if failures[0]["cause"] != "N1_MSG_NOT_TRANSFERRED" {
+		t.Fatalf("failure cause = %v", failures[0]["cause"])
+	}
+}
+
+func startProcessH2CServer(t *testing.T, h http.Handler) (string, func()) {
+	t.Helper()
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatalf("listen: %v", err)
+	}
+	srv := mockamf.NewH2CServer(h)
+	done := make(chan struct{})
+	go func() { _ = srv.Serve(ln); close(done) }()
+	return "http://" + ln.Addr().String(), func() {
+		_ = srv.Shutdown(context.Background())
+		<-done
+	}
+}
+
+func TestProcessHealthLineIsMachineReadable(t *testing.T) {
+	bin := buildBinary(t)
+	dir := t.TempDir()
+	cfgPath, _ := writeConfigAndScenario(t, dir, "http://127.0.0.1:1", `version: mock-amf/v1alpha1
+name: noop
+ues:
+  - supi: imsi-999700000000001
+    pduSessionId: 1
+    dnn: internet
+    nas: {pti: 1, pduSessionType: IPV4, sscMode: 1}
+    ran: {n3Address: 10.10.0.8, n3Teid: 1001}
+steps:
+  - {action: create, ue: 0}
+`)
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	cmd := exec.CommandContext(ctx, bin, "serve", "--config", cfgPath)
+	stdout, err := cmd.StdoutPipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	cmd.Stderr = io.Discard
+	if err := cmd.Start(); err != nil {
+		t.Fatal(err)
+	}
+	defer func() {
+		cancel()
+		_ = cmd.Wait()
+	}()
+	sc := bufio.NewScanner(stdout)
+	deadline := time.After(10 * time.Second)
+	for {
+		select {
+		case <-deadline:
+			t.Fatal("timeout waiting for MOCK_AMF_READY")
+		default:
+		}
+		if !sc.Scan() {
+			t.Fatalf("stdout ended before MOCK_AMF_READY")
+		}
+		if strings.HasPrefix(sc.Text(), "MOCK_AMF_READY ") {
+			if !strings.Contains(sc.Text(), "routing=location_follow") {
+				t.Fatalf("ready line = %s", sc.Text())
+			}
+			return
+		}
+	}
+}

@@ -1,0 +1,511 @@
+package mockamf
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"io"
+	"log"
+	"net"
+	"net/http"
+	"net/url"
+	"strings"
+	"sync"
+	"testing"
+	"time"
+
+	"github.com/odango-chan/env-5gc-sim/internal/mockamf/n2transfer"
+)
+
+const (
+	testSUPI  = "imsi-999700000000001"
+	testSUPI2 = "imsi-999700000000002"
+	// OpenAMSM asn1c-generated APER for PDUSessionResourceSetupRequestTransfer
+	// (UPF 10.10.0.1/2001, IPv4, QFI 1).
+	testN2SetupRequest = "000003008b000a01f00a0a0001000007d100860001000088000700010000091c00"
+)
+
+func mustDecodeHex(t *testing.T, s string) []byte {
+	t.Helper()
+	b, err := decodeHex(s)
+	if err != nil {
+		t.Fatalf("hex: %v", err)
+	}
+	return b
+}
+
+// testN1 builds a well-formed TS 24.501 5GSM message header for a PDU session.
+// The Mock AMF validates the header (EPD, PSI) but does not decode the 5GSM
+// payload, so the body octets are not interpreted here.
+func testN1(psi uint8) []byte {
+	return []byte{0x2e, psi & 0x0f, 0x01, 0xc2, 0x00}
+}
+
+func startH2CServer(t *testing.T, h http.Handler) (string, func()) {
+	t.Helper()
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatalf("listen: %v", err)
+	}
+	srv := NewH2CServer(h)
+	done := make(chan struct{})
+	go func() {
+		_ = srv.Serve(ln)
+		close(done)
+	}()
+	return "http://" + ln.Addr().String(), func() {
+		_ = srv.Shutdown(context.Background())
+		<-done
+	}
+}
+
+func startPeerForTest(t *testing.T, cfg Config) (*Peer, string, func()) {
+	return startPeerForTestWithLogger(t, cfg, nil)
+}
+
+// startPeerForTestWithLogger starts a peer whose protocol log goes to logBuf.
+func startPeerForTestWithLogger(t *testing.T, cfg Config, logBuf *strings.Builder) (*Peer, string, func()) {
+	t.Helper()
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatalf("listen: %v", err)
+	}
+	actual := ln.Addr().String()
+	cfg.Listen = actual
+	if u, err := url.Parse(cfg.AMFApiRoot); err == nil && u.Port() == "0" {
+		u.Host = actual
+		cfg.AMFApiRoot = u.String()
+	}
+	if err := cfg.NormalizeAndValidate(); err != nil {
+		t.Fatalf("config: %v", err)
+	}
+	var logger *log.Logger
+	if logBuf != nil {
+		logger = log.New(logBuf, "", 0)
+	}
+	peer := NewPeer(cfg, logger)
+	srv := NewH2CServer(peer.Handler())
+	done := make(chan struct{})
+	go func() { _ = srv.Serve(ln); close(done) }()
+	return peer, "http://" + actual, func() {
+		_ = srv.Shutdown(context.Background())
+		<-done
+	}
+}
+
+// validN1N2Request builds a contract-shaped N1N2MessageTransfer request. The
+// mutate callback may adjust the JSON root and/or the binary parts before the
+// multipart body is assembled.
+func validN1N2Request(t *testing.T, supi string, psi uint8, mutate func(root map[string]any, parts *[]Part)) (string, []byte) {
+	t.Helper()
+	root := map[string]any{
+		"pduSessionId": psi,
+		"n1MessageContainer": map[string]any{
+			"n1MessageClass":   "SM",
+			"n1MessageContent": map[string]any{"contentId": "5gnas-sm"},
+		},
+		"n2InfoContainer": map[string]any{
+			"n2InformationClass": "SM",
+			"smInfo": map[string]any{
+				"pduSessionId": psi,
+				"n2InfoContent": map[string]any{
+					"ngapIeType": "PDU_RES_SETUP_REQ",
+					"ngapData":   map[string]any{"contentId": "ngap-sm"},
+				},
+			},
+		},
+	}
+	parts := []Part{
+		{ContentID: "5gnas-sm", ContentType: mime5GNAS, Data: testN1(psi)},
+		{ContentID: "ngap-sm", ContentType: mimeNGAP, Data: mustDecodeHex(t, testN2SetupRequest)},
+	}
+	if mutate != nil {
+		mutate(root, &parts)
+	}
+	all := append([]Part{{ContentID: "root", ContentType: mimeJSON, Data: mustMarshal(t, root)}}, parts...)
+	ct, body, err := BuildMultipartRelated(all)
+	if err != nil {
+		t.Fatalf("build multipart: %v", err)
+	}
+	return ct, body
+}
+
+// namfDelivery is one Namf N1N2MessageTransfer response observed by the fake
+// SMF, i.e. the Mock AMF's own answer.
+type namfDelivery struct {
+	SUPI        string
+	PSI         uint8
+	Status      int
+	ContentType string
+	Body        []byte
+	Location    string
+	Err         error
+}
+
+// failureNotify is one N1N2MsgTxfrFailureNotification received by the fake SMF.
+type failureNotify struct {
+	Body          n1n2MsgTxfrFailureNotification
+	Raw           []byte
+	MatchedTarget string
+	Status        int
+}
+
+// fakeSMF mirrors the real OpenAMSM SMF SBI surface this peer talks to. It
+// deliberately reproduces the real handler rules that matter here:
+//   - Create requires a multipart/related body with a resolvable N1 part;
+//   - Update requires n2SmInfoType=PDU_RES_SETUP_RSP and decodes the N2 Transfer;
+//   - a failure notification is only accepted when its n1n2MsgDataUri equals the
+//     Location the AMF returned on the 202 response (smf/namf-handler.c
+//     smf_sess_find_by_paging_n1n2message_location).
+type fakeSMF struct {
+	t       *testing.T
+	peerURL string
+	selfURL string
+	client  *http.Client
+
+	mu           sync.Mutex
+	creates      int
+	updates      int
+	releases     int
+	createJSON   map[string]any
+	createN1     []byte
+	createCT     string
+	location     string
+	updateJSON   map[string]any
+	updateN2     []byte
+	updateTarget string
+	updateN2Dec  n2transfer.SetupResponse
+	deliveries   []namfDelivery
+	paging       map[string]string
+	failures     []failureNotify
+	n1Part       bool
+	n2Part       bool
+	omitFailure  bool
+}
+
+func newFakeSMF(t *testing.T) *fakeSMF {
+	return &fakeSMF{
+		t:      t,
+		client: NewH2CClient(),
+		paging: map[string]string{},
+		n1Part: true,
+		n2Part: true,
+	}
+}
+
+func (f *fakeSMF) handler() http.Handler {
+	mux := http.NewServeMux()
+	mux.HandleFunc("POST /nsmf-pdusession/v1/sm-contexts", f.handleCreate)
+	mux.HandleFunc("POST /nsmf-pdusession/v1/sm-contexts/{ref}/modify", f.handleModify)
+	mux.HandleFunc("POST /nsmf-pdusession/v1/sm-contexts/{ref}/release", f.handleRelease)
+	mux.HandleFunc("POST /nsmf-callback/v1/n1-n2-failure-notify", f.handleFailureNotification)
+	return mux
+}
+
+func (f *fakeSMF) handleCreate(w http.ResponseWriter, r *http.Request) {
+	body, _ := io.ReadAll(r.Body)
+	contentType := r.Header.Get("Content-Type")
+	parts, err := ParseMultipartRelated(contentType, body, 1<<20)
+	if err != nil {
+		f.t.Errorf("fake SMF create multipart: %v", err)
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+	var rootJSON map[string]any
+	byID := map[string][]byte{}
+	for _, p := range parts {
+		byID[p.ContentID] = p.Data
+		if strings.HasPrefix(strings.ToLower(p.ContentType), "application/json") {
+			if err := json.Unmarshal(p.Data, &rootJSON); err != nil {
+				f.t.Errorf("fake SMF create JSON: %v", err)
+			}
+		}
+	}
+	if rootJSON == nil {
+		http.Error(w, "missing root", http.StatusBadRequest)
+		return
+	}
+	contentID := ""
+	if n1, ok := rootJSON["n1SmMsg"].(map[string]any); ok {
+		contentID, _ = n1["contentId"].(string)
+	}
+	n1 := byID[contentID]
+	if len(n1) == 0 {
+		f.t.Errorf("fake SMF create: N1 part %q missing", contentID)
+		http.Error(w, "missing N1", http.StatusBadRequest)
+		return
+	}
+	supi, _ := rootJSON["supi"].(string)
+	psiFloat, _ := rootJSON["pduSessionId"].(float64)
+
+	f.mu.Lock()
+	f.creates++
+	f.createJSON = rootJSON
+	f.createN1 = append([]byte(nil), n1...)
+	f.createCT = contentType
+	f.location = fmt.Sprintf("%s/nsmf-pdusession/v1/sm-contexts/ref-%d", f.selfURL, f.creates)
+	location := f.location
+	f.mu.Unlock()
+
+	w.Header().Set("Location", location)
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusCreated)
+	_, _ = w.Write([]byte(`{}`))
+
+	go f.deliverNamf(supi, uint8(psiFloat))
+}
+
+func (f *fakeSMF) deliverNamf(supi string, psi uint8) {
+	f.mu.Lock()
+	n1Part, n2Part, omitFailure := f.n1Part, f.n2Part, f.omitFailure
+	peerURL := f.peerURL
+	selfURL := f.selfURL
+	f.mu.Unlock()
+
+	root := map[string]any{
+		"pduSessionId": psi,
+		"n2InfoContainer": map[string]any{
+			"n2InformationClass": "SM",
+			"smInfo": map[string]any{
+				"pduSessionId": psi,
+				"n2InfoContent": map[string]any{
+					"ngapIeType": "PDU_RES_SETUP_REQ",
+					"ngapData":   map[string]any{"contentId": "ngap-sm"},
+				},
+			},
+		},
+	}
+	parts := []Part{{ContentID: "root", ContentType: mimeJSON, Data: mustMarshal(f.t, root)}}
+	if n1Part {
+		root["n1MessageContainer"] = map[string]any{
+			"n1MessageClass":   "SM",
+			"n1MessageContent": map[string]any{"contentId": "5gnas-sm"},
+		}
+		parts[0].Data = mustMarshal(f.t, root)
+		parts = append(parts, Part{ContentID: "5gnas-sm", ContentType: mime5GNAS, Data: testN1(psi)})
+	}
+	if n2Part {
+		parts = append(parts, Part{ContentID: "ngap-sm", ContentType: mimeNGAP, Data: mustDecodeHex(f.t, testN2SetupRequest)})
+	}
+	if !omitFailure {
+		root["n1n2FailureTxfNotifURI"] = selfURL + "/nsmf-callback/v1/n1-n2-failure-notify"
+		parts[0].Data = mustMarshal(f.t, root)
+	}
+	ct, body, err := BuildMultipartRelated(parts)
+	if err != nil {
+		f.t.Errorf("build namf: %v", err)
+		return
+	}
+	req, err := http.NewRequest(http.MethodPost,
+		peerURL+"/namf-comm/v1/ue-contexts/"+supi+"/n1-n2-messages", strings.NewReader(string(body)))
+	if err != nil {
+		f.t.Errorf("namf request: %v", err)
+		return
+	}
+	req.Header.Set("Content-Type", ct)
+	delivery := namfDelivery{SUPI: supi, PSI: psi}
+	resp, err := f.client.Do(req)
+	if err != nil {
+		delivery.Err = err
+		f.recordDelivery(delivery)
+		return
+	}
+	defer resp.Body.Close()
+	responseBody, _ := io.ReadAll(resp.Body)
+	delivery.Status = resp.StatusCode
+	delivery.Body = responseBody
+	delivery.ContentType = resp.Header.Get("Content-Type")
+	delivery.Location = resp.Header.Get("Location")
+	f.recordDelivery(delivery)
+
+	if resp.StatusCode == http.StatusAccepted && delivery.Location != "" {
+		f.mu.Lock()
+		f.paging[delivery.Location] = sessionKey(supi, psi)
+		f.mu.Unlock()
+	}
+}
+
+func (f *fakeSMF) recordDelivery(d namfDelivery) {
+	f.mu.Lock()
+	f.deliveries = append(f.deliveries, d)
+	f.mu.Unlock()
+}
+
+func (f *fakeSMF) handleModify(w http.ResponseWriter, r *http.Request) {
+	body, _ := io.ReadAll(r.Body)
+	parts, err := ParseMultipartRelated(r.Header.Get("Content-Type"), body, 1<<20)
+	if err != nil {
+		f.t.Errorf("fake SMF modify multipart: %v", err)
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+	var rootJSON map[string]any
+	var n2 []byte
+	byID := map[string][]byte{}
+	for _, p := range parts {
+		byID[p.ContentID] = p.Data
+		if strings.HasPrefix(strings.ToLower(p.ContentType), "application/json") {
+			if err := json.Unmarshal(p.Data, &rootJSON); err != nil {
+				f.t.Errorf("modify JSON: %v", err)
+			}
+		}
+	}
+	if ref, ok := rootJSON["n2SmInfo"].(map[string]any); ok {
+		contentID, _ := ref["contentId"].(string)
+		n2 = byID[contentID]
+	}
+	if n2 == nil {
+		http.Error(w, "missing n2SmInfo", http.StatusBadRequest)
+		return
+	}
+	decoded, err := n2transfer.DecodeSetupResponseTransfer(n2)
+	if err != nil {
+		f.t.Errorf("fake SMF N2 decode: %v", err)
+		http.Error(w, "n2 decode: "+err.Error(), http.StatusBadRequest)
+		return
+	}
+	f.mu.Lock()
+	f.updates++
+	f.updateJSON = rootJSON
+	f.updateN2 = append([]byte(nil), n2...)
+	f.updateN2Dec = decoded
+	f.updateTarget = r.URL.Path
+	f.mu.Unlock()
+	w.WriteHeader(http.StatusOK)
+	_, _ = w.Write([]byte(`{}`))
+}
+
+func (f *fakeSMF) handleRelease(w http.ResponseWriter, _ *http.Request) {
+	f.mu.Lock()
+	f.releases++
+	f.mu.Unlock()
+	w.WriteHeader(http.StatusNoContent)
+}
+
+func (f *fakeSMF) handleFailureNotification(w http.ResponseWriter, r *http.Request) {
+	body, _ := io.ReadAll(r.Body)
+	var notification n1n2MsgTxfrFailureNotification
+	if err := json.Unmarshal(body, &notification); err != nil {
+		f.t.Errorf("failure notification JSON: %v", err)
+		http.Error(w, "bad json", http.StatusBadRequest)
+		return
+	}
+	status := http.StatusNoContent
+	matched := ""
+	if notification.Cause == "" || notification.N1N2MsgDataURI == "" {
+		status = http.StatusBadRequest
+	} else {
+		f.mu.Lock()
+		matched = f.paging[notification.N1N2MsgDataURI]
+		f.mu.Unlock()
+		if matched == "" {
+			status = http.StatusNotFound
+		}
+	}
+	f.mu.Lock()
+	f.failures = append(f.failures, failureNotify{
+		Body: notification, Raw: body, MatchedTarget: matched, Status: status,
+	})
+	f.mu.Unlock()
+	w.WriteHeader(status)
+}
+
+func (f *fakeSMF) snapshot() (creates, updates, releases int) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return f.creates, f.updates, f.releases
+}
+
+func (f *fakeSMF) lastDelivery(t *testing.T) namfDelivery {
+	t.Helper()
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if len(f.deliveries) == 0 {
+		t.Fatal("no Namf delivery recorded")
+	}
+	return f.deliveries[len(f.deliveries)-1]
+}
+
+func (f *fakeSMF) deliveryFor(t *testing.T, supi string, psi uint8) namfDelivery {
+	t.Helper()
+	deadline := time.Now().Add(5 * time.Second)
+	for time.Now().Before(deadline) {
+		f.mu.Lock()
+		for _, d := range f.deliveries {
+			if d.SUPI == supi && d.PSI == psi {
+				f.mu.Unlock()
+				return d
+			}
+		}
+		f.mu.Unlock()
+		time.Sleep(10 * time.Millisecond)
+	}
+	t.Fatalf("no Namf delivery for %s/%d", supi, psi)
+	return namfDelivery{}
+}
+
+func (f *fakeSMF) waitFailure(t *testing.T) failureNotify {
+	t.Helper()
+	deadline := time.Now().Add(5 * time.Second)
+	for time.Now().Before(deadline) {
+		f.mu.Lock()
+		if len(f.failures) > 0 {
+			n := f.failures[len(f.failures)-1]
+			f.mu.Unlock()
+			return n
+		}
+		f.mu.Unlock()
+		time.Sleep(10 * time.Millisecond)
+	}
+	t.Fatal("no failure notification received")
+	return failureNotify{}
+}
+
+func mustMarshal(t *testing.T, v any) []byte {
+	t.Helper()
+	b, err := json.Marshal(v)
+	if err != nil {
+		t.Fatalf("marshal: %v", err)
+	}
+	return b
+}
+
+// postNamf sends one N1N2MessageTransfer request to the peer and returns the
+// response with its body.
+func postNamf(t *testing.T, peerURL, supi, contentType string, body []byte) (*http.Response, []byte) {
+	t.Helper()
+	req, err := http.NewRequest(http.MethodPost,
+		peerURL+"/namf-comm/v1/ue-contexts/"+supi+"/n1-n2-messages", strings.NewReader(string(body)))
+	if err != nil {
+		t.Fatalf("request: %v", err)
+	}
+	if contentType != "" {
+		req.Header.Set("Content-Type", contentType)
+	}
+	resp, err := NewH2CClient().Do(req)
+	if err != nil {
+		t.Fatalf("POST Namf: %v", err)
+	}
+	defer resp.Body.Close()
+	responseBody, _ := io.ReadAll(resp.Body)
+	return resp, responseBody
+}
+
+func baseScenario() Scenario {
+	return Scenario{
+		Version: "mock-amf/v1alpha1",
+		Name:    "establish-one",
+		RunID:   "run-test-1",
+		UEs: []UEScenario{{
+			SUPI: testSUPI, PDUSessionID: 1, DNN: "internet",
+			SNSSAI: SNSSAI{SST: 1, SD: "000001"},
+			NAS:    NASInput{PTI: 1, PDUSessionType: "IPV4", SSCMode: 1},
+			RAN:    RANInput{N3Address: "10.10.0.8", N3Teid: 1001, QosFlowIDs: []uint8{1}},
+		}},
+		Steps: []Step{
+			{Action: "create", UE: 0},
+			{Action: "await-n1n2", UE: 0},
+			{Action: "update-setup-response", UE: 0},
+		},
+	}
+}

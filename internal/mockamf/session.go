@@ -1,0 +1,465 @@
+package mockamf
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"net/http"
+	"time"
+)
+
+// Session lifecycle states. These describe Mock AMF-local protocol progress
+// only; the real SM Context always belongs to the target SMF.
+const (
+	stateCreatePending       = "CREATE_PENDING"
+	stateSMContextBound      = "SM_CONTEXT_BOUND"
+	stateN1N2Received        = "N1N2_RECEIVED"
+	stateN1N2Rejected        = "N1N2_REJECTED"
+	stateN1N2PendingAsync    = "N1N2_PENDING_ASYNC"
+	stateUpdateAcknowledged  = "UPDATE_ACKNOWLEDGED"
+	stateReleaseAcknowledged = "RELEASE_ACKNOWLEDGED"
+	stateReleased            = "RELEASED"
+)
+
+// N1N2 dispositions recorded on a consumed or rejected transfer.
+const (
+	dispositionConsumed     = "CONSUMED"
+	dispositionRejectedSync = "REJECTED_SYNC"
+	dispositionPendingAsync = "PENDING_ASYNC"
+)
+
+// ErrAmbiguous reports a wire request that cannot be associated with exactly
+// one transaction. It is never resolved by guessing.
+var ErrAmbiguous = errors.New("mockamf: ambiguous transaction")
+
+// maxTombstones bounds the retired-key fence. Old keys are retained so that a
+// late callback is rejected instead of being mistaken for a new transaction.
+const maxTombstones = 1024
+
+type tombstone struct {
+	Generation    uint64
+	TransactionID string
+	Reason        string
+}
+
+type pendingCreate struct {
+	Key      string
+	SUPI     string
+	PSI      uint8
+	Sequence uint64
+	Early    []*N1N2Event
+	Status   []*SMContextStatusRecord
+}
+
+// N1N2Event is the accepted Namf N1N2MessageTransfer projection.
+type N1N2Event struct {
+	ReceivedAt     time.Time `json:"receivedAt"`
+	TransactionID  string    `json:"transactionId"`
+	NGAPIEType     string    `json:"ngapIeType"`
+	ContentID      string    `json:"contentId"`
+	N2Digest       string    `json:"n2Digest,omitempty"`
+	N1Digest       string    `json:"n1Digest,omitempty"`
+	UPFAddress     string    `json:"upfAddress,omitempty"`
+	UPFTeid        uint32    `json:"upfTeid,omitempty"`
+	QosFlowIDs     []uint8   `json:"qosFlowIds,omitempty"`
+	FailureURI     string    `json:"n1n2FailureTxfNotifUri,omitempty"`
+	MsgDataURI     string    `json:"n1n2MsgDataUri,omitempty"`
+	ResponseStatus int       `json:"responseStatus"`
+	ResponseCause  string    `json:"responseCause"`
+	Disposition    string    `json:"disposition"`
+}
+
+// SMContextStatusRecord is one validated SmContextStatusNotification.
+type SMContextStatusRecord struct {
+	ReceivedAt     time.Time `json:"receivedAt"`
+	TransactionID  string    `json:"transactionId"`
+	ResourceStatus string    `json:"resourceStatus"`
+	Cause          string    `json:"cause,omitempty"`
+	AnType         string    `json:"anType,omitempty"`
+	Duplicate      bool      `json:"duplicate"`
+}
+
+// FailureNotificationRecord is one outbound N1N2MsgTxfrFailureNotification.
+type FailureNotificationRecord struct {
+	SentAt        time.Time `json:"sentAt"`
+	TransactionID string    `json:"transactionId"`
+	Cause         string    `json:"cause"`
+	MsgDataURI    string    `json:"n1n2MsgDataUri"`
+	Target        string    `json:"target"`
+	Status        int       `json:"status"`
+}
+
+// Session is Mock AMF-local protocol state. It is never authoritative SMF state.
+type Session struct {
+	Key                       string                     `json:"key"`
+	RunID                     string                     `json:"runId"`
+	Generation                uint64                     `json:"generation"`
+	TransactionID             string                     `json:"transactionId"`
+	SUPI                      string                     `json:"supi"`
+	PSI                       uint8                      `json:"pduSessionId"`
+	State                     string                     `json:"state"`
+	LogicalURI                string                     `json:"logicalSmContextUri,omitempty"`
+	EffectiveURI              string                     `json:"effectiveRequestUri,omitempty"`
+	CreateStatus              int                        `json:"createStatus,omitempty"`
+	N1N2                      *N1N2Event                 `json:"n1n2,omitempty"`
+	N1N2Delivered             bool                       `json:"n1n2Delivered"`
+	N1N2Duplicates            int                        `json:"n1n2Duplicates"`
+	N1N2Ambiguous             int                        `json:"n1n2Ambiguous"`
+	Failure                   *FailureNotificationRecord `json:"failureNotification,omitempty"`
+	SMContextStatus           *SMContextStatusRecord     `json:"smContextStatus,omitempty"`
+	SMContextStatusDuplicates int                        `json:"smContextStatusDuplicates"`
+	UpdateStatus              int                        `json:"updateStatus,omitempty"`
+	ReleaseStatus             int                        `json:"releaseStatus,omitempty"`
+}
+
+func sessionKey(supi string, psi uint8) string {
+	return fmt.Sprintf("%s/%d", supi, psi)
+}
+
+// BeginCreate fences a CreateSMContext that is about to be sent. Only while
+// this fence exists may an N1N2 transfer arrive before the session is bound.
+func (p *Peer) BeginCreate(supi string, psi uint8) (string, error) {
+	if supi == "" || psi < 1 {
+		return "", fmt.Errorf("%w: supi and pduSessionId are required", ErrInvalidInput)
+	}
+	key := sessionKey(supi, psi)
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if _, live := p.sessions[key]; live {
+		return "", fmt.Errorf("%w: session %s is already bound", ErrConflict, key)
+	}
+	if _, pending := p.pending[key]; pending {
+		return "", fmt.Errorf("%w: a Create for %s is already in flight", ErrConflict, key)
+	}
+	if _, tomb := p.tombstones[key]; tomb {
+		// The previous transaction for this key is retired. A new wire request
+		// cannot prove which transaction it belongs to, so opening a second one
+		// without an explicit reset would make association a guess.
+		return "", fmt.Errorf("%w: %s is a retired key; reset the peer before reusing it",
+			ErrAmbiguous, key)
+	}
+	p.pending[key] = &pendingCreate{Key: key, SUPI: supi, PSI: psi, Sequence: p.seq}
+	p.event(Event{Type: "nsmf.create.pending", SUPI: supi, PSI: psi, Detail: map[string]any{"key": key}})
+	return key, nil
+}
+
+// AbortCreate drops a Create fence after a failed CreateSMContext.
+func (p *Peer) AbortCreate(supi string, psi uint8) {
+	key := sessionKey(supi, psi)
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if pending, ok := p.pending[key]; ok {
+		delete(p.pending, key)
+		p.event(Event{Type: "nsmf.create.aborted", SUPI: supi, PSI: psi,
+			Detail: map[string]any{"bufferedN1N2": len(pending.Early)}})
+	}
+}
+
+// BindCreate associates an SM Context Location with a session after Create.
+func (p *Peer) BindCreate(runID, supi string, psi uint8, status int, location string) (*Session, error) {
+	if supi == "" || psi < 1 || location == "" {
+		return nil, fmt.Errorf("%w: supi, pduSessionId and Location are required", ErrInvalidInput)
+	}
+	key := sessionKey(supi, psi)
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if _, exists := p.sessions[key]; exists {
+		return nil, fmt.Errorf("%w: session %s already bound", ErrConflict, key)
+	}
+	pending, ok := p.pending[key]
+	if !ok {
+		return nil, fmt.Errorf("%w: no Create fence for %s", ErrConflict, key)
+	}
+	delete(p.pending, key)
+	p.generation++
+	gen := p.generation
+	p.txCounter++
+	tx := fmt.Sprintf("tx-%d-%d", gen, p.txCounter)
+	p.tombstonesDelete(key)
+	s := &Session{
+		Key: key, RunID: runID, Generation: gen, TransactionID: tx, SUPI: supi, PSI: psi,
+		State: stateSMContextBound, LogicalURI: location, CreateStatus: status,
+	}
+	p.sessions[key] = s
+	p.event(Event{Type: "nsmf.create.bound", SUPI: supi, PSI: psi, Detail: map[string]any{
+		"status": status, "location": location, "generation": gen, "transactionId": tx,
+	}})
+	if len(pending.Early) > 0 {
+		// Exactly one early transfer may exist; more than one is ambiguous and
+		// was already rejected at arrival time.
+		ev := pending.Early[0]
+		ev.TransactionID = tx
+		s.N1N2 = ev
+		s.State = stateN1N2Received
+		p.event(Event{Type: "namf.n1n2.attached_from_buffer", SUPI: supi, PSI: psi,
+			Detail: map[string]any{"transactionId": tx}})
+		p.signalLocked(key)
+	}
+	if len(pending.Status) > 0 {
+		record := pending.Status[0]
+		record.TransactionID = tx
+		s.SMContextStatus = record
+		if record.ResourceStatus == resourceStatusReleased {
+			s.State = stateReleased
+		}
+		p.event(Event{Type: "namf.sm_context_status.attached_from_buffer", SUPI: supi, PSI: psi,
+			Detail: map[string]any{"transactionId": tx, "resourceStatus": record.ResourceStatus}})
+	}
+	return s, nil
+}
+
+func (p *Peer) tombstonesDelete(key string) {
+	delete(p.tombstones, key)
+	for i, k := range p.tombstoneOrder {
+		if k == key {
+			p.tombstoneOrder = append(p.tombstoneOrder[:i], p.tombstoneOrder[i+1:]...)
+			break
+		}
+	}
+}
+
+func (p *Peer) isTerminalState(state string) bool {
+	switch state {
+	case stateReleaseAcknowledged, stateReleased:
+		return true
+	default:
+		return false
+	}
+}
+
+// acceptN1N2 decides how an inbound N1N2 transfer is handled for the current
+// session state. It returns the disposition and the protocol response to send.
+func (p *Peer) acceptN1N2(supi string, psi uint8, ev *N1N2Event) (string, int, string, error) {
+	key := sessionKey(supi, psi)
+	policy := p.cfg.policyFor(supi, psi)
+
+	p.mu.Lock()
+	defer p.mu.Unlock()
+
+	s, ok := p.sessions[key]
+	if !ok {
+		if pending, pendingOK := p.pending[key]; pendingOK {
+			if len(pending.Early) > 0 {
+				p.event(Event{Type: "namf.n1n2.ambiguous", SUPI: supi, PSI: psi,
+					Detail: map[string]any{"reason": "second N1N2 before Create completed"}})
+				return "", http.StatusConflict, "", fmt.Errorf(
+					"%w: a second N1N2 transfer arrived for %s before the SM Context was bound", ErrAmbiguous, key)
+			}
+			ev.Disposition = "BUFFERED"
+			pending.Early = append(pending.Early, ev)
+			p.event(Event{Type: "namf.n1n2.buffered", SUPI: supi, PSI: psi,
+				Detail: map[string]any{"ngapIeType": ev.NGAPIEType}})
+			return "BUFFERED", http.StatusOK, causeTransferInitiated, nil
+		}
+		if tomb, tombOK := p.tombstones[key]; tombOK {
+			p.event(Event{Type: "namf.n1n2.stale", SUPI: supi, PSI: psi, Detail: map[string]any{
+				"oldGeneration": tomb.Generation, "oldTransactionId": tomb.TransactionID, "reason": tomb.Reason,
+			}})
+			return "", http.StatusNotFound, "", fmt.Errorf("%w: %s belongs to a retired transaction", ErrCorrelation, key)
+		}
+		p.event(Event{Type: "namf.n1n2.unknown_context", SUPI: supi, PSI: psi})
+		return "", http.StatusNotFound, "", fmt.Errorf("%w: no SM Context for %s", ErrNotFound, key)
+	}
+	if s.N1N2 != nil {
+		s.N1N2Duplicates++
+		p.event(Event{Type: "namf.n1n2.duplicate", SUPI: supi, PSI: psi, Detail: map[string]any{
+			"duplicates": s.N1N2Duplicates, "transactionId": s.TransactionID,
+			"existingDigest": s.N1N2.N2Digest,
+		}})
+		return "", http.StatusConflict, "", fmt.Errorf(
+			"%w: %s already holds an N1N2 transfer for transaction %s", ErrConflict, key, s.TransactionID)
+	}
+	if p.isTerminalState(s.State) {
+		p.event(Event{Type: "namf.n1n2.stale", SUPI: supi, PSI: psi, Detail: map[string]any{
+			"state": s.State, "transactionId": s.TransactionID,
+		}})
+		return "", http.StatusNotFound, "", fmt.Errorf(
+			"%w: SM Context for %s is %s", ErrCorrelation, key, s.State)
+	}
+	if s.State != stateSMContextBound {
+		p.event(Event{Type: "namf.n1n2.wrong_state", SUPI: supi, PSI: psi, Detail: map[string]any{"state": s.State}})
+		return "", http.StatusConflict, "", fmt.Errorf("%w: %s is in state %s", ErrConflict, key, s.State)
+	}
+
+	ev.TransactionID = s.TransactionID
+	switch policy.Disposition {
+	case N1N2RejectSync:
+		ev.Disposition = dispositionRejectedSync
+		ev.ResponseStatus = http.StatusOK
+		ev.ResponseCause = policy.failureCause()
+		s.N1N2 = ev
+		s.State = stateN1N2Rejected
+		p.event(Event{Type: "namf.n1n2.rejected_sync", SUPI: supi, PSI: psi, Detail: map[string]any{
+			"cause": ev.ResponseCause, "transactionId": s.TransactionID, "ngapIeType": ev.NGAPIEType,
+		}})
+		p.signalLocked(key)
+		return dispositionRejectedSync, http.StatusOK, ev.ResponseCause, nil
+	case N1N2RejectAsync:
+		p.txCounter++
+		transferID := fmt.Sprintf("%d", p.txCounter)
+		s.N1N2 = ev
+		s.State = stateN1N2PendingAsync
+		ev.Disposition = dispositionPendingAsync
+		ev.ResponseStatus = http.StatusAccepted
+		ev.ResponseCause = causeAttemptingToReachUE
+		ev.MsgDataURI = p.n1n2MsgDataURI(ev.TransactionID, transferID)
+		p.event(Event{Type: "namf.n1n2.pending_async", SUPI: supi, PSI: psi, Detail: map[string]any{
+			"cause": ev.ResponseCause, "transactionId": s.TransactionID, "n1n2MsgDataUri": ev.MsgDataURI,
+		}})
+		p.signalLocked(key)
+		return dispositionPendingAsync, http.StatusAccepted, ev.ResponseCause, nil
+	default:
+		ev.Disposition = dispositionConsumed
+		ev.ResponseStatus = http.StatusOK
+		ev.ResponseCause = causeTransferInitiated
+		s.N1N2 = ev
+		s.State = stateN1N2Received
+		p.event(Event{Type: "namf.n1n2.received", SUPI: supi, PSI: psi, Detail: map[string]any{
+			"ngapIeType": ev.NGAPIEType, "n2Digest": ev.N2Digest, "n1Digest": ev.N1Digest,
+			"upfTeid": ev.UPFTeid, "qosFlowIds": ev.QosFlowIDs, "contentId": ev.ContentID,
+			"transactionId": s.TransactionID,
+		}})
+		p.signalLocked(key)
+		return dispositionConsumed, http.StatusOK, causeTransferInitiated, nil
+	}
+}
+
+func (p *Peer) n1n2MsgDataURI(transactionID, transferID string) string {
+	return fmt.Sprintf("%s/namf-comm/v1/n1n2-transfers/%s/%s",
+		trimSlash(p.cfg.AMFApiRoot), transactionID, transferID)
+}
+
+func trimSlash(s string) string {
+	for len(s) > 0 && s[len(s)-1] == '/' {
+		s = s[:len(s)-1]
+	}
+	return s
+}
+
+// Session returns a copy by key.
+func (p *Peer) Session(supi string, psi uint8) (Session, bool) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	s, ok := p.sessions[sessionKey(supi, psi)]
+	if !ok {
+		return Session{}, false
+	}
+	return *s, true
+}
+
+// WaitForN1N2 waits until the session has an N1N2 transfer that no earlier wait
+// has consumed. Consumption is fenced: a replay cannot satisfy the next step.
+func (p *Peer) WaitForN1N2(ctx context.Context, supi string, psi uint8, timeout time.Duration) (N1N2Event, error) {
+	key := sessionKey(supi, psi)
+	deadline := time.NewTimer(timeout)
+	defer deadline.Stop()
+	var own chan struct{}
+	defer func() {
+		if own == nil {
+			return
+		}
+		p.mu.Lock()
+		if p.waiters[key] == own {
+			delete(p.waiters, key)
+		}
+		p.mu.Unlock()
+	}()
+	for {
+		p.mu.Lock()
+		if s, ok := p.sessions[key]; ok && s.N1N2 != nil && !s.N1N2Delivered {
+			ev := *s.N1N2
+			s.N1N2Delivered = true
+			p.mu.Unlock()
+			return ev, nil
+		}
+		ch, ok := p.waiters[key]
+		if !ok {
+			ch = make(chan struct{}, 1)
+			p.waiters[key] = ch
+			own = ch
+		}
+		p.mu.Unlock()
+		select {
+		case <-ctx.Done():
+			return N1N2Event{}, ctx.Err()
+		case <-deadline.C:
+			return N1N2Event{}, fmt.Errorf("%w: waiting for N1N2 for %s", ErrTimeout, key)
+		case <-ch:
+		}
+	}
+}
+
+// SetEffectiveURI records the routing result for evidence.
+func (p *Peer) SetEffectiveURI(supi string, psi uint8, effective string) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if s, ok := p.sessions[sessionKey(supi, psi)]; ok {
+		s.EffectiveURI = effective
+		p.event(Event{Type: "nsmf.routing.bound", SUPI: supi, PSI: psi, Detail: map[string]any{
+			"logicalSmContextUri": s.LogicalURI, "effectiveRequestUri": effective, "routingProfile": p.cfg.Routing,
+		}})
+	}
+}
+
+// MarkUpdate / MarkRelease update local protocol state and ledger.
+func (p *Peer) MarkUpdate(supi string, psi uint8, status int) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if s, ok := p.sessions[sessionKey(supi, psi)]; ok {
+		s.UpdateStatus = status
+		s.State = stateUpdateAcknowledged
+		p.event(Event{Type: "nsmf.update", SUPI: supi, PSI: psi, Detail: map[string]any{
+			"status": status, "transactionId": s.TransactionID,
+		}})
+	}
+}
+
+func (p *Peer) MarkRelease(supi string, psi uint8, status int) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	s, ok := p.sessions[sessionKey(supi, psi)]
+	if !ok {
+		return
+	}
+	s.ReleaseStatus = status
+	s.State = stateReleased
+	p.event(Event{Type: "nsmf.release", SUPI: supi, PSI: psi, Detail: map[string]any{
+		"status": status, "transactionId": s.TransactionID,
+	}})
+}
+
+func (p *Peer) signalLocked(key string) {
+	if ch, ok := p.waiters[key]; ok {
+		select {
+		case ch <- struct{}{}:
+		default:
+		}
+	}
+}
+
+// resetLocked rotates the peer generation and fences every known key.
+func (p *Peer) resetLocked() uint64 {
+	p.generation++
+	gen := p.generation
+	for key, s := range p.sessions {
+		p.tombstones[key] = tombstone{Generation: s.Generation, TransactionID: s.TransactionID, Reason: "peer reset"}
+		p.tombstoneOrder = append(p.tombstoneOrder, key)
+		delete(p.sessions, key)
+	}
+	for key, pending := range p.pending {
+		p.tombstones[key] = tombstone{Generation: gen, TransactionID: pending.Key, Reason: "create pending at reset"}
+		p.tombstoneOrder = append(p.tombstoneOrder, key)
+		delete(p.pending, key)
+	}
+	p.trimTombstonesLocked()
+	p.event(Event{Type: "peer.reset", Detail: map[string]any{"generation": gen}})
+	return gen
+}
+
+func (p *Peer) trimTombstonesLocked() {
+	for len(p.tombstoneOrder) > maxTombstones {
+		old := p.tombstoneOrder[0]
+		p.tombstoneOrder = p.tombstoneOrder[1:]
+		delete(p.tombstones, old)
+	}
+}

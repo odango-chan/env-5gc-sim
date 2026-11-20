@@ -52,12 +52,13 @@ const (
 	criticalityNotify = 2
 )
 
-// DecodeSetupRequestTransfer decodes the mandatory root IEs of a
-// PDUSessionResourceSetupRequestTransfer.
+// DecodeSetupRequestTransfer decodes the root IEs of a
+// PDUSessionResourceSetupRequestTransfer that this test peer can act on.
 //
-// First-slice restriction: the QoS Flow Setup Request List must contain exactly
-// one item. Multi-QFI setup requests are rejected as unsupported rather than
-// partially decoded.
+// Supported subset: UL-NGU-UP-TNLInformation (gTPTunnel), PDUSessionType, and
+// QosFlowSetupRequestList with 1..64 items whose optional e-RAB-ID and
+// iE-Extensions are absent. Anything outside that subset fails closed as
+// ErrUnsupported rather than being partially interpreted.
 func DecodeSetupRequestTransfer(data []byte) (SetupRequest, error) {
 	var out SetupRequest
 	r := &bitReader{buf: data}
@@ -128,6 +129,9 @@ func DecodeSetupRequestTransfer(data []byte) (SetupRequest, error) {
 	}
 	if !haveUL || !haveType || !haveFlows {
 		return out, fmt.Errorf("%w: missing mandatory IE (ul=%t type=%t flows=%t)", ErrMalformed, haveUL, haveType, haveFlows)
+	}
+	if r.remaining() >= 8 {
+		return out, fmt.Errorf("%w: %d trailing bits after protocolIEs", ErrMalformed, r.remaining())
 	}
 	return out, nil
 }
@@ -241,34 +245,66 @@ func decodeQosFlowSetupRequestList(value []byte) ([]uint8, error) {
 	}
 	count := int(offset) + 1
 	if count != 1 {
-		return nil, fmt.Errorf("%w: %d QoS flows in setup request; first slice supports exactly 1", ErrUnsupported, count)
+		// A second item's QFI follows the first item's mandatory
+		// QosFlowLevelQosParameters tree, which this narrow decoder does not
+		// interpret. Multi-flow requests fail closed instead of being guessed.
+		return nil, fmt.Errorf("%w: %d QoS flows in the setup request; this decoder supports exactly 1",
+			ErrUnsupported, count)
 	}
-	// QosFlowSetupRequestItem: extension bit, e-RAB_ID optional, iE-Extensions
-	// optional.
-	preamble, err := r.readBits(3)
+	// QosFlowSetupRequestItem ::= SEQUENCE {
+	//   qosFlowIdentifier QosFlowIdentifier,
+	//   qosFlowLevelQosParameters QosFlowLevelQosParameters,
+	//   e-RAB-ID E-RAB-ID OPTIONAL,
+	//   iE-Extensions ProtocolExtensionContainer OPTIONAL,
+	//   ... }
+	// APER preamble order is: optional presence bits in declaration order,
+	// then the extension bit.
+	erabPresent, err := r.readBit()
 	if err != nil {
 		return nil, err
 	}
-	if preamble&0x4 != 0 {
-		return nil, fmt.Errorf("%w: QosFlowSetupRequestItem extension bit set", ErrUnsupported)
-	}
-	// QosFlowIdentifier INTEGER (0..63, ...).
-	qfiExt, err := r.readBit()
+	extensionsPresent, err := r.readBit()
 	if err != nil {
 		return nil, err
 	}
-	if qfiExt != 0 {
-		return nil, fmt.Errorf("%w: QosFlowIdentifier extension bit set", ErrUnsupported)
+	itemExt, err := r.readBit()
+	if err != nil {
+		return nil, err
+	}
+	if itemExt != 0 {
+		return nil, fmt.Errorf("%w: QosFlowSetupRequestItem extension additions are not supported", ErrUnsupported)
+	}
+	if erabPresent != 0 || extensionsPresent != 0 {
+		return nil, fmt.Errorf("%w: QosFlowSetupRequestItem optional e-RAB-ID/iE-Extensions are not supported", ErrUnsupported)
+	}
+	qfi, err := decodeQosFlowIdentifier(r)
+	if err != nil {
+		return nil, err
+	}
+	// The mandatory QosFlowLevelQosParameters tree follows. This decoder does
+	// not interpret it (documented narrow scope), but it must be present: an
+	// item with no QoS parameters left would be truncated.
+	if r.remaining() < 8 {
+		return nil, fmt.Errorf("%w: truncated QosFlowLevelQosParameters (%d bits left)", ErrMalformed, r.remaining())
+	}
+	return []uint8{qfi}, nil
+}
+
+// decodeQosFlowIdentifier reads QosFlowIdentifier ::= INTEGER (0..63, ...).
+func decodeQosFlowIdentifier(r *bitReader) (uint8, error) {
+	ext, err := r.readBit()
+	if err != nil {
+		return 0, err
+	}
+	if ext != 0 {
+		return 0, fmt.Errorf("%w: QosFlowIdentifier extension bit set", ErrUnsupported)
 	}
 	qfi, err := r.readBits(6)
 	if err != nil {
-		return nil, err
+		return 0, err
 	}
-	if qfi == 0 {
-		return nil, fmt.Errorf("%w: QFI 0", ErrMalformed)
+	if qfi == 0 || qfi > 63 {
+		return 0, fmt.Errorf("%w: QFI %d outside 1..63", ErrMalformed, qfi)
 	}
-	if qfi > 63 {
-		return nil, fmt.Errorf("%w: QFI %d", ErrMalformed, qfi)
-	}
-	return []uint8{uint8(qfi)}, nil
+	return uint8(qfi), nil
 }

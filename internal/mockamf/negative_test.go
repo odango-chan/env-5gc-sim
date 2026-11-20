@@ -3,6 +3,7 @@ package mockamf
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"mime/multipart"
 	"net/http"
 	"net/http/httptest"
@@ -20,13 +21,13 @@ func TestNamfRejectsPartWithoutContentID(t *testing.T) {
 	var buf bytes.Buffer
 	mw := multipart.NewWriter(&buf)
 	h := textproto.MIMEHeader{}
-	h.Set("Content-Type", "application/json")
+	h.Set("Content-Type", mimeJSON)
 	w, _ := mw.CreatePart(h)
 	_, _ = w.Write([]byte(`{"pduSessionId":1}`))
 	_ = mw.Close()
 	req := httptest.NewRequest(http.MethodPost,
 		"/namf-comm/v1/ue-contexts/"+testSUPI+"/n1-n2-messages", &buf)
-	req.Header.Set("Content-Type", mw.FormDataContentType())
+	req.Header.Set("Content-Type", multipartMixed+"; type=\""+mimeJSON+"\"; boundary="+mw.Boundary())
 	rec := httptest.NewRecorder()
 	p.Handler().ServeHTTP(rec, req)
 	if rec.Code != http.StatusBadRequest {
@@ -37,51 +38,114 @@ func TestNamfRejectsPartWithoutContentID(t *testing.T) {
 	}
 }
 
-func TestDuplicateN1N2RecordedWithoutSecondConsumption(t *testing.T) {
-	p, _, closePeer := startPeerForTest(t, Config{
+func TestDuplicateN1N2IsConflictWithoutSecondConsumption(t *testing.T) {
+	p, peerURL, closePeer := startPeerForTest(t, Config{
 		AMFApiRoot: "http://127.0.0.1:0", NsmfApiRoot: "http://127.0.0.1:1", Routing: RoutingLocationFollow,
 	})
 	defer closePeer()
-	if _, err := p.BindCreate("run", testSUPI, 1, http.StatusCreated, "http://smf/nsmf-pdusession/v1/sm-contexts/x"); err != nil {
+	if _, err := p.BeginCreate(testSUPI, 1); err != nil {
 		t.Fatal(err)
 	}
-	first := &N1N2Event{NGAPIEType: "PDU_RES_SETUP_REQ", UPFTeid: 2001, QosFlowIDs: []uint8{1}}
-	second := &N1N2Event{NGAPIEType: "PDU_RES_SETUP_REQ", UPFTeid: 9999, QosFlowIDs: []uint8{1}}
-	if err := p.acceptN1N2(testSUPI, 1, first); err != nil {
+	if _, err := p.BindCreate("run", testSUPI, 1, http.StatusCreated,
+		"http://smf/nsmf-pdusession/v1/sm-contexts/x"); err != nil {
 		t.Fatal(err)
 	}
-	if err := p.acceptN1N2(testSUPI, 1, second); err != nil {
-		t.Fatal(err)
+	ct, body := validN1N2Request(t, testSUPI, 1, nil)
+	resp, responseBody := postNamf(t, peerURL, testSUPI, ct, body)
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("first status = %d body=%s", resp.StatusCode, responseBody)
 	}
-	s, _ := p.Session(testSUPI, 1)
-	if s.N1N2 == nil || s.N1N2.UPFTeid != 2001 {
-		t.Fatalf("first event replaced: %+v", s.N1N2)
+	resp, responseBody = postNamf(t, peerURL, testSUPI, ct, body)
+	if resp.StatusCode != http.StatusConflict {
+		t.Fatalf("duplicate status = %d body=%s", resp.StatusCode, responseBody)
 	}
-	if s.N1N2Duplicates != 1 {
-		t.Fatalf("duplicates = %d", s.N1N2Duplicates)
+	var transferErr n1n2TransferError
+	if err := json.Unmarshal(responseBody, &transferErr); err != nil {
+		t.Fatalf("duplicate body %s: %v", responseBody, err)
+	}
+	if transferErr.Error.Status != http.StatusConflict || transferErr.Error.Cause != "SESSION_CONFLICT" {
+		t.Fatalf("duplicate error body = %+v", transferErr)
+	}
+	s, ok := p.Session(testSUPI, 1)
+	if !ok || s.N1N2 == nil {
+		t.Fatalf("session = %+v", s)
+	}
+	if s.N1N2.UPFTeid != 2001 || s.N1N2Duplicates != 1 {
+		t.Fatalf("duplicate mutated the consumed transfer: %+v dup=%d", s.N1N2, s.N1N2Duplicates)
 	}
 }
 
 func TestEarlyN1N2BufferedThenAttached(t *testing.T) {
-	p, _, closePeer := startPeerForTest(t, Config{
+	p, peerURL, closePeer := startPeerForTest(t, Config{
 		AMFApiRoot: "http://127.0.0.1:0", NsmfApiRoot: "http://127.0.0.1:1", Routing: RoutingLocationFollow,
 	})
 	defer closePeer()
-	ev := &N1N2Event{NGAPIEType: "PDU_RES_SETUP_REQ", UPFTeid: 2001, QosFlowIDs: []uint8{1}}
-	if err := p.acceptN1N2(testSUPI, 1, ev); err != nil {
-		t.Fatalf("early accept: %v", err)
+	// Only an in-flight Create allows an early transfer to be buffered.
+	if _, err := p.BeginCreate(testSUPI, 1); err != nil {
+		t.Fatal(err)
 	}
-	if _, err := p.BindCreate("run", testSUPI, 1, http.StatusCreated, "http://smf/nsmf-pdusession/v1/sm-contexts/x"); err != nil {
+	ct, body := validN1N2Request(t, testSUPI, 1, nil)
+	resp, responseBody := postNamf(t, peerURL, testSUPI, ct, body)
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("early status = %d body=%s", resp.StatusCode, responseBody)
+	}
+	if _, err := p.BindCreate("run", testSUPI, 1, http.StatusCreated,
+		"http://smf/nsmf-pdusession/v1/sm-contexts/x"); err != nil {
 		t.Fatal(err)
 	}
 	s, _ := p.Session(testSUPI, 1)
-	if s.N1N2 == nil || s.N1N2.UPFTeid != 2001 {
+	if s.N1N2 == nil || s.N1N2.UPFTeid != 2001 || s.N1N2.Disposition != "BUFFERED" {
 		t.Fatalf("buffered event not attached: %+v", s.N1N2)
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
 	defer cancel()
 	if _, err := p.WaitForN1N2(ctx, testSUPI, 1, time.Second); err != nil {
 		t.Fatalf("wait: %v", err)
+	}
+}
+
+func TestSecondEarlyN1N2IsAmbiguous(t *testing.T) {
+	p, peerURL, closePeer := startPeerForTest(t, Config{
+		AMFApiRoot: "http://127.0.0.1:0", NsmfApiRoot: "http://127.0.0.1:1", Routing: RoutingLocationFollow,
+	})
+	defer closePeer()
+	if _, err := p.BeginCreate(testSUPI, 1); err != nil {
+		t.Fatal(err)
+	}
+	ct, body := validN1N2Request(t, testSUPI, 1, nil)
+	if resp, rb := postNamf(t, peerURL, testSUPI, ct, body); resp.StatusCode != http.StatusOK {
+		t.Fatalf("first early status = %d body=%s", resp.StatusCode, rb)
+	}
+	resp, responseBody := postNamf(t, peerURL, testSUPI, ct, body)
+	if resp.StatusCode != http.StatusConflict {
+		t.Fatalf("second early status = %d body=%s", resp.StatusCode, responseBody)
+	}
+	var transferErr n1n2TransferError
+	if err := json.Unmarshal(responseBody, &transferErr); err != nil {
+		t.Fatal(err)
+	}
+	if transferErr.Error.Cause != "AMBIGUOUS_TRANSACTION" {
+		t.Fatalf("cause = %q", transferErr.Error.Cause)
+	}
+}
+
+func TestUnknownSMContextFailsClosed(t *testing.T) {
+	p, peerURL, closePeer := startPeerForTest(t, Config{
+		AMFApiRoot: "http://127.0.0.1:0", NsmfApiRoot: "http://127.0.0.1:1", Routing: RoutingLocationFollow,
+	})
+	defer closePeer()
+	_ = p
+	ct, body := validN1N2Request(t, testSUPI, 1, nil)
+	resp, responseBody := postNamf(t, peerURL, testSUPI, ct, body)
+	if resp.StatusCode != http.StatusNotFound {
+		t.Fatalf("status = %d body=%s", resp.StatusCode, responseBody)
+	}
+	var problem problemDetails
+	if err := json.Unmarshal(responseBody, &problem); err != nil {
+		t.Fatal(err)
+	}
+	if problem.Cause != "SM_CONTEXT_NOT_FOUND" || problem.Status != http.StatusNotFound {
+		t.Fatalf("problem = %+v", problem)
 	}
 }
 
@@ -93,7 +157,7 @@ func TestHTTP11TargetIsNotAccepted(t *testing.T) {
 	p := NewPeer(Config{NsmfApiRoot: srv.URL, AMFApiRoot: srv.URL, Routing: RoutingLocationFollow, MaxBodyBytes: 1 << 20}, nil)
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
 	defer cancel()
-	_, _, _, err := p.doHTTP(ctx, http.MethodPost, srv.URL+"/x", "application/json", []byte(`{}`))
+	_, _, _, err := p.doHTTP(ctx, http.MethodPost, srv.URL+"/x", mimeJSON, []byte(`{}`))
 	if err == nil {
 		t.Fatal("expected HTTP/1.1 rejection")
 	}

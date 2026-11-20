@@ -2,6 +2,8 @@ package mockamf
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/binary"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -83,8 +85,15 @@ func (p *Peer) runStep(ctx context.Context, s Scenario, step Step) error {
 		return p.updateSetupResponse(ctx, s, ue)
 	case "release":
 		return p.releaseSMContext(ctx, s, ue)
-	case "reject-n1n2":
-		return p.rejectN1N2(ctx, ue)
+	case "notify-failure":
+		status, err := p.SendFailureNotification(ctx, ue.SUPI, ue.PDUSessionID)
+		if err != nil {
+			return err
+		}
+		if status < 200 || status >= 300 {
+			return fmt.Errorf("%w: failure notification returned %d", ErrTransport, status)
+		}
+		return nil
 	case "expect-no-n1n2":
 		_, err := p.WaitForN1N2(ctx, ue.SUPI, ue.PDUSessionID, remainingTimeout(ctx))
 		if err == nil {
@@ -148,8 +157,29 @@ func (p *Peer) createJSON(s Scenario, ue UEScenario) map[string]any {
 				"ncgi": map[string]any{"plmnId": plmn, "nrCellId": "000000001"},
 			},
 		},
-		"n1SmMsg": map[string]any{"contentId": "n1SmMsg"},
+		"n1SmMsg": map[string]any{"contentId": contentID5GNAS},
 	}
+}
+
+// Binary Content-IDs follow the pinned OpenAMSM/Open5GS SBI constants so the
+// wire shape matches a real AMF.
+const (
+	contentID5GNAS = "5gnas-sm"
+	contentIDNGAP  = "ngap-sm"
+)
+
+// ranTeid returns the scenario RAN TEID or a deterministic session-distinct
+// value derived from the run identity.
+func ranTeid(runID string, ue UEScenario) uint32 {
+	if ue.RAN.N3Teid != 0 {
+		return ue.RAN.N3Teid
+	}
+	sum := sha256.Sum256([]byte(fmt.Sprintf("%s|%s|%d|ran-n3-teid", runID, ue.SUPI, ue.PDUSessionID)))
+	v := binary.BigEndian.Uint32(sum[:4])
+	if v == 0 {
+		v = 1
+	}
+	return v
 }
 
 func (p *Peer) createSMContext(ctx context.Context, s Scenario, ue UEScenario) error {
@@ -171,41 +201,50 @@ func (p *Peer) createSMContext(ctx context.Context, s Scenario, ue UEScenario) e
 		return err
 	}
 	ct, body, err := BuildMultipartRelated([]Part{
-		{ContentID: "root", ContentType: "application/json", Data: root},
-		{ContentID: "n1SmMsg", ContentType: "application/vnd.3gpp.5gnas", Data: n1},
+		{ContentID: "root", ContentType: mimeJSON, Data: root},
+		{ContentID: contentID5GNAS, ContentType: mime5GNAS, Data: n1},
 	})
 	if err != nil {
+		return err
+	}
+	// Fence the Create before it is sent: only an in-flight Create may buffer a
+	// callback that arrives before the SM Context is bound.
+	if _, err := p.BeginCreate(ue.SUPI, ue.PDUSessionID); err != nil {
 		return err
 	}
 	target := strings.TrimRight(p.cfg.NsmfApiRoot, "/") + "/nsmf-pdusession/v1/sm-contexts"
 	status, header, respBody, err := p.doHTTP(ctx, http.MethodPost, target, ct, body)
 	if err != nil {
+		p.AbortCreate(ue.SUPI, ue.PDUSessionID)
 		return err
 	}
 	if status != http.StatusCreated && status != http.StatusOK {
+		p.AbortCreate(ue.SUPI, ue.PDUSessionID)
 		return fmt.Errorf("%w: CreateSMContext returned %d: %s", ErrTransport, status, problemDetail(respBody))
 	}
 	location := header.Get("Location")
 	if location == "" {
+		p.AbortCreate(ue.SUPI, ue.PDUSessionID)
 		return fmt.Errorf("%w: CreateSMContext returned %d without Location", ErrTransport, status)
 	}
 	base, err := url.Parse(target)
 	if err != nil {
+		p.AbortCreate(ue.SUPI, ue.PDUSessionID)
 		return err
 	}
 	loc, err := url.Parse(location)
 	if err != nil {
+		p.AbortCreate(ue.SUPI, ue.PDUSessionID)
 		return fmt.Errorf("%w: invalid Location %q: %v", ErrTransport, location, err)
 	}
 	loc = base.ResolveReference(loc)
 	if loc.Path == "" || loc.Path == "/" {
+		p.AbortCreate(ue.SUPI, ue.PDUSessionID)
 		return fmt.Errorf("%w: Location %q has no SM Context path", ErrTransport, location)
 	}
-	sess, err := p.BindCreate(s.RunID, ue.SUPI, ue.PDUSessionID, status, loc.String())
-	if err != nil {
+	if _, err := p.BindCreate(s.RunID, ue.SUPI, ue.PDUSessionID, status, loc.String()); err != nil {
 		return err
 	}
-	_ = sess
 	return nil
 }
 
@@ -227,24 +266,33 @@ func (p *Peer) effectiveURL(logical string) (string, error) {
 }
 
 func (p *Peer) updateSetupResponse(ctx context.Context, _ Scenario, ue UEScenario) error {
-	ev, err := p.WaitForN1N2(ctx, ue.SUPI, ue.PDUSessionID, remainingTimeout(ctx))
-	if err != nil {
-		return err
+	sess, ok := p.Session(ue.SUPI, ue.PDUSessionID)
+	if !ok {
+		return fmt.Errorf("%w: session not bound", ErrNotFound)
 	}
-	if !sameQFIs(ev.QosFlowIDs, ue.RAN.QosFlowIDs) {
-		return fmt.Errorf("%w: incoming N2 QFIs %v do not match scenario %v", ErrCorrelation, ev.QosFlowIDs, ue.RAN.QosFlowIDs)
+	if sess.N1N2 == nil {
+		return fmt.Errorf("%w: no N1N2 transfer was consumed for %s/%d", ErrNotFound, ue.SUPI, ue.PDUSessionID)
+	}
+	if sess.N1N2.Disposition != dispositionConsumed {
+		return fmt.Errorf("%w: N1N2 disposition is %s; a setup response needs %s",
+			ErrCorrelation, sess.N1N2.Disposition, dispositionConsumed)
+	}
+	if sess.State != stateN1N2Received {
+		return fmt.Errorf("%w: session %s is in state %s, not %s",
+			ErrConflict, sess.Key, sess.State, stateN1N2Received)
+	}
+	teid := ranTeid(sess.RunID, ue)
+	if !sameQFISet(sess.N1N2.QosFlowIDs, ue.RAN.QosFlowIDs) {
+		return fmt.Errorf("%w: incoming N2 QFIs %v do not match scenario %v",
+			ErrCorrelation, sess.N1N2.QosFlowIDs, ue.RAN.QosFlowIDs)
 	}
 	n2, err := n2transfer.EncodeSetupResponseTransfer(n2transfer.SetupResponse{
 		RANAddress: net.ParseIP(ue.RAN.N3Address),
-		RANTeid:    ue.RAN.N3Teid,
+		RANTeid:    teid,
 		QosFlowIDs: ue.RAN.QosFlowIDs,
 	})
 	if err != nil {
 		return err
-	}
-	sess, ok := p.Session(ue.SUPI, ue.PDUSessionID)
-	if !ok {
-		return fmt.Errorf("%w: session not bound", ErrNotFound)
 	}
 	eff, err := p.effectiveURL(sess.LogicalURI)
 	if err != nil {
@@ -254,12 +302,15 @@ func (p *Peer) updateSetupResponse(ctx context.Context, _ Scenario, ue UEScenari
 	p.SetEffectiveURI(ue.SUPI, ue.PDUSessionID, updateURL)
 	updateBody := map[string]any{
 		"n2SmInfoType": "PDU_RES_SETUP_RSP",
-		"n2SmInfo":     map[string]any{"contentId": "n2SmInfo"},
+		"n2SmInfo":     map[string]any{"contentId": contentIDNGAP},
 	}
-	root, _ := json.Marshal(updateBody)
+	root, err := json.Marshal(updateBody)
+	if err != nil {
+		return err
+	}
 	ct, body, err := BuildMultipartRelated([]Part{
-		{ContentID: "root", ContentType: "application/json", Data: root},
-		{ContentID: "n2SmInfo", ContentType: "application/vnd.3gpp.ngap", Data: n2},
+		{ContentID: "root", ContentType: mimeJSON, Data: root},
+		{ContentID: contentIDNGAP, ContentType: mimeNGAP, Data: n2},
 	})
 	if err != nil {
 		return err
@@ -298,11 +349,7 @@ func (p *Peer) releaseSMContext(ctx context.Context, _ Scenario, ue UEScenario) 
 }
 
 func (p *Peer) rejectN1N2(ctx context.Context, ue UEScenario) error {
-	ev, err := p.WaitForN1N2(ctx, ue.SUPI, ue.PDUSessionID, remainingTimeout(ctx))
-	if err != nil {
-		return err
-	}
-	status, err := p.SendFailureNotification(ctx, ev.FailureURI, ue.SUPI, ue.PDUSessionID, "PDU_SESSION_RESOURCE_SETUP_FAILED")
+	status, err := p.SendFailureNotification(ctx, ue.SUPI, ue.PDUSessionID)
 	if err != nil {
 		return err
 	}
@@ -357,12 +404,17 @@ func decodeHex(s string) ([]byte, error) {
 	return hex.DecodeString(s)
 }
 
-func sameQFIs(a, b []uint8) bool {
+func sameQFISet(a, b []uint8) bool {
 	if len(a) != len(b) {
 		return false
 	}
-	for i := range a {
-		if a[i] != b[i] {
+	counts := make(map[uint8]int, len(a))
+	for _, v := range a {
+		counts[v]++
+	}
+	for _, v := range b {
+		counts[v]--
+		if counts[v] < 0 {
 			return false
 		}
 	}
