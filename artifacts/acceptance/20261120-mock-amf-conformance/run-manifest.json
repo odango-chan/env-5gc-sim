@@ -6,7 +6,7 @@
   "ciBlockerIssue": 73,
   "design": "docs/design/mock-amf-sbi-peer.md#16",
   "date": "2026-11-20",
-  "implementationCommit": "93cc340801f0555fe4b7a45712a7e50e8eebeaf7",
+  "implementationCommit": "9d384077cba9f6d61881e8587e277c70108c2d85",
   "repositories": {
     "env-5gc-sim": {
       "branch": "work/mock-amf-conformance-20261120",
