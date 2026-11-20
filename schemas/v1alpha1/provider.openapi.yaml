@@ -5,8 +5,8 @@ info:
   description: Business API for one env-5gc-sim process. C2/C6 payload schemas are
     canonical.
 servers:
-- url: http://127.0.0.1:8787
-  description: Local Provider listener example; deployment supplies the actual admitted endpoint.
+- url: /
+  description: Relative Provider listener base URL; deployment supplies the actual admitted endpoint.
 paths:
   /v1/world:
     get:
