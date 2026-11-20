@@ -3,9 +3,10 @@
   "runId": "20261120-mock-amf-conformance",
   "owner": "env-5gc-sim",
   "issues": [66, 72, 73],
+  "ciBlockerIssue": 73,
   "design": "docs/design/mock-amf-sbi-peer.md#16",
   "date": "2026-11-20",
-  "implementationCommit": "573cd748810c7fa3c143c256d59cd4ea78028a1b",
+  "implementationCommit": "93cc340801f0555fe4b7a45712a7e50e8eebeaf7",
   "repositories": {
     "env-5gc-sim": {
       "branch": "work/mock-amf-conformance-20261120",
