@@ -76,6 +76,7 @@ func DecodeModifyRequestTransfer(data []byte) (ModifyRequest, error) {
 		return out, fmt.Errorf("%w: empty modify request protocolIEs", ErrMalformed)
 	}
 	haveTunnel := false
+	haveQoS := false
 	for i := uint64(0); i < count; i++ {
 		id, err := r.readBits(16)
 		if err != nil {
@@ -102,8 +103,9 @@ func DecodeModifyRequestTransfer(data []byte) (ModifyRequest, error) {
 			out.DLAddress, out.DLTeid = dlAddr, dlTeid
 			haveTunnel = true
 		case ieIDQosFlowAddOrModifyRequestList:
-			// The QoS-flow parameters are not projected: the response uses the
-			// scenario's QFI set, and the raw request is retained by the peer.
+			// A network-requested flow add/modify may carry no AN tunnel
+			// change at all. Its QoS-flow list is sufficient for the peer.
+			haveQoS = true
 		case ieIDQosFlowToReleaseList, ieIDPDUSessionAggregateMaxBitRate,
 			ieIDNetworkInstance:
 			// Known reject-criticality IEs that do not change the answered TNL.
@@ -123,8 +125,8 @@ func DecodeModifyRequestTransfer(data []byte) (ModifyRequest, error) {
 			}
 		}
 	}
-	if !haveTunnel {
-		return out, fmt.Errorf("%w: modify request has no UL-NGU-UP-TNLModifyList", ErrMalformed)
+	if !haveTunnel && !haveQoS {
+		return out, fmt.Errorf("%w: modify request has neither UL-NGU-UP-TNLModifyList nor QoS flow list", ErrMalformed)
 	}
 	return out, nil
 }

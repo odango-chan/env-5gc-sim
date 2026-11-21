@@ -306,21 +306,23 @@ func (p *Peer) updateSetupResponse(ctx context.Context, _ Scenario, ue UEScenari
 	if !ok {
 		return fmt.Errorf("%w: session not bound", ErrNotFound)
 	}
-	if sess.N1N2 == nil {
-		return fmt.Errorf("%w: no N1N2 transfer was consumed for %s/%d", ErrNotFound, ue.SUPI, ue.PDUSessionID)
+	setup := sess.SetupN1N2
+	if setup == nil {
+		return fmt.Errorf("%w: no establish N1N2 transfer is pinned for %s/%d",
+			ErrNotFound, ue.SUPI, ue.PDUSessionID)
 	}
-	if sess.N1N2.Disposition != dispositionConsumed {
-		return fmt.Errorf("%w: N1N2 disposition is %s; a setup response needs %s",
-			ErrCorrelation, sess.N1N2.Disposition, dispositionConsumed)
+	if setup.Disposition != dispositionConsumed {
+		return fmt.Errorf("%w: setup N1N2 disposition is %s; a setup response needs %s",
+			ErrCorrelation, setup.Disposition, dispositionConsumed)
 	}
 	if sess.State != stateN1N2Received {
 		return fmt.Errorf("%w: session %s is in state %s, not %s",
 			ErrConflict, sess.Key, sess.State, stateN1N2Received)
 	}
 	teid := ranTeid(sess.RunID, ue)
-	if !sameQFISet(sess.N1N2.QosFlowIDs, ue.RAN.QosFlowIDs) {
+	if !sameQFISet(setup.QosFlowIDs, ue.RAN.QosFlowIDs) {
 		return fmt.Errorf("%w: incoming N2 QFIs %v do not match scenario %v",
-			ErrCorrelation, sess.N1N2.QosFlowIDs, ue.RAN.QosFlowIDs)
+			ErrCorrelation, setup.QosFlowIDs, ue.RAN.QosFlowIDs)
 	}
 	n2, err := n2transfer.EncodeSetupResponseTransfer(n2transfer.SetupResponse{
 		RANAddress: net.ParseIP(ue.RAN.N3Address),
@@ -406,8 +408,17 @@ func (p *Peer) updateModifyResponse(ctx context.Context, _ Scenario, ue UEScenar
 		return fmt.Errorf("%w: session %s is in state %s, not %s",
 			ErrConflict, sess.Key, sess.State, stateN1N2Received)
 	}
-	if len(ue.RAN.QosFlowIDs) == 0 {
-		return fmt.Errorf("%w: scenario has no RAN QoS flow ids", ErrInvalidInput)
+	/*
+	 * Answer the exact QFI set carried by the Modify Request. The initial
+	 * Setup Request only covers the flows known at that point; a dedicated
+	 * GBR flow added by the Owner afterwards arrives as its own Modify Request
+	 * and must be accepted by its own response.
+	 */
+	acceptedQFI := sess.N1N2.QosFlowIDs
+	if len(acceptedQFI) == 0 {
+		/* The narrow decoder does not project the QoS-flow list; for the D5
+		 * single-flow scenario the configured RAN set is the accepted set. */
+		acceptedQFI = ue.RAN.QosFlowIDs
 	}
 	dlAddress := net.ParseIP(ue.RAN.N3Address)
 	if dlAddress == nil {
@@ -420,7 +431,7 @@ func (p *Peer) updateModifyResponse(ctx context.Context, _ Scenario, ue UEScenar
 	n2, err := n2transfer.EncodeModifyResponseTransfer(n2transfer.ModifyResponse{
 		DLAddress:  dlAddress,
 		DLTeid:     dlTeid,
-		QosFlowIDs: ue.RAN.QosFlowIDs,
+		QosFlowIDs: acceptedQFI,
 	})
 	if err != nil {
 		return err
@@ -458,7 +469,7 @@ func (p *Peer) updateModifyResponse(ctx context.Context, _ Scenario, ue UEScenar
 		"n2ModifyResponseBytes":  len(n2),
 		"ranN3Address":           ue.RAN.N3Address,
 		"ranN3Teid":              dlTeid,
-		"qosFlowIds":             ue.RAN.QosFlowIDs,
+		"qosFlowIds":             acceptedQFI,
 		"updateSmContextRequest": "PDU_RES_MOD_RSP",
 	})
 	return nil

@@ -96,17 +96,20 @@ type FailureNotificationRecord struct {
 
 // Session is Mock AMF-local protocol state. It is never authoritative SMF state.
 type Session struct {
-	Key                       string                     `json:"key"`
-	RunID                     string                     `json:"runId"`
-	Generation                uint64                     `json:"generation"`
-	TransactionID             string                     `json:"transactionId"`
-	SUPI                      string                     `json:"supi"`
-	PSI                       uint8                      `json:"pduSessionId"`
-	State                     string                     `json:"state"`
-	LogicalURI                string                     `json:"logicalSmContextUri,omitempty"`
-	EffectiveURI              string                     `json:"effectiveRequestUri,omitempty"`
-	CreateStatus              int                        `json:"createStatus,omitempty"`
-	N1N2                      *N1N2Event                 `json:"n1n2,omitempty"`
+	Key           string     `json:"key"`
+	RunID         string     `json:"runId"`
+	Generation    uint64     `json:"generation"`
+	TransactionID string     `json:"transactionId"`
+	SUPI          string     `json:"supi"`
+	PSI           uint8      `json:"pduSessionId"`
+	State         string     `json:"state"`
+	LogicalURI    string     `json:"logicalSmContextUri,omitempty"`
+	EffectiveURI  string     `json:"effectiveRequestUri,omitempty"`
+	CreateStatus  int        `json:"createStatus,omitempty"`
+	N1N2          *N1N2Event `json:"n1n2,omitempty"`
+	// SetupN1N2 pins the original establishment transfer. A later Modify
+	// Request replaces N1N2 but must not erase the Setup Response correlation.
+	SetupN1N2                 *N1N2Event                 `json:"setupN1N2,omitempty"`
 	N1N2Delivered             bool                       `json:"n1n2Delivered"`
 	N1N2Duplicates            int                        `json:"n1n2Duplicates"`
 	N1N2Ambiguous             int                        `json:"n1n2Ambiguous"`
@@ -214,6 +217,9 @@ func (p *Peer) BindCreate(runID, supi string, psi uint8, status int, location st
 		// for a session whose callback simply arrived before the 201.
 		ev.Disposition = dispositionConsumed
 		s.N1N2 = ev
+		if ev.NGAPIEType != ngapIeTypeModifyRequest {
+			s.SetupN1N2 = ev
+		}
 		s.State = stateN1N2Received
 		p.event(Event{Type: "namf.n1n2.attached_from_buffer", SUPI: supi, PSI: psi,
 			Detail: map[string]any{"transactionId": tx, "disposition": dispositionConsumed}})
@@ -357,6 +363,9 @@ func (p *Peer) acceptN1N2(supi string, psi uint8, ev *N1N2Event) (string, int, s
 		ev.ResponseStatus = http.StatusOK
 		ev.ResponseCause = causeTransferInitiated
 		s.N1N2 = ev
+		if !modify {
+			s.SetupN1N2 = ev
+		}
 		s.State = stateN1N2Received
 		p.event(Event{Type: "namf.n1n2.received", SUPI: supi, PSI: psi, Detail: map[string]any{
 			"ngapIeType": ev.NGAPIEType, "n2Digest": ev.N2Digest, "n1Digest": ev.N1Digest,
