@@ -6,6 +6,17 @@ Updated: 2026-11-21
 
 首个 N4/PFCP reference-simulation reliability slice 已完成 S0～S7，62/62 acceptance PASS，最终 committed post-removal VERIFIED。C8 N4/PFCP typed-evidence first slice也已在真实 owner stack完成 retained/offline qualification。当前 first-slice 无 active implementation blocker。
 
+## 1.0 D5 Mock AMF modify-response capability (2026-11-21, unmerged branch)
+
+D5 semantic-parity work required a test peer that can answer a real SMF N2
+Modify transaction. The current branch adds `PDU_RES_MOD_REQ` parsing,
+modify-transaction acceptance on an `UPDATE_ACKNOWLEDGED` session, the
+`await-n2-modify` / `update-modify-response` scenario steps, and a narrow
+`PDUSessionResourceModifyResponseTransfer` codec with unit coverage. This is a
+test-peer capability only; the pinned OpenAMSM SMF used by the D5 run does not
+emit `PDU_RES_MOD_REQ`, so no real modify E2E is claimed. PR: see the branch
+`feat/d5-mock-amf-modify` (OPEN, not merged).
+
 ## 1.1 Product positioning
 
 `env-5gc-sim` is the stable deterministic reference backend and is in maintenance mode. The primary real 5GC validation path is `env-open5gs` + `env-5gc-real`. New simulator work is limited to deterministic Runtime regression, fault reproduction, or an explicitly accepted simulator-owned contract. Existing simulator behavior and historical acceptance evidence remain supported.

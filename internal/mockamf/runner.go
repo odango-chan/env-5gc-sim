@@ -83,6 +83,22 @@ func (p *Peer) runStep(ctx context.Context, s Scenario, step Step) error {
 		return err
 	case "update-setup-response":
 		return p.updateSetupResponse(ctx, s, ue)
+	case "await-n2-modify":
+		event, err := p.WaitForN1N2Type(ctx, ue.SUPI, ue.PDUSessionID,
+			ngapIeTypeModifyRequest, remainingTimeout(ctx))
+		if err != nil {
+			return err
+		}
+		p.record(Event{Type: "namf.n1n2.modify_request_consumed", SUPI: ue.SUPI,
+			PSI: ue.PDUSessionID, Detail: map[string]any{
+				"ngapIeType": event.NGAPIEType,
+				"n2Digest":   event.N2Digest,
+				"upfAddress": event.UPFAddress,
+				"upfTeid":    event.UPFTeid,
+			}})
+		return nil
+	case "update-modify-response":
+		return p.updateModifyResponse(ctx, s, ue)
 	case "release":
 		return p.releaseSMContext(ctx, s, ue)
 	case "ue-release-request":
@@ -366,6 +382,87 @@ const (
 	releaseContentType = "application/json"
 	releaseEmptyBody   = "{}"
 )
+
+// updateModifyResponse answers an SMF-initiated N2 PDU Session Resource Modify
+// Request with a Modify Response carrying a new RAN downlink tunnel. The peer
+// only runs this after await-n2-modify consumed the exact MOD_REQ transfer.
+func (p *Peer) updateModifyResponse(ctx context.Context, _ Scenario, ue UEScenario) error {
+	sess, ok := p.Session(ue.SUPI, ue.PDUSessionID)
+	if !ok {
+		return fmt.Errorf("%w: session not bound", ErrNotFound)
+	}
+	if sess.N1N2 == nil || sess.N1N2.NGAPIEType != ngapIeTypeModifyRequest {
+		return fmt.Errorf("%w: no N2 Modify Request is pending for %s", ErrNotFound, sess.Key)
+	}
+	if sess.N1N2.Disposition != dispositionConsumed {
+		return fmt.Errorf("%w: Modify Request disposition is %s", ErrCorrelation,
+			sess.N1N2.Disposition)
+	}
+	if !sess.N1N2Delivered {
+		return fmt.Errorf("%w: Modify Request has not been consumed by the scenario",
+			ErrConflict)
+	}
+	if sess.State != stateN1N2Received {
+		return fmt.Errorf("%w: session %s is in state %s, not %s",
+			ErrConflict, sess.Key, sess.State, stateN1N2Received)
+	}
+	if len(ue.RAN.QosFlowIDs) == 0 {
+		return fmt.Errorf("%w: scenario has no RAN QoS flow ids", ErrInvalidInput)
+	}
+	dlAddress := net.ParseIP(ue.RAN.N3Address)
+	if dlAddress == nil {
+		return fmt.Errorf("%w: scenario RAN N3 address is invalid", ErrInvalidInput)
+	}
+	dlTeid := ue.RAN.N3Teid + 1
+	if dlTeid == 0 {
+		dlTeid = 1
+	}
+	n2, err := n2transfer.EncodeModifyResponseTransfer(n2transfer.ModifyResponse{
+		DLAddress:  dlAddress,
+		DLTeid:     dlTeid,
+		QosFlowIDs: ue.RAN.QosFlowIDs,
+	})
+	if err != nil {
+		return err
+	}
+	eff, err := p.effectiveURL(sess.LogicalURI)
+	if err != nil {
+		return err
+	}
+	updateURL := strings.TrimRight(eff, "/") + "/modify"
+	p.SetEffectiveURI(ue.SUPI, ue.PDUSessionID, updateURL)
+	updateBody := map[string]any{
+		"n2SmInfoType": "PDU_RES_MOD_RSP",
+		"n2SmInfo":     map[string]any{"contentId": contentIDNGAP},
+	}
+	root, err := json.Marshal(updateBody)
+	if err != nil {
+		return err
+	}
+	ct, body, err := BuildMultipartRelated([]Part{
+		{ContentID: "root", ContentType: mimeJSON, Data: root},
+		{ContentID: contentIDNGAP, ContentType: mimeNGAP, Data: n2},
+	})
+	if err != nil {
+		return err
+	}
+	status, _, respBody, err := p.doHTTP(ctx, http.MethodPost, updateURL, ct, body)
+	if err != nil {
+		return err
+	}
+	if status != http.StatusOK && status != http.StatusNoContent {
+		return fmt.Errorf("%w: UpdateSMContext returned %d: %s", ErrTransport, status, problemDetail(respBody))
+	}
+	p.MarkUpdate(ue.SUPI, ue.PDUSessionID, status, map[string]any{
+		"n2ModifyResponseDigest": sha256Hex(n2),
+		"n2ModifyResponseBytes":  len(n2),
+		"ranN3Address":           ue.RAN.N3Address,
+		"ranN3Teid":              dlTeid,
+		"qosFlowIds":             ue.RAN.QosFlowIDs,
+		"updateSmContextRequest": "PDU_RES_MOD_RSP",
+	})
+	return nil
+}
 
 func (p *Peer) releaseSMContext(ctx context.Context, _ Scenario, ue UEScenario) error {
 	sess, ok := p.Session(ue.SUPI, ue.PDUSessionID)
