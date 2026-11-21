@@ -1,0 +1,200 @@
+Frame 9: Packet, 107 bytes on wire (856 bits), 107 bytes captured (856 bits) on interface lo0, id 0
+    Section number: 1
+    Interface id: 0 (lo0)
+        Interface name: lo0
+        Interface description: Loopback
+    Encapsulation type: NULL/Loopback (15)
+    Arrival Time: Nov 21, 2026 09:22:01.341458000 CST
+    UTC Arrival Time: Nov 21, 2026 01:22:01.341458000 UTC
+    Epoch Arrival Time: 1795224121.341458000
+    [Time shift for this packet: 0.000000000 seconds]
+    [Time delta from previous captured frame: 55.920000 milliseconds]
+    [Time since reference or first frame: 620.265000 milliseconds]
+    Frame Number: 9
+    Frame Length: 107 bytes (856 bits)
+    Capture Length: 107 bytes (856 bits)
+    [Frame is marked: False]
+    [Frame is ignored: False]
+    [Protocols in frame: null:ip:udp:pfcp]
+    Character encoding: ASCII (0)
+Null/Loopback
+    Family: IP (2)
+Internet Protocol Version 4, Src: 127.0.0.4, Dst: 127.0.0.7
+    0100 .... = Version: 4
+    .... 0101 = Header Length: 20 bytes (5)
+    Differentiated Services Field: 0x00 (DSCP: CS0, ECN: Not-ECT)
+        0000 00.. = Differentiated Services Codepoint: Default (0)
+        .... ..00 = Explicit Congestion Notification: Not ECN-Capable Transport (0)
+    Total Length: 103
+    Identification: 0xf24e (62030)
+    000. .... = Flags: 0x0
+        0... .... = Reserved bit: Not set
+        .0.. .... = Don't fragment: Not set
+        ..0. .... = More fragments: Not set
+    ...0 0000 0000 0000 = Fragment Offset: 0
+    Time to Live: 64
+    Protocol: UDP (17)
+    Header Checksum: 0x0000 [validation disabled]
+    [Header checksum status: Unverified]
+    Source Address: 127.0.0.4
+    Destination Address: 127.0.0.7
+    [Stream index: 0]
+User Datagram Protocol, Src Port: 8805, Dst Port: 8805
+    Source Port: 8805
+    Destination Port: 8805
+    Length: 83
+    Checksum: 0xfe6f [unverified]
+    [Checksum Status: Unverified]
+    [Stream index: 0]
+    [Stream Packet Number: 9]
+    [Timestamps]
+        [Time since first frame: 620.265000 milliseconds]
+        [Time since previous frame: 55.920000 milliseconds]
+    UDP payload (75 bytes)
+Packet Forwarding Control Protocol
+    Flags: 0x21, SEID (S)
+        001. .... = Version: 1
+        ...0 .... = Spare: 0
+        .... 0... = Spare: 0
+        .... .0.. = Follow On (FO): False
+        .... ..0. = Message Priority (MP): False
+        .... ...1 = SEID (S): True
+    Message Type: PFCP Session Modification Request (52)
+    Length: 71
+    SEID: 0x0000000000000579
+    Sequence Number: 4
+    Spare: 0
+    Update FAR : [Grouped IE]: FAR ID: Dynamic by CP 1
+        IE Type: Update FAR (10)
+        IE Length: 55
+        FAR ID : Dynamic by CP 1
+            IE Type: FAR ID (108)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0001 = FAR ID: 1
+        Apply Action : 
+            IE Type: Apply Action (44)
+            IE Length: 2
+            0... .... = DFRT (Duplicate for Redundant Transmission): False
+            .0.. .... = IPMD (IP Multicast Deny): False
+            ..0. .... = IPMA (IP Multicast Accept): False
+            ...0 .... = DUPL (Duplicate): False
+            .... 0... = NOCP (Notify the CP function): False
+            .... .0.. = BUFF (Buffer): False
+            .... ..1. = FORW (Forward): True
+            .... ...0 = DROP (Drop): False
+            000. .... = Spare: 0
+            ...0 .... = MBSU (Forward and replicate MBS data using Unicast transport): False
+            .... 0... = FSSM (Forward packets to lower layer SSM): False
+            .... .0.. = DDPN (Discared Downlink Packet Notification): False
+            .... ..0. = BDPN (Buffered Downlink Packet Notification): False
+            .... ...0 = EDRT (Eliminate Duplicate Packets for Redundant Transmission): False
+        Update Forwarding Parameters : [Grouped IE]
+            IE Type: Update Forwarding Parameters (11)
+            IE Length: 37
+            Destination Interface : Access
+                IE Type: Destination Interface (42)
+                IE Length: 1
+                0000 .... = Spare: 0
+                .... 0000 = Interface: Access (0)
+            Network Instance : internet
+                IE Type: Network Instance (22)
+                IE Length: 9
+                Network Instance: internet
+            Outer Header Creation : 
+                IE Type: Outer Header Creation (84)
+                IE Length: 10
+                0... .... .... .... = S-TAG: False
+                .0.. .... .... .... = C-TAG: False
+                ..0. .... .... .... = IPv6: False
+                ...0 .... .... .... = IPv4: False
+                .... 0... .... .... = UDP/IPv6: False
+                .... .0.. .... .... = UDP/IPv4: False
+                .... ..0. .... .... = GTP-U/UDP/IPv6: False
+                .... ...1 .... .... = GTP-U/UDP/IPv4: True
+                .... .... 0000 0... = Spare: 0
+                .... .... .... .0.. = Low Layer SSM and C-TEID: False
+                .... .... .... ..0. = N6 Indication: False
+                .... .... .... ...0 = N19 Indication: False
+                TEID: 0x000003e9
+                IPv4 Address: 10.10.0.8
+            3GPP Interface Type : N3 3GPP Access: 
+                IE Type: 3GPP Interface Type (160)
+                IE Length: 1
+                0000 .... = Spare: 0
+                ..00 1011 = 3GPP Interface Type: N3 3GPP Access (11)
+
+Frame 10: Packet, 53 bytes on wire (424 bits), 53 bytes captured (424 bits) on interface lo0, id 0
+    Section number: 1
+    Interface id: 0 (lo0)
+        Interface name: lo0
+        Interface description: Loopback
+    Encapsulation type: NULL/Loopback (15)
+    Arrival Time: Nov 21, 2026 09:22:01.341769000 CST
+    UTC Arrival Time: Nov 21, 2026 01:22:01.341769000 UTC
+    Epoch Arrival Time: 1795224121.341769000
+    [Time shift for this packet: 0.000000000 seconds]
+    [Time delta from previous captured frame: 311.000 microseconds]
+    [Time delta from previous displayed frame: 311.000 microseconds]
+    [Time since reference or first frame: 620.576000 milliseconds]
+    Frame Number: 10
+    Frame Length: 53 bytes (424 bits)
+    Capture Length: 53 bytes (424 bits)
+    [Frame is marked: False]
+    [Frame is ignored: False]
+    [Protocols in frame: null:ip:udp:pfcp]
+    Character encoding: ASCII (0)
+Null/Loopback
+    Family: IP (2)
+Internet Protocol Version 4, Src: 127.0.0.7, Dst: 127.0.0.4
+    0100 .... = Version: 4
+    .... 0101 = Header Length: 20 bytes (5)
+    Differentiated Services Field: 0x00 (DSCP: CS0, ECN: Not-ECT)
+        0000 00.. = Differentiated Services Codepoint: Default (0)
+        .... ..00 = Explicit Congestion Notification: Not ECN-Capable Transport (0)
+    Total Length: 49
+    Identification: 0x22e6 (8934)
+    000. .... = Flags: 0x0
+        0... .... = Reserved bit: Not set
+        .0.. .... = Don't fragment: Not set
+        ..0. .... = More fragments: Not set
+    ...0 0000 0000 0000 = Fragment Offset: 0
+    Time to Live: 64
+    Protocol: UDP (17)
+    Header Checksum: 0x0000 [validation disabled]
+    [Header checksum status: Unverified]
+    Source Address: 127.0.0.7
+    Destination Address: 127.0.0.4
+    [Stream index: 0]
+User Datagram Protocol, Src Port: 8805, Dst Port: 8805
+    Source Port: 8805
+    Destination Port: 8805
+    Length: 29
+    Checksum: 0xfe39 [unverified]
+    [Checksum Status: Unverified]
+    [Stream index: 0]
+    [Stream Packet Number: 10]
+    [Timestamps]
+        [Time since first frame: 620.576000 milliseconds]
+        [Time since previous frame: 311.000 microseconds]
+    UDP payload (21 bytes)
+Packet Forwarding Control Protocol
+    Flags: 0x21, SEID (S)
+        001. .... = Version: 1
+        ...0 .... = Spare: 0
+        .... 0... = Spare: 0
+        .... .0.. = Follow On (FO): False
+        .... ..0. = Message Priority (MP): False
+        .... ...1 = SEID (S): True
+    Message Type: PFCP Session Modification Response (53)
+    Length: 17
+    SEID: 0x00000000000001ac
+    Sequence Number: 4
+    Spare: 0
+    Cause : Request accepted(success)
+        IE Type: Cause (19)
+        IE Length: 1
+        Cause: Request accepted(success) (1)
+    [Response To: 9]
+    [Response Time: 311.000 microseconds]
+

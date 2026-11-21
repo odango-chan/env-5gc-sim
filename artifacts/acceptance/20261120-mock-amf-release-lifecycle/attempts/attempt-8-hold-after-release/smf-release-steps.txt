@@ -1,0 +1,28 @@
+11/20 16:30:19.818: [smf] INFO: [Added] Number of SMF-UEs is now 1 (../openamsm-source/src/smf/context.c:1310)
+11/20 16:30:19.818: [smf] INFO: [Added] Number of SMF-UEs is now 1 (../openamsm-source/src/smf/context.c:1310)
+11/20 16:30:19.819: [smf] INFO: [Added] Number of SMF-Sessions is now 1 (../openamsm-source/src/smf/context.c:3997)
+11/20 16:30:19.819: [smf] INFO: [Added] Number of SMF-Sessions is now 1 (../openamsm-source/src/smf/context.c:3997)
+11/20 16:30:20.417: [sbi] DEBUG: {"outputs":{"charging_ref":"0"},"mas":"CA","op":"DELETE_CHARGING","stepId":"r1","status":"OK"} (../openamsm-source/lib/sbi/nghttp2-server.c:711)
+11/20 16:30:20.417: [sbi] DEBUG: {"outputs":{"charging_ref":"0"},"mas":"CA","op":"DELETE_CHARGING","stepId":"r1","status":"OK"} (../openamsm-source/lib/sbi/nghttp2-server.c:711)
+11/20 16:30:20.424: [smf] DEBUG: Session Deletion Request (../openamsm-source/src/smf/n4-build.c:663)
+11/20 16:30:20.424: [smf] DEBUG: Session Deletion Request (../openamsm-source/src/smf/n4-build.c:663)
+11/20 16:30:20.424: [smf] DEBUG: Session Deletion Response [5gc] (../openamsm-source/src/smf/n4-handler.c:1145)
+11/20 16:30:20.424: [smf] DEBUG: Session Deletion Response [5gc] (../openamsm-source/src/smf/n4-handler.c:1145)
+11/20 16:30:20.424: [sbi] DEBUG: {"outputs":{"released":"1"},"mas":"UPN","op":"DELETE_UP_SESSION","stepId":"r2","status":"OK"} (../openamsm-source/lib/sbi/nghttp2-server.c:711)
+11/20 16:30:20.424: [sbi] DEBUG: {"outputs":{"released":"1"},"mas":"UPN","op":"DELETE_UP_SESSION","stepId":"r2","status":"OK"} (../openamsm-source/lib/sbi/nghttp2-server.c:711)
+11/20 16:30:20.432: [sbi] DEBUG: {"outputs":{},"mas":"SSM","op":"SIGNAL_UE_AN","stepId":"r3","status":"OK"} (../openamsm-source/lib/sbi/nghttp2-server.c:711)
+11/20 16:30:20.432: [sbi] DEBUG: {"outputs":{},"mas":"SSM","op":"SIGNAL_UE_AN","stepId":"r3","status":"OK"} (../openamsm-source/lib/sbi/nghttp2-server.c:711)
+11/20 16:30:20.438: [sbi] DEBUG: {"sessionRef": "asr-3d088e82f46a42fe", "stepId": "r4", "mas": "PA", "op": "DELETE_SM_POLICY", "inputs": {"release": "1"}, "idempotencyKey": "txn-1f83ff5e74f1:r4:0", "smContextRef": "1"} (../openamsm-source/lib/sbi/nghttp2-server.c:1314)
+11/20 16:30:20.438: [sbi] DEBUG: {"sessionRef": "asr-3d088e82f46a42fe", "stepId": "r4", "mas": "PA", "op": "DELETE_SM_POLICY", "inputs": {"release": "1"}, "idempotencyKey": "txn-1f83ff5e74f1:r4:0", "smContextRef": "1"} (../openamsm-source/lib/sbi/nghttp2-server.c:1314)
+11/20 16:30:20.440: [sbi] DEBUG: {"outputs":{"terminated":"1"},"mas":"PA","op":"DELETE_SM_POLICY","stepId":"r4","status":"OK"} (../openamsm-source/lib/sbi/nghttp2-server.c:711)
+11/20 16:30:20.440: [sbi] DEBUG: {"outputs":{"terminated":"1"},"mas":"PA","op":"DELETE_SM_POLICY","stepId":"r4","status":"OK"} (../openamsm-source/lib/sbi/nghttp2-server.c:711)
+11/20 16:30:20.448: [sbi] DEBUG: {"sessionRef": "asr-3d088e82f46a42fe", "stepId": "r5", "mas": "SC", "op": "RELEASE_SM_CONTEXT", "inputs": {"release": "1"}, "idempotencyKey": "txn-1f83ff5e74f1:r5:0", "smContextRef": "1"} (../openamsm-source/lib/sbi/nghttp2-server.c:1314)
+11/20 16:30:20.448: [sbi] DEBUG: {"sessionRef": "asr-3d088e82f46a42fe", "stepId": "r5", "mas": "SC", "op": "RELEASE_SM_CONTEXT", "inputs": {"release": "1"}, "idempotencyKey": "txn-1f83ff5e74f1:r5:0", "smContextRef": "1"} (../openamsm-source/lib/sbi/nghttp2-server.c:1314)
+11/20 16:30:20.450: [sbi] DEBUG: {"outputs":{"lifecycle":"RELEASING","sm_context_ref":"1","user_plane_ready":"0"},"mas":"SC","op":"RELEASE_SM_CONTEXT","stepId":"r5","status":"OK"} (../openamsm-source/lib/sbi/nghttp2-server.c:711)
+11/20 16:30:20.450: [sbi] DEBUG: {"outputs":{"lifecycle":"RELEASING","sm_context_ref":"1","user_plane_ready":"0"},"mas":"SC","op":"RELEASE_SM_CONTEXT","stepId":"r5","status":"OK"} (../openamsm-source/lib/sbi/nghttp2-server.c:711)
+0080: 73746570 4964223a 22723522 2c227374   stepId":"r5","st
+0080: 73746570 4964223a 22723522 2c227374   stepId":"r5","st
+11/20 16:30:20.458: [sbi] DEBUG: {"outputs":{"last_event":"1"},"mas":"SE","op":"EMIT_EVENTS","stepId":"r6","status":"OK"} (../openamsm-source/lib/sbi/nghttp2-server.c:711)
+11/20 16:30:20.458: [sbi] DEBUG: {"outputs":{"last_event":"1"},"mas":"SE","op":"EMIT_EVENTS","stepId":"r6","status":"OK"} (../openamsm-source/lib/sbi/nghttp2-server.c:711)
+0040: 4e545322 2c227374 65704964 223a2272   NTS","stepId":"r
+0040: 4e545322 2c227374 65704964 223a2272   NTS","stepId":"r

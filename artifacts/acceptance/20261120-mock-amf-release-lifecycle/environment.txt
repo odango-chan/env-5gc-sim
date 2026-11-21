@@ -1,0 +1,25 @@
+date_utc=2026-11-20T08:04:04Z
+host=Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+distro=Ubuntu 26.04 LTS
+env_openamsm_commit=594dec78b95bff4fdc34deac8a3a9681fb41228f
+env_openamsm_tree_status:
+?? patches/openamsm/0002-pfcp-compensation-delete-response.patch
+env_openamsm_binaries:
+adfc4fb0d3bf554415eb1247e26f766a6253850f2297e972cb0a2f438e53ca0a  /home/z00587616/env-openamsm/.runtime/install/bin/open5gs-smfd
+80ff9761feb6b9ea98ff4935de51e156e3ab08415feedcaa85180ce7b8bd9d4d  /home/z00587616/env-openamsm/.runtime/install/bin/open5gs-upfd
+0f2d2fa40dec1b057a571c783cdd017c930a074719abb052ea0efd44517b63ca  /home/z00587616/env-openamsm/.runtime/install/bin/open5gs-scpd
+80a844acc2d0bb53b26fbc520095d7f1deb86af879908c500b030eb0231d0f25  /home/z00587616/env-openamsm/.runtime/install/bin/open5gs-amfd
+ac3648d1ab03eaf5bc1f2c0641a34e81398290f0c662180a29e6aa5c638cfbf4  /home/z00587616/env-openamsm/.runtime/install/bin/open5gs-pcfd
+655a40d53dc8d12b95026653dc652ccc63b8407101e93e23ef15efe27f07a96c  /home/z00587616/env-openamsm/.runtime/install/bin/open5gs-udmd
+1f39b594e029e0088e3b08f2aeac37b34020241b8369198783c4729daa8b3927  /home/z00587616/env-openamsm/.runtime/install/bin/open5gs-udrd
+ba1681a33517ac0074e74884501a713bd602b409a191722f3f6f23e18f643940  /home/z00587616/env-openamsm/.runtime/install/bin/open5gs-nrfd
+smf_config_baseline_sha256=5caa47c7baea4b6e1db2cbe31851f905700c8d600a31414b6e2a16a9c0ee901b
+nw_agent_source:
+b5575dcb7874010565b0125ea9ebf28dc47afd01635252dc6f487ebf7503381a  /home/z00587616/env-openamsm/upstream/openamsm/tools/nw-agent/server.py
+cb673a55a8f79e7830dcf8e103059f3e83ae80563319f4de32dc2529bcb25717  /home/z00587616/env-openamsm/upstream/openamsm/tools/nw-agent/orch_engine.py
+nw_agent_plans:
+2cfbbf27735bb7b5c190b679f5c8e092fe89a55e677259be68fc15b2f6021c18  /home/z00587616/env-openamsm/upstream/openamsm/tools/nw-agent/plans/release/pdu-rel-v4.yaml
+python=3.14.4
+python_h2=4.4.1
+go_linux=go version go1.26.8 linux/amd64
+mock_amf_binary=767fcb362b1e9d672d3a9d4adf10d84461741e29845f2bb00bc4d17996fb39b1

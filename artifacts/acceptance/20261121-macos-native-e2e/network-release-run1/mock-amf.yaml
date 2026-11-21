@@ -1,0 +1,70 @@
+{
+  "version": "mock-amf/v1alpha1",
+  "listen": "127.0.0.1:18092",
+  "amfApiRoot": "http://127.0.0.1:18092",
+  "nsmfApiRoot": "http://127.0.0.200:7777",
+  "sbiTargetApiRoot": "http://127.0.0.1:18091",
+  "routing": "openamsm_agent_step_override",
+  "userAgent": "AMF-mock-amf",
+  "requestTimeout": "30s",
+  "scenarioTimeout": "120s",
+  "maxBodyBytes": 1048576,
+  "maxEvents": 1000,
+  "allowedCallbackHosts": [
+    "127.0.0.1",
+    "127.0.0.4"
+  ],
+  "scenario": {
+    "version": "mock-amf/v1alpha1",
+    "name": "release-network-requested",
+    "runId": "macos-pr76-network-release-01",
+    "ues": [
+      {
+        "supi": "imsi-999700000000001",
+        "pduSessionId": 6,
+        "dnn": "internet",
+        "sNssai": {
+          "sst": 1,
+          "sd": "000001"
+        },
+        "nas": {
+          "pti": 1,
+          "pduSessionType": "IPV4",
+          "sscMode": 1
+        },
+        "ran": {
+          "n3Address": "10.10.0.8",
+          "n3Teid": 1001,
+          "qosFlowIds": [
+            1
+          ]
+        },
+        "n1n2": {
+          "disposition": "accept"
+        }
+      }
+    ],
+    "steps": [
+      {
+        "action": "create",
+        "ue": 0,
+        "timeout": "45s"
+      },
+      {
+        "action": "await-n1n2",
+        "ue": 0,
+        "timeout": "45s"
+      },
+      {
+        "action": "update-setup-response",
+        "ue": 0,
+        "timeout": "45s"
+      },
+      {
+        "action": "release",
+        "ue": 0,
+        "timeout": "45s"
+      }
+    ]
+  }
+}

@@ -85,6 +85,14 @@ func (p *Peer) runStep(ctx context.Context, s Scenario, step Step) error {
 		return p.updateSetupResponse(ctx, s, ue)
 	case "release":
 		return p.releaseSMContext(ctx, s, ue)
+	case "ue-release-request":
+		return p.ueReleaseRequest(ctx, ue)
+	case "ue-release-complete":
+		return p.ueReleaseComplete(ctx, ue)
+	case "ue-release-n2-response":
+		return p.ueReleaseN2Response(ctx, ue)
+	case "await-control":
+		return p.AwaitControl(ctx)
 	case "notify-failure":
 		status, err := p.SendFailureNotification(ctx, ue.SUPI, ue.PDUSessionID)
 		if err != nil {
@@ -351,10 +359,29 @@ func (p *Peer) updateSetupResponse(ctx context.Context, _ Scenario, ue UEScenari
 	return nil
 }
 
+// releaseContentType is the TS 29.502 media type for a ReleaseSMContext request
+// without binary parts. SmContextReleaseData has no required member, so the
+// empty object is a complete representation of an AMF-initiated release.
+const (
+	releaseContentType = "application/json"
+	releaseEmptyBody   = "{}"
+)
+
 func (p *Peer) releaseSMContext(ctx context.Context, _ Scenario, ue UEScenario) error {
 	sess, ok := p.Session(ue.SUPI, ue.PDUSessionID)
 	if !ok {
 		return fmt.Errorf("%w: session not bound", ErrNotFound)
+	}
+	// A released session is terminal. Replaying the Release would send a second
+	// request for an SM Context the SMF already deleted; the peer must report
+	// the conflict instead of inventing a successful second release.
+	if p.isTerminalState(sess.State) {
+		return fmt.Errorf("%w: session %s is already %s; the release is not replayed",
+			ErrConflict, sess.Key, sess.State)
+	}
+	if p.isUEReleaseInProgress(sess.State) {
+		return fmt.Errorf("%w: session %s has a UE-requested release in progress (%s); a network release cannot be layered on it",
+			ErrConflict, sess.Key, sess.State)
 	}
 	eff, err := p.effectiveURL(sess.LogicalURI)
 	if err != nil {
@@ -362,14 +389,35 @@ func (p *Peer) releaseSMContext(ctx context.Context, _ Scenario, ue UEScenario) 
 	}
 	releaseURL := strings.TrimRight(eff, "/") + "/release"
 	p.SetEffectiveURI(ue.SUPI, ue.PDUSessionID, releaseURL)
-	status, _, respBody, err := p.doHTTP(ctx, http.MethodPost, releaseURL, "application/json", []byte("{}"))
+	body := []byte(releaseEmptyBody)
+	status, _, respBody, err := p.doHTTP(ctx, http.MethodPost, releaseURL, releaseContentType, body)
 	if err != nil {
+		// A transport failure or timeout does not prove the SMF left the session
+		// established, but it also proves no release result was acknowledged.
+		// Keep the session usable for a deliberate retry and record why.
+		p.record(Event{Type: "nsmf.release.failed", SUPI: ue.SUPI, PSI: ue.PDUSessionID, Detail: map[string]any{
+			"effectiveRequestUri": releaseURL,
+			"error":               err.Error(),
+		}})
 		return err
 	}
 	if status != http.StatusOK && status != http.StatusNoContent {
+		p.record(Event{Type: "nsmf.release.rejected", SUPI: ue.SUPI, PSI: ue.PDUSessionID, Detail: map[string]any{
+			"effectiveRequestUri": releaseURL,
+			"status":              status,
+			"problem":             problemDetail(respBody),
+		}})
 		return fmt.Errorf("%w: ReleaseSMContext returned %d: %s", ErrTransport, status, problemDetail(respBody))
 	}
-	p.MarkRelease(ue.SUPI, ue.PDUSessionID, status)
+	p.MarkRelease(ue.SUPI, ue.PDUSessionID, status, map[string]any{
+		"releaseRequestUri":     releaseURL,
+		"releaseRequestDigest":  sha256Hex(body),
+		"releaseRequestBytes":   len(body),
+		"releaseContentType":    releaseContentType,
+		"releaseResponseBytes":  len(respBody),
+		"releaseResponseDigest": sha256Hex(respBody),
+		"releaseResponseHex":    hex.EncodeToString(respBody),
+	})
 	return nil
 }
 

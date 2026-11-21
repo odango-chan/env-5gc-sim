@@ -19,6 +19,11 @@ const (
 	stateUpdateAcknowledged  = "UPDATE_ACKNOWLEDGED"
 	stateReleaseAcknowledged = "RELEASE_ACKNOWLEDGED"
 	stateReleased            = "RELEASED"
+	// UE-requested release progress (N1 Release Request -> SMF Release Command
+	// -> UE Release Complete / RAN N2 Release Response).
+	stateReleaseCommandReceived = "RELEASE_COMMAND_RECEIVED"
+	stateN1ReleaseCompleteSent  = "N1_RELEASE_COMPLETE_SENT"
+	stateN2ReleaseSent          = "N2_RELEASE_SENT"
 )
 
 // N1N2 dispositions recorded on a consumed or rejected transfer.
@@ -110,6 +115,14 @@ type Session struct {
 	SMContextStatusDuplicates int                        `json:"smContextStatusDuplicates"`
 	UpdateStatus              int                        `json:"updateStatus,omitempty"`
 	ReleaseStatus             int                        `json:"releaseStatus,omitempty"`
+	// UE-requested release projection. ReleaseMode distinguishes the two
+	// TS 23.502 procedures for the same session.
+	ReleaseMode             string `json:"releaseMode,omitempty"`
+	ReleaseCommandStatus    int    `json:"releaseCommandStatus,omitempty"`
+	ReleaseCommandDigest    string `json:"releaseCommandDigest,omitempty"`
+	ReleaseN2CommandDigest  string `json:"releaseN2CommandDigest,omitempty"`
+	N1ReleaseCompleteStatus int    `json:"n1ReleaseCompleteStatus,omitempty"`
+	N2ReleaseResponseStatus int    `json:"n2ReleaseResponseStatus,omitempty"`
 }
 
 func sessionKey(supi string, psi uint8) string {
@@ -232,6 +245,17 @@ func (p *Peer) tombstonesDelete(key string) {
 func (p *Peer) isTerminalState(state string) bool {
 	switch state {
 	case stateReleaseAcknowledged, stateReleased:
+		return true
+	default:
+		return false
+	}
+}
+
+// isUEReleaseInProgress reports the intermediate states of a UE-requested
+// release. A network-requested Release cannot be layered on top of them.
+func (p *Peer) isUEReleaseInProgress(state string) bool {
+	switch state {
+	case stateReleaseCommandReceived, stateN1ReleaseCompleteSent, stateN2ReleaseSent:
 		return true
 	default:
 		return false
@@ -434,7 +458,7 @@ func (p *Peer) MarkUpdate(supi string, psi uint8, status int, detail map[string]
 	}
 }
 
-func (p *Peer) MarkRelease(supi string, psi uint8, status int) {
+func (p *Peer) MarkRelease(supi string, psi uint8, status int, detail ...map[string]any) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	s, ok := p.sessions[sessionKey(supi, psi)]
@@ -442,10 +466,122 @@ func (p *Peer) MarkRelease(supi string, psi uint8, status int) {
 		return
 	}
 	s.ReleaseStatus = status
+	s.ReleaseMode = "network_requested"
 	s.State = stateReleased
-	p.event(Event{Type: "nsmf.release", SUPI: supi, PSI: psi, Detail: map[string]any{
+	d := map[string]any{"status": status, "transactionId": s.TransactionID}
+	for _, extra := range detail {
+		for k, v := range extra {
+			d[k] = v
+		}
+	}
+	p.event(Event{Type: "nsmf.release", SUPI: supi, PSI: psi, Detail: d})
+}
+
+// MarkUEReleaseCommand records the SMF's N1 Release Command answer to the UE
+// Release Request. Only a UE-requested release reaches this state.
+func (p *Peer) MarkUEReleaseCommand(supi string, psi uint8, status int, detail map[string]any) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	s, ok := p.sessions[sessionKey(supi, psi)]
+	if !ok {
+		return
+	}
+	s.ReleaseMode = "ue_requested"
+	s.ReleaseCommandStatus = status
+	s.State = stateReleaseCommandReceived
+	d := map[string]any{"status": status, "transactionId": s.TransactionID}
+	for k, v := range detail {
+		d[k] = v
+	}
+	p.event(Event{Type: "nsmf.ue_release.command", SUPI: supi, PSI: psi, Detail: d})
+}
+
+// MarkUEReleaseComplete records the UE's N1 Release Complete. The session is
+// released once the RAN's N2 Release Response has also been sent (order
+// independent, as TS 29.502 allows either order).
+func (p *Peer) MarkUEReleaseComplete(supi string, psi uint8, status int) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	s, ok := p.sessions[sessionKey(supi, psi)]
+	if !ok {
+		return
+	}
+	s.N1ReleaseCompleteStatus = status
+	if s.State == stateN2ReleaseSent {
+		s.State = stateReleased
+	} else {
+		s.State = stateN1ReleaseCompleteSent
+	}
+	p.event(Event{Type: "nsmf.ue_release.complete", SUPI: supi, PSI: psi, Detail: map[string]any{
 		"status": status, "transactionId": s.TransactionID,
 	}})
+}
+
+// MarkUEReleaseN2 records the RAN's N2 PDU Session Resource Release Response.
+func (p *Peer) MarkUEReleaseN2(supi string, psi uint8, status int) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	s, ok := p.sessions[sessionKey(supi, psi)]
+	if !ok {
+		return
+	}
+	s.N2ReleaseResponseStatus = status
+	if s.State == stateN1ReleaseCompleteSent {
+		s.State = stateReleased
+	} else {
+		s.State = stateN2ReleaseSent
+	}
+	p.event(Event{Type: "nsmf.ue_release.n2_response", SUPI: supi, PSI: psi, Detail: map[string]any{
+		"status": status, "transactionId": s.TransactionID,
+	}})
+}
+
+// AwaitControl is the explicit `await-control` scenario barrier. It blocks
+// until the runner posts /mock-amf/v1/continue or the step deadline expires.
+// It is an external event, never a wall-clock sleep, so the runner can read
+// independent backend state at a deterministic point in the scenario.
+func (p *Peer) AwaitControl(ctx context.Context) error {
+	p.mu.Lock()
+	if p.controlCh != nil {
+		p.mu.Unlock()
+		return fmt.Errorf("%w: a scenario control barrier is already armed", ErrConflict)
+	}
+	ch := make(chan struct{})
+	p.controlCh = ch
+	p.event(Event{Type: "scenario.await_control"})
+	p.mu.Unlock()
+
+	defer func() {
+		p.mu.Lock()
+		if p.controlCh == ch {
+			p.controlCh = nil
+		}
+		p.mu.Unlock()
+	}()
+
+	select {
+	case <-ch:
+		p.record(Event{Type: "scenario.continued"})
+		return nil
+	case <-ctx.Done():
+		return fmt.Errorf("%w: waiting for the runner control signal", ErrTimeout)
+	}
+}
+
+// ContinueControl releases the armed barrier. It fails closed when nothing is
+// waiting, so a stray control request cannot satisfy a later step.
+func (p *Peer) ContinueControl() error {
+	p.mu.Lock()
+	ch := p.controlCh
+	if ch == nil {
+		p.mu.Unlock()
+		return fmt.Errorf("%w: no scenario is awaiting control", ErrConflict)
+	}
+	p.controlCh = nil
+	p.mu.Unlock()
+	close(ch)
+	p.record(Event{Type: "mock-amf.control.continue"})
+	return nil
 }
 
 // signalSession wakes waiters after the protocol response has been written and

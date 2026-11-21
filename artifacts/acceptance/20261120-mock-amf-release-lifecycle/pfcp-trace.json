@@ -1,0 +1,367 @@
+{
+  "schemaVersion": 1,
+  "capture": {
+    "file": "pfcp.pcap",
+    "filter": "udp port 8805 on lo",
+    "packets": 33,
+    "decodedMessageCount": 33
+  },
+  "correlatedSession": {
+    "smfFSeid": "0x00000000000006f0",
+    "upfFSeid": "0x000000000000037b",
+    "ranFTeid": "10.10.0.8/1001",
+    "note": "Deletion Request carries the UPF-assigned SEID; the Deletion Response carries the SMF-assigned SEID, exactly as in the establishment pair."
+  },
+  "lifecycle": {
+    "establishmentRequest": {
+      "frame": 8,
+      "timeEpoch": 1795161647.899705,
+      "seids": [
+        "0x0000000000000000",
+        "0x00000000000006f0"
+      ]
+    },
+    "modificationRequests": [
+      {
+        "frame": 10,
+        "timeEpoch": 1795161647.943655,
+        "seids": [
+          "0x000000000000037b"
+        ]
+      }
+    ],
+    "deletionRequest": {
+      "frame": 12,
+      "timeEpoch": 1795161648.457789,
+      "seids": [
+        "0x000000000000037b"
+      ]
+    },
+    "deletionResponse": {
+      "frame": 13,
+      "timeEpoch": 1795161648.457957,
+      "seids": [
+        "0x00000000000006f0"
+      ]
+    }
+  },
+  "frames": [
+    {
+      "frame": 1,
+      "timeEpoch": 1795161644.053988,
+      "source": "10.30.20.4",
+      "destination": "10.30.20.7",
+      "messageType": 5,
+      "messageName": "PFCP Association Setup Request",
+      "seids": []
+    },
+    {
+      "frame": 2,
+      "timeEpoch": 1795161646.557235,
+      "source": "10.30.20.4",
+      "destination": "10.30.20.7",
+      "messageType": 5,
+      "messageName": "PFCP Association Setup Request",
+      "seids": []
+    },
+    {
+      "frame": 3,
+      "timeEpoch": 1795161646.557791,
+      "source": "10.30.20.7",
+      "destination": "10.30.20.4",
+      "messageType": 6,
+      "messageName": "PFCP Association Setup Response",
+      "seids": []
+    },
+    {
+      "frame": 4,
+      "timeEpoch": 1795161646.557914,
+      "source": "10.30.20.7",
+      "destination": "10.30.20.4",
+      "messageType": 1,
+      "messageName": "PFCP Heartbeat Request",
+      "seids": []
+    },
+    {
+      "frame": 5,
+      "timeEpoch": 1795161646.558219,
+      "source": "10.30.20.4",
+      "destination": "10.30.20.7",
+      "messageType": 1,
+      "messageName": "PFCP Heartbeat Request",
+      "seids": []
+    },
+    {
+      "frame": 6,
+      "timeEpoch": 1795161646.558368,
+      "source": "10.30.20.4",
+      "destination": "10.30.20.7",
+      "messageType": 2,
+      "messageName": "PFCP Heartbeat Response",
+      "seids": []
+    },
+    {
+      "frame": 7,
+      "timeEpoch": 1795161646.558392,
+      "source": "10.30.20.7",
+      "destination": "10.30.20.4",
+      "messageType": 2,
+      "messageName": "PFCP Heartbeat Response",
+      "seids": []
+    },
+    {
+      "frame": 8,
+      "timeEpoch": 1795161647.899705,
+      "source": "10.30.20.4",
+      "destination": "10.30.20.7",
+      "messageType": 50,
+      "messageName": "PFCP Session Establishment Request",
+      "seids": [
+        "0x0000000000000000",
+        "0x00000000000006f0"
+      ]
+    },
+    {
+      "frame": 9,
+      "timeEpoch": 1795161647.900251,
+      "source": "10.30.20.7",
+      "destination": "10.30.20.4",
+      "messageType": 51,
+      "messageName": "PFCP Session Establishment Response",
+      "seids": [
+        "0x00000000000006f0",
+        "0x000000000000037b"
+      ]
+    },
+    {
+      "frame": 10,
+      "timeEpoch": 1795161647.943655,
+      "source": "10.30.20.4",
+      "destination": "10.30.20.7",
+      "messageType": 52,
+      "messageName": "PFCP Session Modification Request",
+      "seids": [
+        "0x000000000000037b"
+      ]
+    },
+    {
+      "frame": 11,
+      "timeEpoch": 1795161647.943913,
+      "source": "10.30.20.7",
+      "destination": "10.30.20.4",
+      "messageType": 53,
+      "messageName": "PFCP Session Modification Response",
+      "seids": [
+        "0x00000000000006f0"
+      ]
+    },
+    {
+      "frame": 12,
+      "timeEpoch": 1795161648.457789,
+      "source": "10.30.20.4",
+      "destination": "10.30.20.7",
+      "messageType": 54,
+      "messageName": "PFCP Session Deletion Request",
+      "seids": [
+        "0x000000000000037b"
+      ]
+    },
+    {
+      "frame": 13,
+      "timeEpoch": 1795161648.457957,
+      "source": "10.30.20.7",
+      "destination": "10.30.20.4",
+      "messageType": 55,
+      "messageName": "PFCP Session Deletion Response",
+      "seids": [
+        "0x00000000000006f0"
+      ]
+    },
+    {
+      "frame": 14,
+      "timeEpoch": 1795161657.560227,
+      "source": "10.30.20.4",
+      "destination": "10.30.20.7",
+      "messageType": 1,
+      "messageName": "PFCP Heartbeat Request",
+      "seids": []
+    },
+    {
+      "frame": 15,
+      "timeEpoch": 1795161657.560475,
+      "source": "10.30.20.7",
+      "destination": "10.30.20.4",
+      "messageType": 2,
+      "messageName": "PFCP Heartbeat Response",
+      "seids": []
+    },
+    {
+      "frame": 16,
+      "timeEpoch": 1795161657.560547,
+      "source": "10.30.20.7",
+      "destination": "10.30.20.4",
+      "messageType": 1,
+      "messageName": "PFCP Heartbeat Request",
+      "seids": []
+    },
+    {
+      "frame": 17,
+      "timeEpoch": 1795161657.560923,
+      "source": "10.30.20.4",
+      "destination": "10.30.20.7",
+      "messageType": 2,
+      "messageName": "PFCP Heartbeat Response",
+      "seids": []
+    },
+    {
+      "frame": 18,
+      "timeEpoch": 1795161668.561582,
+      "source": "10.30.20.7",
+      "destination": "10.30.20.4",
+      "messageType": 1,
+      "messageName": "PFCP Heartbeat Request",
+      "seids": []
+    },
+    {
+      "frame": 19,
+      "timeEpoch": 1795161668.561845,
+      "source": "10.30.20.4",
+      "destination": "10.30.20.7",
+      "messageType": 2,
+      "messageName": "PFCP Heartbeat Response",
+      "seids": []
+    },
+    {
+      "frame": 20,
+      "timeEpoch": 1795161668.56191,
+      "source": "10.30.20.4",
+      "destination": "10.30.20.7",
+      "messageType": 1,
+      "messageName": "PFCP Heartbeat Request",
+      "seids": []
+    },
+    {
+      "frame": 21,
+      "timeEpoch": 1795161668.561949,
+      "source": "10.30.20.7",
+      "destination": "10.30.20.4",
+      "messageType": 2,
+      "messageName": "PFCP Heartbeat Response",
+      "seids": []
+    },
+    {
+      "frame": 22,
+      "timeEpoch": 1795161679.563574,
+      "source": "10.30.20.4",
+      "destination": "10.30.20.7",
+      "messageType": 1,
+      "messageName": "PFCP Heartbeat Request",
+      "seids": []
+    },
+    {
+      "frame": 23,
+      "timeEpoch": 1795161679.564062,
+      "source": "10.30.20.7",
+      "destination": "10.30.20.4",
+      "messageType": 2,
+      "messageName": "PFCP Heartbeat Response",
+      "seids": []
+    },
+    {
+      "frame": 24,
+      "timeEpoch": 1795161679.564264,
+      "source": "10.30.20.7",
+      "destination": "10.30.20.4",
+      "messageType": 1,
+      "messageName": "PFCP Heartbeat Request",
+      "seids": []
+    },
+    {
+      "frame": 25,
+      "timeEpoch": 1795161679.565218,
+      "source": "10.30.20.4",
+      "destination": "10.30.20.7",
+      "messageType": 2,
+      "messageName": "PFCP Heartbeat Response",
+      "seids": []
+    },
+    {
+      "frame": 26,
+      "timeEpoch": 1795161690.567035,
+      "source": "10.30.20.4",
+      "destination": "10.30.20.7",
+      "messageType": 1,
+      "messageName": "PFCP Heartbeat Request",
+      "seids": []
+    },
+    {
+      "frame": 27,
+      "timeEpoch": 1795161690.567255,
+      "source": "10.30.20.7",
+      "destination": "10.30.20.4",
+      "messageType": 2,
+      "messageName": "PFCP Heartbeat Response",
+      "seids": []
+    },
+    {
+      "frame": 28,
+      "timeEpoch": 1795161690.567337,
+      "source": "10.30.20.7",
+      "destination": "10.30.20.4",
+      "messageType": 1,
+      "messageName": "PFCP Heartbeat Request",
+      "seids": []
+    },
+    {
+      "frame": 29,
+      "timeEpoch": 1795161690.567488,
+      "source": "10.30.20.4",
+      "destination": "10.30.20.7",
+      "messageType": 2,
+      "messageName": "PFCP Heartbeat Response",
+      "seids": []
+    },
+    {
+      "frame": 30,
+      "timeEpoch": 1795161701.568469,
+      "source": "10.30.20.4",
+      "destination": "10.30.20.7",
+      "messageType": 1,
+      "messageName": "PFCP Heartbeat Request",
+      "seids": []
+    },
+    {
+      "frame": 31,
+      "timeEpoch": 1795161701.568744,
+      "source": "10.30.20.7",
+      "destination": "10.30.20.4",
+      "messageType": 2,
+      "messageName": "PFCP Heartbeat Response",
+      "seids": []
+    },
+    {
+      "frame": 32,
+      "timeEpoch": 1795161701.568901,
+      "source": "10.30.20.7",
+      "destination": "10.30.20.4",
+      "messageType": 1,
+      "messageName": "PFCP Heartbeat Request",
+      "seids": []
+    },
+    {
+      "frame": 33,
+      "timeEpoch": 1795161701.569164,
+      "source": "10.30.20.4",
+      "destination": "10.30.20.7",
+      "messageType": 2,
+      "messageName": "PFCP Heartbeat Response",
+      "seids": []
+    }
+  ],
+  "verdict": {
+    "sessionDeletionRequestType54": true,
+    "sessionDeletionResponseType55": true,
+    "deletionAfterEstablishment": true,
+    "seidCorrelation": true
+  }
+}

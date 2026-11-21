@@ -1,0 +1,14 @@
+﻿=== git diff --check (working tree) ===
+git : warning: in the working copy of 'artifacts/acceptance/20261120-mock-amf-release-lifecycle/gate-logs/gofmt.log', L
+F will be replaced by CRLF the next time Git touches it
+At C:\Users\z00587616\Documents\ConnectionAgent\ca-5gc-sim\.agent-tmp\final-diffcheck.ps1:6 char:7
++ $wt = git diff --check 2>&1 | Out-String
++       ~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (warning: in the... Git touches it:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+
+exit=0
+=== git diff --cached --check (staged index) ===
+
+exit=0

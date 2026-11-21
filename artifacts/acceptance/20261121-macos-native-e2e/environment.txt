@@ -1,0 +1,31 @@
+date_utc=2026-11-21T01:33:00Z
+host=macOS-27.2.1-arm64-arm-64bit
+os=macOS 27.2.1
+arch=arm64
+go=go version go1.26.2 darwin/arm64
+mock_amf_repo=ca-5gc-sim
+mock_amf_pr=76
+mock_amf_branch=work/mock-amf-release-lifecycle-20261120
+mock_amf_head=960cf65fa9a275d8c4dc889d5200f427feb82d5d
+mock_amf_binary_sha256=2549993a63e162da84c403ac6dd154f5d063b90d5ce2fee160a7e4858a33b4e0
+env_openamsm_root=/Users/xiaotuanzi/ConnectionAgent/env-openamsm
+env_openamsm_head=778a1e84cf758cb5613beff9fa52519758b5a7b5
+env_openamsm_pr=14 (macOS native baseline; OPEN, not merged)
+baseline_openamsm_patches=0001-mas-query-token-lowercase.patch only
+baseline_open5gs_smfd_sha256=600d3c71e15e6314793cd045017c9578f28165feee542615655e0e7008d4bae8
+baseline_open5gs_upfd_sha256=c98dc05dddd2109b507b18a8cb019ebbc8ca1925a680dfbdff6a2fa3594bc1f9
+baseline_open5gs_scpd_sha256=0c564265c8f872667c9815d3e6b45ad6319ae66c8bb0f430f1e8142ddb474758
+ue_patched_build_note=six env-openamsm#12 patches applied to build/openamsm-source and reinstalled; source not committed
+ue_patched_open5gs_smfd_sha256=5be40ea23de982d9b899e61818c67fad1e300c762a7d0d9c2a623c67933a5ccb
+ue_patches:
+  5bb6e21cf62009305cc8e445e335f43199116308d0baa7a394c395a3cfabff25  0003-ue-requested-release-guard.patch
+  9cafa09da818d25a29b91a8e9493d1ef532df2b183c9a9bc21bc3e3ec55e6bcc  0004-ue-requested-release-plan.patch
+  243e932ceb42d723afd1ffb38c2740096ca80702d27ade7e8947dccc3a558ad9  0005-nw-agent-ue-requested-release.patch
+  59ae6cf9b262cfac90cb39ae64612581a75d04a06af6c2b7507f0a4b017ae161  0006-sm-context-status-notify-no-client.patch
+  19dc8a45fcb5bade4b0487d5c4c062bf7d6d3da4c2d1a045a655d3cea8546a89  0007-oes-async-ok-step.patch
+  2b16e15062f314da10ff398ee11918b1529e036c45cad5b5f64a6979e69b34b2  0008-oes-finish-clears-session.patch
+scp=mandatory TS 29.500 indirect communication (3gpp-Sbi-Target-ApiRoot)
+topology=mock-amf -> SCP -> NW-Agent Scheme C -> real OpenAMSM SMF/MAS -> real UPF/PFCP
+network_requested_release_unpatched=BLOCKED env-openamsm#10 (SM Context retained)
+ue_requested_release_unpatched=BLOCKED env-openamsm#12 (six support patches not in main)
+ue_requested_release_patched=PASS on the patched build only; not a claim about env-openamsm main

@@ -1,0 +1,158 @@
+{
+  "run_id": "macos-native-mock-amf-20261121",
+  "generated_at": "2026-11-21T01:33:00Z",
+  "repository": "ca-5gc-sim (env-5gc-sim)",
+  "pull_request": 76,
+  "branch": "work/mock-amf-release-lifecycle-20261120",
+  "head": "960cf65fa9a275d8c4dc889d5200f427feb82d5d",
+  "host": {
+    "os": "macOS 27.2.1",
+    "arch": "arm64",
+    "go": "go1.26.2 darwin/arm64",
+    "environment": "native (no Docker/VM/Rosetta)"
+  },
+  "mock_amf_binary_sha256": "2549993a63e162da84c403ac6dd154f5d063b90d5ce2fee160a7e4858a33b4e0",
+  "openamsm": {
+    "head": "778a1e84cf758cb5613beff9fa52519758b5a7b5",
+    "pr": 14,
+    "baseline_smfd_sha256": "600d3c71e15e6314793cd045017c9578f28165feee542615655e0e7008d4bae8",
+    "ue_patched_smfd_sha256": "5be40ea23de982d9b899e61818c67fad1e300c762a7d0d9c2a623c67933a5ccb"
+  },
+  "lanes": {
+    "d3_establishment": {
+      "run_id": "macos-pr76-d3-baseline-03",
+      "result": "PASS",
+      "verdict": "PASS",
+      "evidence": "d3-establishment/run-manifest.json",
+      "repeat": "d3-establishment-run1/run-manifest.json"
+    },
+    "network_requested_release": {
+      "run_id": "macos-pr76-network-baseline-03",
+      "result": "BLOCKED",
+      "verdict": "BLOCKED",
+      "evidence": "network-release/run-manifest.json",
+      "repeat": "network-release-run1/run-manifest.json"
+    },
+    "ue_requested_release_patched_build": {
+      "run_id": "macos-pr76-ue-release-03",
+      "result": "PASS",
+      "verdict": "PASS",
+      "evidence": "ue-release/run-manifest.json",
+      "failed_attempt": "ue-release-attempt-02/run-manifest.json"
+    }
+  },
+  "results": {
+    "MOCK_AMF_COMPONENT_PASS": {
+      "status": "PASS",
+      "evidence": [
+        "gate-logs/mock-amf-component-process.log",
+        "gate-logs/go-test.log",
+        "gate-logs/go-test-race-all.log"
+      ]
+    },
+    "MOCK_AMF_PROCESS_PASS": {
+      "status": "PASS",
+      "evidence": [
+        "gate-logs/mock-amf-component-process.log"
+      ]
+    },
+    "MOCK_AMF_CREATE_PASS": {
+      "status": "PASS",
+      "evidence": [
+        "d3-establishment/result.json",
+        "d3-establishment/pdu-info.json",
+        "d3-establishment/pfcp.pcap"
+      ]
+    },
+    "MOCK_AMF_UPDATE_PASS": {
+      "status": "PASS",
+      "evidence": [
+        "d3-establishment/result.json",
+        "d3-establishment/pfcp-session-modification-detail.txt"
+      ]
+    },
+    "MOCK_AMF_RELEASE_SBI_PASS": {
+      "status": "PASS",
+      "evidence": [
+        "network-release/result.json",
+        "network-release/release-state.json"
+      ]
+    },
+    "MOCK_AMF_UE_RELEASE_PASS": {
+      "status": "PASS",
+      "evidence": [
+        "ue-release/result.json"
+      ]
+    },
+    "REAL_PFCP_DELETION_PASS": {
+      "status": "PASS",
+      "evidence": [
+        "network-release/pfcp-summary.txt",
+        "ue-release/pfcp.pcap",
+        "ue-release/smf-window.log"
+      ]
+    },
+    "REAL_UPF_CLEANUP_PASS": {
+      "status": "PASS",
+      "evidence": [
+        "network-release/upf-window.log",
+        "ue-release/upf-window.log"
+      ]
+    },
+    "REAL_OPENAMSM_RELEASE_PASS": {
+      "status": "FAIL",
+      "reason": "SM Context retained; owner env-openamsm#10",
+      "evidence": [
+        "network-release/release-state.json"
+      ]
+    },
+    "REAL_OPENAMSM_UE_RELEASE_PASS": {
+      "status": "PASS_PATCHED_BUILD_ONLY",
+      "reason": "requires env-openamsm#12 patches; not in main",
+      "evidence": [
+        "ue-release/run-manifest.json"
+      ]
+    },
+    "NETWORK_REQUESTED_RELEASE_LIFECYCLE_PASS": {
+      "status": "BLOCKED",
+      "reason": "env-openamsm#10 retains the SM Context after the RELEASE plan and PFCP 54/55",
+      "evidence": [
+        "network-release/run-manifest.json"
+      ]
+    },
+    "UE_REQUESTED_RELEASE_LIFECYCLE_PASS": {
+      "status": "BLOCKED",
+      "reason": "env-openamsm#12 six support patches are OPEN and not in the baseline build; PASS is proven only on the patched build",
+      "evidence": [
+        "ue-release/run-manifest.json"
+      ]
+    },
+    "CREATE_UPDATE_RELEASE_LIFECYCLE_PASS": {
+      "status": "FAIL",
+      "reason": "same env-openamsm#10 defect",
+      "evidence": [
+        "network-release/run-manifest.json"
+      ]
+    },
+    "MOCK_AMF_MACOS_NATIVE_PASS": {
+      "status": "PASS",
+      "evidence": [
+        "environment.txt",
+        "gate-logs/",
+        "d3-establishment/",
+        "network-release/",
+        "ue-release/"
+      ]
+    },
+    "MOCK_AMF_V1_LIFECYCLE_ACCEPTED": {
+      "status": "NOT_CLAIMED",
+      "reason": "external OpenAMSM release state is not clean"
+    }
+  },
+  "not_run": {
+    "linux_wsl2": "NOT_RUN \u2014 no Linux host in this round; macOS PASS is not substituted",
+    "github_actions": "NOT_RUN/ENVIRONMENT_BLOCKED \u2014 account billing blocks Owner Verify and windows-process-smoke (#73)",
+    "d4_ca_agent_parity": "BLOCKED \u2014 ca-agent-demo#220/#215/#216 and ca-client-tools#18"
+  },
+  "merge_recommendation": "Merge env-5gc-sim#76 as the Mock AMF component; keep env-openamsm#10/#12 as OpenAMSM-owned blockers for the real lifecycle verdicts. No self-merge, tag or release."
+}

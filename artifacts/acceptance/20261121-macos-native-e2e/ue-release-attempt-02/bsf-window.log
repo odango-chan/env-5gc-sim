@@ -1,0 +1,22 @@
+Open5GS daemon v2.8.0
+
+Open5GS daemon v2.8.0
+
+[32m11/21 09:27:59.994[0m: [[33mapp[0m] [1;32mINFO[0m: Configuration: '/Users/xiaotuanzi/ConnectionAgent/env-openamsm/.runtime/config/openamsm/local/bsf.yaml' (../openamsm-source/lib/app/ogs-init.c:144)
+11/21 09:27:59.995: [app] INFO: Configuration: '/Users/xiaotuanzi/ConnectionAgent/env-openamsm/.runtime/config/openamsm/local/bsf.yaml' (../openamsm-source/lib/app/ogs-init.c:144)
+[32m11/21 09:27:59.995[0m: [[33mapp[0m] [1;32mINFO[0m: File Logging: '/Users/xiaotuanzi/ConnectionAgent/env-openamsm/.runtime/state/log/bsf.log' (../openamsm-source/lib/app/ogs-init.c:147)
+11/21 09:27:59.995: [app] INFO: File Logging: '/Users/xiaotuanzi/ConnectionAgent/env-openamsm/.runtime/state/log/bsf.log' (../openamsm-source/lib/app/ogs-init.c:147)
+[32m11/21 09:28:00.000[0m: [[33msbi[0m] [1;32mINFO[0m: Setup NF EndPoint(addr) [127.0.0.200:7777] (../openamsm-source/lib/sbi/context.c:500)
+11/21 09:28:00.000: [sbi] INFO: Setup NF EndPoint(addr) [127.0.0.200:7777] (../openamsm-source/lib/sbi/context.c:500)
+[32m11/21 09:28:00.001[0m: [[33msbi[0m] [1;32mINFO[0m: NF Service [nbsf-management] (../openamsm-source/lib/sbi/context.c:2013)
+11/21 09:28:00.001: [sbi] INFO: NF Service [nbsf-management] (../openamsm-source/lib/sbi/context.c:2013)
+[32m11/21 09:28:00.001[0m: [[33msbi[0m] [1;32mINFO[0m: nghttp2_server() [http://127.0.0.15]:7777 (../openamsm-source/lib/sbi/nghttp2-server.c:457)
+11/21 09:28:00.001: [sbi] INFO: nghttp2_server() [http://127.0.0.15]:7777 (../openamsm-source/lib/sbi/nghttp2-server.c:457)
+[32m11/21 09:28:00.001[0m: [[33mapp[0m] [1;32mINFO[0m: BSF initialize...done (../openamsm-source/src/bsf/app.c:31)
+11/21 09:28:00.001: [app] INFO: BSF initialize...done (../openamsm-source/src/bsf/app.c:31)
+[32m11/21 09:28:00.004[0m: [[33msbi[0m] [1;32mINFO[0m: [c9bacccc-e54a-41f1-8c1b-11f05134b80a] NF registered [Heartbeat:10s] (../openamsm-source/lib/sbi/nf-sm.c:370)
+11/21 09:28:00.004: [sbi] INFO: [c9bacccc-e54a-41f1-8c1b-11f05134b80a] NF registered [Heartbeat:10s] (../openamsm-source/lib/sbi/nf-sm.c:370)
+[32m11/21 09:28:00.005[0m: [[33msbi[0m] [1;32mINFO[0m: Setup NF EndPoint(addr) [127.0.0.10:7777] (../openamsm-source/lib/sbi/nnrf-handler.c:1113)
+11/21 09:28:00.005: [sbi] INFO: Setup NF EndPoint(addr) [127.0.0.10:7777] (../openamsm-source/lib/sbi/nnrf-handler.c:1113)
+[32m11/21 09:28:00.005[0m: [[33msbi[0m] [1;32mINFO[0m: [c9bb7d8e-e54a-41f1-a526-0328f24e0eb3] Subscription created until 2026-11-22T09:28:00.004538+08:00 [duration:86400000000,validity:86400.000000,patch:43200.000000] (../openamsm-source/lib/sbi/nnrf-handler.c:1038)
+11/21 09:28:00.005: [sbi] INFO: [c9bb7d8e-e54a-41f1-a526-0328f24e0eb3] Subscription created until 2026-11-22T09:28:00.004538+08:00 [duration:86400000000,validity:86400.000000,patch:43200.000000] (../openamsm-source/lib/sbi/nnrf-handler.c:1038)

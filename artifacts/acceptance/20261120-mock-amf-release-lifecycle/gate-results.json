@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "runId": "20261120-mock-amf-release-lifecycle",
+  "date": "2026-11-20",
+  "host": "Windows 11 native build host, WSL2 Ubuntu 26.04 LTS",
+  "goWork": "off",
+  "goVersion": "go version go1.26.6 windows/amd64 (host); go version go1.26.8 linux/amd64 (real-run build)",
+  "gates": [
+    {"id": "go-test", "command": "GOWORK=off go test ./...", "status": "PASS", "log": "gate-logs/go-test.log"},
+    {"id": "go-vet", "command": "GOWORK=off go vet ./...", "status": "PASS", "log": "gate-logs/go-vet.log"},
+    {"id": "go-test-race-internal", "command": "GOWORK=off go test -race ./internal/...", "status": "PASS", "log": "gate-logs/go-test-race-internal.log"},
+    {"id": "go-test-race-all", "command": "GOWORK=off go test -race ./...", "status": "PASS", "log": "gate-logs/go-test-race-all.log"},
+    {"id": "native-build-mock-amf", "command": "GOWORK=off go build ./cmd/mock-amf", "status": "PASS", "log": "gate-logs/go-build-mock-amf.log"},
+    {"id": "native-build-env-5gc-sim", "command": "GOWORK=off go build ./cmd/env-5gc-sim", "status": "PASS", "log": "gate-logs/go-build-env-5gc-sim.log"},
+    {"id": "contract-gate", "command": "python scripts/contract_gate.py", "status": "PASS", "log": "gate-logs/contract-gate.log"},
+    {"id": "package-boundary-gate", "command": "python scripts/package_boundary.py", "status": "PASS", "log": "gate-logs/package-boundary.log"},
+    {"id": "embedded-contract-assets-gate", "command": "python scripts/embedded_contract_assets.py", "status": "PASS", "log": "gate-logs/embedded-contract-assets.log"},
+    {"id": "gofmt", "command": "gofmt -l over the LF content of the staged index (core.autocrlf=true makes the Windows working tree CRLF and therefore not a valid gofmt input)", "status": "PASS", "log": "gate-logs/gofmt.log"},
+    {"id": "git-diff-check", "command": "git diff --check (working tree) and git diff --cached --check (staged)", "status": "PASS", "log": "gate-logs/git-diff-check.log"},
+    {"id": "real-openamsm-lifecycle", "command": "artifacts/acceptance/20261120-mock-amf-release-lifecycle/run-lifecycle.sh (real SCP + OpenAMSM + UPF)", "status": "PASS_FOR_MOCK_AMF_AND_RESOURCE_RELEASE__FAIL_FOR_SMF_SM_CONTEXT_RELEASE", "log": "run.log"}
+  ],
+  "ci": {
+    "status": "ENVIRONMENT_BLOCKED",
+    "run": "https://github.com/odango-chan/env-5gc-sim/actions/runs/44701882332 (PR #76)",
+    "jobs": [
+      {"name": "verify", "conclusion": "failure", "executedSteps": 0},
+      {"name": "windows-process-smoke", "conclusion": "failure", "executedSteps": 0}
+    ],
+    "reason": "both jobs fail ~1-2 s after creation without executing a single step, matching the account billing block tracked in issue #73; no CI result is a code verdict",
+    "claimed": false
+  },
+  "localAcceptance": "LOCAL_ACCEPTANCE_PASS (all executable local gates above) — not a CI PASS"
+}

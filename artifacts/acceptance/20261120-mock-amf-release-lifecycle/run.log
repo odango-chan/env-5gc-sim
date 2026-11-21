@@ -1,0 +1,129 @@
+2026-11-20T08:00:35Z === 1. pre-state ===
+2026-11-20T08:00:35Z === 2. restore baseline config, stop helpers and the lab stack ===
+[PASS] stopped upf pid=351243
+[PASS] stopped udr pid=351193
+[PASS] stopped udm pid=351191
+[PASS] stopped smf pid=351205
+[PASS] stopped scp pid=351187
+[PASS] stopped pcf pid=351196
+[PASS] stopped nssf pid=351199
+[PASS] stopped nrf pid=351184
+[PASS] stopped bsf pid=351201
+[PASS] stopped ausf pid=351189
+[PASS] stopped amf pid=351203
+2026-11-20T08:00:37Z === 3. configure Scheme C + MAS trace ===
+patched: /home/z00587616/env-openamsm/.runtime/config/openamsm/local/smf.yaml
+plan_provider=agent_step relay=http://127.0.0.1:18091 public=http://10.30.20.4:7777 token=<lab-orch-token>
+patched trace+debug: /home/z00587616/env-openamsm/.runtime/config/openamsm/local/smf.yaml /home/z00587616/release-run/attempt-7/mas-trace.jsonl
+2026-11-20T08:00:37Z smf config digest: d0a1d2693b6bd5bb5e9d8ac44b04926fb2fcd5ea97837cf0521e933ad9734150  smf-config-used.yaml
+2026-11-20T08:00:37Z === 4. capture N4 (PFCP) on lo (includes the startup association) ===
+2026-11-20T08:00:38Z === 5. start the lab stack ===
+[PASS] environment: WSL2
+[PASS] distribution: Ubuntu 26.04 LTS 26.04
+[INFO] kernel: 6.18.58.1-microsoft-standard-WSL2
+[PASS] architecture: x86_64
+[PASS] repository filesystem: Linux filesystem (ext2/ext3)
+[PASS] command: git
+[PASS] command: curl
+[PASS] command: tar
+[PASS] command: sha256sum
+[PASS] command: cc
+[PASS] command: c++
+[PASS] command: pkg-config
+[PASS] command: ip
+[PASS] command: python3
+[PASS] Python YAML parser: available
+[PASS] sudo: available
+[PASS] /dev/net/tun: usable by current user
+[PASS] loopback: available
+[PASS] iproute2: link and route queries work
+[PASS] WSL network interface: an active non-loopback interface exists
+[PASS] IPv4 forwarding: enabled
+[PASS] SCTP: kernel protocol and socket creation available
+[PASS] systemd: running (optional; not required by this CLI)
+[WARN] MongoDB: binary missing
+[PASS] upstream: OpenAMSM 2.8.0 (c27e1761ae09957a474cc2b0208d227cde64aabf)
+[PASS] archive SHA256 recorded: 6b61b330c15e01464039fed3b916507f94f760303fb8aeedf9b9a8bfa380547f
+[PASS] normalized tree SHA256: 7dfe5a3db4d4bc920bfaa7b844b80336698f90f6c7086b060b93afa4c8556c8d
+[PASS] started nrf pid=352235
+[PASS] started scp pid=352238
+[PASS] started ausf pid=352240
+[PASS] started udm pid=352242
+[PASS] started udr pid=352244
+[PASS] started pcf pid=352247
+[PASS] started nssf pid=352250
+[PASS] started bsf pid=352252
+[PASS] started amf pid=352254
+[PASS] started smf pid=352256
+[PASS] started upf pid=352294
+[PASS] full-5gc processes started for profile local; SCP is required
+2026-11-20T08:00:46Z N4 association: 11/20 16:00:46.557: [upf] INFO: PFCP associated [10.30.20.4]:8805 (../openamsm-source/src/upf/pfcp-sm.c:168)
+2026-11-20T08:00:47Z === 6. start NW-Agent Scheme C facade + Namf relay ===
+2026-11-20T08:00:47Z nw-agent pid 352355
+2026-11-20T08:00:47Z === 7. start Mock AMF scenario (create/update, then explicit barrier) ===
+767fcb362b1e9d672d3a9d4adf10d84461741e29845f2bb00bc4d17996fb39b1  mock-amf-linux
+2026-11-20T08:00:48Z === 8. independent state while the session is established and not released ===
+2026-11-20T08:00:48Z pre-release SMF state: {"items":[{"supi":"imsi-999700000000001","pdu":[{"psi":6,"dnn":"internet","ipv4":"10.45.0.2","ipv6":"2001:db8:cafe:1::2","snssai":{"sst":1,"sd":"000001"},"qos_flows":[{"qfi":1,"5qi":9}],"n3":{"gnb":{"teid":1001,"addr":"[10.10.0.8]:2152"},"upf":{"teid":42798,"addr":"[10.30.20.7]:2152","pdr_id":2}},"pdu_state":"active","ue_location_timestamp":0}],"ue_activity":"active"}],"pager":{"page":0,"page_size":10,"count":1}}
+2026-11-20T08:00:48Z pre-release PFCP messages: 1	10.30.20.4	10.30.20.7	5	 2	10.30.20.4	10.30.20.7	5	 3	10.30.20.7	10.30.20.4	6	 4	10.30.20.7	10.30.20.4	1	 5	10.30.20.4	10.30.20.7	1	 6	10.30.20.4	10.30.20.7	2	 7	10.30.20.7	10.30.20.4	2
+2026-11-20T08:00:48Z === 9. signal the barrier: the peer sends the real ReleaseSMContext ===
+mock_amf_exit=0
+2026-11-20T08:00:48Z === 10. wait for the real release to complete and collect evidence ===
+2026-11-20T08:01:50Z SMF state after release polling: {"items":[{"supi":"imsi-999700000000001","pdu":[{"psi":6,"dnn":"internet","ipv4":"10.45.0.2","ipv6":"2001:db8:cafe:1::2","snssai":{"sst":1,"sd":"000001"},"qos_flows":[{"qfi":1,"5qi":9}],"n3":{"gnb":{"teid":1001,"addr":"[10.10.0.8]:2152"},"upf":{"teid":42798,"addr":"[10.30.20.7]:2152","pdr_id":2}},"pdu_state":"active","ue_location_timestamp":0}],"ue_activity":"active"}],"pager":{"page":0,"page_size":10,"count":1}}
+2026-11-20T08:01:50Z SMF still lists the UE after the polling window
+2026-11-20T08:01:50Z PFCP session deletion seen in capture: 1
+  2024 smf-window.log
+    10 upf-window.log
+  2034 total
+2026-11-20T08:01:51Z === 11. restore baseline config and restart a clean stack ===
+[PASS] stopped upf pid=352294
+[PASS] stopped udr pid=352244
+[PASS] stopped udm pid=352242
+[PASS] stopped smf pid=352256
+[PASS] stopped scp pid=352238
+[PASS] stopped pcf pid=352247
+[PASS] stopped nssf pid=352250
+[PASS] stopped nrf pid=352235
+[PASS] stopped bsf pid=352252
+[PASS] stopped ausf pid=352240
+[PASS] stopped amf pid=352254
+[PASS] environment: WSL2
+[PASS] distribution: Ubuntu 26.04 LTS 26.04
+[INFO] kernel: 6.18.58.1-microsoft-standard-WSL2
+[PASS] architecture: x86_64
+[PASS] repository filesystem: Linux filesystem (ext2/ext3)
+[PASS] command: git
+[PASS] command: curl
+[PASS] command: tar
+[PASS] command: sha256sum
+[PASS] command: cc
+[PASS] command: c++
+[PASS] command: pkg-config
+[PASS] command: ip
+[PASS] command: python3
+[PASS] Python YAML parser: available
+[PASS] sudo: available
+[PASS] /dev/net/tun: usable by current user
+[PASS] loopback: available
+[PASS] iproute2: link and route queries work
+[PASS] WSL network interface: an active non-loopback interface exists
+[PASS] IPv4 forwarding: enabled
+[PASS] SCTP: kernel protocol and socket creation available
+[PASS] systemd: running (optional; not required by this CLI)
+[WARN] MongoDB: binary missing
+[PASS] upstream: OpenAMSM 2.8.0 (c27e1761ae09957a474cc2b0208d227cde64aabf)
+[PASS] archive SHA256 recorded: 6b61b330c15e01464039fed3b916507f94f760303fb8aeedf9b9a8bfa380547f
+[PASS] normalized tree SHA256: 7dfe5a3db4d4bc920bfaa7b844b80336698f90f6c7086b060b93afa4c8556c8d
+[PASS] started nrf pid=352901
+[PASS] started scp pid=352904
+[PASS] started ausf pid=352906
+[PASS] started udm pid=352908
+[PASS] started udr pid=352910
+[PASS] started pcf pid=352913
+[PASS] started nssf pid=352916
+[PASS] started bsf pid=352918
+[PASS] started amf pid=352920
+[PASS] started smf pid=352922
+[PASS] started upf pid=352960
+[PASS] full-5gc processes started for profile local; SCP is required
+5caa47c7baea4b6e1db2cbe31851f905700c8d600a31414b6e2a16a9c0ee901b  /home/z00587616/env-openamsm/.runtime/config/openamsm/local/smf.yaml
+2026-11-20T08:01:55Z === done (mock_amf_exit=0) ===

@@ -1,0 +1,407 @@
+{
+  "schemaVersion": 1,
+  "readInterface": "GET http://10.30.20.4:9090/pdu-info?page_size=10 (real SMF metrics dumper; not the peer)",
+  "beforeRelease": {
+    "items": [
+      {
+        "supi": "imsi-999700000000001",
+        "pdu": [
+          {
+            "psi": 6,
+            "dnn": "internet",
+            "ipv4": "10.45.0.2",
+            "ipv6": "2001:db8:cafe:1::2",
+            "snssai": {
+              "sst": 1,
+              "sd": "000001"
+            },
+            "qos_flows": [
+              {
+                "qfi": 1,
+                "5qi": 9
+              }
+            ],
+            "n3": {
+              "gnb": {
+                "teid": 1001,
+                "addr": "[10.10.0.8]:2152"
+              },
+              "upf": {
+                "teid": 42798,
+                "addr": "[10.30.20.7]:2152",
+                "pdr_id": 2
+              }
+            },
+            "pdu_state": "active",
+            "ue_location_timestamp": 0
+          }
+        ],
+        "ue_activity": "active"
+      }
+    ],
+    "pager": {
+      "page": 0,
+      "page_size": 10,
+      "count": 1
+    }
+  },
+  "afterRelease": {
+    "items": [
+      {
+        "supi": "imsi-999700000000001",
+        "pdu": [
+          {
+            "psi": 6,
+            "dnn": "internet",
+            "ipv4": "10.45.0.2",
+            "ipv6": "2001:db8:cafe:1::2",
+            "snssai": {
+              "sst": 1,
+              "sd": "000001"
+            },
+            "qos_flows": [
+              {
+                "qfi": 1,
+                "5qi": 9
+              }
+            ],
+            "n3": {
+              "gnb": {
+                "teid": 1001,
+                "addr": "[10.10.0.8]:2152"
+              },
+              "upf": {
+                "teid": 42798,
+                "addr": "[10.30.20.7]:2152",
+                "pdr_id": 2
+              }
+            },
+            "pdu_state": "active",
+            "ue_location_timestamp": 0
+          }
+        ],
+        "ue_activity": "active"
+      }
+    ],
+    "pager": {
+      "page": 0,
+      "page_size": 10,
+      "count": 1
+    }
+  },
+  "afterReleaseTimeline": [
+    {
+      "at": "2026-11-20T08:00:48Z",
+      "session": "present",
+      "pduState": "\"pdu_state\":\"active\""
+    },
+    {
+      "at": "2026-11-20T08:00:49Z",
+      "session": "present",
+      "pduState": "\"pdu_state\":\"active\""
+    },
+    {
+      "at": "2026-11-20T08:00:50Z",
+      "session": "present",
+      "pduState": "\"pdu_state\":\"active\""
+    },
+    {
+      "at": "2026-11-20T08:00:51Z",
+      "session": "present",
+      "pduState": "\"pdu_state\":\"active\""
+    },
+    {
+      "at": "2026-11-20T08:00:52Z",
+      "session": "present",
+      "pduState": "\"pdu_state\":\"active\""
+    },
+    {
+      "at": "2026-11-20T08:00:53Z",
+      "session": "present",
+      "pduState": "\"pdu_state\":\"active\""
+    },
+    {
+      "at": "2026-11-20T08:00:54Z",
+      "session": "present",
+      "pduState": "\"pdu_state\":\"active\""
+    },
+    {
+      "at": "2026-11-20T08:00:55Z",
+      "session": "present",
+      "pduState": "\"pdu_state\":\"active\""
+    },
+    {
+      "at": "2026-11-20T08:00:56Z",
+      "session": "present",
+      "pduState": "\"pdu_state\":\"active\""
+    },
+    {
+      "at": "2026-11-20T08:00:57Z",
+      "session": "present",
+      "pduState": "\"pdu_state\":\"active\""
+    },
+    {
+      "at": "2026-11-20T08:00:58Z",
+      "session": "present",
+      "pduState": "\"pdu_state\":\"active\""
+    },
+    {
+      "at": "2026-11-20T08:00:59Z",
+      "session": "present",
+      "pduState": "\"pdu_state\":\"active\""
+    },
+    {
+      "at": "2026-11-20T08:01:00Z",
+      "session": "present",
+      "pduState": "\"pdu_state\":\"active\""
+    },
+    {
+      "at": "2026-11-20T08:01:01Z",
+      "session": "present",
+      "pduState": "\"pdu_state\":\"active\""
+    },
+    {
+      "at": "2026-11-20T08:01:02Z",
+      "session": "present",
+      "pduState": "\"pdu_state\":\"active\""
+    },
+    {
+      "at": "2026-11-20T08:01:03Z",
+      "session": "present",
+      "pduState": "\"pdu_state\":\"active\""
+    },
+    {
+      "at": "2026-11-20T08:01:04Z",
+      "session": "present",
+      "pduState": "\"pdu_state\":\"active\""
+    },
+    {
+      "at": "2026-11-20T08:01:06Z",
+      "session": "present",
+      "pduState": "\"pdu_state\":\"active\""
+    },
+    {
+      "at": "2026-11-20T08:01:07Z",
+      "session": "present",
+      "pduState": "\"pdu_state\":\"active\""
+    },
+    {
+      "at": "2026-11-20T08:01:08Z",
+      "session": "present",
+      "pduState": "\"pdu_state\":\"active\""
+    },
+    {
+      "at": "2026-11-20T08:01:09Z",
+      "session": "present",
+      "pduState": "\"pdu_state\":\"active\""
+    },
+    {
+      "at": "2026-11-20T08:01:10Z",
+      "session": "present",
+      "pduState": "\"pdu_state\":\"active\""
+    },
+    {
+      "at": "2026-11-20T08:01:11Z",
+      "session": "present",
+      "pduState": "\"pdu_state\":\"active\""
+    },
+    {
+      "at": "2026-11-20T08:01:12Z",
+      "session": "present",
+      "pduState": "\"pdu_state\":\"active\""
+    },
+    {
+      "at": "2026-11-20T08:01:13Z",
+      "session": "present",
+      "pduState": "\"pdu_state\":\"active\""
+    },
+    {
+      "at": "2026-11-20T08:01:14Z",
+      "session": "present",
+      "pduState": "\"pdu_state\":\"active\""
+    },
+    {
+      "at": "2026-11-20T08:01:15Z",
+      "session": "present",
+      "pduState": "\"pdu_state\":\"active\""
+    },
+    {
+      "at": "2026-11-20T08:01:16Z",
+      "session": "present",
+      "pduState": "\"pdu_state\":\"active\""
+    },
+    {
+      "at": "2026-11-20T08:01:17Z",
+      "session": "present",
+      "pduState": "\"pdu_state\":\"active\""
+    },
+    {
+      "at": "2026-11-20T08:01:18Z",
+      "session": "present",
+      "pduState": "\"pdu_state\":\"active\""
+    },
+    {
+      "at": "2026-11-20T08:01:19Z",
+      "session": "present",
+      "pduState": "\"pdu_state\":\"active\""
+    },
+    {
+      "at": "2026-11-20T08:01:20Z",
+      "session": "present",
+      "pduState": "\"pdu_state\":\"active\""
+    },
+    {
+      "at": "2026-11-20T08:01:21Z",
+      "session": "present",
+      "pduState": "\"pdu_state\":\"active\""
+    },
+    {
+      "at": "2026-11-20T08:01:22Z",
+      "session": "present",
+      "pduState": "\"pdu_state\":\"active\""
+    },
+    {
+      "at": "2026-11-20T08:01:23Z",
+      "session": "present",
+      "pduState": "\"pdu_state\":\"active\""
+    },
+    {
+      "at": "2026-11-20T08:01:24Z",
+      "session": "present",
+      "pduState": "\"pdu_state\":\"active\""
+    },
+    {
+      "at": "2026-11-20T08:01:25Z",
+      "session": "present",
+      "pduState": "\"pdu_state\":\"active\""
+    },
+    {
+      "at": "2026-11-20T08:01:26Z",
+      "session": "present",
+      "pduState": "\"pdu_state\":\"active\""
+    },
+    {
+      "at": "2026-11-20T08:01:27Z",
+      "session": "present",
+      "pduState": "\"pdu_state\":\"active\""
+    },
+    {
+      "at": "2026-11-20T08:01:28Z",
+      "session": "present",
+      "pduState": "\"pdu_state\":\"active\""
+    },
+    {
+      "at": "2026-11-20T08:01:29Z",
+      "session": "present",
+      "pduState": "\"pdu_state\":\"active\""
+    },
+    {
+      "at": "2026-11-20T08:01:30Z",
+      "session": "present",
+      "pduState": "\"pdu_state\":\"active\""
+    },
+    {
+      "at": "2026-11-20T08:01:31Z",
+      "session": "present",
+      "pduState": "\"pdu_state\":\"active\""
+    },
+    {
+      "at": "2026-11-20T08:01:32Z",
+      "session": "present",
+      "pduState": "\"pdu_state\":\"active\""
+    },
+    {
+      "at": "2026-11-20T08:01:33Z",
+      "session": "present",
+      "pduState": "\"pdu_state\":\"active\""
+    },
+    {
+      "at": "2026-11-20T08:01:34Z",
+      "session": "present",
+      "pduState": "\"pdu_state\":\"active\""
+    },
+    {
+      "at": "2026-11-20T08:01:35Z",
+      "session": "present",
+      "pduState": "\"pdu_state\":\"active\""
+    },
+    {
+      "at": "2026-11-20T08:01:36Z",
+      "session": "present",
+      "pduState": "\"pdu_state\":\"active\""
+    },
+    {
+      "at": "2026-11-20T08:01:37Z",
+      "session": "present",
+      "pduState": "\"pdu_state\":\"active\""
+    },
+    {
+      "at": "2026-11-20T08:01:38Z",
+      "session": "present",
+      "pduState": "\"pdu_state\":\"active\""
+    },
+    {
+      "at": "2026-11-20T08:01:39Z",
+      "session": "present",
+      "pduState": "\"pdu_state\":\"active\""
+    },
+    {
+      "at": "2026-11-20T08:01:40Z",
+      "session": "present",
+      "pduState": "\"pdu_state\":\"active\""
+    },
+    {
+      "at": "2026-11-20T08:01:41Z",
+      "session": "present",
+      "pduState": "\"pdu_state\":\"active\""
+    },
+    {
+      "at": "2026-11-20T08:01:42Z",
+      "session": "present",
+      "pduState": "\"pdu_state\":\"active\""
+    },
+    {
+      "at": "2026-11-20T08:01:43Z",
+      "session": "present",
+      "pduState": "\"pdu_state\":\"active\""
+    },
+    {
+      "at": "2026-11-20T08:01:44Z",
+      "session": "present",
+      "pduState": "\"pdu_state\":\"active\""
+    },
+    {
+      "at": "2026-11-20T08:01:45Z",
+      "session": "present",
+      "pduState": "\"pdu_state\":\"active\""
+    },
+    {
+      "at": "2026-11-20T08:01:46Z",
+      "session": "present",
+      "pduState": "\"pdu_state\":\"active\""
+    },
+    {
+      "at": "2026-11-20T08:01:47Z",
+      "session": "present",
+      "pduState": "\"pdu_state\":\"active\""
+    },
+    {
+      "at": "2026-11-20T08:01:49Z",
+      "session": "present",
+      "pduState": "\"pdu_state\":\"active\""
+    }
+  ],
+  "observed": {
+    "supi": "imsi-999700000000001",
+    "psi": 6,
+    "pduStateBeforeRelease": "active",
+    "pduStateAfterRelease": "active",
+    "sessionStillListedAfterRelease": true,
+    "pollSamples": 60,
+    "firstPollAt": "2026-11-20T08:00:48Z",
+    "lastPollAt": "2026-11-20T08:01:49Z"
+  },
+  "smfMetricsAfterRelease": {
+    "pfcp_sessions_active": "1"
+  }
+}

@@ -1,0 +1,2 @@
+go version go1.26.2 darwin/arm64
+Darwin xiaotuanzis-MacBook-Pro.local 27.2.0 Darwin Kernel Version 27.2.0: Thu Oct 15 00:02:46 PDT 2026; root:xnu-13432.41.4~25/RELEASE_ARM64_T6000 arm64

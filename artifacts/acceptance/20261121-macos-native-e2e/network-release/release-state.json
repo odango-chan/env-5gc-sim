@@ -1,0 +1,167 @@
+{
+  "phase": "network",
+  "release_step_status": "PASS",
+  "pfcp_session_deletion": true,
+  "pfcp_session_deletion_request": true,
+  "pfcp_session_deletion_response": true,
+  "upf_session_removed": true,
+  "smf_session_removed_log": false,
+  "smf_context_cleanup": false,
+  "evidence_available": true,
+  "evidence": {
+    "available": true,
+    "read_errors": [],
+    "sample_count": 8,
+    "pdu_active": true,
+    "pdu_absent": false,
+    "pfcp_active": true,
+    "pfcp_zero": false,
+    "inconsistent": false,
+    "retained": true,
+    "clean": false
+  },
+  "samples": [
+    {
+      "index": 0,
+      "pdu": {
+        "ok": true,
+        "http_status": 200,
+        "error": null,
+        "state": "active"
+      },
+      "pfcp": {
+        "ok": true,
+        "http_status": 200,
+        "error": null,
+        "value": "1"
+      }
+    },
+    {
+      "index": 1,
+      "pdu": {
+        "ok": true,
+        "http_status": 200,
+        "error": null,
+        "state": "active"
+      },
+      "pfcp": {
+        "ok": true,
+        "http_status": 200,
+        "error": null,
+        "value": "1"
+      }
+    },
+    {
+      "index": 2,
+      "pdu": {
+        "ok": true,
+        "http_status": 200,
+        "error": null,
+        "state": "active"
+      },
+      "pfcp": {
+        "ok": true,
+        "http_status": 200,
+        "error": null,
+        "value": "1"
+      }
+    },
+    {
+      "index": 3,
+      "pdu": {
+        "ok": true,
+        "http_status": 200,
+        "error": null,
+        "state": "active"
+      },
+      "pfcp": {
+        "ok": true,
+        "http_status": 200,
+        "error": null,
+        "value": "1"
+      }
+    },
+    {
+      "index": 4,
+      "pdu": {
+        "ok": true,
+        "http_status": 200,
+        "error": null,
+        "state": "active"
+      },
+      "pfcp": {
+        "ok": true,
+        "http_status": 200,
+        "error": null,
+        "value": "1"
+      }
+    },
+    {
+      "index": 5,
+      "pdu": {
+        "ok": true,
+        "http_status": 200,
+        "error": null,
+        "state": "active"
+      },
+      "pfcp": {
+        "ok": true,
+        "http_status": 200,
+        "error": null,
+        "value": "1"
+      }
+    },
+    {
+      "index": 6,
+      "pdu": {
+        "ok": true,
+        "http_status": 200,
+        "error": null,
+        "state": "active"
+      },
+      "pfcp": {
+        "ok": true,
+        "http_status": 200,
+        "error": null,
+        "value": "1"
+      }
+    },
+    {
+      "index": 7,
+      "pdu": {
+        "ok": true,
+        "http_status": 200,
+        "error": null,
+        "state": "active"
+      },
+      "pfcp": {
+        "ok": true,
+        "http_status": 200,
+        "error": null,
+        "value": "1"
+      }
+    }
+  ],
+  "pdu_state_samples": [
+    "active",
+    "active",
+    "active",
+    "active",
+    "active",
+    "active",
+    "active",
+    "active"
+  ],
+  "pfcp_sessions_active_samples": [
+    "1",
+    "1",
+    "1",
+    "1",
+    "1",
+    "1",
+    "1",
+    "1"
+  ],
+  "pfcp_sessions_active_last": "1",
+  "assessment": "RELEASE_CONTEXT_RETAINED_ENV_OPENAMSM_10"
+}

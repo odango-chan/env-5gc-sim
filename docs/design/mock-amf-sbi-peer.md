@@ -1,22 +1,21 @@
 # Mock AMF SBI Test Peer — Design
 
-Status: Accepted (implementation tracked by #66)  
-Version: v0.6
-Date: 2026-11-20  
-Owner: `env-5gc-sim`  
+Status: Accepted (implementation tracked by #66)
+Version: v0.7
+Date: 2026-11-21
+Owner: `env-5gc-sim`
 Tracking: [#66](https://github.com/odango-chan/env-5gc-sim/issues/66)
 
 Implementation status: D0–D2 are implemented and owner-local PASS for the
-claimed scope (§16). **D3 is PASS**: a real OpenAMSM SMF decoded the Mock AMF's
-N2 Setup Response, committed the RAN F-TEID to its MAS/SSM state and completed
-the PFCP Session Modification (§17). D4 (CA Agent parity) remains **BLOCKED**
+claimed scope (§16). **D3 is PASS** on Linux/WSL2 (§17) and was reproduced
+natively on macOS/arm64 (§20). D4 (CA Agent parity) remains **BLOCKED**
 (§15.5). No `FULL_INTERFACE_PARITY_PASS` is claimed by this document.
 
 ## 1. Purpose and status
 
 This document defines a reusable AMF-side **SBI test peer** for 5GC PDU Session lifecycle integration tests. Its first consumers are the existing OpenAMSM NW-Agent (baseline) and the CA Agent Host (replacement candidate), both driving the **same real OpenAMSM SMF/MAS**. The peer lives in `env-5gc-sim` to share deterministic network-simulation engineering, fixtures, and maintenance ownership; it must not become a second SMF, orchestration engine, Runtime, or E2E Harness.
 
-This is a **design proposal**, not a published OpenAPI or implemented feature. As of this proposal, the first slice is **NOT_IMPLEMENTED / NOT_RUN**. **Implementation is stage-ready**, but real full-interface parity has independently tracked external dependencies; see §14. The existing `env-5gc-sim` deterministic reference world, C2/C6, PFCP/UDP process and its previously verified N4 slice are unchanged.
+This is the **accepted design and implementation reference** for the independently runnable Mock AMF SBI test peer, **not a separately published OpenAPI**. The D0–D3 implementation and native macOS/arm64 evidence are recorded in §§16–20; UE-requested Release passes **only on the six-patch `env-openamsm#12` build**, while network-requested Release is blocked by `env-openamsm#10` on the real SMF. **`MOCK_AMF_V1_LIFECYCLE_ACCEPTED` and full-interface parity are not claimed**; D4 remains externally blocked (see §15.5). The existing `env-5gc-sim` deterministic reference world, C2/C6, PFCP/UDP process and its previously verified N4 slice are unchanged.
 
 ### 1.1 Verified starting point
 
@@ -328,7 +327,7 @@ Release must call the actual Nsmf Release operation and independently verify aut
 | AMF-11 | Transport response lost after side effect | Outcome ambiguity retained; no blind retry; real SMF reconciliation |
 | AMF-12 | Modify with specific update | Correct Update contract and real modified state |
 
-**P0:** AMF-01, 02 (lab routing override), 03, 05, 06, 07, 08, 09, 13, 14, 15, with semantic-input NAS encode/decode round-trip and narrow NGAP N2 request validation + response encode plus real SMF decode verification. AMF-10 is blocked until CA Agent Host has verified HTTP/2 SBI ingress.  
+**P0:** AMF-01, 02 (lab routing override), 03, 05, 06, 07, 08, 09, 13, 14, 15, with semantic-input NAS encode/decode round-trip and narrow NGAP N2 request validation + response encode plus real SMF decode verification. AMF-10 is blocked until CA Agent Host has verified HTTP/2 SBI ingress.
 **P1:** AMF-04, 11, 12 and expanded failure variants; AMF-10 end-to-end parity after CA Agent readiness.
 
 These are **proposed case IDs** local to this design, not additions to the old S0–S7 canonical matrix and not evidence that any case has run.
@@ -545,7 +544,9 @@ does not change the design contract above. Status authority remains
   `openamsm_agent_step_override`; both `logicalSmContextUri` and
   `effectiveRequestUri` are recorded.
 - Scenario runner: `create`, `await-n1n2`, `update-setup-response`, `release`,
-  `notify-failure`, `expect-no-n1n2`.
+  `notify-failure`, `expect-no-n1n2`, and the test-control barrier
+  `await-control` (blocks until `POST /mock-amf/v1/continue`, so an external
+  runner can read independent backend state at a deterministic point; §18.1).
 - NAS: `github.com/odango-chan/ca-client-tools/protocol/nas5gsm` at merged
   `ca-client-tools@0001c61e9bf752acc4b59147a387e708f61dbe14`; scenario input is
   encoded dynamically and decoded back before use.
@@ -670,7 +671,7 @@ real OpenAMSM NF. Nothing in this table is LIVE.
 | Case | Test method | Actual result | Key evidence | Status |
 | --- | --- | --- | --- | --- |
 | AMF-01 Establish success | PROCESS + COMPONENT: Create multipart (N1 5GSM + N2 `PDU_RES_SETUP_REQ`), Namf 200 `N1_N2_TRANSFER_INITIATED`, Update with N2 `PDU_RES_SETUP_RSP` | Create 201, Namf 200, Update 200, SMF-side N2 decode yields RAN `10.10.0.8`/TEID 1001/QFI 1, Release 204 | `cmd/mock-amf/process_test.go::TestProcessRunEstablishScenarioOverH2C`; `internal/mockamf/peer_test.go::TestScenarioEstablishSuccess` | COMPONENT+PROCESS PASS |
-| AMF-02 Release success | COMPONENT + PROCESS: Release on the bound SM Context | Release 204 recorded on the peer and seen by the fake SMF | `TestScenarioEstablishSuccess` (release step) | COMPONENT+PROCESS PASS for the SBI call; real-SMF cleanup state NOT_RUN |
+| AMF-02 Release success | COMPONENT + PROCESS + LIVE: Release on the bound SM Context | COMPONENT/PROCESS: Release 204 recorded on the peer and seen by the fake SMF. LIVE 2026-11-20 (§18): SCP-routed `POST …/sm-contexts/1/release` with a conformant body, `200`, the real SMF executed the RELEASE plan and deleted the PFCP session (54/55) and the UPF session, but the real SMF retained the SM Context (`pdu_state=active` for 60 s, `pfcp_sessions_active=1`) | `TestScenarioEstablishSuccess` (release step); `release_test.go`; `scp_test.go`; `cmd/mock-amf/process_test.go::TestProcessRunReleaseLifecycleWithControlBarrier`; `artifacts/acceptance/20261120-mock-amf-release-lifecycle/` | COMPONENT+PROCESS PASS; LIVE SBI PASS; **real-SMF cleanup state FAIL — owner `env-openamsm#10`** |
 | AMF-03 N1N2 reject / failure notify | COMPONENT + PROCESS: `reject_sync` (200 `N1_MSG_NOT_TRANSFERRED`) and `reject_async` (202 + Location, then standard failure notification) | Sync: 200 with `N1_MSG_NOT_TRANSFERRED`, no Update. Async: 202 `ATTEMPTING_TO_REACH_UE` + Location; notification body is exactly `{cause,n1n2MsgDataUri}` and the fake SMF correlates the session by that URI (204) | `failure_test.go::TestSyncRejectionReturnsN1NotTransferred`, `::TestAsyncRejectionSendsStandardFailureNotification`; `cmd/mock-amf/process_test.go::TestProcessRunFailureNotificationScenario` | COMPONENT+PROCESS PASS |
 | AMF-04 Application-level delayed reply | No delay action is implemented | — | — | NOT_RUN |
 | AMF-05 Duplicate N1N2 | COMPONENT: second transfer for a consumed session | 409 `N1N2MessageTransferError` (`cause=SESSION_CONFLICT`); first transfer kept; duplicate counted | `negative_test.go::TestDuplicateN1N2IsConflictWithoutSecondConsumption` | COMPONENT+PROCESS PASS |
@@ -829,3 +830,280 @@ closed.
 No real gNB/UE access, NAS security, NGAP/SCTP or user-plane ping; no N1 accept
 assessment; no Modify/Release beyond the establishment Update; no D4 parity and
 no `FULL_INTERFACE_PARITY_PASS`; no CI PASS (`#73`).
+
+## 18. Release-lifecycle record — real OpenAMSM Create/Update/Release (2026-11-20)
+
+Status: **`MOCK_AMF_RELEASE_SBI_PASS__REAL_SMF_RELEASE_STATE_BLOCKED`**.
+Evidence: `artifacts/acceptance/20261120-mock-amf-release-lifecycle/` (manifest,
+summary, narrative, SBI/PFCP traces, 60-sample SMF state, UPF state, gate logs,
+the operator script, and the four diagnostic attempts).
+
+### 18.1 What was added to the peer
+
+Release hardening (`runner.go`, `session.go`, `config.go`, `peer.go`):
+
+- a released `(SUPI, PSI)` is terminal; a second `release` step fails closed with
+  `ErrConflict` and never sends a duplicate Release to the SMF;
+- the `nsmf.release` ledger event now pins the exact request URI, content type,
+  request bytes/digest, and the SMF response bytes/digest, so evidence is the
+  bytes on the wire, not a reconstruction;
+- a non-2xx answer records `nsmf.release.rejected` and leaves the session
+  established (a deliberate retry is possible); a transport failure or timeout
+  records `nsmf.release.failed` and never marks the session released.
+
+`await-control` (new test-control step, not a 3GPP concept): blocks until the
+runner posts `/mock-amf/v1/continue`, records `scenario.await_control` and
+`scenario.continued`, and rejects a stray continue with `409`. It exists so the
+acceptance can prove "independent state read happened before the Release"
+without a wall-clock sleep.
+
+The Release request body stays `{}` with `Content-Type: application/json`,
+reviewed against the pinned TS 29.502 `ReleaseSmContext` contract
+(`requestBody.required: false`; `SmContextReleaseData` has no required member)
+and the real OpenAMSM handling of this mode. No release cause is invented; the
+Agent release path does not interpret the body.
+
+### 18.2 The single real run
+
+`rel-20261120-01`, SUPI `imsi-999700000000001`, PSI 6, through the mandatory SCP
+→ NW-Agent Scheme C → real `env-openamsm@594dec78`. Steps:
+`create → await-n1n2 → update-setup-response → await-control → release`, one
+process, one scenario, peer exit 0.
+
+| Item | Result |
+| --- | --- |
+| CreateSMContext | `201` + real SMF Location `…/sm-contexts/1`; 928-byte body pinned |
+| Namf return hop | `200 N1_N2_TRANSFER_INITIATED`, 3 parts, QFI 1, UPF N3 `42798` |
+| UpdateSMContext | `204`; 13-byte N2 setup response pinned; SMF committed `10.10.0.8`/`1001` |
+| PFCP Session Modification | frames 10/11 (52/53) |
+| independent read at the barrier | `/pdu-info` `pdu_state=active`, `n3.gnb 1001@[10.10.0.8]:2152`, `qos_flows [{qfi:1,5qi:9}]` |
+| ReleaseSMContext | `POST …/sm-contexts/1/release` via SCP, `application/json`, `{}`, `200 {"smContextRef":"1"}` |
+| PFCP Session Deletion | frames 12/13 (54 SEID `0x37b`, 55 SEID `0x6f0`) matching the establishment F-SEIDs |
+| UPF cleanup | `[Removed] Number of UPF-sessions is now 0`; `fivegs_upffunction_upf_sessionnbr 0` |
+| PCF / UDM cleanup | `DELETE_SM_POLICY {"terminated":"1"}`, UECM deregistration, SC `lifecycle=RELEASING` |
+| **SMF SM Context** | **not released**: `/pdu-info` `pdu_state=active` in all 60 post-release samples; `pfcp_sessions_active 1`; no `[Removed] Number of SMF-Sessions` |
+
+Acceptance mapping:
+
+| Case | Status |
+| --- | --- |
+| `MOCK_AMF_CREATE_PASS` | PASS |
+| `MOCK_AMF_UPDATE_PASS` | PASS |
+| `MOCK_AMF_RELEASE_SBI_PASS` | PASS |
+| `REAL_PFCP_DELETION_PASS` | PASS |
+| `REAL_UPF_CLEANUP_PASS` | PASS |
+| `REAL_OPENAMSM_RELEASE_PASS` | **FAIL** — the SMF executed the plan but kept the SM Context |
+| `CREATE_UPDATE_RELEASE_LIFECYCLE_PASS` | **FAIL** — blocked by the item above |
+| `MOCK_AMF_V1_LIFECYCLE_ACCEPTED` | **NOT_CLAIMED** |
+
+### 18.3 Blocker and its owner
+
+The failure is an OpenAMSM Scheme-C (`agent_step`) release-state defect, not a
+Mock AMF protocol defect and not an environment/transport fault:
+
+- `src/smf/gsm-sm.c:1545-1565`: the PFCP deletion response in
+  `smf_gsm_state_operational` takes the `SMF_CATALOG_OP_DELETE_UP_SESSION` branch
+  and completes the MAS invoke **without**
+  `OGS_FSM_TRAN(s, smf_gsm_state_session_will_release)`.
+- `src/smf/mas/sc/session_context.c:562-641`: `commit_release_advance` sets
+  `SMF_SC_STATE_RELEASING` and ends in `mas_session_context_ack_amf_release`,
+  which only answers the release stream / sets `release_http_done`; nothing calls
+  `smf_oes_finish_release()` or `SMF_SESS_CLEAR`.
+- The vanilla `smf_nsmf_handle_release_sm_context` flow is unavailable in this
+  mode (deliberate `403 AGENT_STEP_NSMF_REJECTED`).
+
+Tracked as `odango-chan/env-openamsm#10` (with `#8` for the undeclared release
+plan `trigger` input and `#9` for the pre-existing OES startup noise). No
+OpenAMSM source/config/runtime state was patched and no resource was removed by
+hand to make a check pass.
+
+**Attribution control (peer is not the cause).** Three checks separate the peer
+from the defect:
+
+1. The Agent executed the whole RELEASE plan (`r1..r6 status OK`) and returned
+   `200 {"smContextRef":"1"}`; a malformed/mis-addressed request would fail at
+   the SBI/plan layer, which did not happen.
+2. The Agent's `/release` branch ignores the request body and hardcodes
+   `entry.start_inputs = {"trigger": "6"}` (`tools/nw-agent/server.py`), so the
+   SMF-side MAS op sequence cannot depend on the `{}` body or any other JSON.
+3. A control run (`attempts/attempt-8-hold-after-release/`) keeps the Mock AMF
+   alive for 25 s after the Release. The SMF sends **no** callback
+   (`expect-no-n1n2` PASS, no `namf.*` event, no request to `127.0.0.1:18092`),
+   yet `/pdu-info` still reports `active` ~85 s after the Release.
+
+The source explains why no AMF action can reach the clear path in this mode:
+`smf_uecm_oes_release_handoff()` (`src/smf/smf-sm.c:44-70`) sees the agent
+`RELEASE_SM_CONTEXT` frame, answers the MAS waiter via `smf_mas_on_southbound()`
+and returns `true`; the callers then `break` before `smf_sess_clear_if_may()`.
+The other clear hook, `smf_oes_finish_release()`
+(`src/smf/oes/runtime.c:1120`, invoked at `runtime.c:1348` when a local OES
+workflow completes), needs an OES release instance that `agent_step`
+deliberately does not create (the SMF's own comment at `smf-sm.c:44-56`).
+
+### 18.4 Environment observation (recorded, not patched)
+
+A Create issued within ~2 s of stack start fails with `No UPFs are PFCP associated
+that are suited to RR`, because the UPF completes the PFCP association ~2.5 s
+after its listeners appear. `run-lifecycle.sh` therefore waits for the real
+`PFCP associated [10.30.20.4]` line before starting the scenario, and the PFCP
+association exchange is inside the capture.
+
+### 18.5 Not claimed
+
+`MOCK_AMF_V1_LIFECYCLE_ACCEPTED` is deferred until `env-openamsm#10` is fixed
+and a fresh run proves the SMF-side release state. No D4 parity, no
+`FULL_INTERFACE_PARITY_PASS`, no CI PASS (`#73`); all gates in this round are
+local (`LOCAL_ACCEPTANCE_PASS`).
+
+## 19. UE-requested release record — real OpenAMSM (2026-11-20)
+
+Status: **`UE_REQUESTED_RELEASE_LIFECYCLE_PASS`**.
+Evidence: `artifacts/acceptance/20261120-mock-amf-ue-release/` (manifest,
+summary, SBI/PFCP/SMF/UPF traces, narrative, the operator script, and the
+OpenAMSM patch set under `openamsm-patches/`).
+
+### 19.1 Procedure and why it differs from §18
+
+§18 is the **network-requested** release: the AMF decides, invokes
+`Nsmf_PDUSession_ReleaseSMContext` (`POST …/release`) and OpenAMSM uses delete
+trigger 6. This section is the **UE-requested** release (TS 23.502 §4.3.4.2):
+
+1. UE → AMF → SMF: `UpdateSMContext` with the 5GSM PDU Session Release Request
+   (N1 type 0xd1).
+2. SMF → AMF: the Update answer carries the 5GSM Release Command (0xd3) and the
+   NGAP PDU Session Resource Release Command (`PDU_RES_REL_CMD`).
+3. AMF/RAN → SMF: `UpdateSMContext` with the N2 Release Response
+   (`PDU_RES_REL_RSP`, empty `PDUSessionResourceReleaseResponseTransfer`).
+4. UE → AMF → SMF: `UpdateSMContext` with the 5GSM Release Complete (0xd4).
+   Steps 3 and 4 are independent and may arrive in either order.
+5. The SMF runs the local release plan with trigger 2 (`UE_REQUESTED`), deletes
+   the PFCP session, deregisters UECM, deletes the PCF policy and removes the SM
+   context.
+
+The peer models only this narrow control-plane exchange; it is not a UE or a
+RAN, and the N2 payloads are the minimum the procedure needs.
+
+### 19.2 Peer additions
+
+- Scenario actions `ue-release-request`, `ue-release-complete`,
+  `ue-release-n2-response`; the request validates the SMF answer (N1 Release
+  Command PSI/PTI and the N2 `PDU_RES_REL_CMD` part) and fails closed on a
+  mismatch, a duplicate completion, or a network Release layered on an in-flight
+  UE release.
+- States `RELEASE_COMMAND_RECEIVED`, `N1_RELEASE_COMPLETE_SENT`,
+  `N2_RELEASE_SENT`; the session projection records `releaseMode=ue_requested`,
+  the command/complete/N2 statuses and digests.
+- `n2transfer.EncodeReleaseResponseTransfer` (APER `0x00` for the empty
+  transfer).
+- `ca-client-tools@d4a88b0` adds the 5GSM Release Request/Complete encoders and
+  the Release Command header decoder, with the message types pinned to
+  `lib/nas/5gs/message.h` (209/211/212).
+
+### 19.3 Real result
+
+One run `ue-rel-20261120-01` (SUPI `imsi-999700000000001`, PSI 6) through the
+SCP → patched NW-Agent facade → real `env-openamsm@594dec78`:
+
+| Item | Result |
+| --- | --- |
+| UE Release Request | `UpdateSMContext` 200 with N1 `2e0601d3…` + N2 `PDU_RES_REL_CMD` |
+| N2 Release Response | `204` |
+| N1 Release Complete | `204` |
+| SMF plan | `plan_source=local wf-certified-pdu-rel-v4` r1..r6 |
+| PFCP deletion | 54/55 with SEIDs `0xbe2`/`0xe40` matching the establishment |
+| UPF | `[Removed] Number of UPF-sessions is now 0`, metric 0 |
+| SM context | removed: `/pdu-info` empty, `[Removed] Number of SMF-Sessions is now 0`, `pfcp_sessions_active 0` |
+
+Acceptance: `MOCK_AMF_UE_RELEASE_PASS`, `REAL_OPENAMSM_UE_RELEASE_PASS`,
+`REAL_PFCP_DELETION_PASS`, `REAL_UPF_CLEANUP_PASS`,
+`UE_REQUESTED_RELEASE_LIFECYCLE_PASS` all PASS **on the patched build**. This is
+not a claim about `env-openamsm` main: the six patches are still OPEN in
+`env-openamsm#12`, and the unpatched baseline remains BLOCKED for this
+procedure. The outbound SM Context status
+notification is `NOT_RUN` in this mode (no AMF NF client; see 19.4).
+
+### 19.4 OpenAMSM support delivered as patches
+
+The Scheme C environment did not support the UE-release ingress; the run exposed
+four gaps and the fixes are delivered as six patch files (source not committed):
+
+- `0003` agent_step guard allows N1 0xd1/0xd4 and N2 `PDU_RES_REL_RSP`;
+- `0004` the release plan declares `start_inputs.trigger`, seeded from the
+  intent's delete trigger;
+- `0005` the NW-Agent facade forwards the UE-release Updates to the SMF;
+- `0006` no AMF client: the SM Context status notification is skipped instead of
+  `ogs_assert(client)` aborting the SMF;
+- `0007` the OES executor honours `async_ok` so the plan completes;
+- `0008` the OES instance is released before `SMF_SESS_CLEAR`, otherwise
+  `smf_sess_clear()` skips with `reason=oes_owns_release`.
+
+`openamsm-patches/README.md` documents applying them, pointing the SMF at the
+staged plan library and running the Agent from a patched copy.
+
+### 19.5 Not claimed
+
+No outbound status notification in Scheme C; no real gNB/UE, NAS security,
+NGAP/SCTP or user-plane probe; no CI PASS (`#73`). The network-requested
+`ReleaseSMContext` SMF-state limitation (§18, `env-openamsm#10`) is unchanged —
+this section proves the other procedure, not that one.
+
+## 20. macOS/arm64 native record (2026-11-21)
+
+Status: **`MOCK_AMF_MACOS_NATIVE_PASS`** for the peer and the
+Create/Update/SBI-Release lanes. The real lifecycle verdicts remain
+owner-split: network-requested release is **BLOCKED** by `env-openamsm#10`,
+and UE-requested release is **BLOCKED** by `env-openamsm#12` in the unpatched
+baseline; the UE procedure passed only on a build carrying the six patches.
+
+Evidence: `artifacts/acceptance/20261121-macos-native-e2e/` (environment,
+gate logs, the three lane directories, the UE harness, and the retained failed
+attempt).
+
+### 20.1 Host and binary
+
+One Go implementation, same `mock-amf` executable semantics as Linux/WSL2:
+native Mach-O arm64 build, `go1.26.2 darwin/arm64`, macOS 27.2.1, no Docker,
+Linux VM or Rosetta. Binary
+`sha256:2549993a63e162da84c403ac6dd154f5d063b90d5ce2fee160a7e4858a33b4e0`.
+The real core is `env-openamsm` PR #14 HEAD `778a1e8` (native macOS baseline,
+still OPEN), reached through the mandatory SCP with TS 29.500 indirect
+communication.
+
+### 20.2 Gates and lanes
+
+| Gate / lane | Result |
+| --- | --- |
+| `go build`, `go test`, `go test -race` (`./...` and `./internal/...`), `go vet`, `gofmt`, contract/package/embedded gates, `git diff --check` | PASS |
+| Focused `internal/mockamf` + `n2transfer` + `cmd/mock-amf` suite | PASS (192 entries, 86 top-level PASS, 0 FAIL) |
+| D3 establishment (`macos-pr76-d3-baseline-03`) | PASS — Create `201`, Namf `200`, Update `204`, PFCP `50/51` + `52/53`, `/pdu-info` active, no `54/55`; repeat run also PASS |
+| Network-requested release (`macos-pr76-network-baseline-03`) | SBI PASS, PFCP `54/55`, UPF 0, **SM Context retained** → `BLOCKED` / `env-openamsm#10` |
+| UE-requested release (`macos-pr76-ue-release-03`, patched build only) | PASS — N1 Release Request → Release Command + N2 REL_CMD → N2 REL_RSP + N1 Complete → PFCP `50/51`, `52/53`, `54/55` → UPF 0, `[Removed] Number of SMF-Sessions is now 0`, `/pdu-info` absent |
+
+The network-requested run uses the unpatched PR #14 build
+(`open5gs-smfd sha256:600d3c71…`). The UE run uses a locally patched build
+(`open5gs-smfd sha256:5be40ea2…`); patch digests and the apply/rebuild steps are
+in `environment.txt` and `harness/README.md`. The unpatched tree does **not**
+support the UE procedure, and this section does not claim that it does.
+
+### 20.3 Result tokens
+
+| Token | Status |
+| --- | --- |
+| `MOCK_AMF_COMPONENT_PASS` / `MOCK_AMF_PROCESS_PASS` | PASS |
+| `MOCK_AMF_CREATE_PASS` / `MOCK_AMF_UPDATE_PASS` | PASS |
+| `MOCK_AMF_RELEASE_SBI_PASS` / `MOCK_AMF_UE_RELEASE_PASS` | PASS |
+| `MOCK_AMF_MACOS_NATIVE_PASS` | PASS |
+| `REAL_PFCP_DELETION_PASS` / `REAL_UPF_CLEANUP_PASS` | PASS |
+| `REAL_OPENAMSM_RELEASE_PASS` | FAIL (`env-openamsm#10`) |
+| `REAL_OPENAMSM_UE_RELEASE_PASS` | PASS_PATCHED_BUILD_ONLY |
+| `NETWORK_REQUESTED_RELEASE_LIFECYCLE_PASS` | BLOCKED (`env-openamsm#10`) |
+| `UE_REQUESTED_RELEASE_LIFECYCLE_PASS` | BLOCKED (`env-openamsm#12` unmerged) |
+| `CREATE_UPDATE_RELEASE_LIFECYCLE_PASS` | FAIL (same `#10`) |
+| `MOCK_AMF_V1_LIFECYCLE_ACCEPTED` | NOT_CLAIMED |
+
+### 20.4 Not claimed
+
+No Linux/WSL2 re-run in this round (`NOT_RUN`; no Linux host). No CI PASS
+(`#73`). No D4 parity. The macOS result does not upgrade the OpenAMSM#10 or
+#12 blockers, and no Mock AMF success criterion was relaxed to make the real
+SMF look clean.

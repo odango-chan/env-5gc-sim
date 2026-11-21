@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "runId": "20261120-mock-amf-ue-release",
+  "pullRequests": {"env-5gc-sim": 76, "ca-client-tools": 22, "env-openamsm": 12, "env-openamsmIssue": 11},
+  "verdict": "UE_REQUESTED_RELEASE_LIFECYCLE_PASS",
+  "procedure": "UE-requested PDU Session Release (Nsmf_PDUSession_UpdateSMContext)",
+  "acceptance": [
+    {"id": "MOCK_AMF_UE_RELEASE_PASS", "status": "PASS", "basis": "N1 Release Request (0xd1) -> SMF 200 with N1 Release Command (0xd3) + N2 PDU_RES_REL_CMD -> N1 Release Complete (0xd4) 204 -> N2 PDU_RES_REL_RSP 204, all through the SCP"},
+    {"id": "REAL_OPENAMSM_UE_RELEASE_PASS", "status": "PASS", "basis": "SMF ran plan_source=local wf-certified-pdu-rel-v4 (trigger=2); /pdu-info empty; [Removed] Number of SMF-Sessions is now 0; pfcp_sessions_active 0"},
+    {"id": "REAL_PFCP_DELETION_PASS", "status": "PASS", "basis": "PFCP 54/55 frames 12/13, SEIDs 0xbe2/0xe40 matching establishment"},
+    {"id": "REAL_UPF_CLEANUP_PASS", "status": "PASS", "basis": "UPF session removed; fivegs_upffunction_upf_sessionnbr 0"},
+    {"id": "UE_REQUESTED_RELEASE_LIFECYCLE_PASS", "status": "PASS", "basis": "create 201 + update 204 + active read + UE release + PFCP/UPF cleanup + SM context removed in one run"},
+    {"id": "SM_CONTEXT_STATUS_NOTIFICATION", "status": "NOT_RUN", "basis": "outbound notification skipped in Scheme C (no AMF client, patch 0006); inbound receiver component-tested"}
+  ],
+  "mockAmf": {
+    "newActions": ["ue-release-request", "ue-release-complete", "ue-release-n2-response"],
+    "n1ReleaseRequest": "2e <psi> <pti> d1",
+    "n1ReleaseComplete": "2e <psi> <pti> d4",
+    "n2ReleaseResponse": "PDUSessionResourceReleaseResponseTransfer, APER 0x00",
+    "failClosed": "order/duplicate/correlation checks; network Release refused while a UE release is in progress"
+  },
+  "backend": {
+    "smfPlan": "plan_source=local wf-certified-pdu-rel-v4 r1..r6",
+    "pfcpDeletion": "PASS",
+    "upfCleanup": "PASS",
+    "smfSessionRemoved": "PASS",
+    "leftoverResources": "none observed in the SMF or UPF after the release"
+  },
+  "openamsmPatches": {
+    "delivery": "env-openamsm source not committed; six patch files in openamsm-patches/ plus README",
+    "base": "594dec78b95bff4fdc34deac8a3a9681fb41228f"
+  },
+  "nonClaims": [
+    "No outbound SmContextStatusNotification in this Scheme C run",
+    "No real gNB/UE, NAS security, NGAP/SCTP or user-plane probe",
+    "No CI PASS (billing #73); local gates only",
+    "The network-requested ReleaseSMContext limitation (env-openamsm#10) is unchanged"
+  ]
+}

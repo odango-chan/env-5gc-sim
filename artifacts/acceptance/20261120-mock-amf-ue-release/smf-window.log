@@ -1,0 +1,1564 @@
+0000: 00000604 00000000 00000300 004000     .............@.
+0000: 00000604 00000000 00000300 004000     .............@.
+[32m11/20 17:47:09.226[0m: [[33msbi[0m] [1;37mDEBUG[0m: FLAGS(0x0) [NO-ACK] (../openamsm-source/lib/sbi/nghttp2-server.c:1337)
+11/20 17:47:09.226: [sbi] DEBUG: FLAGS(0x0) [NO-ACK] (../openamsm-source/lib/sbi/nghttp2-server.c:1337)
+[32m11/20 17:47:09.226[0m: [[33msbi[0m] [1;37mDEBUG[0m: MAX_CONCURRENT_STREAMS = 100 (../openamsm-source/lib/sbi/nghttp2-server.c:1348)
+11/20 17:47:09.226: [sbi] DEBUG: MAX_CONCURRENT_STREAMS = 100 (../openamsm-source/lib/sbi/nghttp2-server.c:1348)
+[32m11/20 17:47:09.226[0m: [[33msbi[0m] [1;37mDEBUG[0m: ENABLE_PUSH = false (../openamsm-source/lib/sbi/nghttp2-server.c:1350)
+11/20 17:47:09.226: [sbi] DEBUG: ENABLE_PUSH = false (../openamsm-source/lib/sbi/nghttp2-server.c:1350)
+[32m11/20 17:47:09.226[0m: [[33msbi[0m] [1;37mDEBUG[0m: STREAM added [1] (../openamsm-source/lib/sbi/nghttp2-server.c:1737)
+11/20 17:47:09.226: [sbi] DEBUG: STREAM added [1] (../openamsm-source/lib/sbi/nghttp2-server.c:1737)
+[32m11/20 17:47:09.226[0m: [[33msbi[0m] [1;37mDEBUG[0m: [POST] /nsmf-mas-orchestration/v1/invoke (../openamsm-source/lib/sbi/nghttp2-server.c:1308)
+11/20 17:47:09.226: [sbi] DEBUG: [POST] /nsmf-mas-orchestration/v1/invoke (../openamsm-source/lib/sbi/nghttp2-server.c:1308)
+[32m11/20 17:47:09.226[0m: [[33msbi[0m] [1;37mDEBUG[0m: RECEIVED: 263 (../openamsm-source/lib/sbi/nghttp2-server.c:1312)
+11/20 17:47:09.226: [sbi] DEBUG: RECEIVED: 263 (../openamsm-source/lib/sbi/nghttp2-server.c:1312)
+[32m11/20 17:47:09.226[0m: [[33msbi[0m] [1;37mDEBUG[0m: {"sessionRef": "asr-eb07ebb2fe544d21", "stepId": "s1", "mas": "SC", "op": "VALIDATE_SUBSCRIPTION", "inputs": {"ue_identity": "imsi-999700000000001", "psi": "6", "dnn": "internet", "s_nssai": "1", "s_nssai_sd": "000001"}, "idempotencyKey": "txn-a46178cf4361:s1:0"} (../openamsm-source/lib/sbi/nghttp2-server.c:1314)
+11/20 17:47:09.226: [sbi] DEBUG: {"sessionRef": "asr-eb07ebb2fe544d21", "stepId": "s1", "mas": "SC", "op": "VALIDATE_SUBSCRIPTION", "inputs": {"ue_identity": "imsi-999700000000001", "psi": "6", "dnn": "internet", "s_nssai": "1", "s_nssai_sd": "000001"}, "idempotencyKey": "txn-a46178cf4361:s1:0"} (../openamsm-source/lib/sbi/nghttp2-server.c:1314)
+[32m11/20 17:47:09.226[0m: [[33msbi[0m] [1;37mDEBUG[0m: FLAGS(0x1) [ACK] (../openamsm-source/lib/sbi/nghttp2-server.c:1337)
+11/20 17:47:09.226: [sbi] DEBUG: FLAGS(0x1) [ACK] (../openamsm-source/lib/sbi/nghttp2-server.c:1337)
+0000: 00000004 01000000 00                  .........
+0000: 00000004 01000000 00                  .........
+[32m11/20 17:47:09.226[0m: [[33msmf[0m] [1;37mDEBUG[0m: smf_state_operational(): OGS_EVENT_NAME_SBI_SERVER (../openamsm-source/src/smf/smf-sm.c:140)
+11/20 17:47:09.226: [smf] DEBUG: smf_state_operational(): OGS_EVENT_NAME_SBI_SERVER (../openamsm-source/src/smf/smf-sm.c:140)
+[32m11/20 17:47:09.226[0m: [[33msmf[0m] [1;32mINFO[0m: [Added] Number of SMF-UEs is now 1 (../openamsm-source/src/smf/context.c:1310)
+11/20 17:47:09.226: [smf] INFO: [Added] Number of SMF-UEs is now 1 (../openamsm-source/src/smf/context.c:1310)
+[32m11/20 17:47:09.226[0m: [[33msmf[0m] [1;37mDEBUG[0m: smf_gsm_state_initial(): ENTRY (../openamsm-source/src/smf/gsm-sm.c:338)
+11/20 17:47:09.226: [smf] DEBUG: smf_gsm_state_initial(): ENTRY (../openamsm-source/src/smf/gsm-sm.c:338)
+[32m11/20 17:47:09.226[0m: [[33msmf[0m] [1;32mINFO[0m: [Added] Number of SMF-Sessions is now 1 (../openamsm-source/src/smf/context.c:3997)
+11/20 17:47:09.226: [smf] INFO: [Added] Number of SMF-Sessions is now 1 (../openamsm-source/src/smf/context.c:3997)
+[32m11/20 17:47:09.226[0m: [[33msbi[0m] [1;37mDEBUG[0m: OGS_SBI_GET_NF_INSTANCE [nf_instance:(nil),service_name:nudm-sdm] (../openamsm-source/lib/sbi/path.c:340)
+11/20 17:47:09.226: [sbi] DEBUG: OGS_SBI_GET_NF_INSTANCE [nf_instance:(nil),service_name:nudm-sdm] (../openamsm-source/lib/sbi/path.c:340)
+[32m11/20 17:47:09.226[0m: [[33msbi[0m] [1;37mDEBUG[0m: ogs_sbi_nf_instance_find_by_discovery_param() [nf_instance:0x62508fd8ef50,service_name:nudm-sdm] (../openamsm-source/lib/sbi/path.c:345)
+11/20 17:47:09.226: [sbi] DEBUG: ogs_sbi_nf_instance_find_by_discovery_param() [nf_instance:0x62508fd8ef50,service_name:nudm-sdm] (../openamsm-source/lib/sbi/path.c:345)
+[32m11/20 17:47:09.226[0m: [[33msbi[0m] [1;32mINFO[0m: [572ce2f4-e4c7-41f1-856e-114822ee5b47] Setup NF Instance [type:UDM] (../openamsm-source/lib/sbi/path.c:349)
+11/20 17:47:09.226: [sbi] INFO: [572ce2f4-e4c7-41f1-856e-114822ee5b47] Setup NF Instance [type:UDM] (../openamsm-source/lib/sbi/path.c:349)
+[32m11/20 17:47:09.226[0m: [[33msbi[0m] [1;37mDEBUG[0m: apiroot [http://10.30.20.12:7777] (../openamsm-source/lib/sbi/path.c:398)
+11/20 17:47:09.226: [sbi] DEBUG: apiroot [http://10.30.20.12:7777] (../openamsm-source/lib/sbi/path.c:398)
+[32m11/20 17:47:09.226[0m: [[33msbi[0m] [1;37mDEBUG[0m: [GET] http://10.30.20.200:7777/nudm-sdm/v2/imsi-999700000000001/sm-data (../openamsm-source/lib/sbi/client.c:798)
+11/20 17:47:09.226: [sbi] DEBUG: [GET] http://10.30.20.200:7777/nudm-sdm/v2/imsi-999700000000001/sm-data (../openamsm-source/lib/sbi/client.c:798)
+[32m11/20 17:47:09.233[0m: [[33msbi[0m] [1;37mDEBUG[0m: [200:GET] http://10.30.20.200:7777/nudm-sdm/v2/imsi-999700000000001/sm-data?dnn=internet&plmn-id=%7B%22mcc%22%3A%22999%22%2C%22mnc%22%3A%2270%22%7D&single-nssai=%7B%22sst%22%3A1%2C%22sd%22%3A%22000001%22%7D (../openamsm-source/lib/sbi/client.c:745)
+11/20 17:47:09.233: [sbi] DEBUG: [200:GET] http://10.30.20.200:7777/nudm-sdm/v2/imsi-999700000000001/sm-data?dnn=internet&plmn-id=%7B%22mcc%22%3A%22999%22%2C%22mnc%22%3A%2270%22%7D&single-nssai=%7B%22sst%22%3A1%2C%22sd%22%3A%22000001%22%7D (../openamsm-source/lib/sbi/client.c:745)
+[32m11/20 17:47:09.233[0m: [[33msbi[0m] [1;37mDEBUG[0m: RECEIVED[465] (../openamsm-source/lib/sbi/client.c:756)
+11/20 17:47:09.233: [sbi] DEBUG: RECEIVED[465] (../openamsm-source/lib/sbi/client.c:756)
+[32m11/20 17:47:09.233[0m: [[33msbi[0m] [1;37mDEBUG[0m: [{"singleNssai":{"sst":1,"sd":"000001"},"dnnConfigurations":{"internet":{"pduSessionTypes":{"defaultSessionType":"IPV4V6","allowedSessionTypes":["IPV4","IPV6","IPV4V6"]},"sscModes":{"defaultSscMode":"SSC_MODE_1","allowedSscModes":["SSC_MODE_1","SSC_MODE_2","SSC_MODE_3"]},"5gQosProfile":{"5qi":9,"arp":{"priorityLevel":8,"preemptCap":"NOT_PREEMPT","preemptVuln":"PREEMPTABLE"},"priorityLevel":8},"sessionAmbr":{"uplink":"1000000 Kbps","downlink":"1000000 Kbps"}}}}] (../openamsm-source/lib/sbi/client.c:759)
+11/20 17:47:09.234: [sbi] DEBUG: [{"singleNssai":{"sst":1,"sd":"000001"},"dnnConfigurations":{"internet":{"pduSessionTypes":{"defaultSessionType":"IPV4V6","allowedSessionTypes":["IPV4","IPV6","IPV4V6"]},"sscModes":{"defaultSscMode":"SSC_MODE_1","allowedSscModes":["SSC_MODE_1","SSC_MODE_2","SSC_MODE_3"]},"5gQosProfile":{"5qi":9,"arp":{"priorityLevel":8,"preemptCap":"NOT_PREEMPT","preemptVuln":"PREEMPTABLE"},"priorityLevel":8},"sessionAmbr":{"uplink":"1000000 Kbps","downlink":"1000000 Kbps"}}}}] (../openamsm-source/lib/sbi/client.c:759)
+[32m11/20 17:47:09.234[0m: [[33msmf[0m] [1;37mDEBUG[0m: smf_state_operational(): OGS_EVENT_NAME_SBI_CLIENT (../openamsm-source/src/smf/smf-sm.c:140)
+11/20 17:47:09.234: [smf] DEBUG: smf_state_operational(): OGS_EVENT_NAME_SBI_CLIENT (../openamsm-source/src/smf/smf-sm.c:140)
+[32m11/20 17:47:09.234[0m: [[33msmf[0m] [1;37mDEBUG[0m: smf_gsm_state_initial(): OGS_EVENT_NAME_SBI_CLIENT (../openamsm-source/src/smf/gsm-sm.c:338)
+11/20 17:47:09.234: [smf] DEBUG: smf_gsm_state_initial(): OGS_EVENT_NAME_SBI_CLIENT (../openamsm-source/src/smf/gsm-sm.c:338)
+[32m11/20 17:47:09.234[0m: [[33msbi[0m] [1;37mDEBUG[0m: STATUS [200] (../openamsm-source/lib/sbi/nghttp2-server.c:702)
+11/20 17:47:09.234: [sbi] DEBUG: STATUS [200] (../openamsm-source/lib/sbi/nghttp2-server.c:702)
+[32m11/20 17:47:09.234[0m: [[33msbi[0m] [1;37mDEBUG[0m: SENDING...: 146 (../openamsm-source/lib/sbi/nghttp2-server.c:710)
+11/20 17:47:09.234: [sbi] DEBUG: SENDING...: 146 (../openamsm-source/lib/sbi/nghttp2-server.c:710)
+[32m11/20 17:47:09.234[0m: [[33msbi[0m] [1;37mDEBUG[0m: {"outputs":{"validated":"1","sub_summary":"ok","secondary_auth_required":"0"},"mas":"SC","op":"VALIDATE_SUBSCRIPTION","stepId":"s1","status":"OK"} (../openamsm-source/lib/sbi/nghttp2-server.c:711)
+11/20 17:47:09.234: [sbi] DEBUG: {"outputs":{"validated":"1","sub_summary":"ok","secondary_auth_required":"0"},"mas":"SC","op":"VALIDATE_SUBSCRIPTION","stepId":"s1","status":"OK"} (../openamsm-source/lib/sbi/nghttp2-server.c:711)
+[32m11/20 17:47:09.234[0m: [[33msbi[0m] [1;37mDEBUG[0m: STREAM closed [1] (../openamsm-source/lib/sbi/nghttp2-server.c:1419)
+11/20 17:47:09.234: [sbi] DEBUG: STREAM closed [1] (../openamsm-source/lib/sbi/nghttp2-server.c:1419)
+0000: 00003901 04000000 0188768b d5596a6f   ..9.......v..Yjo
+0010: 16e53b89 77970761 96c361be 941014d2   ..;.w..a..a.....
+0020: 7eea0802 71403f71 a76e01f5 3168df0f   ~...q@?q.n..1h..
+0030: 0d033134 365f8b1d 75d0620d 263d4c74   ..146_..u.b.&=Lt
+0040: 41ea                                  A.
+0000: 00003901 04000000 0188768b d5596a6f   ..9.......v..Yjo
+0010: 16e53b89 77970761 96c361be 941014d2   ..;.w..a..a.....
+0020: 7eea0802 71403f71 a76e01f5 3168df0f   ~...q@?q.n..1h..
+0030: 0d033134 365f8b1d 75d0620d 263d4c74   ..146_..u.b.&=Lt
+0040: 41ea                                  A.
+0000: 00009200 01000000 017b226f 75747075   .........{"outpu
+0010: 7473223a 7b227661 6c696461 74656422   ts":{"validated"
+0020: 3a223122 2c227375 625f7375 6d6d6172   :"1","sub_summar
+0030: 79223a22 6f6b222c 22736563 6f6e6461   y":"ok","seconda
+0040: 72795f61 7574685f 72657175 69726564   ry_auth_required
+0050: 223a2230 227d2c22 6d617322 3a225343   ":"0"},"mas":"SC
+0060: 222c226f 70223a22 56414c49 44415445   ","op":"VALIDATE
+0070: 5f535542 53435249 5054494f 4e222c22   _SUBSCRIPTION","
+0080: 73746570 4964223a 22733122 2c227374   stepId":"s1","st
+0090: 61747573 223a224f 4b227d              atus":"OK"}
+0000: 00009200 01000000 017b226f 75747075   .........{"outpu
+0010: 7473223a 7b227661 6c696461 74656422   ts":{"validated"
+0020: 3a223122 2c227375 625f7375 6d6d6172   :"1","sub_summar
+0030: 79223a22 6f6b222c 22736563 6f6e6461   y":"ok","seconda
+0040: 72795f61 7574685f 72657175 69726564   ry_auth_required
+0050: 223a2230 227d2c22 6d617322 3a225343   ":"0"},"mas":"SC
+0060: 222c226f 70223a22 56414c49 44415445   ","op":"VALIDATE
+0070: 5f535542 53435249 5054494f 4e222c22   _SUBSCRIPTION","
+0080: 73746570 4964223a 22733122 2c227374   stepId":"s1","st
+0090: 61747573 223a224f 4b227d              atus":"OK"}
+[32m11/20 17:47:09.235[0m: [[33msbi[0m] [1;32mINFO[0m: GOAWAY received: last-stream-id=0 (../openamsm-source/lib/sbi/nghttp2-server.c:1376)
+11/20 17:47:09.235: [sbi] INFO: GOAWAY received: last-stream-id=0 (../openamsm-source/lib/sbi/nghttp2-server.c:1376)
+[32m11/20 17:47:09.235[0m: [[33msbi[0m] [1;32mINFO[0m: error_code=0 (../openamsm-source/lib/sbi/nghttp2-server.c:1378)
+11/20 17:47:09.235: [sbi] INFO: error_code=0 (../openamsm-source/lib/sbi/nghttp2-server.c:1378)
+[32m11/20 17:47:09.235[0m: [[33msbi[0m] [1;37mDEBUG[0m: connection closed [10.30.20.4]:36924 (../openamsm-source/lib/sbi/nghttp2-server.c:1143)
+11/20 17:47:09.235: [sbi] DEBUG: connection closed [10.30.20.4]:36924 (../openamsm-source/lib/sbi/nghttp2-server.c:1143)
+0000: 00000604 00000000 00000300 004000     .............@.
+0000: 00000604 00000000 00000300 004000     .............@.
+[32m11/20 17:47:09.246[0m: [[33msbi[0m] [1;37mDEBUG[0m: FLAGS(0x0) [NO-ACK] (../openamsm-source/lib/sbi/nghttp2-server.c:1337)
+11/20 17:47:09.246: [sbi] DEBUG: FLAGS(0x0) [NO-ACK] (../openamsm-source/lib/sbi/nghttp2-server.c:1337)
+[32m11/20 17:47:09.246[0m: [[33msbi[0m] [1;37mDEBUG[0m: MAX_CONCURRENT_STREAMS = 100 (../openamsm-source/lib/sbi/nghttp2-server.c:1348)
+11/20 17:47:09.246: [sbi] DEBUG: MAX_CONCURRENT_STREAMS = 100 (../openamsm-source/lib/sbi/nghttp2-server.c:1348)
+[32m11/20 17:47:09.246[0m: [[33msbi[0m] [1;37mDEBUG[0m: ENABLE_PUSH = false (../openamsm-source/lib/sbi/nghttp2-server.c:1350)
+11/20 17:47:09.246: [sbi] DEBUG: ENABLE_PUSH = false (../openamsm-source/lib/sbi/nghttp2-server.c:1350)
+[32m11/20 17:47:09.246[0m: [[33msbi[0m] [1;37mDEBUG[0m: STREAM added [1] (../openamsm-source/lib/sbi/nghttp2-server.c:1737)
+11/20 17:47:09.246: [sbi] DEBUG: STREAM added [1] (../openamsm-source/lib/sbi/nghttp2-server.c:1737)
+[32m11/20 17:47:09.246[0m: [[33msbi[0m] [1;37mDEBUG[0m: [POST] /nsmf-mas-orchestration/v1/invoke (../openamsm-source/lib/sbi/nghttp2-server.c:1308)
+11/20 17:47:09.246: [sbi] DEBUG: [POST] /nsmf-mas-orchestration/v1/invoke (../openamsm-source/lib/sbi/nghttp2-server.c:1308)
+[32m11/20 17:47:09.246[0m: [[33msbi[0m] [1;37mDEBUG[0m: RECEIVED: 203 (../openamsm-source/lib/sbi/nghttp2-server.c:1312)
+11/20 17:47:09.246: [sbi] DEBUG: RECEIVED: 203 (../openamsm-source/lib/sbi/nghttp2-server.c:1312)
+[32m11/20 17:47:09.246[0m: [[33msbi[0m] [1;37mDEBUG[0m: {"sessionRef": "asr-eb07ebb2fe544d21", "stepId": "s2", "mas": "SAA", "op": "SECONDARY_AUTH", "inputs": {"required": "0", "ue_identity": "imsi-999700000000001"}, "idempotencyKey": "txn-a46178cf4361:s2:0"} (../openamsm-source/lib/sbi/nghttp2-server.c:1314)
+11/20 17:47:09.246: [sbi] DEBUG: {"sessionRef": "asr-eb07ebb2fe544d21", "stepId": "s2", "mas": "SAA", "op": "SECONDARY_AUTH", "inputs": {"required": "0", "ue_identity": "imsi-999700000000001"}, "idempotencyKey": "txn-a46178cf4361:s2:0"} (../openamsm-source/lib/sbi/nghttp2-server.c:1314)
+[32m11/20 17:47:09.246[0m: [[33msbi[0m] [1;37mDEBUG[0m: FLAGS(0x1) [ACK] (../openamsm-source/lib/sbi/nghttp2-server.c:1337)
+11/20 17:47:09.246: [sbi] DEBUG: FLAGS(0x1) [ACK] (../openamsm-source/lib/sbi/nghttp2-server.c:1337)
+0000: 00000004 01000000 00                  .........
+0000: 00000004 01000000 00                  .........
+[32m11/20 17:47:09.246[0m: [[33msmf[0m] [1;37mDEBUG[0m: smf_state_operational(): OGS_EVENT_NAME_SBI_SERVER (../openamsm-source/src/smf/smf-sm.c:140)
+11/20 17:47:09.246: [smf] DEBUG: smf_state_operational(): OGS_EVENT_NAME_SBI_SERVER (../openamsm-source/src/smf/smf-sm.c:140)
+[32m11/20 17:47:09.246[0m: [[33msbi[0m] [1;37mDEBUG[0m: STATUS [200] (../openamsm-source/lib/sbi/nghttp2-server.c:702)
+11/20 17:47:09.246: [sbi] DEBUG: STATUS [200] (../openamsm-source/lib/sbi/nghttp2-server.c:702)
+[32m11/20 17:47:09.246[0m: [[33msbi[0m] [1;37mDEBUG[0m: SENDING...: 93 (../openamsm-source/lib/sbi/nghttp2-server.c:710)
+11/20 17:47:09.246: [sbi] DEBUG: SENDING...: 93 (../openamsm-source/lib/sbi/nghttp2-server.c:710)
+[32m11/20 17:47:09.246[0m: [[33msbi[0m] [1;37mDEBUG[0m: {"outputs":{"phase":"SKIPPED"},"mas":"SAA","op":"SECONDARY_AUTH","stepId":"s2","status":"OK"} (../openamsm-source/lib/sbi/nghttp2-server.c:711)
+11/20 17:47:09.246: [sbi] DEBUG: {"outputs":{"phase":"SKIPPED"},"mas":"SAA","op":"SECONDARY_AUTH","stepId":"s2","status":"OK"} (../openamsm-source/lib/sbi/nghttp2-server.c:711)
+[32m11/20 17:47:09.246[0m: [[33msbi[0m] [1;37mDEBUG[0m: STREAM closed [1] (../openamsm-source/lib/sbi/nghttp2-server.c:1419)
+11/20 17:47:09.246: [sbi] DEBUG: STREAM closed [1] (../openamsm-source/lib/sbi/nghttp2-server.c:1419)
+0000: 00003801 04000000 0188768b d5596a6f   ..8.......v..Yjo
+0010: 16e53b89 77970761 96c361be 941014d2   ..;.w..a..a.....
+0020: 7eea0802 71403f71 a76e01f5 3168df0f   ~...q@?q.n..1h..
+0030: 0d023933 5f8b1d75 d0620d26 3d4c7441   ..93_..u.b.&=LtA
+0040: ea                                    .
+0000: 00003801 04000000 0188768b d5596a6f   ..8.......v..Yjo
+0010: 16e53b89 77970761 96c361be 941014d2   ..;.w..a..a.....
+0020: 7eea0802 71403f71 a76e01f5 3168df0f   ~...q@?q.n..1h..
+0030: 0d023933 5f8b1d75 d0620d26 3d4c7441   ..93_..u.b.&=LtA
+0040: ea                                    .
+0000: 00005d00 01000000 017b226f 75747075   ..]......{"outpu
+0010: 7473223a 7b227068 61736522 3a22534b   ts":{"phase":"SK
+0020: 49505045 44227d2c 226d6173 223a2253   IPPED"},"mas":"S
+0030: 4141222c 226f7022 3a225345 434f4e44   AA","op":"SECOND
+0040: 4152595f 41555448 222c2273 74657049   ARY_AUTH","stepI
+0050: 64223a22 7332222c 22737461 74757322   d":"s2","status"
+0060: 3a224f4b 227d                         :"OK"}
+0000: 00005d00 01000000 017b226f 75747075   ..]......{"outpu
+0010: 7473223a 7b227068 61736522 3a22534b   ts":{"phase":"SK
+0020: 49505045 44227d2c 226d6173 223a2253   IPPED"},"mas":"S
+0030: 4141222c 226f7022 3a225345 434f4e44   AA","op":"SECOND
+0040: 4152595f 41555448 222c2273 74657049   ARY_AUTH","stepI
+0050: 64223a22 7332222c 22737461 74757322   d":"s2","status"
+0060: 3a224f4b 227d                         :"OK"}
+[32m11/20 17:47:09.247[0m: [[33msbi[0m] [1;32mINFO[0m: GOAWAY received: last-stream-id=0 (../openamsm-source/lib/sbi/nghttp2-server.c:1376)
+11/20 17:47:09.247: [sbi] INFO: GOAWAY received: last-stream-id=0 (../openamsm-source/lib/sbi/nghttp2-server.c:1376)
+[32m11/20 17:47:09.247[0m: [[33msbi[0m] [1;32mINFO[0m: error_code=0 (../openamsm-source/lib/sbi/nghttp2-server.c:1378)
+11/20 17:47:09.247: [sbi] INFO: error_code=0 (../openamsm-source/lib/sbi/nghttp2-server.c:1378)
+[32m11/20 17:47:09.247[0m: [[33msbi[0m] [1;37mDEBUG[0m: connection closed [10.30.20.4]:36934 (../openamsm-source/lib/sbi/nghttp2-server.c:1143)
+11/20 17:47:09.247: [sbi] DEBUG: connection closed [10.30.20.4]:36934 (../openamsm-source/lib/sbi/nghttp2-server.c:1143)
+0000: 00000604 00000000 00000300 004000     .............@.
+0000: 00000604 00000000 00000300 004000     .............@.
+[32m11/20 17:47:09.258[0m: [[33msbi[0m] [1;37mDEBUG[0m: FLAGS(0x0) [NO-ACK] (../openamsm-source/lib/sbi/nghttp2-server.c:1337)
+11/20 17:47:09.258: [sbi] DEBUG: FLAGS(0x0) [NO-ACK] (../openamsm-source/lib/sbi/nghttp2-server.c:1337)
+[32m11/20 17:47:09.258[0m: [[33msbi[0m] [1;37mDEBUG[0m: MAX_CONCURRENT_STREAMS = 100 (../openamsm-source/lib/sbi/nghttp2-server.c:1348)
+11/20 17:47:09.258: [sbi] DEBUG: MAX_CONCURRENT_STREAMS = 100 (../openamsm-source/lib/sbi/nghttp2-server.c:1348)
+[32m11/20 17:47:09.258[0m: [[33msbi[0m] [1;37mDEBUG[0m: ENABLE_PUSH = false (../openamsm-source/lib/sbi/nghttp2-server.c:1350)
+11/20 17:47:09.258: [sbi] DEBUG: ENABLE_PUSH = false (../openamsm-source/lib/sbi/nghttp2-server.c:1350)
+[32m11/20 17:47:09.258[0m: [[33msbi[0m] [1;37mDEBUG[0m: STREAM added [1] (../openamsm-source/lib/sbi/nghttp2-server.c:1737)
+11/20 17:47:09.258: [sbi] DEBUG: STREAM added [1] (../openamsm-source/lib/sbi/nghttp2-server.c:1737)
+[32m11/20 17:47:09.258[0m: [[33msbi[0m] [1;37mDEBUG[0m: [POST] /nsmf-mas-orchestration/v1/invoke (../openamsm-source/lib/sbi/nghttp2-server.c:1308)
+11/20 17:47:09.258: [sbi] DEBUG: [POST] /nsmf-mas-orchestration/v1/invoke (../openamsm-source/lib/sbi/nghttp2-server.c:1308)
+[32m11/20 17:47:09.258[0m: [[33msbi[0m] [1;37mDEBUG[0m: RECEIVED: 280 (../openamsm-source/lib/sbi/nghttp2-server.c:1312)
+11/20 17:47:09.258: [sbi] DEBUG: RECEIVED: 280 (../openamsm-source/lib/sbi/nghttp2-server.c:1312)
+[32m11/20 17:47:09.258[0m: [[33msbi[0m] [1;37mDEBUG[0m: {"sessionRef": "asr-eb07ebb2fe544d21", "stepId": "s3", "mas": "SC", "op": "CREATE_SM_CONTEXT", "inputs": {"ue_identity": "imsi-999700000000001", "psi": "6", "dnn": "internet", "s_nssai": "1", "s_nssai_sd": "000001", "sub_summary": "ok"}, "idempotencyKey": "txn-a46178cf4361:s3:0"} (../openamsm-source/lib/sbi/nghttp2-server.c:1314)
+11/20 17:47:09.259: [sbi] DEBUG: {"sessionRef": "asr-eb07ebb2fe544d21", "stepId": "s3", "mas": "SC", "op": "CREATE_SM_CONTEXT", "inputs": {"ue_identity": "imsi-999700000000001", "psi": "6", "dnn": "internet", "s_nssai": "1", "s_nssai_sd": "000001", "sub_summary": "ok"}, "idempotencyKey": "txn-a46178cf4361:s3:0"} (../openamsm-source/lib/sbi/nghttp2-server.c:1314)
+0000: 00000004 01000000 00                  .........
+0000: 00000004 01000000 00                  .........
+[32m11/20 17:47:09.259[0m: [[33msmf[0m] [1;37mDEBUG[0m: smf_state_operational(): OGS_EVENT_NAME_SBI_SERVER (../openamsm-source/src/smf/smf-sm.c:140)
+11/20 17:47:09.259: [smf] DEBUG: smf_state_operational(): OGS_EVENT_NAME_SBI_SERVER (../openamsm-source/src/smf/smf-sm.c:140)
+[32m11/20 17:47:09.259[0m: [[33msbi[0m] [1;37mDEBUG[0m: STATUS [200] (../openamsm-source/lib/sbi/nghttp2-server.c:702)
+11/20 17:47:09.259: [sbi] DEBUG: STATUS [200] (../openamsm-source/lib/sbi/nghttp2-server.c:702)
+[32m11/20 17:47:09.259[0m: [[33msbi[0m] [1;37mDEBUG[0m: SENDING...: 146 (../openamsm-source/lib/sbi/nghttp2-server.c:710)
+11/20 17:47:09.259: [sbi] DEBUG: SENDING...: 146 (../openamsm-source/lib/sbi/nghttp2-server.c:710)
+[32m11/20 17:47:09.259[0m: [[33msbi[0m] [1;37mDEBUG[0m: {"outputs":{"session_keys":"sess","lifecycle":"OPERATIONAL","sm_context_ref":"1"},"mas":"SC","op":"CREATE_SM_CONTEXT","stepId":"s3","status":"OK"} (../openamsm-source/lib/sbi/nghttp2-server.c:711)
+11/20 17:47:09.259: [sbi] DEBUG: {"outputs":{"session_keys":"sess","lifecycle":"OPERATIONAL","sm_context_ref":"1"},"mas":"SC","op":"CREATE_SM_CONTEXT","stepId":"s3","status":"OK"} (../openamsm-source/lib/sbi/nghttp2-server.c:711)
+[32m11/20 17:47:09.259[0m: [[33msbi[0m] [1;37mDEBUG[0m: STREAM closed [1] (../openamsm-source/lib/sbi/nghttp2-server.c:1419)
+11/20 17:47:09.259: [sbi] DEBUG: STREAM closed [1] (../openamsm-source/lib/sbi/nghttp2-server.c:1419)
+[32m11/20 17:47:09.259[0m: [[33msbi[0m] [1;37mDEBUG[0m: FLAGS(0x1) [ACK] (../openamsm-source/lib/sbi/nghttp2-server.c:1337)
+11/20 17:47:09.259: [sbi] DEBUG: FLAGS(0x1) [ACK] (../openamsm-source/lib/sbi/nghttp2-server.c:1337)
+0000: 00003901 04000000 0188768b d5596a6f   ..9.......v..Yjo
+0010: 16e53b89 77970761 96c361be 941014d2   ..;.w..a..a.....
+0020: 7eea0802 71403f71 a76e01f5 3168df0f   ~...q@?q.n..1h..
+0030: 0d033134 365f8b1d 75d0620d 263d4c74   ..146_..u.b.&=Lt
+0040: 41ea                                  A.
+0000: 00003901 04000000 0188768b d5596a6f   ..9.......v..Yjo
+0010: 16e53b89 77970761 96c361be 941014d2   ..;.w..a..a.....
+0020: 7eea0802 71403f71 a76e01f5 3168df0f   ~...q@?q.n..1h..
+0030: 0d033134 365f8b1d 75d0620d 263d4c74   ..146_..u.b.&=Lt
+0040: 41ea                                  A.
+0000: 00009200 01000000 017b226f 75747075   .........{"outpu
+0010: 7473223a 7b227365 7373696f 6e5f6b65   ts":{"session_ke
+0020: 7973223a 22736573 73222c22 6c696665   ys":"sess","life
+0030: 6379636c 65223a22 4f504552 4154494f   cycle":"OPERATIO
+0040: 4e414c22 2c22736d 5f636f6e 74657874   NAL","sm_context
+0050: 5f726566 223a2231 227d2c22 6d617322   _ref":"1"},"mas"
+0060: 3a225343 222c226f 70223a22 43524541   :"SC","op":"CREA
+0070: 54455f53 4d5f434f 4e544558 54222c22   TE_SM_CONTEXT","
+0080: 73746570 4964223a 22733322 2c227374   stepId":"s3","st
+0090: 61747573 223a224f 4b227d              atus":"OK"}
+0000: 00009200 01000000 017b226f 75747075   .........{"outpu
+0010: 7473223a 7b227365 7373696f 6e5f6b65   ts":{"session_ke
+0020: 7973223a 22736573 73222c22 6c696665   ys":"sess","life
+0030: 6379636c 65223a22 4f504552 4154494f   cycle":"OPERATIO
+0040: 4e414c22 2c22736d 5f636f6e 74657874   NAL","sm_context
+0050: 5f726566 223a2231 227d2c22 6d617322   _ref":"1"},"mas"
+0060: 3a225343 222c226f 70223a22 43524541   :"SC","op":"CREA
+0070: 54455f53 4d5f434f 4e544558 54222c22   TE_SM_CONTEXT","
+0080: 73746570 4964223a 22733322 2c227374   stepId":"s3","st
+0090: 61747573 223a224f 4b227d              atus":"OK"}
+[32m11/20 17:47:09.259[0m: [[33msbi[0m] [1;32mINFO[0m: GOAWAY received: last-stream-id=0 (../openamsm-source/lib/sbi/nghttp2-server.c:1376)
+11/20 17:47:09.259: [sbi] INFO: GOAWAY received: last-stream-id=0 (../openamsm-source/lib/sbi/nghttp2-server.c:1376)
+[32m11/20 17:47:09.259[0m: [[33msbi[0m] [1;32mINFO[0m: error_code=0 (../openamsm-source/lib/sbi/nghttp2-server.c:1378)
+11/20 17:47:09.259: [sbi] INFO: error_code=0 (../openamsm-source/lib/sbi/nghttp2-server.c:1378)
+[32m11/20 17:47:09.259[0m: [[33msbi[0m] [1;37mDEBUG[0m: connection closed [10.30.20.4]:36944 (../openamsm-source/lib/sbi/nghttp2-server.c:1143)
+11/20 17:47:09.259: [sbi] DEBUG: connection closed [10.30.20.4]:36944 (../openamsm-source/lib/sbi/nghttp2-server.c:1143)
+0000: 00000604 00000000 00000300 004000     .............@.
+0000: 00000604 00000000 00000300 004000     .............@.
+[32m11/20 17:47:09.268[0m: [[33msbi[0m] [1;37mDEBUG[0m: FLAGS(0x0) [NO-ACK] (../openamsm-source/lib/sbi/nghttp2-server.c:1337)
+11/20 17:47:09.268: [sbi] DEBUG: FLAGS(0x0) [NO-ACK] (../openamsm-source/lib/sbi/nghttp2-server.c:1337)
+[32m11/20 17:47:09.268[0m: [[33msbi[0m] [1;37mDEBUG[0m: MAX_CONCURRENT_STREAMS = 100 (../openamsm-source/lib/sbi/nghttp2-server.c:1348)
+11/20 17:47:09.268: [sbi] DEBUG: MAX_CONCURRENT_STREAMS = 100 (../openamsm-source/lib/sbi/nghttp2-server.c:1348)
+[32m11/20 17:47:09.268[0m: [[33msbi[0m] [1;37mDEBUG[0m: ENABLE_PUSH = false (../openamsm-source/lib/sbi/nghttp2-server.c:1350)
+11/20 17:47:09.268: [sbi] DEBUG: ENABLE_PUSH = false (../openamsm-source/lib/sbi/nghttp2-server.c:1350)
+[32m11/20 17:47:09.268[0m: [[33msbi[0m] [1;37mDEBUG[0m: STREAM added [1] (../openamsm-source/lib/sbi/nghttp2-server.c:1737)
+11/20 17:47:09.268: [sbi] DEBUG: STREAM added [1] (../openamsm-source/lib/sbi/nghttp2-server.c:1737)
+[32m11/20 17:47:09.269[0m: [[33msbi[0m] [1;37mDEBUG[0m: [POST] /nsmf-mas-orchestration/v1/invoke (../openamsm-source/lib/sbi/nghttp2-server.c:1308)
+11/20 17:47:09.269: [sbi] DEBUG: [POST] /nsmf-mas-orchestration/v1/invoke (../openamsm-source/lib/sbi/nghttp2-server.c:1308)
+[32m11/20 17:47:09.269[0m: [[33msbi[0m] [1;37mDEBUG[0m: RECEIVED: 243 (../openamsm-source/lib/sbi/nghttp2-server.c:1312)
+11/20 17:47:09.269: [sbi] DEBUG: RECEIVED: 243 (../openamsm-source/lib/sbi/nghttp2-server.c:1312)
+[32m11/20 17:47:09.269[0m: [[33msbi[0m] [1;37mDEBUG[0m: {"sessionRef": "asr-eb07ebb2fe544d21", "stepId": "s3r", "mas": "SC", "op": "REGISTER_UECM", "inputs": {"ue_identity": "imsi-999700000000001", "psi": "6", "session_keys": "sess"}, "idempotencyKey": "txn-a46178cf4361:s3r:0", "smContextRef": "1"} (../openamsm-source/lib/sbi/nghttp2-server.c:1314)
+11/20 17:47:09.269: [sbi] DEBUG: {"sessionRef": "asr-eb07ebb2fe544d21", "stepId": "s3r", "mas": "SC", "op": "REGISTER_UECM", "inputs": {"ue_identity": "imsi-999700000000001", "psi": "6", "session_keys": "sess"}, "idempotencyKey": "txn-a46178cf4361:s3r:0", "smContextRef": "1"} (../openamsm-source/lib/sbi/nghttp2-server.c:1314)
+[32m11/20 17:47:09.269[0m: [[33msbi[0m] [1;37mDEBUG[0m: FLAGS(0x1) [ACK] (../openamsm-source/lib/sbi/nghttp2-server.c:1337)
+11/20 17:47:09.269: [sbi] DEBUG: FLAGS(0x1) [ACK] (../openamsm-source/lib/sbi/nghttp2-server.c:1337)
+[32m11/20 17:47:09.269[0m: [[33msmf[0m] [1;37mDEBUG[0m: smf_state_operational(): OGS_EVENT_NAME_SBI_SERVER (../openamsm-source/src/smf/smf-sm.c:140)
+11/20 17:47:09.269: [smf] DEBUG: smf_state_operational(): OGS_EVENT_NAME_SBI_SERVER (../openamsm-source/src/smf/smf-sm.c:140)
+[32m11/20 17:47:09.269[0m: [[33msbi[0m] [1;37mDEBUG[0m: OGS_SBI_GET_NF_INSTANCE [nf_instance:(nil),service_name:nudm-uecm] (../openamsm-source/lib/sbi/path.c:340)
+11/20 17:47:09.269: [sbi] DEBUG: OGS_SBI_GET_NF_INSTANCE [nf_instance:(nil),service_name:nudm-uecm] (../openamsm-source/lib/sbi/path.c:340)
+[32m11/20 17:47:09.269[0m: [[33msbi[0m] [1;37mDEBUG[0m: ogs_sbi_nf_instance_find_by_discovery_param() [nf_instance:0x62508fd8ef50,service_name:nudm-uecm] (../openamsm-source/lib/sbi/path.c:345)
+11/20 17:47:09.269: [sbi] DEBUG: ogs_sbi_nf_instance_find_by_discovery_param() [nf_instance:0x62508fd8ef50,service_name:nudm-uecm] (../openamsm-source/lib/sbi/path.c:345)
+[32m11/20 17:47:09.269[0m: [[33msbi[0m] [1;32mINFO[0m: [572ce2f4-e4c7-41f1-856e-114822ee5b47] Setup NF Instance [type:UDM] (../openamsm-source/lib/sbi/path.c:349)
+11/20 17:47:09.269: [sbi] INFO: [572ce2f4-e4c7-41f1-856e-114822ee5b47] Setup NF Instance [type:UDM] (../openamsm-source/lib/sbi/path.c:349)
+[32m11/20 17:47:09.269[0m: [[33msbi[0m] [1;37mDEBUG[0m: apiroot [http://10.30.20.12:7777] (../openamsm-source/lib/sbi/path.c:398)
+11/20 17:47:09.269: [sbi] DEBUG: apiroot [http://10.30.20.12:7777] (../openamsm-source/lib/sbi/path.c:398)
+[32m11/20 17:47:09.269[0m: [[33msbi[0m] [1;37mDEBUG[0m: [PUT] http://10.30.20.200:7777/nudm-uecm/v1/imsi-999700000000001/registrations/smf-registrations/6 (../openamsm-source/lib/sbi/client.c:798)
+11/20 17:47:09.269: [sbi] DEBUG: [PUT] http://10.30.20.200:7777/nudm-uecm/v1/imsi-999700000000001/registrations/smf-registrations/6 (../openamsm-source/lib/sbi/client.c:798)
+[32m11/20 17:47:09.269[0m: [[33msbi[0m] [1;37mDEBUG[0m: SENDING...[162] (../openamsm-source/lib/sbi/client.c:546)
+11/20 17:47:09.269: [sbi] DEBUG: SENDING...[162] (../openamsm-source/lib/sbi/client.c:546)
+[32m11/20 17:47:09.269[0m: [[33msbi[0m] [1;37mDEBUG[0m: {"smfInstanceId":"57ea29e0-e4c7-41f1-a3a9-a3367bb1c301","pduSessionId":6,"singleNssai":{"sst":1,"sd":"000001"},"dnn":"internet","plmnId":{"mcc":"999","mnc":"70"}} (../openamsm-source/lib/sbi/client.c:548)
+11/20 17:47:09.269: [sbi] DEBUG: {"smfInstanceId":"57ea29e0-e4c7-41f1-a3a9-a3367bb1c301","pduSessionId":6,"singleNssai":{"sst":1,"sd":"000001"},"dnn":"internet","plmnId":{"mcc":"999","mnc":"70"}} (../openamsm-source/lib/sbi/client.c:548)
+0000: 00000004 01000000 00                  .........
+0000: 00000004 01000000 00                  .........
+[32m11/20 17:47:09.272[0m: [[33msbi[0m] [1;37mDEBUG[0m: [201:PUT] http://10.30.20.200:7777/nudm-uecm/v1/imsi-999700000000001/registrations/smf-registrations/6 (../openamsm-source/lib/sbi/client.c:745)
+11/20 17:47:09.272: [sbi] DEBUG: [201:PUT] http://10.30.20.200:7777/nudm-uecm/v1/imsi-999700000000001/registrations/smf-registrations/6 (../openamsm-source/lib/sbi/client.c:745)
+[32m11/20 17:47:09.272[0m: [[33msbi[0m] [1;37mDEBUG[0m: RECEIVED[162] (../openamsm-source/lib/sbi/client.c:756)
+11/20 17:47:09.272: [sbi] DEBUG: RECEIVED[162] (../openamsm-source/lib/sbi/client.c:756)
+[32m11/20 17:47:09.272[0m: [[33msbi[0m] [1;37mDEBUG[0m: {"smfInstanceId":"57ea29e0-e4c7-41f1-a3a9-a3367bb1c301","pduSessionId":6,"singleNssai":{"sst":1,"sd":"000001"},"dnn":"internet","plmnId":{"mcc":"999","mnc":"70"}} (../openamsm-source/lib/sbi/client.c:759)
+11/20 17:47:09.272: [sbi] DEBUG: {"smfInstanceId":"57ea29e0-e4c7-41f1-a3a9-a3367bb1c301","pduSessionId":6,"singleNssai":{"sst":1,"sd":"000001"},"dnn":"internet","plmnId":{"mcc":"999","mnc":"70"}} (../openamsm-source/lib/sbi/client.c:759)
+[32m11/20 17:47:09.273[0m: [[33msmf[0m] [1;37mDEBUG[0m: smf_state_operational(): OGS_EVENT_NAME_SBI_CLIENT (../openamsm-source/src/smf/smf-sm.c:140)
+11/20 17:47:09.273: [smf] DEBUG: smf_state_operational(): OGS_EVENT_NAME_SBI_CLIENT (../openamsm-source/src/smf/smf-sm.c:140)
+[32m11/20 17:47:09.273[0m: [[33msbi[0m] [1;37mDEBUG[0m: STATUS [200] (../openamsm-source/lib/sbi/nghttp2-server.c:702)
+11/20 17:47:09.273: [sbi] DEBUG: STATUS [200] (../openamsm-source/lib/sbi/nghttp2-server.c:702)
+[32m11/20 17:47:09.273[0m: [[33msbi[0m] [1;37mDEBUG[0m: SENDING...: 96 (../openamsm-source/lib/sbi/nghttp2-server.c:710)
+11/20 17:47:09.273: [sbi] DEBUG: SENDING...: 96 (../openamsm-source/lib/sbi/nghttp2-server.c:710)
+[32m11/20 17:47:09.273[0m: [[33msbi[0m] [1;37mDEBUG[0m: {"outputs":{"uecm_registered":"1"},"mas":"SC","op":"REGISTER_UECM","stepId":"s3r","status":"OK"} (../openamsm-source/lib/sbi/nghttp2-server.c:711)
+11/20 17:47:09.273: [sbi] DEBUG: {"outputs":{"uecm_registered":"1"},"mas":"SC","op":"REGISTER_UECM","stepId":"s3r","status":"OK"} (../openamsm-source/lib/sbi/nghttp2-server.c:711)
+[32m11/20 17:47:09.273[0m: [[33msbi[0m] [1;37mDEBUG[0m: STREAM closed [1] (../openamsm-source/lib/sbi/nghttp2-server.c:1419)
+11/20 17:47:09.273: [sbi] DEBUG: STREAM closed [1] (../openamsm-source/lib/sbi/nghttp2-server.c:1419)
+0000: 00003801 04000000 0188768b d5596a6f   ..8.......v..Yjo
+0010: 16e53b89 77970761 96c361be 941014d2   ..;.w..a..a.....
+0020: 7eea0802 71403f71 a76e01f5 3168df0f   ~...q@?q.n..1h..
+0030: 0d023936 5f8b1d75 d0620d26 3d4c7441   ..96_..u.b.&=LtA
+0040: ea                                    .
+0000: 00003801 04000000 0188768b d5596a6f   ..8.......v..Yjo
+0010: 16e53b89 77970761 96c361be 941014d2   ..;.w..a..a.....
+0020: 7eea0802 71403f71 a76e01f5 3168df0f   ~...q@?q.n..1h..
+0030: 0d023936 5f8b1d75 d0620d26 3d4c7441   ..96_..u.b.&=LtA
+0040: ea                                    .
+0000: 00006000 01000000 017b226f 75747075   ..`......{"outpu
+0010: 7473223a 7b227565 636d5f72 65676973   ts":{"uecm_regis
+0020: 74657265 64223a22 31227d2c 226d6173   tered":"1"},"mas
+0030: 223a2253 43222c22 6f70223a 22524547   ":"SC","op":"REG
+0040: 49535445 525f5545 434d222c 22737465   ISTER_UECM","ste
+0050: 70496422 3a227333 72222c22 73746174   pId":"s3r","stat
+0060: 7573223a 224f4b22 7d                  us":"OK"}
+0000: 00006000 01000000 017b226f 75747075   ..`......{"outpu
+0010: 7473223a 7b227565 636d5f72 65676973   ts":{"uecm_regis
+0020: 74657265 64223a22 31227d2c 226d6173   tered":"1"},"mas
+0030: 223a2253 43222c22 6f70223a 22524547   ":"SC","op":"REG
+0040: 49535445 525f5545 434d222c 22737465   ISTER_UECM","ste
+0050: 70496422 3a227333 72222c22 73746174   pId":"s3r","stat
+0060: 7573223a 224f4b22 7d                  us":"OK"}
+[32m11/20 17:47:09.273[0m: [[33msbi[0m] [1;32mINFO[0m: GOAWAY received: last-stream-id=0 (../openamsm-source/lib/sbi/nghttp2-server.c:1376)
+11/20 17:47:09.273: [sbi] INFO: GOAWAY received: last-stream-id=0 (../openamsm-source/lib/sbi/nghttp2-server.c:1376)
+[32m11/20 17:47:09.273[0m: [[33msbi[0m] [1;32mINFO[0m: error_code=0 (../openamsm-source/lib/sbi/nghttp2-server.c:1378)
+11/20 17:47:09.273: [sbi] INFO: error_code=0 (../openamsm-source/lib/sbi/nghttp2-server.c:1378)
+[32m11/20 17:47:09.273[0m: [[33msbi[0m] [1;37mDEBUG[0m: connection closed [10.30.20.4]:36958 (../openamsm-source/lib/sbi/nghttp2-server.c:1143)
+11/20 17:47:09.273: [sbi] DEBUG: connection closed [10.30.20.4]:36958 (../openamsm-source/lib/sbi/nghttp2-server.c:1143)
+0000: 00000604 00000000 00000300 004000     .............@.
+0000: 00000604 00000000 00000300 004000     .............@.
+[32m11/20 17:47:09.285[0m: [[33msbi[0m] [1;37mDEBUG[0m: FLAGS(0x0) [NO-ACK] (../openamsm-source/lib/sbi/nghttp2-server.c:1337)
+11/20 17:47:09.285: [sbi] DEBUG: FLAGS(0x0) [NO-ACK] (../openamsm-source/lib/sbi/nghttp2-server.c:1337)
+[32m11/20 17:47:09.285[0m: [[33msbi[0m] [1;37mDEBUG[0m: MAX_CONCURRENT_STREAMS = 100 (../openamsm-source/lib/sbi/nghttp2-server.c:1348)
+11/20 17:47:09.285: [sbi] DEBUG: MAX_CONCURRENT_STREAMS = 100 (../openamsm-source/lib/sbi/nghttp2-server.c:1348)
+[32m11/20 17:47:09.285[0m: [[33msbi[0m] [1;37mDEBUG[0m: ENABLE_PUSH = false (../openamsm-source/lib/sbi/nghttp2-server.c:1350)
+11/20 17:47:09.285: [sbi] DEBUG: ENABLE_PUSH = false (../openamsm-source/lib/sbi/nghttp2-server.c:1350)
+[32m11/20 17:47:09.285[0m: [[33msbi[0m] [1;37mDEBUG[0m: STREAM added [1] (../openamsm-source/lib/sbi/nghttp2-server.c:1737)
+11/20 17:47:09.285: [sbi] DEBUG: STREAM added [1] (../openamsm-source/lib/sbi/nghttp2-server.c:1737)
+[32m11/20 17:47:09.285[0m: [[33msbi[0m] [1;37mDEBUG[0m: [POST] /nsmf-mas-orchestration/v1/invoke (../openamsm-source/lib/sbi/nghttp2-server.c:1308)
+11/20 17:47:09.285: [sbi] DEBUG: [POST] /nsmf-mas-orchestration/v1/invoke (../openamsm-source/lib/sbi/nghttp2-server.c:1308)
+[32m11/20 17:47:09.285[0m: [[33msbi[0m] [1;37mDEBUG[0m: RECEIVED: 345 (../openamsm-source/lib/sbi/nghttp2-server.c:1312)
+11/20 17:47:09.285: [sbi] DEBUG: RECEIVED: 345 (../openamsm-source/lib/sbi/nghttp2-server.c:1312)
+[32m11/20 17:47:09.285[0m: [[33msbi[0m] [1;37mDEBUG[0m: {"sessionRef": "asr-eb07ebb2fe544d21", "stepId": "s3p", "mas": "PA", "op": "CREATE_SM_POLICY", "inputs": {"ue_identity": "imsi-999700000000001", "psi": "6", "dnn": "internet", "s_nssai": "1", "s_nssai_sd": "000001", "pdu_session_type": "IPV4", "gpsi": "", "session_keys": "sess"}, "idempotencyKey": "txn-a46178cf4361:s3p:0", "smContextRef": "1"} (../openamsm-source/lib/sbi/nghttp2-server.c:1314)
+11/20 17:47:09.285: [sbi] DEBUG: {"sessionRef": "asr-eb07ebb2fe544d21", "stepId": "s3p", "mas": "PA", "op": "CREATE_SM_POLICY", "inputs": {"ue_identity": "imsi-999700000000001", "psi": "6", "dnn": "internet", "s_nssai": "1", "s_nssai_sd": "000001", "pdu_session_type": "IPV4", "gpsi": "", "session_keys": "sess"}, "idempotencyKey": "txn-a46178cf4361:s3p:0", "smContextRef": "1"} (../openamsm-source/lib/sbi/nghttp2-server.c:1314)
+0000: 00000004 01000000 00                  .........
+0000: 00000004 01000000 00                  .........
+[32m11/20 17:47:09.285[0m: [[33msmf[0m] [1;37mDEBUG[0m: smf_state_operational(): OGS_EVENT_NAME_SBI_SERVER (../openamsm-source/src/smf/smf-sm.c:140)
+11/20 17:47:09.285: [smf] DEBUG: smf_state_operational(): OGS_EVENT_NAME_SBI_SERVER (../openamsm-source/src/smf/smf-sm.c:140)
+[32m11/20 17:47:09.285[0m: [[33msbi[0m] [1;37mDEBUG[0m: OGS_SBI_GET_NF_INSTANCE [nf_instance:(nil),service_name:npcf-smpolicycontrol] (../openamsm-source/lib/sbi/path.c:340)
+11/20 17:47:09.285: [sbi] DEBUG: OGS_SBI_GET_NF_INSTANCE [nf_instance:(nil),service_name:npcf-smpolicycontrol] (../openamsm-source/lib/sbi/path.c:340)
+[32m11/20 17:47:09.285[0m: [[33msbi[0m] [1;37mDEBUG[0m: ogs_sbi_nf_instance_find_by_discovery_param() [nf_instance:0x62508fd8f6a0,service_name:npcf-smpolicycontrol] (../openamsm-source/lib/sbi/path.c:345)
+11/20 17:47:09.285: [sbi] DEBUG: ogs_sbi_nf_instance_find_by_discovery_param() [nf_instance:0x62508fd8f6a0,service_name:npcf-smpolicycontrol] (../openamsm-source/lib/sbi/path.c:345)
+[32m11/20 17:47:09.285[0m: [[33msbi[0m] [1;32mINFO[0m: [576b695c-e4c7-41f1-84ff-b9c9bf1a5cd5] Setup NF Instance [type:PCF] (../openamsm-source/lib/sbi/path.c:349)
+11/20 17:47:09.285: [sbi] INFO: [576b695c-e4c7-41f1-84ff-b9c9bf1a5cd5] Setup NF Instance [type:PCF] (../openamsm-source/lib/sbi/path.c:349)
+[32m11/20 17:47:09.285[0m: [[33msbi[0m] [1;37mDEBUG[0m: apiroot [http://10.30.20.13:7777] (../openamsm-source/lib/sbi/path.c:398)
+11/20 17:47:09.285: [sbi] DEBUG: apiroot [http://10.30.20.13:7777] (../openamsm-source/lib/sbi/path.c:398)
+[32m11/20 17:47:09.285[0m: [[33msbi[0m] [1;37mDEBUG[0m: [POST] http://10.30.20.200:7777/npcf-smpolicycontrol/v1/sm-policies (../openamsm-source/lib/sbi/client.c:798)
+11/20 17:47:09.285: [sbi] DEBUG: [POST] http://10.30.20.200:7777/npcf-smpolicycontrol/v1/sm-policies (../openamsm-source/lib/sbi/client.c:798)
+[32m11/20 17:47:09.285[0m: [[33msbi[0m] [1;37mDEBUG[0m: SENDING...[691] (../openamsm-source/lib/sbi/client.c:546)
+11/20 17:47:09.285: [sbi] DEBUG: SENDING...[691] (../openamsm-source/lib/sbi/client.c:546)
+[32m11/20 17:47:09.285[0m: [[33msbi[0m] [1;37mDEBUG[0m: {"supi":"imsi-999700000000001","pduSessionId":6,"pduSessionType":"IPV4","chargingcharacteristics":"00000800","dnn":"internet","notificationUri":"http://10.30.20.4:7777/nsmf-callback/v1/sm-policy-notify/1","ratType":"NR","servingNetwork":{"mcc":"999","mnc":"70"},"userLocationInfo":{"nrLocation":{"tai":{"plmnId":{"mcc":"000","mnc":"000"},"tac":"000000"},"ncgi":{"plmnId":{"mcc":"000","mnc":"000"},"nrCellId":"000000000"}}},"ueTimeZone":"+08:00","subsSessAmbr":{"uplink":"1000000 Kbps","downlink":"1000000 Kbps"},"subsDefQos":{"5qi":9,"arp":{"priorityLevel":8,"preemptCap":"NOT_PREEMPT","preemptVuln":"PREEMPTABLE"},"priorityLevel":8},"sliceInfo":{"sst":1,"sd":"000001"},"suppFeat":"4000000"} (../openamsm-source/lib/sbi/client.c:548)
+11/20 17:47:09.285: [sbi] DEBUG: {"supi":"imsi-999700000000001","pduSessionId":6,"pduSessionType":"IPV4","chargingcharacteristics":"00000800","dnn":"internet","notificationUri":"http://10.30.20.4:7777/nsmf-callback/v1/sm-policy-notify/1","ratType":"NR","servingNetwork":{"mcc":"999","mnc":"70"},"userLocationInfo":{"nrLocation":{"tai":{"plmnId":{"mcc":"000","mnc":"000"},"tac":"000000"},"ncgi":{"plmnId":{"mcc":"000","mnc":"000"},"nrCellId":"000000000"}}},"ueTimeZone":"+08:00","subsSessAmbr":{"uplink":"1000000 Kbps","downlink":"1000000 Kbps"},"subsDefQos":{"5qi":9,"arp":{"priorityLevel":8,"preemptCap":"NOT_PREEMPT","preemptVuln":"PREEMPTABLE"},"priorityLevel":8},"sliceInfo":{"sst":1,"sd":"000001"},"suppFeat":"4000000"} (../openamsm-source/lib/sbi/client.c:548)
+[32m11/20 17:47:09.285[0m: [[33msbi[0m] [1;37mDEBUG[0m: FLAGS(0x1) [ACK] (../openamsm-source/lib/sbi/nghttp2-server.c:1337)
+11/20 17:47:09.285: [sbi] DEBUG: FLAGS(0x1) [ACK] (../openamsm-source/lib/sbi/nghttp2-server.c:1337)
+[32m11/20 17:47:09.293[0m: [[33msbi[0m] [1;37mDEBUG[0m: [201:POST] http://10.30.20.200:7777/npcf-smpolicycontrol/v1/sm-policies (../openamsm-source/lib/sbi/client.c:745)
+11/20 17:47:09.293: [sbi] DEBUG: [201:POST] http://10.30.20.200:7777/npcf-smpolicycontrol/v1/sm-policies (../openamsm-source/lib/sbi/client.c:745)
+[32m11/20 17:47:09.293[0m: [[33msbi[0m] [1;37mDEBUG[0m: RECEIVED[248] (../openamsm-source/lib/sbi/client.c:756)
+11/20 17:47:09.293: [sbi] DEBUG: RECEIVED[248] (../openamsm-source/lib/sbi/client.c:756)
+[32m11/20 17:47:09.293[0m: [[33msbi[0m] [1;37mDEBUG[0m: {"sessRules":{"1":{"authSessAmbr":{"uplink":"1000000 Kbps","downlink":"1000000 Kbps"},"authDefQos":{"5qi":9,"arp":{"priorityLevel":8,"preemptCap":"NOT_PREEMPT","preemptVuln":"PREEMPTABLE"},"priorityLevel":8},"sessRuleId":"1"}},"suppFeat":"4000000"} (../openamsm-source/lib/sbi/client.c:759)
+11/20 17:47:09.293: [sbi] DEBUG: {"sessRules":{"1":{"authSessAmbr":{"uplink":"1000000 Kbps","downlink":"1000000 Kbps"},"authDefQos":{"5qi":9,"arp":{"priorityLevel":8,"preemptCap":"NOT_PREEMPT","preemptVuln":"PREEMPTABLE"},"priorityLevel":8},"sessRuleId":"1"}},"suppFeat":"4000000"} (../openamsm-source/lib/sbi/client.c:759)
+[32m11/20 17:47:09.293[0m: [[33msmf[0m] [1;37mDEBUG[0m: smf_state_operational(): OGS_EVENT_NAME_SBI_CLIENT (../openamsm-source/src/smf/smf-sm.c:140)
+11/20 17:47:09.293: [smf] DEBUG: smf_state_operational(): OGS_EVENT_NAME_SBI_CLIENT (../openamsm-source/src/smf/smf-sm.c:140)
+[32m11/20 17:47:09.293[0m: [[33msmf[0m] [1;37mDEBUG[0m: smf_gsm_state_initial(): OGS_EVENT_NAME_SBI_CLIENT (../openamsm-source/src/smf/gsm-sm.c:338)
+11/20 17:47:09.293: [smf] DEBUG: smf_gsm_state_initial(): OGS_EVENT_NAME_SBI_CLIENT (../openamsm-source/src/smf/gsm-sm.c:338)
+[32m11/20 17:47:09.293[0m: [[33msock[0m] [1;37mDEBUG[0m: addr:10.30.20.13, port:7777 (../openamsm-source/lib/core/ogs-sockaddr.c:171)
+11/20 17:47:09.293: [sock] DEBUG: addr:10.30.20.13, port:7777 (../openamsm-source/lib/core/ogs-sockaddr.c:171)
+[32m11/20 17:47:09.293[0m: [[33msmf[0m] [1;37mDEBUG[0m: [REF] 5 (../openamsm-source/src/smf/npcf-handler.c:669)
+11/20 17:47:09.293: [smf] DEBUG: [REF] 5 (../openamsm-source/src/smf/npcf-handler.c:669)
+[32m11/20 17:47:09.293[0m: [[33msmf[0m] [1;37mDEBUG[0m: CLIENT Ref [5] (../openamsm-source/src/smf/npcf-handler.c:669)
+11/20 17:47:09.293: [smf] DEBUG: CLIENT Ref [5] (../openamsm-source/src/smf/npcf-handler.c:669)
+[32m11/20 17:47:09.293[0m: [[33msmf[0m] [1;32mINFO[0m: Setup NF EndPoint(addr) [10.30.20.13:7777] (../openamsm-source/src/smf/npcf-handler.c:669)
+11/20 17:47:09.293: [smf] INFO: Setup NF EndPoint(addr) [10.30.20.13:7777] (../openamsm-source/src/smf/npcf-handler.c:669)
+[32m11/20 17:47:09.293[0m: [[33msbi[0m] [1;37mDEBUG[0m: STATUS [200] (../openamsm-source/lib/sbi/nghttp2-server.c:702)
+11/20 17:47:09.293: [sbi] DEBUG: STATUS [200] (../openamsm-source/lib/sbi/nghttp2-server.c:702)
+[32m11/20 17:47:09.293[0m: [[33msbi[0m] [1;37mDEBUG[0m: SENDING...: 136 (../openamsm-source/lib/sbi/nghttp2-server.c:710)
+11/20 17:47:09.293: [sbi] DEBUG: SENDING...: 136 (../openamsm-source/lib/sbi/nghttp2-server.c:710)
+[32m11/20 17:47:09.293[0m: [[33msbi[0m] [1;37mDEBUG[0m: {"outputs":{"up_intent":"1","authorized_qos":"1","policy_assoc_id":"1"},"mas":"PA","op":"CREATE_SM_POLICY","stepId":"s3p","status":"OK"} (../openamsm-source/lib/sbi/nghttp2-server.c:711)
+11/20 17:47:09.293: [sbi] DEBUG: {"outputs":{"up_intent":"1","authorized_qos":"1","policy_assoc_id":"1"},"mas":"PA","op":"CREATE_SM_POLICY","stepId":"s3p","status":"OK"} (../openamsm-source/lib/sbi/nghttp2-server.c:711)
+[32m11/20 17:47:09.293[0m: [[33msbi[0m] [1;37mDEBUG[0m: STREAM closed [1] (../openamsm-source/lib/sbi/nghttp2-server.c:1419)
+11/20 17:47:09.293: [sbi] DEBUG: STREAM closed [1] (../openamsm-source/lib/sbi/nghttp2-server.c:1419)
+0000: 00003901 04000000 0188768b d5596a6f   ..9.......v..Yjo
+0010: 16e53b89 77970761 96c361be 941014d2   ..;.w..a..a.....
+0020: 7eea0802 71403f71 a76e01f5 3168df0f   ~...q@?q.n..1h..
+0030: 0d033133 365f8b1d 75d0620d 263d4c74   ..136_..u.b.&=Lt
+0040: 41ea                                  A.
+0000: 00003901 04000000 0188768b d5596a6f   ..9.......v..Yjo
+0010: 16e53b89 77970761 96c361be 941014d2   ..;.w..a..a.....
+0020: 7eea0802 71403f71 a76e01f5 3168df0f   ~...q@?q.n..1h..
+0030: 0d033133 365f8b1d 75d0620d 263d4c74   ..136_..u.b.&=Lt
+0040: 41ea                                  A.
+0000: 00008800 01000000 017b226f 75747075   .........{"outpu
+0010: 7473223a 7b227570 5f696e74 656e7422   ts":{"up_intent"
+0020: 3a223122 2c226175 74686f72 697a6564   :"1","authorized
+0030: 5f716f73 223a2231 222c2270 6f6c6963   _qos":"1","polic
+0040: 795f6173 736f635f 6964223a 2231227d   y_assoc_id":"1"}
+0050: 2c226d61 73223a22 5041222c 226f7022   ,"mas":"PA","op"
+0060: 3a224352 45415445 5f534d5f 504f4c49   :"CREATE_SM_POLI
+0070: 4359222c 22737465 70496422 3a227333   CY","stepId":"s3
+0080: 70222c22 73746174 7573223a 224f4b22   p","status":"OK"
+0090: 7d                                    }
+0000: 00008800 01000000 017b226f 75747075   .........{"outpu
+0010: 7473223a 7b227570 5f696e74 656e7422   ts":{"up_intent"
+0020: 3a223122 2c226175 74686f72 697a6564   :"1","authorized
+0030: 5f716f73 223a2231 222c2270 6f6c6963   _qos":"1","polic
+0040: 795f6173 736f635f 6964223a 2231227d   y_assoc_id":"1"}
+0050: 2c226d61 73223a22 5041222c 226f7022   ,"mas":"PA","op"
+0060: 3a224352 45415445 5f534d5f 504f4c49   :"CREATE_SM_POLI
+0070: 4359222c 22737465 70496422 3a227333   CY","stepId":"s3
+0080: 70222c22 73746174 7573223a 224f4b22   p","status":"OK"
+0090: 7d                                    }
+[32m11/20 17:47:09.294[0m: [[33msbi[0m] [1;32mINFO[0m: GOAWAY received: last-stream-id=0 (../openamsm-source/lib/sbi/nghttp2-server.c:1376)
+11/20 17:47:09.294: [sbi] INFO: GOAWAY received: last-stream-id=0 (../openamsm-source/lib/sbi/nghttp2-server.c:1376)
+[32m11/20 17:47:09.294[0m: [[33msbi[0m] [1;32mINFO[0m: error_code=0 (../openamsm-source/lib/sbi/nghttp2-server.c:1378)
+11/20 17:47:09.294: [sbi] INFO: error_code=0 (../openamsm-source/lib/sbi/nghttp2-server.c:1378)
+[32m11/20 17:47:09.294[0m: [[33msbi[0m] [1;37mDEBUG[0m: connection closed [10.30.20.4]:36974 (../openamsm-source/lib/sbi/nghttp2-server.c:1143)
+11/20 17:47:09.294: [sbi] DEBUG: connection closed [10.30.20.4]:36974 (../openamsm-source/lib/sbi/nghttp2-server.c:1143)
+0000: 00000604 00000000 00000300 004000     .............@.
+0000: 00000604 00000000 00000300 004000     .............@.
+[32m11/20 17:47:09.305[0m: [[33msbi[0m] [1;37mDEBUG[0m: FLAGS(0x0) [NO-ACK] (../openamsm-source/lib/sbi/nghttp2-server.c:1337)
+11/20 17:47:09.305: [sbi] DEBUG: FLAGS(0x0) [NO-ACK] (../openamsm-source/lib/sbi/nghttp2-server.c:1337)
+[32m11/20 17:47:09.305[0m: [[33msbi[0m] [1;37mDEBUG[0m: MAX_CONCURRENT_STREAMS = 100 (../openamsm-source/lib/sbi/nghttp2-server.c:1348)
+11/20 17:47:09.305: [sbi] DEBUG: MAX_CONCURRENT_STREAMS = 100 (../openamsm-source/lib/sbi/nghttp2-server.c:1348)
+[32m11/20 17:47:09.305[0m: [[33msbi[0m] [1;37mDEBUG[0m: ENABLE_PUSH = false (../openamsm-source/lib/sbi/nghttp2-server.c:1350)
+11/20 17:47:09.305: [sbi] DEBUG: ENABLE_PUSH = false (../openamsm-source/lib/sbi/nghttp2-server.c:1350)
+[32m11/20 17:47:09.305[0m: [[33msbi[0m] [1;37mDEBUG[0m: STREAM added [1] (../openamsm-source/lib/sbi/nghttp2-server.c:1737)
+11/20 17:47:09.305: [sbi] DEBUG: STREAM added [1] (../openamsm-source/lib/sbi/nghttp2-server.c:1737)
+[32m11/20 17:47:09.305[0m: [[33msbi[0m] [1;37mDEBUG[0m: [POST] /nsmf-mas-orchestration/v1/invoke (../openamsm-source/lib/sbi/nghttp2-server.c:1308)
+11/20 17:47:09.305: [sbi] DEBUG: [POST] /nsmf-mas-orchestration/v1/invoke (../openamsm-source/lib/sbi/nghttp2-server.c:1308)
+[32m11/20 17:47:09.305[0m: [[33msbi[0m] [1;37mDEBUG[0m: RECEIVED: 202 (../openamsm-source/lib/sbi/nghttp2-server.c:1312)
+11/20 17:47:09.305: [sbi] DEBUG: RECEIVED: 202 (../openamsm-source/lib/sbi/nghttp2-server.c:1312)
+[32m11/20 17:47:09.305[0m: [[33msbi[0m] [1;37mDEBUG[0m: {"sessionRef": "asr-eb07ebb2fe544d21", "stepId": "s4", "mas": "UPS", "op": "DECIDE_ANCHOR", "inputs": {"dnn": "internet", "s_nssai": "1"}, "idempotencyKey": "txn-a46178cf4361:s4:0", "smContextRef": "1"} (../openamsm-source/lib/sbi/nghttp2-server.c:1314)
+11/20 17:47:09.305: [sbi] DEBUG: {"sessionRef": "asr-eb07ebb2fe544d21", "stepId": "s4", "mas": "UPS", "op": "DECIDE_ANCHOR", "inputs": {"dnn": "internet", "s_nssai": "1"}, "idempotencyKey": "txn-a46178cf4361:s4:0", "smContextRef": "1"} (../openamsm-source/lib/sbi/nghttp2-server.c:1314)
+[32m11/20 17:47:09.305[0m: [[33msmf[0m] [1;37mDEBUG[0m: smf_state_operational(): OGS_EVENT_NAME_SBI_SERVER (../openamsm-source/src/smf/smf-sm.c:140)
+11/20 17:47:09.305: [smf] DEBUG: smf_state_operational(): OGS_EVENT_NAME_SBI_SERVER (../openamsm-source/src/smf/smf-sm.c:140)
+[32m11/20 17:47:09.306[0m: [[33msmf[0m] [1;37mDEBUG[0m: UE using UPF on IP [10.30.20.7]:8805 (../openamsm-source/src/smf/context.c:1770)
+11/20 17:47:09.306: [smf] DEBUG: UE using UPF on IP [10.30.20.7]:8805 (../openamsm-source/src/smf/context.c:1770)
+[32m11/20 17:47:09.306[0m: [[33msbi[0m] [1;37mDEBUG[0m: STATUS [200] (../openamsm-source/lib/sbi/nghttp2-server.c:702)
+11/20 17:47:09.306: [sbi] DEBUG: STATUS [200] (../openamsm-source/lib/sbi/nghttp2-server.c:702)
+[32m11/20 17:47:09.306[0m: [[33msbi[0m] [1;37mDEBUG[0m: SENDING...: 90 (../openamsm-source/lib/sbi/nghttp2-server.c:710)
+11/20 17:47:09.306: [sbi] DEBUG: SENDING...: 90 (../openamsm-source/lib/sbi/nghttp2-server.c:710)
+[32m11/20 17:47:09.306[0m: [[33msbi[0m] [1;37mDEBUG[0m: {"outputs":{"up_anchor":"1"},"mas":"UPS","op":"DECIDE_ANCHOR","stepId":"s4","status":"OK"} (../openamsm-source/lib/sbi/nghttp2-server.c:711)
+11/20 17:47:09.306: [sbi] DEBUG: {"outputs":{"up_anchor":"1"},"mas":"UPS","op":"DECIDE_ANCHOR","stepId":"s4","status":"OK"} (../openamsm-source/lib/sbi/nghttp2-server.c:711)
+[32m11/20 17:47:09.306[0m: [[33msbi[0m] [1;37mDEBUG[0m: STREAM closed [1] (../openamsm-source/lib/sbi/nghttp2-server.c:1419)
+11/20 17:47:09.306: [sbi] DEBUG: STREAM closed [1] (../openamsm-source/lib/sbi/nghttp2-server.c:1419)
+[32m11/20 17:47:09.306[0m: [[33msbi[0m] [1;37mDEBUG[0m: FLAGS(0x1) [ACK] (../openamsm-source/lib/sbi/nghttp2-server.c:1337)
+11/20 17:47:09.306: [sbi] DEBUG: FLAGS(0x1) [ACK] (../openamsm-source/lib/sbi/nghttp2-server.c:1337)
+0000: 00000004 01000000 00                  .........
+0000: 00000004 01000000 00                  .........
+0000: 00003801 04000000 0188768b d5596a6f   ..8.......v..Yjo
+0010: 16e53b89 77970761 96c361be 941014d2   ..;.w..a..a.....
+0020: 7eea0802 71403f71 a76e01f5 3168df0f   ~...q@?q.n..1h..
+0030: 0d023930 5f8b1d75 d0620d26 3d4c7441   ..90_..u.b.&=LtA
+0040: ea                                    .
+0000: 00003801 04000000 0188768b d5596a6f   ..8.......v..Yjo
+0010: 16e53b89 77970761 96c361be 941014d2   ..;.w..a..a.....
+0020: 7eea0802 71403f71 a76e01f5 3168df0f   ~...q@?q.n..1h..
+0030: 0d023930 5f8b1d75 d0620d26 3d4c7441   ..90_..u.b.&=LtA
+0040: ea                                    .
+0000: 00005a00 01000000 017b226f 75747075   ..Z......{"outpu
+0010: 7473223a 7b227570 5f616e63 686f7222   ts":{"up_anchor"
+0020: 3a223122 7d2c226d 6173223a 22555053   :"1"},"mas":"UPS
+0030: 222c226f 70223a22 44454349 44455f41   ","op":"DECIDE_A
+0040: 4e43484f 52222c22 73746570 4964223a   NCHOR","stepId":
+0050: 22733422 2c227374 61747573 223a224f   "s4","status":"O
+0060: 4b227d                                K"}
+0000: 00005a00 01000000 017b226f 75747075   ..Z......{"outpu
+0010: 7473223a 7b227570 5f616e63 686f7222   ts":{"up_anchor"
+0020: 3a223122 7d2c226d 6173223a 22555053   :"1"},"mas":"UPS
+0030: 222c226f 70223a22 44454349 44455f41   ","op":"DECIDE_A
+0040: 4e43484f 52222c22 73746570 4964223a   NCHOR","stepId":
+0050: 22733422 2c227374 61747573 223a224f   "s4","status":"O
+0060: 4b227d                                K"}
+[32m11/20 17:47:09.306[0m: [[33msbi[0m] [1;32mINFO[0m: GOAWAY received: last-stream-id=0 (../openamsm-source/lib/sbi/nghttp2-server.c:1376)
+11/20 17:47:09.306: [sbi] INFO: GOAWAY received: last-stream-id=0 (../openamsm-source/lib/sbi/nghttp2-server.c:1376)
+[32m11/20 17:47:09.306[0m: [[33msbi[0m] [1;32mINFO[0m: error_code=0 (../openamsm-source/lib/sbi/nghttp2-server.c:1378)
+11/20 17:47:09.306: [sbi] INFO: error_code=0 (../openamsm-source/lib/sbi/nghttp2-server.c:1378)
+[32m11/20 17:47:09.306[0m: [[33msbi[0m] [1;37mDEBUG[0m: connection closed [10.30.20.4]:36976 (../openamsm-source/lib/sbi/nghttp2-server.c:1143)
+11/20 17:47:09.306: [sbi] DEBUG: connection closed [10.30.20.4]:36976 (../openamsm-source/lib/sbi/nghttp2-server.c:1143)
+0000: 00000604 00000000 00000300 004000     .............@.
+0000: 00000604 00000000 00000300 004000     .............@.
+[32m11/20 17:47:09.317[0m: [[33msbi[0m] [1;37mDEBUG[0m: FLAGS(0x0) [NO-ACK] (../openamsm-source/lib/sbi/nghttp2-server.c:1337)
+11/20 17:47:09.317: [sbi] DEBUG: FLAGS(0x0) [NO-ACK] (../openamsm-source/lib/sbi/nghttp2-server.c:1337)
+[32m11/20 17:47:09.317[0m: [[33msbi[0m] [1;37mDEBUG[0m: MAX_CONCURRENT_STREAMS = 100 (../openamsm-source/lib/sbi/nghttp2-server.c:1348)
+11/20 17:47:09.317: [sbi] DEBUG: MAX_CONCURRENT_STREAMS = 100 (../openamsm-source/lib/sbi/nghttp2-server.c:1348)
+[32m11/20 17:47:09.317[0m: [[33msbi[0m] [1;37mDEBUG[0m: ENABLE_PUSH = false (../openamsm-source/lib/sbi/nghttp2-server.c:1350)
+11/20 17:47:09.317: [sbi] DEBUG: ENABLE_PUSH = false (../openamsm-source/lib/sbi/nghttp2-server.c:1350)
+[32m11/20 17:47:09.317[0m: [[33msbi[0m] [1;37mDEBUG[0m: STREAM added [1] (../openamsm-source/lib/sbi/nghttp2-server.c:1737)
+11/20 17:47:09.317: [sbi] DEBUG: STREAM added [1] (../openamsm-source/lib/sbi/nghttp2-server.c:1737)
+[32m11/20 17:47:09.317[0m: [[33msbi[0m] [1;37mDEBUG[0m: [POST] /nsmf-mas-orchestration/v1/invoke (../openamsm-source/lib/sbi/nghttp2-server.c:1308)
+11/20 17:47:09.317: [sbi] DEBUG: [POST] /nsmf-mas-orchestration/v1/invoke (../openamsm-source/lib/sbi/nghttp2-server.c:1308)
+[32m11/20 17:47:09.317[0m: [[33msbi[0m] [1;37mDEBUG[0m: RECEIVED: 234 (../openamsm-source/lib/sbi/nghttp2-server.c:1312)
+11/20 17:47:09.317: [sbi] DEBUG: RECEIVED: 234 (../openamsm-source/lib/sbi/nghttp2-server.c:1312)
+[32m11/20 17:47:09.317[0m: [[33msbi[0m] [1;37mDEBUG[0m: {"sessionRef": "asr-eb07ebb2fe544d21", "stepId": "s5", "mas": "IAM", "op": "ALLOCATE_ADDRESS", "inputs": {"allocator": "LOCAL_POOL", "dnn": "internet", "up_anchor": "1"}, "idempotencyKey": "txn-a46178cf4361:s5:0", "smContextRef": "1"} (../openamsm-source/lib/sbi/nghttp2-server.c:1314)
+11/20 17:47:09.317: [sbi] DEBUG: {"sessionRef": "asr-eb07ebb2fe544d21", "stepId": "s5", "mas": "IAM", "op": "ALLOCATE_ADDRESS", "inputs": {"allocator": "LOCAL_POOL", "dnn": "internet", "up_anchor": "1"}, "idempotencyKey": "txn-a46178cf4361:s5:0", "smContextRef": "1"} (../openamsm-source/lib/sbi/nghttp2-server.c:1314)
+0000: 00000004 01000000 00                  .........
+0000: 00000004 01000000 00                  .........
+[32m11/20 17:47:09.317[0m: [[33msmf[0m] [1;37mDEBUG[0m: smf_state_operational(): OGS_EVENT_NAME_SBI_SERVER (../openamsm-source/src/smf/smf-sm.c:140)
+11/20 17:47:09.317: [smf] DEBUG: smf_state_operational(): OGS_EVENT_NAME_SBI_SERVER (../openamsm-source/src/smf/smf-sm.c:140)
+[32m11/20 17:47:09.318[0m: [[33msbi[0m] [1;37mDEBUG[0m: STATUS [200] (../openamsm-source/lib/sbi/nghttp2-server.c:702)
+11/20 17:47:09.318: [sbi] DEBUG: STATUS [200] (../openamsm-source/lib/sbi/nghttp2-server.c:702)
+[32m11/20 17:47:09.318[0m: [[33msbi[0m] [1;37mDEBUG[0m: SENDING...: 91 (../openamsm-source/lib/sbi/nghttp2-server.c:710)
+11/20 17:47:09.318: [sbi] DEBUG: SENDING...: 91 (../openamsm-source/lib/sbi/nghttp2-server.c:710)
+[32m11/20 17:47:09.318[0m: [[33msbi[0m] [1;37mDEBUG[0m: {"outputs":{"ue_addr":"1"},"mas":"IAM","op":"ALLOCATE_ADDRESS","stepId":"s5","status":"OK"} (../openamsm-source/lib/sbi/nghttp2-server.c:711)
+11/20 17:47:09.318: [sbi] DEBUG: {"outputs":{"ue_addr":"1"},"mas":"IAM","op":"ALLOCATE_ADDRESS","stepId":"s5","status":"OK"} (../openamsm-source/lib/sbi/nghttp2-server.c:711)
+[32m11/20 17:47:09.318[0m: [[33msbi[0m] [1;37mDEBUG[0m: STREAM closed [1] (../openamsm-source/lib/sbi/nghttp2-server.c:1419)
+11/20 17:47:09.318: [sbi] DEBUG: STREAM closed [1] (../openamsm-source/lib/sbi/nghttp2-server.c:1419)
+[32m11/20 17:47:09.318[0m: [[33msbi[0m] [1;37mDEBUG[0m: FLAGS(0x1) [ACK] (../openamsm-source/lib/sbi/nghttp2-server.c:1337)
+11/20 17:47:09.318: [sbi] DEBUG: FLAGS(0x1) [ACK] (../openamsm-source/lib/sbi/nghttp2-server.c:1337)
+0000: 00003801 04000000 0188768b d5596a6f   ..8.......v..Yjo
+0010: 16e53b89 77970761 96c361be 941014d2   ..;.w..a..a.....
+0020: 7eea0802 71403f71 a76e01f5 3168df0f   ~...q@?q.n..1h..
+0030: 0d023931 5f8b1d75 d0620d26 3d4c7441   ..91_..u.b.&=LtA
+0040: ea                                    .
+0000: 00003801 04000000 0188768b d5596a6f   ..8.......v..Yjo
+0010: 16e53b89 77970761 96c361be 941014d2   ..;.w..a..a.....
+0020: 7eea0802 71403f71 a76e01f5 3168df0f   ~...q@?q.n..1h..
+0030: 0d023931 5f8b1d75 d0620d26 3d4c7441   ..91_..u.b.&=LtA
+0040: ea                                    .
+0000: 00005b00 01000000 017b226f 75747075   ..[......{"outpu
+0010: 7473223a 7b227565 5f616464 72223a22   ts":{"ue_addr":"
+0020: 31227d2c 226d6173 223a2249 414d222c   1"},"mas":"IAM",
+0030: 226f7022 3a22414c 4c4f4341 54455f41   "op":"ALLOCATE_A
+0040: 44445245 5353222c 22737465 70496422   DDRESS","stepId"
+0050: 3a227335 222c2273 74617475 73223a22   :"s5","status":"
+0060: 4f4b227d                              OK"}
+0000: 00005b00 01000000 017b226f 75747075   ..[......{"outpu
+0010: 7473223a 7b227565 5f616464 72223a22   ts":{"ue_addr":"
+0020: 31227d2c 226d6173 223a2249 414d222c   1"},"mas":"IAM",
+0030: 226f7022 3a22414c 4c4f4341 54455f41   "op":"ALLOCATE_A
+0040: 44445245 5353222c 22737465 70496422   DDRESS","stepId"
+0050: 3a227335 222c2273 74617475 73223a22   :"s5","status":"
+0060: 4f4b227d                              OK"}
+[32m11/20 17:47:09.318[0m: [[33msbi[0m] [1;32mINFO[0m: GOAWAY received: last-stream-id=0 (../openamsm-source/lib/sbi/nghttp2-server.c:1376)
+11/20 17:47:09.318: [sbi] INFO: GOAWAY received: last-stream-id=0 (../openamsm-source/lib/sbi/nghttp2-server.c:1376)
+[32m11/20 17:47:09.318[0m: [[33msbi[0m] [1;32mINFO[0m: error_code=0 (../openamsm-source/lib/sbi/nghttp2-server.c:1378)
+11/20 17:47:09.318: [sbi] INFO: error_code=0 (../openamsm-source/lib/sbi/nghttp2-server.c:1378)
+[32m11/20 17:47:09.318[0m: [[33msbi[0m] [1;37mDEBUG[0m: connection closed [10.30.20.4]:36980 (../openamsm-source/lib/sbi/nghttp2-server.c:1143)
+11/20 17:47:09.318: [sbi] DEBUG: connection closed [10.30.20.4]:36980 (../openamsm-source/lib/sbi/nghttp2-server.c:1143)
+0000: 00000604 00000000 00000300 004000     .............@.
+0000: 00000604 00000000 00000300 004000     .............@.
+[32m11/20 17:47:09.332[0m: [[33msbi[0m] [1;37mDEBUG[0m: FLAGS(0x0) [NO-ACK] (../openamsm-source/lib/sbi/nghttp2-server.c:1337)
+11/20 17:47:09.332: [sbi] DEBUG: FLAGS(0x0) [NO-ACK] (../openamsm-source/lib/sbi/nghttp2-server.c:1337)
+[32m11/20 17:47:09.332[0m: [[33msbi[0m] [1;37mDEBUG[0m: MAX_CONCURRENT_STREAMS = 100 (../openamsm-source/lib/sbi/nghttp2-server.c:1348)
+11/20 17:47:09.332: [sbi] DEBUG: MAX_CONCURRENT_STREAMS = 100 (../openamsm-source/lib/sbi/nghttp2-server.c:1348)
+[32m11/20 17:47:09.332[0m: [[33msbi[0m] [1;37mDEBUG[0m: ENABLE_PUSH = false (../openamsm-source/lib/sbi/nghttp2-server.c:1350)
+11/20 17:47:09.332: [sbi] DEBUG: ENABLE_PUSH = false (../openamsm-source/lib/sbi/nghttp2-server.c:1350)
+[32m11/20 17:47:09.332[0m: [[33msbi[0m] [1;37mDEBUG[0m: STREAM added [1] (../openamsm-source/lib/sbi/nghttp2-server.c:1737)
+11/20 17:47:09.332: [sbi] DEBUG: STREAM added [1] (../openamsm-source/lib/sbi/nghttp2-server.c:1737)
+[32m11/20 17:47:09.332[0m: [[33msbi[0m] [1;37mDEBUG[0m: [POST] /nsmf-mas-orchestration/v1/invoke (../openamsm-source/lib/sbi/nghttp2-server.c:1308)
+11/20 17:47:09.332: [sbi] DEBUG: [POST] /nsmf-mas-orchestration/v1/invoke (../openamsm-source/lib/sbi/nghttp2-server.c:1308)
+[32m11/20 17:47:09.332[0m: [[33msbi[0m] [1;37mDEBUG[0m: RECEIVED: 357 (../openamsm-source/lib/sbi/nghttp2-server.c:1312)
+11/20 17:47:09.332: [sbi] DEBUG: RECEIVED: 357 (../openamsm-source/lib/sbi/nghttp2-server.c:1312)
+[32m11/20 17:47:09.332[0m: [[33msbi[0m] [1;37mDEBUG[0m: {"sessionRef": "asr-eb07ebb2fe544d21", "stepId": "s6u", "mas": "PA", "op": "UPDATE_SM_POLICY", "inputs": {"ue_identity": "imsi-999700000000001", "psi": "6", "dnn": "internet", "s_nssai_sd": "000001", "pdu_session_type": "IPV4", "session_keys": "sess", "ue_addr": "1", "policy_assoc_id": "1"}, "idempotencyKey": "txn-a46178cf4361:s6u:0", "smContextRef": "1"} (../openamsm-source/lib/sbi/nghttp2-server.c:1314)
+11/20 17:47:09.332: [sbi] DEBUG: {"sessionRef": "asr-eb07ebb2fe544d21", "stepId": "s6u", "mas": "PA", "op": "UPDATE_SM_POLICY", "inputs": {"ue_identity": "imsi-999700000000001", "psi": "6", "dnn": "internet", "s_nssai_sd": "000001", "pdu_session_type": "IPV4", "session_keys": "sess", "ue_addr": "1", "policy_assoc_id": "1"}, "idempotencyKey": "txn-a46178cf4361:s6u:0", "smContextRef": "1"} (../openamsm-source/lib/sbi/nghttp2-server.c:1314)
+[32m11/20 17:47:09.332[0m: [[33msbi[0m] [1;37mDEBUG[0m: FLAGS(0x1) [ACK] (../openamsm-source/lib/sbi/nghttp2-server.c:1337)
+11/20 17:47:09.332: [sbi] DEBUG: FLAGS(0x1) [ACK] (../openamsm-source/lib/sbi/nghttp2-server.c:1337)
+[32m11/20 17:47:09.332[0m: [[33msmf[0m] [1;37mDEBUG[0m: smf_state_operational(): OGS_EVENT_NAME_SBI_SERVER (../openamsm-source/src/smf/smf-sm.c:140)
+11/20 17:47:09.332: [smf] DEBUG: smf_state_operational(): OGS_EVENT_NAME_SBI_SERVER (../openamsm-source/src/smf/smf-sm.c:140)
+[32m11/20 17:47:09.333[0m: [[33msbi[0m] [1;37mDEBUG[0m: OGS_SBI_GET_NF_INSTANCE [nf_instance:0x62508fd8f6a0,service_name:npcf-smpolicycontrol] (../openamsm-source/lib/sbi/path.c:340)
+11/20 17:47:09.333: [sbi] DEBUG: OGS_SBI_GET_NF_INSTANCE [nf_instance:0x62508fd8f6a0,service_name:npcf-smpolicycontrol] (../openamsm-source/lib/sbi/path.c:340)
+[32m11/20 17:47:09.333[0m: [[33msock[0m] [1;37mDEBUG[0m: addr:10.30.20.13, port:7777 (../openamsm-source/lib/core/ogs-sockaddr.c:171)
+11/20 17:47:09.333: [sock] DEBUG: addr:10.30.20.13, port:7777 (../openamsm-source/lib/core/ogs-sockaddr.c:171)
+[32m11/20 17:47:09.333[0m: [[33msbi[0m] [1;37mDEBUG[0m: apiroot [http://10.30.20.13:7777] (../openamsm-source/lib/sbi/path.c:398)
+11/20 17:47:09.333: [sbi] DEBUG: apiroot [http://10.30.20.13:7777] (../openamsm-source/lib/sbi/path.c:398)
+[32m11/20 17:47:09.333[0m: [[33msbi[0m] [1;37mDEBUG[0m: [POST] http://10.30.20.200:7777/npcf-smpolicycontrol/v1/sm-policies/1/update (../openamsm-source/lib/sbi/client.c:848)
+11/20 17:47:09.333: [sbi] DEBUG: [POST] http://10.30.20.200:7777/npcf-smpolicycontrol/v1/sm-policies/1/update (../openamsm-source/lib/sbi/client.c:848)
+[32m11/20 17:47:09.333[0m: [[33msbi[0m] [1;37mDEBUG[0m: [POST] http://10.30.20.200:7777/npcf-smpolicycontrol/v1/sm-policies/1/update (../openamsm-source/lib/sbi/client.c:798)
+11/20 17:47:09.333: [sbi] DEBUG: [POST] http://10.30.20.200:7777/npcf-smpolicycontrol/v1/sm-policies/1/update (../openamsm-source/lib/sbi/client.c:798)
+[32m11/20 17:47:09.333[0m: [[33msbi[0m] [1;37mDEBUG[0m: SENDING...[72] (../openamsm-source/lib/sbi/client.c:546)
+11/20 17:47:09.333: [sbi] DEBUG: SENDING...[72] (../openamsm-source/lib/sbi/client.c:546)
+[32m11/20 17:47:09.333[0m: [[33msbi[0m] [1;37mDEBUG[0m: {"ipv4Address":"10.45.0.2","ipv6AddressPrefix":"2001:db8:cafe:1::2/128"} (../openamsm-source/lib/sbi/client.c:548)
+11/20 17:47:09.333: [sbi] DEBUG: {"ipv4Address":"10.45.0.2","ipv6AddressPrefix":"2001:db8:cafe:1::2/128"} (../openamsm-source/lib/sbi/client.c:548)
+0000: 00000004 01000000 00                  .........
+0000: 00000004 01000000 00                  .........
+[32m11/20 17:47:09.334[0m: [[33msbi[0m] [1;37mDEBUG[0m: [200:POST] http://10.30.20.200:7777/npcf-smpolicycontrol/v1/sm-policies/1/update (../openamsm-source/lib/sbi/client.c:745)
+11/20 17:47:09.334: [sbi] DEBUG: [200:POST] http://10.30.20.200:7777/npcf-smpolicycontrol/v1/sm-policies/1/update (../openamsm-source/lib/sbi/client.c:745)
+[32m11/20 17:47:09.334[0m: [[33msbi[0m] [1;37mDEBUG[0m: RECEIVED[22] (../openamsm-source/lib/sbi/client.c:756)
+11/20 17:47:09.334: [sbi] DEBUG: RECEIVED[22] (../openamsm-source/lib/sbi/client.c:756)
+[32m11/20 17:47:09.334[0m: [[33msbi[0m] [1;37mDEBUG[0m: {"suppFeat":"4000000"} (../openamsm-source/lib/sbi/client.c:759)
+11/20 17:47:09.334: [sbi] DEBUG: {"suppFeat":"4000000"} (../openamsm-source/lib/sbi/client.c:759)
+[32m11/20 17:47:09.334[0m: [[33msmf[0m] [1;37mDEBUG[0m: smf_state_operational(): OGS_EVENT_NAME_SBI_CLIENT (../openamsm-source/src/smf/smf-sm.c:140)
+11/20 17:47:09.334: [smf] DEBUG: smf_state_operational(): OGS_EVENT_NAME_SBI_CLIENT (../openamsm-source/src/smf/smf-sm.c:140)
+[32m11/20 17:47:09.334[0m: [[33msmf[0m] [1;37mDEBUG[0m: smf_gsm_state_initial(): OGS_EVENT_NAME_SBI_CLIENT (../openamsm-source/src/smf/gsm-sm.c:338)
+11/20 17:47:09.334: [smf] DEBUG: smf_gsm_state_initial(): OGS_EVENT_NAME_SBI_CLIENT (../openamsm-source/src/smf/gsm-sm.c:338)
+[32m11/20 17:47:09.334[0m: [[33msmf[0m] [1;37mDEBUG[0m: UE using UPF on IP [10.30.20.7]:8805 (../openamsm-source/src/smf/context.c:1770)
+11/20 17:47:09.334: [smf] DEBUG: UE using UPF on IP [10.30.20.7]:8805 (../openamsm-source/src/smf/context.c:1770)
+[32m11/20 17:47:09.334[0m: [[33msmf[0m] [1;32mINFO[0m: UE SUPI[imsi-999700000000001] DNN[internet] IPv4[10.45.0.2] IPv6[2001:db8:cafe:1::2] (../openamsm-source/src/smf/npcf-handler.c:471)
+11/20 17:47:09.334: [smf] INFO: UE SUPI[imsi-999700000000001] DNN[internet] IPv4[10.45.0.2] IPv6[2001:db8:cafe:1::2] (../openamsm-source/src/smf/npcf-handler.c:471)
+[32m11/20 17:47:09.334[0m: [[33msbi[0m] [1;37mDEBUG[0m: STATUS [200] (../openamsm-source/lib/sbi/nghttp2-server.c:702)
+11/20 17:47:09.334: [sbi] DEBUG: STATUS [200] (../openamsm-source/lib/sbi/nghttp2-server.c:702)
+[32m11/20 17:47:09.334[0m: [[33msbi[0m] [1;37mDEBUG[0m: SENDING...: 136 (../openamsm-source/lib/sbi/nghttp2-server.c:710)
+11/20 17:47:09.334: [sbi] DEBUG: SENDING...: 136 (../openamsm-source/lib/sbi/nghttp2-server.c:710)
+[32m11/20 17:47:09.334[0m: [[33msbi[0m] [1;37mDEBUG[0m: {"outputs":{"up_intent":"1","authorized_qos":"1","policy_assoc_id":"1"},"mas":"PA","op":"UPDATE_SM_POLICY","stepId":"s6u","status":"OK"} (../openamsm-source/lib/sbi/nghttp2-server.c:711)
+11/20 17:47:09.334: [sbi] DEBUG: {"outputs":{"up_intent":"1","authorized_qos":"1","policy_assoc_id":"1"},"mas":"PA","op":"UPDATE_SM_POLICY","stepId":"s6u","status":"OK"} (../openamsm-source/lib/sbi/nghttp2-server.c:711)
+[32m11/20 17:47:09.334[0m: [[33msbi[0m] [1;37mDEBUG[0m: STREAM closed [1] (../openamsm-source/lib/sbi/nghttp2-server.c:1419)
+11/20 17:47:09.334: [sbi] DEBUG: STREAM closed [1] (../openamsm-source/lib/sbi/nghttp2-server.c:1419)
+0000: 00003901 04000000 0188768b d5596a6f   ..9.......v..Yjo
+0010: 16e53b89 77970761 96c361be 941014d2   ..;.w..a..a.....
+0020: 7eea0802 71403f71 a76e01f5 3168df0f   ~...q@?q.n..1h..
+0030: 0d033133 365f8b1d 75d0620d 263d4c74   ..136_..u.b.&=Lt
+0040: 41ea                                  A.
+0000: 00003901 04000000 0188768b d5596a6f   ..9.......v..Yjo
+0010: 16e53b89 77970761 96c361be 941014d2   ..;.w..a..a.....
+0020: 7eea0802 71403f71 a76e01f5 3168df0f   ~...q@?q.n..1h..
+0030: 0d033133 365f8b1d 75d0620d 263d4c74   ..136_..u.b.&=Lt
+0040: 41ea                                  A.
+0000: 00008800 01000000 017b226f 75747075   .........{"outpu
+0010: 7473223a 7b227570 5f696e74 656e7422   ts":{"up_intent"
+0020: 3a223122 2c226175 74686f72 697a6564   :"1","authorized
+0030: 5f716f73 223a2231 222c2270 6f6c6963   _qos":"1","polic
+0040: 795f6173 736f635f 6964223a 2231227d   y_assoc_id":"1"}
+0050: 2c226d61 73223a22 5041222c 226f7022   ,"mas":"PA","op"
+0060: 3a225550 44415445 5f534d5f 504f4c49   :"UPDATE_SM_POLI
+0070: 4359222c 22737465 70496422 3a227336   CY","stepId":"s6
+0080: 75222c22 73746174 7573223a 224f4b22   u","status":"OK"
+0090: 7d                                    }
+0000: 00008800 01000000 017b226f 75747075   .........{"outpu
+0010: 7473223a 7b227570 5f696e74 656e7422   ts":{"up_intent"
+0020: 3a223122 2c226175 74686f72 697a6564   :"1","authorized
+0030: 5f716f73 223a2231 222c2270 6f6c6963   _qos":"1","polic
+0040: 795f6173 736f635f 6964223a 2231227d   y_assoc_id":"1"}
+0050: 2c226d61 73223a22 5041222c 226f7022   ,"mas":"PA","op"
+0060: 3a225550 44415445 5f534d5f 504f4c49   :"UPDATE_SM_POLI
+0070: 4359222c 22737465 70496422 3a227336   CY","stepId":"s6
+0080: 75222c22 73746174 7573223a 224f4b22   u","status":"OK"
+0090: 7d                                    }
+[32m11/20 17:47:09.335[0m: [[33msbi[0m] [1;32mINFO[0m: GOAWAY received: last-stream-id=0 (../openamsm-source/lib/sbi/nghttp2-server.c:1376)
+11/20 17:47:09.335: [sbi] INFO: GOAWAY received: last-stream-id=0 (../openamsm-source/lib/sbi/nghttp2-server.c:1376)
+[32m11/20 17:47:09.335[0m: [[33msbi[0m] [1;32mINFO[0m: error_code=0 (../openamsm-source/lib/sbi/nghttp2-server.c:1378)
+11/20 17:47:09.335: [sbi] INFO: error_code=0 (../openamsm-source/lib/sbi/nghttp2-server.c:1378)
+[32m11/20 17:47:09.335[0m: [[33msbi[0m] [1;37mDEBUG[0m: connection closed [10.30.20.4]:36988 (../openamsm-source/lib/sbi/nghttp2-server.c:1143)
+11/20 17:47:09.335: [sbi] DEBUG: connection closed [10.30.20.4]:36988 (../openamsm-source/lib/sbi/nghttp2-server.c:1143)
+0000: 00000604 00000000 00000300 004000     .............@.
+0000: 00000604 00000000 00000300 004000     .............@.
+[32m11/20 17:47:09.347[0m: [[33msbi[0m] [1;37mDEBUG[0m: FLAGS(0x0) [NO-ACK] (../openamsm-source/lib/sbi/nghttp2-server.c:1337)
+11/20 17:47:09.347: [sbi] DEBUG: FLAGS(0x0) [NO-ACK] (../openamsm-source/lib/sbi/nghttp2-server.c:1337)
+[32m11/20 17:47:09.347[0m: [[33msbi[0m] [1;37mDEBUG[0m: MAX_CONCURRENT_STREAMS = 100 (../openamsm-source/lib/sbi/nghttp2-server.c:1348)
+11/20 17:47:09.347: [sbi] DEBUG: MAX_CONCURRENT_STREAMS = 100 (../openamsm-source/lib/sbi/nghttp2-server.c:1348)
+[32m11/20 17:47:09.347[0m: [[33msbi[0m] [1;37mDEBUG[0m: ENABLE_PUSH = false (../openamsm-source/lib/sbi/nghttp2-server.c:1350)
+11/20 17:47:09.347: [sbi] DEBUG: ENABLE_PUSH = false (../openamsm-source/lib/sbi/nghttp2-server.c:1350)
+[32m11/20 17:47:09.347[0m: [[33msbi[0m] [1;37mDEBUG[0m: STREAM added [1] (../openamsm-source/lib/sbi/nghttp2-server.c:1737)
+11/20 17:47:09.347: [sbi] DEBUG: STREAM added [1] (../openamsm-source/lib/sbi/nghttp2-server.c:1737)
+[32m11/20 17:47:09.347[0m: [[33msbi[0m] [1;37mDEBUG[0m: [POST] /nsmf-mas-orchestration/v1/invoke (../openamsm-source/lib/sbi/nghttp2-server.c:1308)
+11/20 17:47:09.347: [sbi] DEBUG: [POST] /nsmf-mas-orchestration/v1/invoke (../openamsm-source/lib/sbi/nghttp2-server.c:1308)
+[32m11/20 17:47:09.347[0m: [[33msbi[0m] [1;37mDEBUG[0m: RECEIVED: 244 (../openamsm-source/lib/sbi/nghttp2-server.c:1312)
+11/20 17:47:09.347: [sbi] DEBUG: RECEIVED: 244 (../openamsm-source/lib/sbi/nghttp2-server.c:1312)
+[32m11/20 17:47:09.347[0m: [[33msbi[0m] [1;37mDEBUG[0m: {"sessionRef": "asr-eb07ebb2fe544d21", "stepId": "s7", "mas": "CA", "op": "CREATE_CHARGING", "inputs": {"supi": "imsi-999700000000001", "psi": "6", "rating_group_refs": "default"}, "idempotencyKey": "txn-a46178cf4361:s7:0", "smContextRef": "1"} (../openamsm-source/lib/sbi/nghttp2-server.c:1314)
+11/20 17:47:09.347: [sbi] DEBUG: {"sessionRef": "asr-eb07ebb2fe544d21", "stepId": "s7", "mas": "CA", "op": "CREATE_CHARGING", "inputs": {"supi": "imsi-999700000000001", "psi": "6", "rating_group_refs": "default"}, "idempotencyKey": "txn-a46178cf4361:s7:0", "smContextRef": "1"} (../openamsm-source/lib/sbi/nghttp2-server.c:1314)
+[32m11/20 17:47:09.347[0m: [[33msbi[0m] [1;37mDEBUG[0m: FLAGS(0x1) [ACK] (../openamsm-source/lib/sbi/nghttp2-server.c:1337)
+11/20 17:47:09.347: [sbi] DEBUG: FLAGS(0x1) [ACK] (../openamsm-source/lib/sbi/nghttp2-server.c:1337)
+0000: 00000004 01000000 00                  .........
+0000: 00000004 01000000 00                  .........
+[32m11/20 17:47:09.347[0m: [[33msmf[0m] [1;37mDEBUG[0m: smf_state_operational(): OGS_EVENT_NAME_SBI_SERVER (../openamsm-source/src/smf/smf-sm.c:140)
+11/20 17:47:09.347: [smf] DEBUG: smf_state_operational(): OGS_EVENT_NAME_SBI_SERVER (../openamsm-source/src/smf/smf-sm.c:140)
+[32m11/20 17:47:09.347[0m: [[33msbi[0m] [1;37mDEBUG[0m: STATUS [200] (../openamsm-source/lib/sbi/nghttp2-server.c:702)
+11/20 17:47:09.347: [sbi] DEBUG: STATUS [200] (../openamsm-source/lib/sbi/nghttp2-server.c:702)
+[32m11/20 17:47:09.347[0m: [[33msbi[0m] [1;37mDEBUG[0m: SENDING...: 94 (../openamsm-source/lib/sbi/nghttp2-server.c:710)
+11/20 17:47:09.347: [sbi] DEBUG: SENDING...: 94 (../openamsm-source/lib/sbi/nghttp2-server.c:710)
+[32m11/20 17:47:09.347[0m: [[33msbi[0m] [1;37mDEBUG[0m: {"outputs":{"charging_ref":"1"},"mas":"CA","op":"CREATE_CHARGING","stepId":"s7","status":"OK"} (../openamsm-source/lib/sbi/nghttp2-server.c:711)
+11/20 17:47:09.347: [sbi] DEBUG: {"outputs":{"charging_ref":"1"},"mas":"CA","op":"CREATE_CHARGING","stepId":"s7","status":"OK"} (../openamsm-source/lib/sbi/nghttp2-server.c:711)
+[32m11/20 17:47:09.347[0m: [[33msbi[0m] [1;37mDEBUG[0m: STREAM closed [1] (../openamsm-source/lib/sbi/nghttp2-server.c:1419)
+11/20 17:47:09.347: [sbi] DEBUG: STREAM closed [1] (../openamsm-source/lib/sbi/nghttp2-server.c:1419)
+0000: 00003801 04000000 0188768b d5596a6f   ..8.......v..Yjo
+0010: 16e53b89 77970761 96c361be 941014d2   ..;.w..a..a.....
+0020: 7eea0802 71403f71 a76e01f5 3168df0f   ~...q@?q.n..1h..
+0030: 0d023934 5f8b1d75 d0620d26 3d4c7441   ..94_..u.b.&=LtA
+0040: ea                                    .
+0000: 00003801 04000000 0188768b d5596a6f   ..8.......v..Yjo
+0010: 16e53b89 77970761 96c361be 941014d2   ..;.w..a..a.....
+0020: 7eea0802 71403f71 a76e01f5 3168df0f   ~...q@?q.n..1h..
+0030: 0d023934 5f8b1d75 d0620d26 3d4c7441   ..94_..u.b.&=LtA
+0040: ea                                    .
+0000: 00005e00 01000000 017b226f 75747075   ..^......{"outpu
+0010: 7473223a 7b226368 61726769 6e675f72   ts":{"charging_r
+0020: 6566223a 2231227d 2c226d61 73223a22   ef":"1"},"mas":"
+0030: 4341222c 226f7022 3a224352 45415445   CA","op":"CREATE
+0040: 5f434841 5247494e 47222c22 73746570   _CHARGING","step
+0050: 4964223a 22733722 2c227374 61747573   Id":"s7","status
+0060: 223a224f 4b227d                       ":"OK"}
+0000: 00005e00 01000000 017b226f 75747075   ..^......{"outpu
+0010: 7473223a 7b226368 61726769 6e675f72   ts":{"charging_r
+0020: 6566223a 2231227d 2c226d61 73223a22   ef":"1"},"mas":"
+0030: 4341222c 226f7022 3a224352 45415445   CA","op":"CREATE
+0040: 5f434841 5247494e 47222c22 73746570   _CHARGING","step
+0050: 4964223a 22733722 2c227374 61747573   Id":"s7","status
+0060: 223a224f 4b227d                       ":"OK"}
+[32m11/20 17:47:09.347[0m: [[33msbi[0m] [1;32mINFO[0m: GOAWAY received: last-stream-id=0 (../openamsm-source/lib/sbi/nghttp2-server.c:1376)
+11/20 17:47:09.347: [sbi] INFO: GOAWAY received: last-stream-id=0 (../openamsm-source/lib/sbi/nghttp2-server.c:1376)
+[32m11/20 17:47:09.347[0m: [[33msbi[0m] [1;32mINFO[0m: error_code=0 (../openamsm-source/lib/sbi/nghttp2-server.c:1378)
+11/20 17:47:09.347: [sbi] INFO: error_code=0 (../openamsm-source/lib/sbi/nghttp2-server.c:1378)
+[32m11/20 17:47:09.347[0m: [[33msbi[0m] [1;37mDEBUG[0m: connection closed [10.30.20.4]:37000 (../openamsm-source/lib/sbi/nghttp2-server.c:1143)
+11/20 17:47:09.347: [sbi] DEBUG: connection closed [10.30.20.4]:37000 (../openamsm-source/lib/sbi/nghttp2-server.c:1143)
+0000: 00000604 00000000 00000300 004000     .............@.
+0000: 00000604 00000000 00000300 004000     .............@.
+[32m11/20 17:47:09.359[0m: [[33msbi[0m] [1;37mDEBUG[0m: FLAGS(0x0) [NO-ACK] (../openamsm-source/lib/sbi/nghttp2-server.c:1337)
+11/20 17:47:09.359: [sbi] DEBUG: FLAGS(0x0) [NO-ACK] (../openamsm-source/lib/sbi/nghttp2-server.c:1337)
+[32m11/20 17:47:09.359[0m: [[33msbi[0m] [1;37mDEBUG[0m: MAX_CONCURRENT_STREAMS = 100 (../openamsm-source/lib/sbi/nghttp2-server.c:1348)
+11/20 17:47:09.359: [sbi] DEBUG: MAX_CONCURRENT_STREAMS = 100 (../openamsm-source/lib/sbi/nghttp2-server.c:1348)
+[32m11/20 17:47:09.359[0m: [[33msbi[0m] [1;37mDEBUG[0m: ENABLE_PUSH = false (../openamsm-source/lib/sbi/nghttp2-server.c:1350)
+11/20 17:47:09.359: [sbi] DEBUG: ENABLE_PUSH = false (../openamsm-source/lib/sbi/nghttp2-server.c:1350)
+[32m11/20 17:47:09.359[0m: [[33msbi[0m] [1;37mDEBUG[0m: STREAM added [1] (../openamsm-source/lib/sbi/nghttp2-server.c:1737)
+11/20 17:47:09.359: [sbi] DEBUG: STREAM added [1] (../openamsm-source/lib/sbi/nghttp2-server.c:1737)
+[32m11/20 17:47:09.359[0m: [[33msbi[0m] [1;37mDEBUG[0m: [POST] /nsmf-mas-orchestration/v1/invoke (../openamsm-source/lib/sbi/nghttp2-server.c:1308)
+11/20 17:47:09.359: [sbi] DEBUG: [POST] /nsmf-mas-orchestration/v1/invoke (../openamsm-source/lib/sbi/nghttp2-server.c:1308)
+[32m11/20 17:47:09.359[0m: [[33msbi[0m] [1;37mDEBUG[0m: RECEIVED: 310 (../openamsm-source/lib/sbi/nghttp2-server.c:1312)
+11/20 17:47:09.359: [sbi] DEBUG: RECEIVED: 310 (../openamsm-source/lib/sbi/nghttp2-server.c:1312)
+[32m11/20 17:47:09.359[0m: [[33msbi[0m] [1;37mDEBUG[0m: {"sessionRef": "asr-eb07ebb2fe544d21", "stepId": "s8", "mas": "UPN", "op": "CREATE_UP_SESSION", "inputs": {"up_intent": "1", "up_anchor": "1", "ue_addr": "1", "dnn": "internet", "s_nssai": "1", "s_nssai_sd": "000001", "pdu_session_type": "IPV4"}, "idempotencyKey": "txn-a46178cf4361:s8:0", "smContextRef": "1"} (../openamsm-source/lib/sbi/nghttp2-server.c:1314)
+11/20 17:47:09.359: [sbi] DEBUG: {"sessionRef": "asr-eb07ebb2fe544d21", "stepId": "s8", "mas": "UPN", "op": "CREATE_UP_SESSION", "inputs": {"up_intent": "1", "up_anchor": "1", "ue_addr": "1", "dnn": "internet", "s_nssai": "1", "s_nssai_sd": "000001", "pdu_session_type": "IPV4"}, "idempotencyKey": "txn-a46178cf4361:s8:0", "smContextRef": "1"} (../openamsm-source/lib/sbi/nghttp2-server.c:1314)
+0000: 00000004 01000000 00                  .........
+0000: 00000004 01000000 00                  .........
+[32m11/20 17:47:09.359[0m: [[33msmf[0m] [1;37mDEBUG[0m: smf_state_operational(): OGS_EVENT_NAME_SBI_SERVER (../openamsm-source/src/smf/smf-sm.c:140)
+11/20 17:47:09.359: [smf] DEBUG: smf_state_operational(): OGS_EVENT_NAME_SBI_SERVER (../openamsm-source/src/smf/smf-sm.c:140)
+[32m11/20 17:47:09.359[0m: [[33mpfcp[0m] [1;37mDEBUG[0m: [3] LOCAL  Create  peer [10.30.20.7]:8805 (../openamsm-source/lib/pfcp/xact.c:130)
+11/20 17:47:09.359: [pfcp] DEBUG: [3] LOCAL  Create  peer [10.30.20.7]:8805 (../openamsm-source/lib/pfcp/xact.c:130)
+[32m11/20 17:47:09.359[0m: [[33msmf[0m] [1;37mDEBUG[0m: Session Establishment Request (../openamsm-source/src/smf/n4-build.c:45)
+11/20 17:47:09.359: [smf] DEBUG: Session Establishment Request (../openamsm-source/src/smf/n4-build.c:45)
+[32m11/20 17:47:09.359[0m: [[33mpfcp[0m] [1;37mDEBUG[0m: [3] LOCAL  UPD TX-50  peer [10.30.20.7]:8805 (../openamsm-source/lib/pfcp/xact.c:229)
+11/20 17:47:09.359: [pfcp] DEBUG: [3] LOCAL  UPD TX-50  peer [10.30.20.7]:8805 (../openamsm-source/lib/pfcp/xact.c:229)
+[32m11/20 17:47:09.359[0m: [[33mpfcp[0m] [1;37mDEBUG[0m: [3] LOCAL  Commit  peer [10.30.20.7]:8805 (../openamsm-source/lib/pfcp/xact.c:498)
+11/20 17:47:09.359: [pfcp] DEBUG: [3] LOCAL  Commit  peer [10.30.20.7]:8805 (../openamsm-source/lib/pfcp/xact.c:498)
+[32m11/20 17:47:09.360[0m: [[33msbi[0m] [1;37mDEBUG[0m: FLAGS(0x1) [ACK] (../openamsm-source/lib/sbi/nghttp2-server.c:1337)
+11/20 17:47:09.360: [sbi] DEBUG: FLAGS(0x1) [ACK] (../openamsm-source/lib/sbi/nghttp2-server.c:1337)
+[32m11/20 17:47:09.360[0m: [[33msmf[0m] [1;37mDEBUG[0m: ogs_pfcp_extract_node_id() type [51] pfcp_status [0] node_id [10.30.20.7] from [10.30.20.7]:8805 (../openamsm-source/src/smf/pfcp-path.c:142)
+11/20 17:47:09.360: [smf] DEBUG: ogs_pfcp_extract_node_id() type [51] pfcp_status [0] node_id [10.30.20.7] from [10.30.20.7]:8805 (../openamsm-source/src/smf/pfcp-path.c:142)
+[32m11/20 17:47:09.360[0m: [[33msmf[0m] [1;37mDEBUG[0m: Found PFCP-Node: addr_list [10.30.20.7]:8805 (../openamsm-source/src/smf/pfcp-path.c:196)
+11/20 17:47:09.360: [smf] DEBUG: Found PFCP-Node: addr_list [10.30.20.7]:8805 (../openamsm-source/src/smf/pfcp-path.c:196)
+[32m11/20 17:47:09.360[0m: [[33msmf[0m] [1;37mDEBUG[0m: Merged PFCP-Node: addr_list [10.30.20.7]:8805 (../openamsm-source/src/smf/pfcp-path.c:202)
+11/20 17:47:09.360: [smf] DEBUG: Merged PFCP-Node: addr_list [10.30.20.7]:8805 (../openamsm-source/src/smf/pfcp-path.c:202)
+[32m11/20 17:47:09.360[0m: [[33msmf[0m] [1;37mDEBUG[0m: smf_state_operational(): SMF_EVT_N4_MESSAGE (../openamsm-source/src/smf/smf-sm.c:140)
+11/20 17:47:09.360: [smf] DEBUG: smf_state_operational(): SMF_EVT_N4_MESSAGE (../openamsm-source/src/smf/smf-sm.c:140)
+[32m11/20 17:47:09.360[0m: [[33mpfcp[0m] [1;37mDEBUG[0m: [3] LOCAL  Find    peer [10.30.20.7]:8805 (../openamsm-source/lib/pfcp/xact.c:756)
+11/20 17:47:09.360: [pfcp] DEBUG: [3] LOCAL  Find    peer [10.30.20.7]:8805 (../openamsm-source/lib/pfcp/xact.c:756)
+[32m11/20 17:47:09.360[0m: [[33mpfcp[0m] [1;37mDEBUG[0m: [3] LOCAL  Receive peer [10.30.20.7]:8805 (../openamsm-source/lib/pfcp/xact.c:771)
+11/20 17:47:09.360: [pfcp] DEBUG: [3] LOCAL  Receive peer [10.30.20.7]:8805 (../openamsm-source/lib/pfcp/xact.c:771)
+[32m11/20 17:47:09.360[0m: [[33mpfcp[0m] [1;37mDEBUG[0m: [3] LOCAL  UPD RX-51  peer [10.30.20.7]:8805 (../openamsm-source/lib/pfcp/xact.c:327)
+11/20 17:47:09.360: [pfcp] DEBUG: [3] LOCAL  UPD RX-51  peer [10.30.20.7]:8805 (../openamsm-source/lib/pfcp/xact.c:327)
+[32m11/20 17:47:09.360[0m: [[33msmf[0m] [1;37mDEBUG[0m: smf_pfcp_state_associated(): SMF_EVT_N4_MESSAGE (../openamsm-source/src/smf/pfcp-sm.c:215)
+11/20 17:47:09.360: [smf] DEBUG: smf_pfcp_state_associated(): SMF_EVT_N4_MESSAGE (../openamsm-source/src/smf/pfcp-sm.c:215)
+[32m11/20 17:47:09.360[0m: [[33msmf[0m] [1;37mDEBUG[0m: smf_gsm_state_initial(): SMF_EVT_N4_MESSAGE (../openamsm-source/src/smf/gsm-sm.c:338)
+11/20 17:47:09.360: [smf] DEBUG: smf_gsm_state_initial(): SMF_EVT_N4_MESSAGE (../openamsm-source/src/smf/gsm-sm.c:338)
+[32m11/20 17:47:09.360[0m: [[33msmf[0m] [1;37mDEBUG[0m: Session Establishment Response [5gc] (../openamsm-source/src/smf/n4-handler.c:170)
+11/20 17:47:09.360: [smf] DEBUG: Session Establishment Response [5gc] (../openamsm-source/src/smf/n4-handler.c:170)
+[32m11/20 17:47:09.360[0m: [[33mpfcp[0m] [1;37mDEBUG[0m: [3] LOCAL  Commit  peer [10.30.20.7]:8805 (../openamsm-source/lib/pfcp/xact.c:498)
+11/20 17:47:09.360: [pfcp] DEBUG: [3] LOCAL  Commit  peer [10.30.20.7]:8805 (../openamsm-source/lib/pfcp/xact.c:498)
+[32m11/20 17:47:09.360[0m: [[33mpfcp[0m] [1;37mDEBUG[0m: [3] LOCAL  Delete  peer [10.30.20.7]:8805 (../openamsm-source/lib/pfcp/xact.c:829)
+11/20 17:47:09.360: [pfcp] DEBUG: [3] LOCAL  Delete  peer [10.30.20.7]:8805 (../openamsm-source/lib/pfcp/xact.c:829)
+[32m11/20 17:47:09.360[0m: [[33mgtp[0m] [1;32mINFO[0m: gtp_connect() [10.30.20.7]:2152 (../openamsm-source/lib/gtp/path.c:60)
+11/20 17:47:09.360: [gtp] INFO: gtp_connect() [10.30.20.7]:2152 (../openamsm-source/lib/gtp/path.c:60)
+[32m11/20 17:47:09.361[0m: [[33msbi[0m] [1;37mDEBUG[0m: STATUS [200] (../openamsm-source/lib/sbi/nghttp2-server.c:702)
+11/20 17:47:09.361: [sbi] DEBUG: STATUS [200] (../openamsm-source/lib/sbi/nghttp2-server.c:702)
+[32m11/20 17:47:09.361[0m: [[33msbi[0m] [1;37mDEBUG[0m: SENDING...: 110 (../openamsm-source/lib/sbi/nghttp2-server.c:710)
+11/20 17:47:09.361: [sbi] DEBUG: SENDING...: 110 (../openamsm-source/lib/sbi/nghttp2-server.c:710)
+[32m11/20 17:47:09.361[0m: [[33msbi[0m] [1;37mDEBUG[0m: {"outputs":{"n4_seid":"3042","est_done":"1"},"mas":"UPN","op":"CREATE_UP_SESSION","stepId":"s8","status":"OK"} (../openamsm-source/lib/sbi/nghttp2-server.c:711)
+11/20 17:47:09.361: [sbi] DEBUG: {"outputs":{"n4_seid":"3042","est_done":"1"},"mas":"UPN","op":"CREATE_UP_SESSION","stepId":"s8","status":"OK"} (../openamsm-source/lib/sbi/nghttp2-server.c:711)
+[32m11/20 17:47:09.361[0m: [[33msbi[0m] [1;37mDEBUG[0m: STREAM closed [1] (../openamsm-source/lib/sbi/nghttp2-server.c:1419)
+11/20 17:47:09.361: [sbi] DEBUG: STREAM closed [1] (../openamsm-source/lib/sbi/nghttp2-server.c:1419)
+0000: 00003801 04000000 0188768b d5596a6f   ..8.......v..Yjo
+0010: 16e53b89 77970761 96c361be 941014d2   ..;.w..a..a.....
+0020: 7eea0802 71403f71 a76e01f5 3168df0f   ~...q@?q.n..1h..
+0030: 0d820841 5f8b1d75 d0620d26 3d4c7441   ...A_..u.b.&=LtA
+0040: ea                                    .
+0000: 00003801 04000000 0188768b d5596a6f   ..8.......v..Yjo
+0010: 16e53b89 77970761 96c361be 941014d2   ..;.w..a..a.....
+0020: 7eea0802 71403f71 a76e01f5 3168df0f   ~...q@?q.n..1h..
+0030: 0d820841 5f8b1d75 d0620d26 3d4c7441   ...A_..u.b.&=LtA
+0040: ea                                    .
+0000: 00006e00 01000000 017b226f 75747075   ..n......{"outpu
+0010: 7473223a 7b226e34 5f736569 64223a22   ts":{"n4_seid":"
+0020: 33303432 222c2265 73745f64 6f6e6522   3042","est_done"
+0030: 3a223122 7d2c226d 6173223a 2255504e   :"1"},"mas":"UPN
+0040: 222c226f 70223a22 43524541 54455f55   ","op":"CREATE_U
+0050: 505f5345 5353494f 4e222c22 73746570   P_SESSION","step
+0060: 4964223a 22733822 2c227374 61747573   Id":"s8","status
+0070: 223a224f 4b227d                       ":"OK"}
+0000: 00006e00 01000000 017b226f 75747075   ..n......{"outpu
+0010: 7473223a 7b226e34 5f736569 64223a22   ts":{"n4_seid":"
+0020: 33303432 222c2265 73745f64 6f6e6522   3042","est_done"
+0030: 3a223122 7d2c226d 6173223a 2255504e   :"1"},"mas":"UPN
+0040: 222c226f 70223a22 43524541 54455f55   ","op":"CREATE_U
+0050: 505f5345 5353494f 4e222c22 73746570   P_SESSION","step
+0060: 4964223a 22733822 2c227374 61747573   Id":"s8","status
+0070: 223a224f 4b227d                       ":"OK"}
+[32m11/20 17:47:09.361[0m: [[33msbi[0m] [1;32mINFO[0m: GOAWAY received: last-stream-id=0 (../openamsm-source/lib/sbi/nghttp2-server.c:1376)
+11/20 17:47:09.361: [sbi] INFO: GOAWAY received: last-stream-id=0 (../openamsm-source/lib/sbi/nghttp2-server.c:1376)
+[32m11/20 17:47:09.361[0m: [[33msbi[0m] [1;32mINFO[0m: error_code=0 (../openamsm-source/lib/sbi/nghttp2-server.c:1378)
+11/20 17:47:09.361: [sbi] INFO: error_code=0 (../openamsm-source/lib/sbi/nghttp2-server.c:1378)
+[32m11/20 17:47:09.361[0m: [[33msbi[0m] [1;37mDEBUG[0m: connection closed [10.30.20.4]:37002 (../openamsm-source/lib/sbi/nghttp2-server.c:1143)
+11/20 17:47:09.361: [sbi] DEBUG: connection closed [10.30.20.4]:37002 (../openamsm-source/lib/sbi/nghttp2-server.c:1143)
+0000: 00000604 00000000 00000300 004000     .............@.
+0000: 00000604 00000000 00000300 004000     .............@.
+[32m11/20 17:47:09.375[0m: [[33msbi[0m] [1;37mDEBUG[0m: FLAGS(0x0) [NO-ACK] (../openamsm-source/lib/sbi/nghttp2-server.c:1337)
+11/20 17:47:09.375: [sbi] DEBUG: FLAGS(0x0) [NO-ACK] (../openamsm-source/lib/sbi/nghttp2-server.c:1337)
+[32m11/20 17:47:09.375[0m: [[33msbi[0m] [1;37mDEBUG[0m: MAX_CONCURRENT_STREAMS = 100 (../openamsm-source/lib/sbi/nghttp2-server.c:1348)
+11/20 17:47:09.375: [sbi] DEBUG: MAX_CONCURRENT_STREAMS = 100 (../openamsm-source/lib/sbi/nghttp2-server.c:1348)
+[32m11/20 17:47:09.375[0m: [[33msbi[0m] [1;37mDEBUG[0m: ENABLE_PUSH = false (../openamsm-source/lib/sbi/nghttp2-server.c:1350)
+11/20 17:47:09.375: [sbi] DEBUG: ENABLE_PUSH = false (../openamsm-source/lib/sbi/nghttp2-server.c:1350)
+[32m11/20 17:47:09.375[0m: [[33msbi[0m] [1;37mDEBUG[0m: STREAM added [1] (../openamsm-source/lib/sbi/nghttp2-server.c:1737)
+11/20 17:47:09.375: [sbi] DEBUG: STREAM added [1] (../openamsm-source/lib/sbi/nghttp2-server.c:1737)
+[32m11/20 17:47:09.375[0m: [[33msbi[0m] [1;37mDEBUG[0m: [POST] /nsmf-mas-orchestration/v1/invoke (../openamsm-source/lib/sbi/nghttp2-server.c:1308)
+11/20 17:47:09.375: [sbi] DEBUG: [POST] /nsmf-mas-orchestration/v1/invoke (../openamsm-source/lib/sbi/nghttp2-server.c:1308)
+[32m11/20 17:47:09.375[0m: [[33msbi[0m] [1;37mDEBUG[0m: RECEIVED: 212 (../openamsm-source/lib/sbi/nghttp2-server.c:1312)
+11/20 17:47:09.375: [sbi] DEBUG: RECEIVED: 212 (../openamsm-source/lib/sbi/nghttp2-server.c:1312)
+[32m11/20 17:47:09.375[0m: [[33msbi[0m] [1;37mDEBUG[0m: {"sessionRef": "asr-eb07ebb2fe544d21", "stepId": "s9", "mas": "IAM", "op": "CONFIRM_ADDRESS", "inputs": {"ue_addr": "1", "allocator": "LOCAL_POOL"}, "idempotencyKey": "txn-a46178cf4361:s9:0", "smContextRef": "1"} (../openamsm-source/lib/sbi/nghttp2-server.c:1314)
+11/20 17:47:09.375: [sbi] DEBUG: {"sessionRef": "asr-eb07ebb2fe544d21", "stepId": "s9", "mas": "IAM", "op": "CONFIRM_ADDRESS", "inputs": {"ue_addr": "1", "allocator": "LOCAL_POOL"}, "idempotencyKey": "txn-a46178cf4361:s9:0", "smContextRef": "1"} (../openamsm-source/lib/sbi/nghttp2-server.c:1314)
+[32m11/20 17:47:09.375[0m: [[33msmf[0m] [1;37mDEBUG[0m: smf_state_operational(): OGS_EVENT_NAME_SBI_SERVER (../openamsm-source/src/smf/smf-sm.c:140)
+11/20 17:47:09.375: [smf] DEBUG: smf_state_operational(): OGS_EVENT_NAME_SBI_SERVER (../openamsm-source/src/smf/smf-sm.c:140)
+[32m11/20 17:47:09.376[0m: [[33msbi[0m] [1;37mDEBUG[0m: STATUS [200] (../openamsm-source/lib/sbi/nghttp2-server.c:702)
+11/20 17:47:09.376: [sbi] DEBUG: STATUS [200] (../openamsm-source/lib/sbi/nghttp2-server.c:702)
+[32m11/20 17:47:09.376[0m: [[33msbi[0m] [1;37mDEBUG[0m: SENDING...: 90 (../openamsm-source/lib/sbi/nghttp2-server.c:710)
+11/20 17:47:09.376: [sbi] DEBUG: SENDING...: 90 (../openamsm-source/lib/sbi/nghttp2-server.c:710)
+[32m11/20 17:47:09.376[0m: [[33msbi[0m] [1;37mDEBUG[0m: {"outputs":{"ue_addr":"1"},"mas":"IAM","op":"CONFIRM_ADDRESS","stepId":"s9","status":"OK"} (../openamsm-source/lib/sbi/nghttp2-server.c:711)
+11/20 17:47:09.376: [sbi] DEBUG: {"outputs":{"ue_addr":"1"},"mas":"IAM","op":"CONFIRM_ADDRESS","stepId":"s9","status":"OK"} (../openamsm-source/lib/sbi/nghttp2-server.c:711)
+[32m11/20 17:47:09.376[0m: [[33msbi[0m] [1;37mDEBUG[0m: STREAM closed [1] (../openamsm-source/lib/sbi/nghttp2-server.c:1419)
+11/20 17:47:09.376: [sbi] DEBUG: STREAM closed [1] (../openamsm-source/lib/sbi/nghttp2-server.c:1419)
+[32m11/20 17:47:09.376[0m: [[33msbi[0m] [1;37mDEBUG[0m: FLAGS(0x1) [ACK] (../openamsm-source/lib/sbi/nghttp2-server.c:1337)
+11/20 17:47:09.376: [sbi] DEBUG: FLAGS(0x1) [ACK] (../openamsm-source/lib/sbi/nghttp2-server.c:1337)
+0000: 00000004 01000000 00                  .........
+0000: 00000004 01000000 00                  .........
+0000: 00003801 04000000 0188768b d5596a6f   ..8.......v..Yjo
+0010: 16e53b89 77970761 96c361be 941014d2   ..;.w..a..a.....
+0020: 7eea0802 71403f71 a76e01f5 3168df0f   ~...q@?q.n..1h..
+0030: 0d023930 5f8b1d75 d0620d26 3d4c7441   ..90_..u.b.&=LtA
+0040: ea                                    .
+0000: 00003801 04000000 0188768b d5596a6f   ..8.......v..Yjo
+0010: 16e53b89 77970761 96c361be 941014d2   ..;.w..a..a.....
+0020: 7eea0802 71403f71 a76e01f5 3168df0f   ~...q@?q.n..1h..
+0030: 0d023930 5f8b1d75 d0620d26 3d4c7441   ..90_..u.b.&=LtA
+0040: ea                                    .
+0000: 00005a00 01000000 017b226f 75747075   ..Z......{"outpu
+0010: 7473223a 7b227565 5f616464 72223a22   ts":{"ue_addr":"
+0020: 31227d2c 226d6173 223a2249 414d222c   1"},"mas":"IAM",
+0030: 226f7022 3a22434f 4e464952 4d5f4144   "op":"CONFIRM_AD
+0040: 44524553 53222c22 73746570 4964223a   DRESS","stepId":
+0050: 22733922 2c227374 61747573 223a224f   "s9","status":"O
+0060: 4b227d                                K"}
+0000: 00005a00 01000000 017b226f 75747075   ..Z......{"outpu
+0010: 7473223a 7b227565 5f616464 72223a22   ts":{"ue_addr":"
+0020: 31227d2c 226d6173 223a2249 414d222c   1"},"mas":"IAM",
+0030: 226f7022 3a22434f 4e464952 4d5f4144   "op":"CONFIRM_AD
+0040: 44524553 53222c22 73746570 4964223a   DRESS","stepId":
+0050: 22733922 2c227374 61747573 223a224f   "s9","status":"O
+0060: 4b227d                                K"}
+[32m11/20 17:47:09.376[0m: [[33msbi[0m] [1;32mINFO[0m: GOAWAY received: last-stream-id=0 (../openamsm-source/lib/sbi/nghttp2-server.c:1376)
+11/20 17:47:09.376: [sbi] INFO: GOAWAY received: last-stream-id=0 (../openamsm-source/lib/sbi/nghttp2-server.c:1376)
+[32m11/20 17:47:09.376[0m: [[33msbi[0m] [1;32mINFO[0m: error_code=0 (../openamsm-source/lib/sbi/nghttp2-server.c:1378)
+11/20 17:47:09.376: [sbi] INFO: error_code=0 (../openamsm-source/lib/sbi/nghttp2-server.c:1378)
+[32m11/20 17:47:09.376[0m: [[33msbi[0m] [1;37mDEBUG[0m: connection closed [10.30.20.4]:37010 (../openamsm-source/lib/sbi/nghttp2-server.c:1143)
+11/20 17:47:09.376: [sbi] DEBUG: connection closed [10.30.20.4]:37010 (../openamsm-source/lib/sbi/nghttp2-server.c:1143)
+0000: 00000604 00000000 00000300 004000     .............@.
+0000: 00000604 00000000 00000300 004000     .............@.
+[32m11/20 17:47:09.388[0m: [[33msbi[0m] [1;37mDEBUG[0m: FLAGS(0x0) [NO-ACK] (../openamsm-source/lib/sbi/nghttp2-server.c:1337)
+11/20 17:47:09.388: [sbi] DEBUG: FLAGS(0x0) [NO-ACK] (../openamsm-source/lib/sbi/nghttp2-server.c:1337)
+[32m11/20 17:47:09.388[0m: [[33msbi[0m] [1;37mDEBUG[0m: MAX_CONCURRENT_STREAMS = 100 (../openamsm-source/lib/sbi/nghttp2-server.c:1348)
+11/20 17:47:09.388: [sbi] DEBUG: MAX_CONCURRENT_STREAMS = 100 (../openamsm-source/lib/sbi/nghttp2-server.c:1348)
+[32m11/20 17:47:09.388[0m: [[33msbi[0m] [1;37mDEBUG[0m: ENABLE_PUSH = false (../openamsm-source/lib/sbi/nghttp2-server.c:1350)
+11/20 17:47:09.388: [sbi] DEBUG: ENABLE_PUSH = false (../openamsm-source/lib/sbi/nghttp2-server.c:1350)
+[32m11/20 17:47:09.388[0m: [[33msbi[0m] [1;37mDEBUG[0m: STREAM added [1] (../openamsm-source/lib/sbi/nghttp2-server.c:1737)
+11/20 17:47:09.388: [sbi] DEBUG: STREAM added [1] (../openamsm-source/lib/sbi/nghttp2-server.c:1737)
+[32m11/20 17:47:09.388[0m: [[33msbi[0m] [1;37mDEBUG[0m: [POST] /nsmf-mas-orchestration/v1/invoke (../openamsm-source/lib/sbi/nghttp2-server.c:1308)
+11/20 17:47:09.388: [sbi] DEBUG: [POST] /nsmf-mas-orchestration/v1/invoke (../openamsm-source/lib/sbi/nghttp2-server.c:1308)
+[32m11/20 17:47:09.388[0m: [[33msbi[0m] [1;37mDEBUG[0m: RECEIVED: 227 (../openamsm-source/lib/sbi/nghttp2-server.c:1312)
+11/20 17:47:09.388: [sbi] DEBUG: RECEIVED: 227 (../openamsm-source/lib/sbi/nghttp2-server.c:1312)
+[32m11/20 17:47:09.388[0m: [[33msbi[0m] [1;37mDEBUG[0m: {"sessionRef": "asr-eb07ebb2fe544d21", "stepId": "s10", "mas": "SSM", "op": "SIGNAL_UE_AN", "inputs": {"session_keys": "sess", "ue_addr": "1", "n4_seid": "3042"}, "idempotencyKey": "txn-a46178cf4361:s10:0", "smContextRef": "1"} (../openamsm-source/lib/sbi/nghttp2-server.c:1314)
+11/20 17:47:09.388: [sbi] DEBUG: {"sessionRef": "asr-eb07ebb2fe544d21", "stepId": "s10", "mas": "SSM", "op": "SIGNAL_UE_AN", "inputs": {"session_keys": "sess", "ue_addr": "1", "n4_seid": "3042"}, "idempotencyKey": "txn-a46178cf4361:s10:0", "smContextRef": "1"} (../openamsm-source/lib/sbi/nghttp2-server.c:1314)
+[32m11/20 17:47:09.388[0m: [[33msbi[0m] [1;37mDEBUG[0m: FLAGS(0x1) [ACK] (../openamsm-source/lib/sbi/nghttp2-server.c:1337)
+11/20 17:47:09.388: [sbi] DEBUG: FLAGS(0x1) [ACK] (../openamsm-source/lib/sbi/nghttp2-server.c:1337)
+0000: 00000004 01000000 00                  .........
+0000: 00000004 01000000 00                  .........
+[32m11/20 17:47:09.388[0m: [[33msmf[0m] [1;37mDEBUG[0m: smf_state_operational(): OGS_EVENT_NAME_SBI_SERVER (../openamsm-source/src/smf/smf-sm.c:140)
+11/20 17:47:09.388: [smf] DEBUG: smf_state_operational(): OGS_EVENT_NAME_SBI_SERVER (../openamsm-source/src/smf/smf-sm.c:140)
+[32m11/20 17:47:09.388[0m: [[33msmf[0m] [1;37mDEBUG[0m: PDUSessionResourceSetupRequestTransfer (../openamsm-source/src/smf/ngap-build.c:121)
+11/20 17:47:09.388: [smf] DEBUG: PDUSessionResourceSetupRequestTransfer (../openamsm-source/src/smf/ngap-build.c:121)
+[32m11/20 17:47:09.388[0m: [[33mcore[0m] [1;37mDEBUG[0m:     IPv4[10.30.20.7] (../openamsm-source/lib/asn1c/util/conv.c:202)
+11/20 17:47:09.388: [core] DEBUG:     IPv4[10.30.20.7] (../openamsm-source/lib/asn1c/util/conv.c:202)
+[32m11/20 17:47:09.389[0m: [[33msmf[0m] [1;36mWARNING[0m: [6] N1N2 xact without amf_nf_id (agent_relay=1) (../openamsm-source/src/smf/sbi-path.c:273)
+11/20 17:47:09.389: [smf] WARNING: [6] N1N2 xact without amf_nf_id (agent_relay=1) (../openamsm-source/src/smf/sbi-path.c:273)
+[32m11/20 17:47:09.389[0m: [[33msock[0m] [1;37mDEBUG[0m: addr:127.0.0.1, port:18091 (../openamsm-source/lib/core/ogs-sockaddr.c:171)
+11/20 17:47:09.389: [sock] DEBUG: addr:127.0.0.1, port:18091 (../openamsm-source/lib/core/ogs-sockaddr.c:171)
+[32m11/20 17:47:09.389[0m: [[33msbi[0m] [1;37mDEBUG[0m: ogs_sbi_client_add [http] (../openamsm-source/lib/sbi/client.c:141)
+11/20 17:47:09.389: [sbi] DEBUG: ogs_sbi_client_add [http] (../openamsm-source/lib/sbi/client.c:141)
+[32m11/20 17:47:09.389[0m: [[33msbi[0m] [1;37mDEBUG[0m: [REF] 1 (../openamsm-source/lib/sbi/client.c:142)
+11/20 17:47:09.389: [sbi] DEBUG: [REF] 1 (../openamsm-source/lib/sbi/client.c:142)
+[32m11/20 17:47:09.389[0m: [[33msbi[0m] [1;37mDEBUG[0m: CLIENT added with Ref [1] (../openamsm-source/lib/sbi/client.c:175)
+11/20 17:47:09.389: [sbi] DEBUG: CLIENT added with Ref [1] (../openamsm-source/lib/sbi/client.c:175)
+[32m11/20 17:47:09.389[0m: [[33msbi[0m] [1;37mDEBUG[0m: [POST] http://127.0.0.1:18091/namf-comm/v1/ue-contexts/imsi-999700000000001/n1-n2-messages (../openamsm-source/lib/sbi/client.c:798)
+11/20 17:47:09.389: [sbi] DEBUG: [POST] http://127.0.0.1:18091/namf-comm/v1/ue-contexts/imsi-999700000000001/n1-n2-messages (../openamsm-source/lib/sbi/client.c:798)
+[32m11/20 17:47:09.389[0m: [[33msbi[0m] [1;37mDEBUG[0m: SENDING...[670] (../openamsm-source/lib/sbi/client.c:546)
+11/20 17:47:09.389: [sbi] DEBUG: SENDING...[670] (../openamsm-source/lib/sbi/client.c:546)
+[32m11/20 17:47:09.389[0m: [[33msbi[0m] [1;37mDEBUG[0m: --=-9b8prPvCEihxhDRLlGAxPw==
+Content-Type: application/json
+
+{"n1MessageContainer":{"n1MessageClass":"SM","n1MessageContent":{"contentId":"5gnas-sm"}},"n2InfoContainer":{"n2InformationClass":"SM","smInfo":{"pduSessionId":6,"n2InfoContent":{"ngapIeType":"PDU_RES_SETUP_REQ","ngapData":{"contentId":"ngap-sm"}}}},"pduSessionId":6}
+--=-9b8prPvCEihxhDRLlGAxPw==
+Content-Id: 5gnas-sm
+Content-Type: application/vnd.3gpp.5gnas
+
+. (../openamsm-source/lib/sbi/client.c:548)
+11/20 17:47:09.389: [sbi] DEBUG: --=-9b8prPvCEihxhDRLlGAxPw==
+Content-Type: application/json
+
+{"n1MessageContainer":{"n1MessageClass":"SM","n1MessageContent":{"contentId":"5gnas-sm"}},"n2InfoContainer":{"n2InformationClass":"SM","smInfo":{"pduSessionId":6,"n2InfoContent":{"ngapIeType":"PDU_RES_SETUP_REQ","ngapData":{"contentId":"ngap-sm"}}}},"pduSessionId":6}
+--=-9b8prPvCEihxhDRLlGAxPw==
+Content-Id: 5gnas-sm
+Content-Type: application/vnd.3gpp.5gnas
+
+. (../openamsm-source/lib/sbi/client.c:548)
+0000: 00000604 00000000 00000300 004000     .............@.
+0000: 00000604 00000000 00000300 004000     .............@.
+[32m11/20 17:47:09.422[0m: [[33msbi[0m] [1;37mDEBUG[0m: FLAGS(0x0) [NO-ACK] (../openamsm-source/lib/sbi/nghttp2-server.c:1337)
+11/20 17:47:09.422: [sbi] DEBUG: FLAGS(0x0) [NO-ACK] (../openamsm-source/lib/sbi/nghttp2-server.c:1337)
+[32m11/20 17:47:09.422[0m: [[33msbi[0m] [1;37mDEBUG[0m: MAX_CONCURRENT_STREAMS = 100 (../openamsm-source/lib/sbi/nghttp2-server.c:1348)
+11/20 17:47:09.422: [sbi] DEBUG: MAX_CONCURRENT_STREAMS = 100 (../openamsm-source/lib/sbi/nghttp2-server.c:1348)
+[32m11/20 17:47:09.422[0m: [[33msbi[0m] [1;37mDEBUG[0m: ENABLE_PUSH = false (../openamsm-source/lib/sbi/nghttp2-server.c:1350)
+11/20 17:47:09.422: [sbi] DEBUG: ENABLE_PUSH = false (../openamsm-source/lib/sbi/nghttp2-server.c:1350)
+[32m11/20 17:47:09.422[0m: [[33msbi[0m] [1;37mDEBUG[0m: STREAM added [1] (../openamsm-source/lib/sbi/nghttp2-server.c:1737)
+11/20 17:47:09.422: [sbi] DEBUG: STREAM added [1] (../openamsm-source/lib/sbi/nghttp2-server.c:1737)
+[32m11/20 17:47:09.422[0m: [[33msbi[0m] [1;37mDEBUG[0m: [POST] /nsmf-pdusession/v1/sm-contexts/1/modify (../openamsm-source/lib/sbi/nghttp2-server.c:1308)
+11/20 17:47:09.422: [sbi] DEBUG: [POST] /nsmf-pdusession/v1/sm-contexts/1/modify (../openamsm-source/lib/sbi/nghttp2-server.c:1308)
+[32m11/20 17:47:09.422[0m: [[33msbi[0m] [1;37mDEBUG[0m: RECEIVED: 398 (../openamsm-source/lib/sbi/nghttp2-server.c:1312)
+11/20 17:47:09.422: [sbi] DEBUG: RECEIVED: 398 (../openamsm-source/lib/sbi/nghttp2-server.c:1312)
+[32m11/20 17:47:09.422[0m: [[33msbi[0m] [1;37mDEBUG[0m: --ea0a25ef63b24c9e3ceb30d554ceeddd263b2622ac4744d426d4927e3020
+Content-Id: root
+Content-Type: application/json
+
+{"n2SmInfo":{"contentId":"ngap-sm"},"n2SmInfoType":"PDU_RES_SETUP_RSP"}
+--ea0a25ef63b24c9e3ceb30d554ceeddd263b2622ac4744d426d4927e3020
+Content-Id: ngap-sm
+Content-Type: application/vnd.3gpp.ngap
+
+ (../openamsm-source/lib/sbi/nghttp2-server.c:1314)
+11/20 17:47:09.422: [sbi] DEBUG: --ea0a25ef63b24c9e3ceb30d554ceeddd263b2622ac4744d426d4927e3020
+Content-Id: root
+Content-Type: application/json
+
+{"n2SmInfo":{"contentId":"ngap-sm"},"n2SmInfoType":"PDU_RES_SETUP_RSP"}
+--ea0a25ef63b24c9e3ceb30d554ceeddd263b2622ac4744d426d4927e3020
+Content-Id: ngap-sm
+Content-Type: application/vnd.3gpp.ngap
+
+ (../openamsm-source/lib/sbi/nghttp2-server.c:1314)
+[32m11/20 17:47:09.422[0m: [[33msbi[0m] [1;37mDEBUG[0m: FLAGS(0x1) [ACK] (../openamsm-source/lib/sbi/nghttp2-server.c:1337)
+11/20 17:47:09.422: [sbi] DEBUG: FLAGS(0x1) [ACK] (../openamsm-source/lib/sbi/nghttp2-server.c:1337)
+0000: 00000004 01000000 00                  .........
+0000: 00000004 01000000 00                  .........
+[32m11/20 17:47:09.423[0m: [[33msmf[0m] [1;37mDEBUG[0m: smf_state_operational(): OGS_EVENT_NAME_SBI_SERVER (../openamsm-source/src/smf/smf-sm.c:140)
+11/20 17:47:09.423: [smf] DEBUG: smf_state_operational(): OGS_EVENT_NAME_SBI_SERVER (../openamsm-source/src/smf/smf-sm.c:140)
+[32m11/20 17:47:09.423[0m: [[33msmf[0m] [1;37mDEBUG[0m: smf_gsm_state_initial(): OGS_EVENT_NAME_SBI_SERVER (../openamsm-source/src/smf/gsm-sm.c:338)
+11/20 17:47:09.423: [smf] DEBUG: smf_gsm_state_initial(): OGS_EVENT_NAME_SBI_SERVER (../openamsm-source/src/smf/gsm-sm.c:338)
+[32m11/20 17:47:09.423[0m: [[33msmf[0m] [1;37mDEBUG[0m: smf_state_operational(): SMF_EVT_NGAP_MESSAGE (../openamsm-source/src/smf/smf-sm.c:140)
+11/20 17:47:09.423: [smf] DEBUG: smf_state_operational(): SMF_EVT_NGAP_MESSAGE (../openamsm-source/src/smf/smf-sm.c:140)
+[32m11/20 17:47:09.423[0m: [[33msmf[0m] [1;37mDEBUG[0m: smf_gsm_state_initial(): SMF_EVT_NGAP_MESSAGE (../openamsm-source/src/smf/gsm-sm.c:338)
+11/20 17:47:09.423: [smf] DEBUG: smf_gsm_state_initial(): SMF_EVT_NGAP_MESSAGE (../openamsm-source/src/smf/gsm-sm.c:338)
+[32m11/20 17:47:09.423[0m: [[33msmf[0m] [1;37mDEBUG[0m: PDUSessionResourceSetupResponseTransfer (../openamsm-source/src/smf/ngap-handler.c:65)
+11/20 17:47:09.423: [smf] DEBUG: PDUSessionResourceSetupResponseTransfer (../openamsm-source/src/smf/ngap-handler.c:65)
+[32m11/20 17:47:09.423[0m: [[33mcore[0m] [1;37mDEBUG[0m:     IPv4[10.10.0.8] (../openamsm-source/lib/asn1c/util/conv.c:169)
+11/20 17:47:09.423: [core] DEBUG:     IPv4[10.10.0.8] (../openamsm-source/lib/asn1c/util/conv.c:169)
+[32m11/20 17:47:09.423[0m: [[33msbi[0m] [1;37mDEBUG[0m: STATUS [200] (../openamsm-source/lib/sbi/nghttp2-server.c:702)
+11/20 17:47:09.423: [sbi] DEBUG: STATUS [200] (../openamsm-source/lib/sbi/nghttp2-server.c:702)
+[32m11/20 17:47:09.423[0m: [[33msbi[0m] [1;37mDEBUG[0m: SENDING...: 159 (../openamsm-source/lib/sbi/nghttp2-server.c:710)
+11/20 17:47:09.423: [sbi] DEBUG: SENDING...: 159 (../openamsm-source/lib/sbi/nghttp2-server.c:710)
+[32m11/20 17:47:09.423[0m: [[33msbi[0m] [1;37mDEBUG[0m: {"outputs":{"ran_teid":"1001","an_tunnel":"1","an_tunnel_teid":"1001","an_tunnel_ip":"10.10.0.8"},"mas":"SSM","op":"SIGNAL_UE_AN","stepId":"s10","status":"OK"} (../openamsm-source/lib/sbi/nghttp2-server.c:711)
+11/20 17:47:09.423: [sbi] DEBUG: {"outputs":{"ran_teid":"1001","an_tunnel":"1","an_tunnel_teid":"1001","an_tunnel_ip":"10.10.0.8"},"mas":"SSM","op":"SIGNAL_UE_AN","stepId":"s10","status":"OK"} (../openamsm-source/lib/sbi/nghttp2-server.c:711)
+[32m11/20 17:47:09.423[0m: [[33msbi[0m] [1;37mDEBUG[0m: STREAM closed [1] (../openamsm-source/lib/sbi/nghttp2-server.c:1419)
+11/20 17:47:09.423: [sbi] DEBUG: STREAM closed [1] (../openamsm-source/lib/sbi/nghttp2-server.c:1419)
+[32m11/20 17:47:09.423[0m: [[33mpfcp[0m] [1;37mDEBUG[0m: [4] LOCAL  Create  peer [10.30.20.7]:8805 (../openamsm-source/lib/pfcp/xact.c:130)
+11/20 17:47:09.423: [pfcp] DEBUG: [4] LOCAL  Create  peer [10.30.20.7]:8805 (../openamsm-source/lib/pfcp/xact.c:130)
+[32m11/20 17:47:09.423[0m: [[33msmf[0m] [1;37mDEBUG[0m: Session Modification Request (../openamsm-source/src/smf/n4-build.c:204)
+11/20 17:47:09.423: [smf] DEBUG: Session Modification Request (../openamsm-source/src/smf/n4-build.c:204)
+[32m11/20 17:47:09.423[0m: [[33mpfcp[0m] [1;37mDEBUG[0m: [4] LOCAL  UPD TX-52  peer [10.30.20.7]:8805 (../openamsm-source/lib/pfcp/xact.c:229)
+11/20 17:47:09.423: [pfcp] DEBUG: [4] LOCAL  UPD TX-52  peer [10.30.20.7]:8805 (../openamsm-source/lib/pfcp/xact.c:229)
+[32m11/20 17:47:09.423[0m: [[33mpfcp[0m] [1;37mDEBUG[0m: [4] LOCAL  Commit  peer [10.30.20.7]:8805 (../openamsm-source/lib/pfcp/xact.c:498)
+11/20 17:47:09.423: [pfcp] DEBUG: [4] LOCAL  Commit  peer [10.30.20.7]:8805 (../openamsm-source/lib/pfcp/xact.c:498)
+[32m11/20 17:47:09.424[0m: [[33msmf[0m] [1;37mDEBUG[0m: smf_gsm_state_initial(): EXIT (../openamsm-source/src/smf/gsm-sm.c:338)
+11/20 17:47:09.424: [smf] DEBUG: smf_gsm_state_initial(): EXIT (../openamsm-source/src/smf/gsm-sm.c:338)
+[32m11/20 17:47:09.424[0m: [[33msmf[0m] [1;37mDEBUG[0m: smf_gsm_state_operational(): ENTRY (../openamsm-source/src/smf/gsm-sm.c:1447)
+11/20 17:47:09.424: [smf] DEBUG: smf_gsm_state_operational(): ENTRY (../openamsm-source/src/smf/gsm-sm.c:1447)
+[32m11/20 17:47:09.426[0m: [[33msmf[0m] [1;32mINFO[0m: [OES] dsl_version=oes-dsl/1.3 plan_library_dir=/home/z00587616/env-openamsm/build/openamsm-source/tools/nw-agent/plans loaded (../openamsm-source/src/smf/oes/plan_provider.c:800)
+11/20 17:47:09.426: [smf] INFO: [OES] dsl_version=oes-dsl/1.3 plan_library_dir=/home/z00587616/env-openamsm/build/openamsm-source/tools/nw-agent/plans loaded (../openamsm-source/src/smf/oes/plan_provider.c:800)
+[32m11/20 17:47:09.426[0m: [[33msmf[0m] [1;32mINFO[0m: [OES] plan_source=local workflow_id=wf-certified-pdu-est-v3 dsl_version=oes-dsl/1.3 (../openamsm-source/src/smf/oes/plan_provider.c:1289)
+11/20 17:47:09.426: [smf] INFO: [OES] plan_source=local workflow_id=wf-certified-pdu-est-v3 dsl_version=oes-dsl/1.3 (../openamsm-source/src/smf/oes/plan_provider.c:1289)
+[32m11/20 17:47:09.426[0m: [[33msmf[0m] [1;33mERROR[0m: [6] OES.Start adapt failed (../openamsm-source/src/smf/gsm-sm.c:1462)
+11/20 17:47:09.426: [smf] ERROR: [6] OES.Start adapt failed (../openamsm-source/src/smf/gsm-sm.c:1462)
+0000: 00003901 04000000 0188768b d5596a6f   ..9.......v..Yjo
+0010: 16e53b89 77970761 96c361be 941014d2   ..;.w..a..a.....
+0020: 7eea0802 71403f71 a76e01f5 3168df0f   ~...q@?q.n..1h..
+0030: 0d033135 395f8b1d 75d0620d 263d4c74   ..159_..u.b.&=Lt
+0040: 41ea                                  A.
+0000: 00003901 04000000 0188768b d5596a6f   ..9.......v..Yjo
+0010: 16e53b89 77970761 96c361be 941014d2   ..;.w..a..a.....
+0020: 7eea0802 71403f71 a76e01f5 3168df0f   ~...q@?q.n..1h..
+0030: 0d033135 395f8b1d 75d0620d 263d4c74   ..159_..u.b.&=Lt
+0040: 41ea                                  A.
+[32m11/20 17:47:09.426[0m: [[33msmf[0m] [1;37mDEBUG[0m: ogs_pfcp_extract_node_id() type [53] pfcp_status [1] node_id [NULL] from [10.30.20.7]:8805 (../openamsm-source/src/smf/pfcp-path.c:142)
+11/20 17:47:09.426: [smf] DEBUG: ogs_pfcp_extract_node_id() type [53] pfcp_status [1] node_id [NULL] from [10.30.20.7]:8805 (../openamsm-source/src/smf/pfcp-path.c:142)
+[32m11/20 17:47:09.426[0m: [[33msmf[0m] [1;37mDEBUG[0m: Found PFCP-Node: addr_list [10.30.20.7]:8805 (../openamsm-source/src/smf/pfcp-path.c:196)
+11/20 17:47:09.426: [smf] DEBUG: Found PFCP-Node: addr_list [10.30.20.7]:8805 (../openamsm-source/src/smf/pfcp-path.c:196)
+[32m11/20 17:47:09.426[0m: [[33msmf[0m] [1;37mDEBUG[0m: Merged PFCP-Node: addr_list [10.30.20.7]:8805 (../openamsm-source/src/smf/pfcp-path.c:202)
+11/20 17:47:09.426: [smf] DEBUG: Merged PFCP-Node: addr_list [10.30.20.7]:8805 (../openamsm-source/src/smf/pfcp-path.c:202)
+[32m11/20 17:47:09.426[0m: [[33msmf[0m] [1;37mDEBUG[0m: smf_state_operational(): SMF_EVT_N4_MESSAGE (../openamsm-source/src/smf/smf-sm.c:140)
+11/20 17:47:09.426: [smf] DEBUG: smf_state_operational(): SMF_EVT_N4_MESSAGE (../openamsm-source/src/smf/smf-sm.c:140)
+[32m11/20 17:47:09.426[0m: [[33mpfcp[0m] [1;37mDEBUG[0m: [4] LOCAL  Find    peer [10.30.20.7]:8805 (../openamsm-source/lib/pfcp/xact.c:756)
+11/20 17:47:09.426: [pfcp] DEBUG: [4] LOCAL  Find    peer [10.30.20.7]:8805 (../openamsm-source/lib/pfcp/xact.c:756)
+[32m11/20 17:47:09.426[0m: [[33mpfcp[0m] [1;37mDEBUG[0m: [4] LOCAL  Receive peer [10.30.20.7]:8805 (../openamsm-source/lib/pfcp/xact.c:771)
+11/20 17:47:09.426: [pfcp] DEBUG: [4] LOCAL  Receive peer [10.30.20.7]:8805 (../openamsm-source/lib/pfcp/xact.c:771)
+[32m11/20 17:47:09.426[0m: [[33mpfcp[0m] [1;37mDEBUG[0m: [4] LOCAL  UPD RX-53  peer [10.30.20.7]:8805 (../openamsm-source/lib/pfcp/xact.c:327)
+11/20 17:47:09.426: [pfcp] DEBUG: [4] LOCAL  UPD RX-53  peer [10.30.20.7]:8805 (../openamsm-source/lib/pfcp/xact.c:327)
+[32m11/20 17:47:09.426[0m: [[33msmf[0m] [1;37mDEBUG[0m: smf_pfcp_state_associated(): SMF_EVT_N4_MESSAGE (../openamsm-source/src/smf/pfcp-sm.c:215)
+11/20 17:47:09.426: [smf] DEBUG: smf_pfcp_state_associated(): SMF_EVT_N4_MESSAGE (../openamsm-source/src/smf/pfcp-sm.c:215)
+[32m11/20 17:47:09.426[0m: [[33msmf[0m] [1;37mDEBUG[0m: Session Modification Response [5gc] (../openamsm-source/src/smf/n4-handler.c:289)
+11/20 17:47:09.426: [smf] DEBUG: Session Modification Response [5gc] (../openamsm-source/src/smf/n4-handler.c:289)
+[32m11/20 17:47:09.426[0m: [[33mpfcp[0m] [1;37mDEBUG[0m: [4] LOCAL  Commit  peer [10.30.20.7]:8805 (../openamsm-source/lib/pfcp/xact.c:498)
+11/20 17:47:09.426: [pfcp] DEBUG: [4] LOCAL  Commit  peer [10.30.20.7]:8805 (../openamsm-source/lib/pfcp/xact.c:498)
+[32m11/20 17:47:09.426[0m: [[33mpfcp[0m] [1;37mDEBUG[0m: [4] LOCAL  Delete  peer [10.30.20.7]:8805 (../openamsm-source/lib/pfcp/xact.c:829)
+11/20 17:47:09.426: [pfcp] DEBUG: [4] LOCAL  Delete  peer [10.30.20.7]:8805 (../openamsm-source/lib/pfcp/xact.c:829)
+[32m11/20 17:47:09.426[0m: [[33msbi[0m] [1;37mDEBUG[0m: STATUS [204] (../openamsm-source/lib/sbi/nghttp2-server.c:702)
+11/20 17:47:09.426: [sbi] DEBUG: STATUS [204] (../openamsm-source/lib/sbi/nghttp2-server.c:702)
+[32m11/20 17:47:09.426[0m: [[33msbi[0m] [1;37mDEBUG[0m: STREAM closed [1] (../openamsm-source/lib/sbi/nghttp2-server.c:1419)
+11/20 17:47:09.426: [sbi] DEBUG: STREAM closed [1] (../openamsm-source/lib/sbi/nghttp2-server.c:1419)
+[32m11/20 17:47:09.426[0m: [[33msbi[0m] [1;37mDEBUG[0m: OGS_SBI_GET_NF_INSTANCE [nf_instance:0x62508fd8ef50,service_name:nudm-uecm] (../openamsm-source/lib/sbi/path.c:340)
+11/20 17:47:09.426: [sbi] DEBUG: OGS_SBI_GET_NF_INSTANCE [nf_instance:0x62508fd8ef50,service_name:nudm-uecm] (../openamsm-source/lib/sbi/path.c:340)
+[32m11/20 17:47:09.426[0m: [[33msbi[0m] [1;37mDEBUG[0m: apiroot [http://10.30.20.12:7777] (../openamsm-source/lib/sbi/path.c:398)
+11/20 17:47:09.426: [sbi] DEBUG: apiroot [http://10.30.20.12:7777] (../openamsm-source/lib/sbi/path.c:398)
+[32m11/20 17:47:09.426[0m: [[33msbi[0m] [1;37mDEBUG[0m: [PUT] http://10.30.20.200:7777/nudm-uecm/v1/imsi-999700000000001/registrations/smf-registrations/6 (../openamsm-source/lib/sbi/client.c:798)
+11/20 17:47:09.426: [sbi] DEBUG: [PUT] http://10.30.20.200:7777/nudm-uecm/v1/imsi-999700000000001/registrations/smf-registrations/6 (../openamsm-source/lib/sbi/client.c:798)
+[32m11/20 17:47:09.426[0m: [[33msbi[0m] [1;37mDEBUG[0m: SENDING...[162] (../openamsm-source/lib/sbi/client.c:546)
+11/20 17:47:09.426: [sbi] DEBUG: SENDING...[162] (../openamsm-source/lib/sbi/client.c:546)
+[32m11/20 17:47:09.426[0m: [[33msbi[0m] [1;37mDEBUG[0m: {"smfInstanceId":"57ea29e0-e4c7-41f1-a3a9-a3367bb1c301","pduSessionId":6,"singleNssai":{"sst":1,"sd":"000001"},"dnn":"internet","plmnId":{"mcc":"999","mnc":"70"}} (../openamsm-source/lib/sbi/client.c:548)
+11/20 17:47:09.426: [sbi] DEBUG: {"smfInstanceId":"57ea29e0-e4c7-41f1-a3a9-a3367bb1c301","pduSessionId":6,"singleNssai":{"sst":1,"sd":"000001"},"dnn":"internet","plmnId":{"mcc":"999","mnc":"70"}} (../openamsm-source/lib/sbi/client.c:548)
+0000: 00002601 05000000 0189768b d5596a6f   ..&.......v..Yjo
+0010: 16e53b89 77970761 96c361be 941014d2   ..;.w..a..a.....
+0020: 7eea0802 71403f71 a76e01f5 3168df     ~...q@?q.n..1h.
+0000: 00002601 05000000 0189768b d5596a6f   ..&.......v..Yjo
+0010: 16e53b89 77970761 96c361be 941014d2   ..;.w..a..a.....
+0020: 7eea0802 71403f71 a76e01f5 3168df     ~...q@?q.n..1h.
+0000: 00009f00 01000000 017b226f 75747075   .........{"outpu
+0010: 7473223a 7b227261 6e5f7465 6964223a   ts":{"ran_teid":
+0020: 22313030 31222c22 616e5f74 756e6e65   "1001","an_tunne
+0030: 6c223a22 31222c22 616e5f74 756e6e65   l":"1","an_tunne
+0040: 6c5f7465 6964223a 22313030 31222c22   l_teid":"1001","
+0050: 616e5f74 756e6e65 6c5f6970 223a2231   an_tunnel_ip":"1
+0060: 302e3130 2e302e38 227d2c22 6d617322   0.10.0.8"},"mas"
+0070: 3a225353 4d222c22 6f70223a 22534947   :"SSM","op":"SIG
+0080: 4e414c5f 55455f41 4e222c22 73746570   NAL_UE_AN","step
+0090: 4964223a 22733130 222c2273 74617475   Id":"s10","statu
+00a0: 73223a22 4f4b227d                     s":"OK"}
+0000: 00009f00 01000000 017b226f 75747075   .........{"outpu
+0010: 7473223a 7b227261 6e5f7465 6964223a   ts":{"ran_teid":
+0020: 22313030 31222c22 616e5f74 756e6e65   "1001","an_tunne
+0030: 6c223a22 31222c22 616e5f74 756e6e65   l":"1","an_tunne
+0040: 6c5f7465 6964223a 22313030 31222c22   l_teid":"1001","
+0050: 616e5f74 756e6e65 6c5f6970 223a2231   an_tunnel_ip":"1
+0060: 302e3130 2e302e38 227d2c22 6d617322   0.10.0.8"},"mas"
+0070: 3a225353 4d222c22 6f70223a 22534947   :"SSM","op":"SIG
+0080: 4e414c5f 55455f41 4e222c22 73746570   NAL_UE_AN","step
+0090: 4964223a 22733130 222c2273 74617475   Id":"s10","statu
+00a0: 73223a22 4f4b227d                     s":"OK"}
+[32m11/20 17:47:09.427[0m: [[33msbi[0m] [1;32mINFO[0m: GOAWAY received: last-stream-id=0 (../openamsm-source/lib/sbi/nghttp2-server.c:1376)
+11/20 17:47:09.427: [sbi] INFO: GOAWAY received: last-stream-id=0 (../openamsm-source/lib/sbi/nghttp2-server.c:1376)
+[32m11/20 17:47:09.427[0m: [[33msbi[0m] [1;32mINFO[0m: error_code=0 (../openamsm-source/lib/sbi/nghttp2-server.c:1378)
+11/20 17:47:09.427: [sbi] INFO: error_code=0 (../openamsm-source/lib/sbi/nghttp2-server.c:1378)
+[32m11/20 17:47:09.427[0m: [[33msbi[0m] [1;32mINFO[0m: GOAWAY received: last-stream-id=0 (../openamsm-source/lib/sbi/nghttp2-server.c:1376)
+11/20 17:47:09.427: [sbi] INFO: GOAWAY received: last-stream-id=0 (../openamsm-source/lib/sbi/nghttp2-server.c:1376)
+[32m11/20 17:47:09.427[0m: [[33msbi[0m] [1;32mINFO[0m: error_code=0 (../openamsm-source/lib/sbi/nghttp2-server.c:1378)
+11/20 17:47:09.427: [sbi] INFO: error_code=0 (../openamsm-source/lib/sbi/nghttp2-server.c:1378)
+[32m11/20 17:47:09.427[0m: [[33msbi[0m] [1;37mDEBUG[0m: connection closed [10.30.20.4]:37014 (../openamsm-source/lib/sbi/nghttp2-server.c:1143)
+11/20 17:47:09.427: [sbi] DEBUG: connection closed [10.30.20.4]:37014 (../openamsm-source/lib/sbi/nghttp2-server.c:1143)
+[32m11/20 17:47:09.427[0m: [[33msbi[0m] [1;37mDEBUG[0m: connection closed [10.30.20.4]:37016 (../openamsm-source/lib/sbi/nghttp2-server.c:1143)
+11/20 17:47:09.427: [sbi] DEBUG: connection closed [10.30.20.4]:37016 (../openamsm-source/lib/sbi/nghttp2-server.c:1143)
+[32m11/20 17:47:09.430[0m: [[33msbi[0m] [1;37mDEBUG[0m: [200:PUT] http://10.30.20.200:7777/nudm-uecm/v1/imsi-999700000000001/registrations/smf-registrations/6 (../openamsm-source/lib/sbi/client.c:745)
+11/20 17:47:09.430: [sbi] DEBUG: [200:PUT] http://10.30.20.200:7777/nudm-uecm/v1/imsi-999700000000001/registrations/smf-registrations/6 (../openamsm-source/lib/sbi/client.c:745)
+[32m11/20 17:47:09.430[0m: [[33msbi[0m] [1;37mDEBUG[0m: RECEIVED[162] (../openamsm-source/lib/sbi/client.c:756)
+11/20 17:47:09.430: [sbi] DEBUG: RECEIVED[162] (../openamsm-source/lib/sbi/client.c:756)
+[32m11/20 17:47:09.430[0m: [[33msbi[0m] [1;37mDEBUG[0m: {"smfInstanceId":"57ea29e0-e4c7-41f1-a3a9-a3367bb1c301","pduSessionId":6,"singleNssai":{"sst":1,"sd":"000001"},"dnn":"internet","plmnId":{"mcc":"999","mnc":"70"}} (../openamsm-source/lib/sbi/client.c:759)
+11/20 17:47:09.430: [sbi] DEBUG: {"smfInstanceId":"57ea29e0-e4c7-41f1-a3a9-a3367bb1c301","pduSessionId":6,"singleNssai":{"sst":1,"sd":"000001"},"dnn":"internet","plmnId":{"mcc":"999","mnc":"70"}} (../openamsm-source/lib/sbi/client.c:759)
+[32m11/20 17:47:09.430[0m: [[33msmf[0m] [1;37mDEBUG[0m: smf_state_operational(): OGS_EVENT_NAME_SBI_CLIENT (../openamsm-source/src/smf/smf-sm.c:140)
+11/20 17:47:09.430: [smf] DEBUG: smf_state_operational(): OGS_EVENT_NAME_SBI_CLIENT (../openamsm-source/src/smf/smf-sm.c:140)
+0000: 00000604 00000000 00000300 004000     .............@.
+0000: 00000604 00000000 00000300 004000     .............@.
+[32m11/20 17:47:09.437[0m: [[33msbi[0m] [1;37mDEBUG[0m: FLAGS(0x0) [NO-ACK] (../openamsm-source/lib/sbi/nghttp2-server.c:1337)
+11/20 17:47:09.437: [sbi] DEBUG: FLAGS(0x0) [NO-ACK] (../openamsm-source/lib/sbi/nghttp2-server.c:1337)
+[32m11/20 17:47:09.437[0m: [[33msbi[0m] [1;37mDEBUG[0m: MAX_CONCURRENT_STREAMS = 100 (../openamsm-source/lib/sbi/nghttp2-server.c:1348)
+11/20 17:47:09.437: [sbi] DEBUG: MAX_CONCURRENT_STREAMS = 100 (../openamsm-source/lib/sbi/nghttp2-server.c:1348)
+[32m11/20 17:47:09.437[0m: [[33msbi[0m] [1;37mDEBUG[0m: ENABLE_PUSH = false (../openamsm-source/lib/sbi/nghttp2-server.c:1350)
+11/20 17:47:09.437: [sbi] DEBUG: ENABLE_PUSH = false (../openamsm-source/lib/sbi/nghttp2-server.c:1350)
+[32m11/20 17:47:09.437[0m: [[33msbi[0m] [1;37mDEBUG[0m: STREAM added [1] (../openamsm-source/lib/sbi/nghttp2-server.c:1737)
+11/20 17:47:09.437: [sbi] DEBUG: STREAM added [1] (../openamsm-source/lib/sbi/nghttp2-server.c:1737)
+[32m11/20 17:47:09.437[0m: [[33msbi[0m] [1;37mDEBUG[0m: [POST] /nsmf-mas-orchestration/v1/invoke (../openamsm-source/lib/sbi/nghttp2-server.c:1308)
+11/20 17:47:09.437: [sbi] DEBUG: [POST] /nsmf-mas-orchestration/v1/invoke (../openamsm-source/lib/sbi/nghttp2-server.c:1308)
+[32m11/20 17:47:09.437[0m: [[33msbi[0m] [1;37mDEBUG[0m: RECEIVED: 247 (../openamsm-source/lib/sbi/nghttp2-server.c:1312)
+11/20 17:47:09.437: [sbi] DEBUG: RECEIVED: 247 (../openamsm-source/lib/sbi/nghttp2-server.c:1312)
+[32m11/20 17:47:09.437[0m: [[33msbi[0m] [1;37mDEBUG[0m: {"sessionRef": "asr-eb07ebb2fe544d21", "stepId": "s11", "mas": "UPN", "op": "MODIFY_UP_SESSION", "inputs": {"an_tunnel_teid": "1001", "an_tunnel_ip": "10.10.0.8", "n4_seid": "3042"}, "idempotencyKey": "txn-a46178cf4361:s11:0", "smContextRef": "1"} (../openamsm-source/lib/sbi/nghttp2-server.c:1314)
+11/20 17:47:09.437: [sbi] DEBUG: {"sessionRef": "asr-eb07ebb2fe544d21", "stepId": "s11", "mas": "UPN", "op": "MODIFY_UP_SESSION", "inputs": {"an_tunnel_teid": "1001", "an_tunnel_ip": "10.10.0.8", "n4_seid": "3042"}, "idempotencyKey": "txn-a46178cf4361:s11:0", "smContextRef": "1"} (../openamsm-source/lib/sbi/nghttp2-server.c:1314)
+0000: 00000004 01000000 00                  .........
+0000: 00000004 01000000 00                  .........
+[32m11/20 17:47:09.437[0m: [[33msmf[0m] [1;37mDEBUG[0m: smf_state_operational(): OGS_EVENT_NAME_SBI_SERVER (../openamsm-source/src/smf/smf-sm.c:140)
+11/20 17:47:09.437: [smf] DEBUG: smf_state_operational(): OGS_EVENT_NAME_SBI_SERVER (../openamsm-source/src/smf/smf-sm.c:140)
+[32m11/20 17:47:09.437[0m: [[33msbi[0m] [1;37mDEBUG[0m: STATUS [200] (../openamsm-source/lib/sbi/nghttp2-server.c:702)
+11/20 17:47:09.437: [sbi] DEBUG: STATUS [200] (../openamsm-source/lib/sbi/nghttp2-server.c:702)
+[32m11/20 17:47:09.437[0m: [[33msbi[0m] [1;37mDEBUG[0m: SENDING...: 112 (../openamsm-source/lib/sbi/nghttp2-server.c:710)
+11/20 17:47:09.437: [sbi] DEBUG: SENDING...: 112 (../openamsm-source/lib/sbi/nghttp2-server.c:710)
+[32m11/20 17:47:09.437[0m: [[33msbi[0m] [1;37mDEBUG[0m: {"outputs":{"n3_synced":"1","n4_seid":"3042"},"mas":"UPN","op":"MODIFY_UP_SESSION","stepId":"s11","status":"OK"} (../openamsm-source/lib/sbi/nghttp2-server.c:711)
+11/20 17:47:09.437: [sbi] DEBUG: {"outputs":{"n3_synced":"1","n4_seid":"3042"},"mas":"UPN","op":"MODIFY_UP_SESSION","stepId":"s11","status":"OK"} (../openamsm-source/lib/sbi/nghttp2-server.c:711)
+[32m11/20 17:47:09.437[0m: [[33msbi[0m] [1;37mDEBUG[0m: STREAM closed [1] (../openamsm-source/lib/sbi/nghttp2-server.c:1419)
+11/20 17:47:09.437: [sbi] DEBUG: STREAM closed [1] (../openamsm-source/lib/sbi/nghttp2-server.c:1419)
+[32m11/20 17:47:09.437[0m: [[33msbi[0m] [1;37mDEBUG[0m: FLAGS(0x1) [ACK] (../openamsm-source/lib/sbi/nghttp2-server.c:1337)
+11/20 17:47:09.437: [sbi] DEBUG: FLAGS(0x1) [ACK] (../openamsm-source/lib/sbi/nghttp2-server.c:1337)
+0000: 00003801 04000000 0188768b d5596a6f   ..8.......v..Yjo
+0010: 16e53b89 77970761 96c361be 941014d2   ..;.w..a..a.....
+0020: 7eea0802 71403f71 a76e01f5 3168df0f   ~...q@?q.n..1h..
+0030: 0d820845 5f8b1d75 d0620d26 3d4c7441   ...E_..u.b.&=LtA
+0040: ea                                    .
+0000: 00003801 04000000 0188768b d5596a6f   ..8.......v..Yjo
+0010: 16e53b89 77970761 96c361be 941014d2   ..;.w..a..a.....
+0020: 7eea0802 71403f71 a76e01f5 3168df0f   ~...q@?q.n..1h..
+0030: 0d820845 5f8b1d75 d0620d26 3d4c7441   ...E_..u.b.&=LtA
+0040: ea                                    .
+0000: 00007000 01000000 017b226f 75747075   ..p......{"outpu
+0010: 7473223a 7b226e33 5f73796e 63656422   ts":{"n3_synced"
+0020: 3a223122 2c226e34 5f736569 64223a22   :"1","n4_seid":"
+0030: 33303432 227d2c22 6d617322 3a225550   3042"},"mas":"UP
+0040: 4e222c22 6f70223a 224d4f44 4946595f   N","op":"MODIFY_
+0050: 55505f53 45535349 4f4e222c 22737465   UP_SESSION","ste
+0060: 70496422 3a227331 31222c22 73746174   pId":"s11","stat
+0070: 7573223a 224f4b22 7d                  us":"OK"}
+0000: 00007000 01000000 017b226f 75747075   ..p......{"outpu
+0010: 7473223a 7b226e33 5f73796e 63656422   ts":{"n3_synced"
+0020: 3a223122 2c226e34 5f736569 64223a22   :"1","n4_seid":"
+0030: 33303432 227d2c22 6d617322 3a225550   3042"},"mas":"UP
+0040: 4e222c22 6f70223a 224d4f44 4946595f   N","op":"MODIFY_
+0050: 55505f53 45535349 4f4e222c 22737465   UP_SESSION","ste
+0060: 70496422 3a227331 31222c22 73746174   pId":"s11","stat
+0070: 7573223a 224f4b22 7d                  us":"OK"}
+[32m11/20 17:47:09.437[0m: [[33msbi[0m] [1;37mDEBUG[0m: [200:POST] http://127.0.0.1:18091/namf-comm/v1/ue-contexts/imsi-999700000000001/n1-n2-messages (../openamsm-source/lib/sbi/client.c:745)
+11/20 17:47:09.437: [sbi] DEBUG: [200:POST] http://127.0.0.1:18091/namf-comm/v1/ue-contexts/imsi-999700000000001/n1-n2-messages (../openamsm-source/lib/sbi/client.c:745)
+[32m11/20 17:47:09.437[0m: [[33msbi[0m] [1;37mDEBUG[0m: RECEIVED[37] (../openamsm-source/lib/sbi/client.c:756)
+11/20 17:47:09.437: [sbi] DEBUG: RECEIVED[37] (../openamsm-source/lib/sbi/client.c:756)
+[32m11/20 17:47:09.437[0m: [[33msbi[0m] [1;37mDEBUG[0m: {"cause": "N1_N2_TRANSFER_INITIATED"} (../openamsm-source/lib/sbi/client.c:759)
+11/20 17:47:09.437: [sbi] DEBUG: {"cause": "N1_N2_TRANSFER_INITIATED"} (../openamsm-source/lib/sbi/client.c:759)
+[32m11/20 17:47:09.437[0m: [[33msmf[0m] [1;37mDEBUG[0m: smf_state_operational(): OGS_EVENT_NAME_SBI_CLIENT (../openamsm-source/src/smf/smf-sm.c:140)
+11/20 17:47:09.437: [smf] DEBUG: smf_state_operational(): OGS_EVENT_NAME_SBI_CLIENT (../openamsm-source/src/smf/smf-sm.c:140)
+[32m11/20 17:47:09.437[0m: [[33msmf[0m] [1;37mDEBUG[0m: smf_gsm_state_operational(): OGS_EVENT_NAME_SBI_CLIENT (../openamsm-source/src/smf/gsm-sm.c:1447)
+11/20 17:47:09.437: [smf] DEBUG: smf_gsm_state_operational(): OGS_EVENT_NAME_SBI_CLIENT (../openamsm-source/src/smf/gsm-sm.c:1447)
+[32m11/20 17:47:09.438[0m: [[33msbi[0m] [1;32mINFO[0m: GOAWAY received: last-stream-id=0 (../openamsm-source/lib/sbi/nghttp2-server.c:1376)
+11/20 17:47:09.438: [sbi] INFO: GOAWAY received: last-stream-id=0 (../openamsm-source/lib/sbi/nghttp2-server.c:1376)
+[32m11/20 17:47:09.438[0m: [[33msbi[0m] [1;32mINFO[0m: error_code=0 (../openamsm-source/lib/sbi/nghttp2-server.c:1378)
+11/20 17:47:09.438: [sbi] INFO: error_code=0 (../openamsm-source/lib/sbi/nghttp2-server.c:1378)
+[32m11/20 17:47:09.438[0m: [[33msbi[0m] [1;37mDEBUG[0m: connection closed [10.30.20.4]:37028 (../openamsm-source/lib/sbi/nghttp2-server.c:1143)
+11/20 17:47:09.438: [sbi] DEBUG: connection closed [10.30.20.4]:37028 (../openamsm-source/lib/sbi/nghttp2-server.c:1143)
+0000: 00000604 00000000 00000300 004000     .............@.
+0000: 00000604 00000000 00000300 004000     .............@.
+[32m11/20 17:47:09.448[0m: [[33msbi[0m] [1;37mDEBUG[0m: FLAGS(0x0) [NO-ACK] (../openamsm-source/lib/sbi/nghttp2-server.c:1337)
+11/20 17:47:09.448: [sbi] DEBUG: FLAGS(0x0) [NO-ACK] (../openamsm-source/lib/sbi/nghttp2-server.c:1337)
+[32m11/20 17:47:09.448[0m: [[33msbi[0m] [1;37mDEBUG[0m: MAX_CONCURRENT_STREAMS = 100 (../openamsm-source/lib/sbi/nghttp2-server.c:1348)
+11/20 17:47:09.448: [sbi] DEBUG: MAX_CONCURRENT_STREAMS = 100 (../openamsm-source/lib/sbi/nghttp2-server.c:1348)
+[32m11/20 17:47:09.448[0m: [[33msbi[0m] [1;37mDEBUG[0m: ENABLE_PUSH = false (../openamsm-source/lib/sbi/nghttp2-server.c:1350)
+11/20 17:47:09.448: [sbi] DEBUG: ENABLE_PUSH = false (../openamsm-source/lib/sbi/nghttp2-server.c:1350)
+[32m11/20 17:47:09.448[0m: [[33msbi[0m] [1;37mDEBUG[0m: STREAM added [1] (../openamsm-source/lib/sbi/nghttp2-server.c:1737)
+11/20 17:47:09.448: [sbi] DEBUG: STREAM added [1] (../openamsm-source/lib/sbi/nghttp2-server.c:1737)
+[32m11/20 17:47:09.448[0m: [[33msbi[0m] [1;37mDEBUG[0m: [POST] /nsmf-mas-orchestration/v1/invoke (../openamsm-source/lib/sbi/nghttp2-server.c:1308)
+11/20 17:47:09.448: [sbi] DEBUG: [POST] /nsmf-mas-orchestration/v1/invoke (../openamsm-source/lib/sbi/nghttp2-server.c:1308)
+[32m11/20 17:47:09.448[0m: [[33msbi[0m] [1;37mDEBUG[0m: RECEIVED: 211 (../openamsm-source/lib/sbi/nghttp2-server.c:1312)
+11/20 17:47:09.448: [sbi] DEBUG: RECEIVED: 211 (../openamsm-source/lib/sbi/nghttp2-server.c:1312)
+[32m11/20 17:47:09.448[0m: [[33msbi[0m] [1;37mDEBUG[0m: {"sessionRef": "asr-eb07ebb2fe544d21", "stepId": "s13", "mas": "SE", "op": "EMIT_EVENTS", "inputs": {"ev": "ESTABLISHED", "session_keys": "sess"}, "idempotencyKey": "txn-a46178cf4361:s13:0", "smContextRef": "1"} (../openamsm-source/lib/sbi/nghttp2-server.c:1314)
+11/20 17:47:09.448: [sbi] DEBUG: {"sessionRef": "asr-eb07ebb2fe544d21", "stepId": "s13", "mas": "SE", "op": "EMIT_EVENTS", "inputs": {"ev": "ESTABLISHED", "session_keys": "sess"}, "idempotencyKey": "txn-a46178cf4361:s13:0", "smContextRef": "1"} (../openamsm-source/lib/sbi/nghttp2-server.c:1314)
+[32m11/20 17:47:09.448[0m: [[33msbi[0m] [1;37mDEBUG[0m: FLAGS(0x1) [ACK] (../openamsm-source/lib/sbi/nghttp2-server.c:1337)
+11/20 17:47:09.448: [sbi] DEBUG: FLAGS(0x1) [ACK] (../openamsm-source/lib/sbi/nghttp2-server.c:1337)
+0000: 00000004 01000000 00                  .........
+0000: 00000004 01000000 00                  .........
+[32m11/20 17:47:09.448[0m: [[33msmf[0m] [1;37mDEBUG[0m: smf_state_operational(): OGS_EVENT_NAME_SBI_SERVER (../openamsm-source/src/smf/smf-sm.c:140)
+11/20 17:47:09.448: [smf] DEBUG: smf_state_operational(): OGS_EVENT_NAME_SBI_SERVER (../openamsm-source/src/smf/smf-sm.c:140)
+[32m11/20 17:47:09.448[0m: [[33msbi[0m] [1;37mDEBUG[0m: STATUS [200] (../openamsm-source/lib/sbi/nghttp2-server.c:702)
+11/20 17:47:09.448: [sbi] DEBUG: STATUS [200] (../openamsm-source/lib/sbi/nghttp2-server.c:702)
+[32m11/20 17:47:09.448[0m: [[33msbi[0m] [1;37mDEBUG[0m: SENDING...: 89 (../openamsm-source/lib/sbi/nghttp2-server.c:710)
+11/20 17:47:09.448: [sbi] DEBUG: SENDING...: 89 (../openamsm-source/lib/sbi/nghttp2-server.c:710)
+[32m11/20 17:47:09.448[0m: [[33msbi[0m] [1;37mDEBUG[0m: {"outputs":{"last_event":"1"},"mas":"SE","op":"EMIT_EVENTS","stepId":"s13","status":"OK"} (../openamsm-source/lib/sbi/nghttp2-server.c:711)
+11/20 17:47:09.448: [sbi] DEBUG: {"outputs":{"last_event":"1"},"mas":"SE","op":"EMIT_EVENTS","stepId":"s13","status":"OK"} (../openamsm-source/lib/sbi/nghttp2-server.c:711)
+[32m11/20 17:47:09.448[0m: [[33msbi[0m] [1;37mDEBUG[0m: STREAM closed [1] (../openamsm-source/lib/sbi/nghttp2-server.c:1419)
+11/20 17:47:09.448: [sbi] DEBUG: STREAM closed [1] (../openamsm-source/lib/sbi/nghttp2-server.c:1419)
+0000: 00003801 04000000 0188768b d5596a6f   ..8.......v..Yjo
+0010: 16e53b89 77970761 96c361be 941014d2   ..;.w..a..a.....
+0020: 7eea0802 71403f71 a76e01f5 3168df0f   ~...q@?q.n..1h..
+0030: 0d023839 5f8b1d75 d0620d26 3d4c7441   ..89_..u.b.&=LtA
+0040: ea                                    .
+0000: 00003801 04000000 0188768b d5596a6f   ..8.......v..Yjo
+0010: 16e53b89 77970761 96c361be 941014d2   ..;.w..a..a.....
+0020: 7eea0802 71403f71 a76e01f5 3168df0f   ~...q@?q.n..1h..
+0030: 0d023839 5f8b1d75 d0620d26 3d4c7441   ..89_..u.b.&=LtA
+0040: ea                                    .
+0000: 00005900 01000000 017b226f 75747075   ..Y......{"outpu
+0010: 7473223a 7b226c61 73745f65 76656e74   ts":{"last_event
+0020: 223a2231 227d2c22 6d617322 3a225345   ":"1"},"mas":"SE
+0030: 222c226f 70223a22 454d4954 5f455645   ","op":"EMIT_EVE
+0040: 4e545322 2c227374 65704964 223a2273   NTS","stepId":"s
+0050: 3133222c 22737461 74757322 3a224f4b   13","status":"OK
+0060: 227d                                  "}
+0000: 00005900 01000000 017b226f 75747075   ..Y......{"outpu
+0010: 7473223a 7b226c61 73745f65 76656e74   ts":{"last_event
+0020: 223a2231 227d2c22 6d617322 3a225345   ":"1"},"mas":"SE
+0030: 222c226f 70223a22 454d4954 5f455645   ","op":"EMIT_EVE
+0040: 4e545322 2c227374 65704964 223a2273   NTS","stepId":"s
+0050: 3133222c 22737461 74757322 3a224f4b   13","status":"OK
+0060: 227d                                  "}
+[32m11/20 17:47:09.449[0m: [[33msbi[0m] [1;32mINFO[0m: GOAWAY received: last-stream-id=0 (../openamsm-source/lib/sbi/nghttp2-server.c:1376)
+11/20 17:47:09.449: [sbi] INFO: GOAWAY received: last-stream-id=0 (../openamsm-source/lib/sbi/nghttp2-server.c:1376)
+[32m11/20 17:47:09.449[0m: [[33msbi[0m] [1;32mINFO[0m: error_code=0 (../openamsm-source/lib/sbi/nghttp2-server.c:1378)
+11/20 17:47:09.449: [sbi] INFO: error_code=0 (../openamsm-source/lib/sbi/nghttp2-server.c:1378)
+[32m11/20 17:47:09.449[0m: [[33msbi[0m] [1;37mDEBUG[0m: connection closed [10.30.20.4]:37038 (../openamsm-source/lib/sbi/nghttp2-server.c:1143)
+11/20 17:47:09.449: [sbi] DEBUG: connection closed [10.30.20.4]:37038 (../openamsm-source/lib/sbi/nghttp2-server.c:1143)
+0000: 00000604 00000000 00000300 004000     .............@.
+0000: 00000604 00000000 00000300 004000     .............@.
+[32m11/20 17:47:10.034[0m: [[33msbi[0m] [1;37mDEBUG[0m: FLAGS(0x0) [NO-ACK] (../openamsm-source/lib/sbi/nghttp2-server.c:1337)
+11/20 17:47:10.034: [sbi] DEBUG: FLAGS(0x0) [NO-ACK] (../openamsm-source/lib/sbi/nghttp2-server.c:1337)
+[32m11/20 17:47:10.034[0m: [[33msbi[0m] [1;37mDEBUG[0m: MAX_CONCURRENT_STREAMS = 100 (../openamsm-source/lib/sbi/nghttp2-server.c:1348)
+11/20 17:47:10.034: [sbi] DEBUG: MAX_CONCURRENT_STREAMS = 100 (../openamsm-source/lib/sbi/nghttp2-server.c:1348)
+[32m11/20 17:47:10.034[0m: [[33msbi[0m] [1;37mDEBUG[0m: ENABLE_PUSH = false (../openamsm-source/lib/sbi/nghttp2-server.c:1350)
+11/20 17:47:10.034: [sbi] DEBUG: ENABLE_PUSH = false (../openamsm-source/lib/sbi/nghttp2-server.c:1350)
+[32m11/20 17:47:10.034[0m: [[33msbi[0m] [1;37mDEBUG[0m: STREAM added [1] (../openamsm-source/lib/sbi/nghttp2-server.c:1737)
+11/20 17:47:10.034: [sbi] DEBUG: STREAM added [1] (../openamsm-source/lib/sbi/nghttp2-server.c:1737)
+[32m11/20 17:47:10.034[0m: [[33msbi[0m] [1;37mDEBUG[0m: [POST] /nsmf-pdusession/v1/sm-contexts/1/modify (../openamsm-source/lib/sbi/nghttp2-server.c:1308)
+11/20 17:47:10.034: [sbi] DEBUG: [POST] /nsmf-pdusession/v1/sm-contexts/1/modify (../openamsm-source/lib/sbi/nghttp2-server.c:1308)
+[32m11/20 17:47:10.034[0m: [[33msbi[0m] [1;37mDEBUG[0m: RECEIVED: 356 (../openamsm-source/lib/sbi/nghttp2-server.c:1312)
+11/20 17:47:10.034: [sbi] DEBUG: RECEIVED: 356 (../openamsm-source/lib/sbi/nghttp2-server.c:1312)
+[32m11/20 17:47:10.034[0m: [[33msbi[0m] [1;37mDEBUG[0m: --b95e26aab3f553f0e3dd90edf7c4f1962b97329f895d064ca43eba05a4dd
+Content-Id: root
+Content-Type: application/json
+
+{"n1SmMsg":{"contentId":"5gnas-sm"}}
+--b95e26aab3f553f0e3dd90edf7c4f1962b97329f895d064ca43eba05a4dd
+Content-Id: 5gnas-sm
+Content-Type: application/vnd.3gpp.5gnas
+
+.Ñ
+--b95e26aab3f553f0e3dd90edf7c4f1962b97329f895d064ca43eba05a4dd--
+ (../openamsm-source/lib/sbi/nghttp2-server.c:1314)
+11/20 17:47:10.034: [sbi] DEBUG: --b95e26aab3f553f0e3dd90edf7c4f1962b97329f895d064ca43eba05a4dd
+Content-Id: root
+Content-Type: application/json
+
+{"n1SmMsg":{"contentId":"5gnas-sm"}}
+--b95e26aab3f553f0e3dd90edf7c4f1962b97329f895d064ca43eba05a4dd
+Content-Id: 5gnas-sm
+Content-Type: application/vnd.3gpp.5gnas
+
+.Ñ
+--b95e26aab3f553f0e3dd90edf7c4f1962b97329f895d064ca43eba05a4dd--
+ (../openamsm-source/lib/sbi/nghttp2-server.c:1314)
+[32m11/20 17:47:10.034[0m: [[33msbi[0m] [1;37mDEBUG[0m: FLAGS(0x1) [ACK] (../openamsm-source/lib/sbi/nghttp2-server.c:1337)
+11/20 17:47:10.034: [sbi] DEBUG: FLAGS(0x1) [ACK] (../openamsm-source/lib/sbi/nghttp2-server.c:1337)
+0000: 00000004 01000000 00                  .........
+0000: 00000004 01000000 00                  .........
+[32m11/20 17:47:10.034[0m: [[33msmf[0m] [1;37mDEBUG[0m: smf_state_operational(): OGS_EVENT_NAME_SBI_SERVER (../openamsm-source/src/smf/smf-sm.c:140)
+11/20 17:47:10.034: [smf] DEBUG: smf_state_operational(): OGS_EVENT_NAME_SBI_SERVER (../openamsm-source/src/smf/smf-sm.c:140)
+[32m11/20 17:47:10.034[0m: [[33msmf[0m] [1;37mDEBUG[0m: smf_gsm_state_operational(): OGS_EVENT_NAME_SBI_SERVER (../openamsm-source/src/smf/gsm-sm.c:1447)
+11/20 17:47:10.034: [smf] DEBUG: smf_gsm_state_operational(): OGS_EVENT_NAME_SBI_SERVER (../openamsm-source/src/smf/gsm-sm.c:1447)
+[32m11/20 17:47:10.034[0m: [[33msmf[0m] [1;37mDEBUG[0m: smf_state_operational(): SMF_EVT_5GSM_MESSAGE (../openamsm-source/src/smf/smf-sm.c:140)
+11/20 17:47:10.034: [smf] DEBUG: smf_state_operational(): SMF_EVT_5GSM_MESSAGE (../openamsm-source/src/smf/smf-sm.c:140)
+[32m11/20 17:47:10.034[0m: [[33msmf[0m] [1;37mDEBUG[0m: smf_gsm_state_operational(): SMF_EVT_5GSM_MESSAGE (../openamsm-source/src/smf/gsm-sm.c:1447)
+11/20 17:47:10.034: [smf] DEBUG: smf_gsm_state_operational(): SMF_EVT_5GSM_MESSAGE (../openamsm-source/src/smf/gsm-sm.c:1447)
+[32m11/20 17:47:10.034[0m: [[33msmf[0m] [1;32mINFO[0m: [OES] plan_source=local workflow_id=wf-certified-pdu-rel-v4 dsl_version=oes-dsl/1.3 (../openamsm-source/src/smf/oes/plan_provider.c:1289)
+11/20 17:47:10.034: [smf] INFO: [OES] plan_source=local workflow_id=wf-certified-pdu-rel-v4 dsl_version=oes-dsl/1.3 (../openamsm-source/src/smf/oes/plan_provider.c:1289)
+[32m11/20 17:47:10.035[0m: [[33mpfcp[0m] [1;37mDEBUG[0m: [5] LOCAL  Create  peer [10.30.20.7]:8805 (../openamsm-source/lib/pfcp/xact.c:130)
+11/20 17:47:10.035: [pfcp] DEBUG: [5] LOCAL  Create  peer [10.30.20.7]:8805 (../openamsm-source/lib/pfcp/xact.c:130)
+[32m11/20 17:47:10.035[0m: [[33msmf[0m] [1;37mDEBUG[0m: Session Deletion Request (../openamsm-source/src/smf/n4-build.c:663)
+11/20 17:47:10.035: [smf] DEBUG: Session Deletion Request (../openamsm-source/src/smf/n4-build.c:663)
+[32m11/20 17:47:10.035[0m: [[33mpfcp[0m] [1;37mDEBUG[0m: [5] LOCAL  UPD TX-54  peer [10.30.20.7]:8805 (../openamsm-source/lib/pfcp/xact.c:229)
+11/20 17:47:10.035: [pfcp] DEBUG: [5] LOCAL  UPD TX-54  peer [10.30.20.7]:8805 (../openamsm-source/lib/pfcp/xact.c:229)
+[32m11/20 17:47:10.035[0m: [[33mpfcp[0m] [1;37mDEBUG[0m: [5] LOCAL  Commit  peer [10.30.20.7]:8805 (../openamsm-source/lib/pfcp/xact.c:498)
+11/20 17:47:10.035: [pfcp] DEBUG: [5] LOCAL  Commit  peer [10.30.20.7]:8805 (../openamsm-source/lib/pfcp/xact.c:498)
+[32m11/20 17:47:10.035[0m: [[33msmf[0m] [1;37mDEBUG[0m: ogs_pfcp_extract_node_id() type [55] pfcp_status [1] node_id [NULL] from [10.30.20.7]:8805 (../openamsm-source/src/smf/pfcp-path.c:142)
+11/20 17:47:10.035: [smf] DEBUG: ogs_pfcp_extract_node_id() type [55] pfcp_status [1] node_id [NULL] from [10.30.20.7]:8805 (../openamsm-source/src/smf/pfcp-path.c:142)
+[32m11/20 17:47:10.035[0m: [[33msmf[0m] [1;37mDEBUG[0m: Found PFCP-Node: addr_list [10.30.20.7]:8805 (../openamsm-source/src/smf/pfcp-path.c:196)
+11/20 17:47:10.035: [smf] DEBUG: Found PFCP-Node: addr_list [10.30.20.7]:8805 (../openamsm-source/src/smf/pfcp-path.c:196)
+[32m11/20 17:47:10.035[0m: [[33msmf[0m] [1;37mDEBUG[0m: Merged PFCP-Node: addr_list [10.30.20.7]:8805 (../openamsm-source/src/smf/pfcp-path.c:202)
+11/20 17:47:10.035: [smf] DEBUG: Merged PFCP-Node: addr_list [10.30.20.7]:8805 (../openamsm-source/src/smf/pfcp-path.c:202)
+[32m11/20 17:47:10.035[0m: [[33msmf[0m] [1;37mDEBUG[0m: smf_state_operational(): SMF_EVT_N4_MESSAGE (../openamsm-source/src/smf/smf-sm.c:140)
+11/20 17:47:10.035: [smf] DEBUG: smf_state_operational(): SMF_EVT_N4_MESSAGE (../openamsm-source/src/smf/smf-sm.c:140)
+[32m11/20 17:47:10.035[0m: [[33mpfcp[0m] [1;37mDEBUG[0m: [5] LOCAL  Find    peer [10.30.20.7]:8805 (../openamsm-source/lib/pfcp/xact.c:756)
+11/20 17:47:10.035: [pfcp] DEBUG: [5] LOCAL  Find    peer [10.30.20.7]:8805 (../openamsm-source/lib/pfcp/xact.c:756)
+[32m11/20 17:47:10.035[0m: [[33mpfcp[0m] [1;37mDEBUG[0m: [5] LOCAL  Receive peer [10.30.20.7]:8805 (../openamsm-source/lib/pfcp/xact.c:771)
+11/20 17:47:10.035: [pfcp] DEBUG: [5] LOCAL  Receive peer [10.30.20.7]:8805 (../openamsm-source/lib/pfcp/xact.c:771)
+[32m11/20 17:47:10.035[0m: [[33mpfcp[0m] [1;37mDEBUG[0m: [5] LOCAL  UPD RX-55  peer [10.30.20.7]:8805 (../openamsm-source/lib/pfcp/xact.c:327)
+11/20 17:47:10.035: [pfcp] DEBUG: [5] LOCAL  UPD RX-55  peer [10.30.20.7]:8805 (../openamsm-source/lib/pfcp/xact.c:327)
+[32m11/20 17:47:10.035[0m: [[33msmf[0m] [1;37mDEBUG[0m: smf_pfcp_state_associated(): SMF_EVT_N4_MESSAGE (../openamsm-source/src/smf/pfcp-sm.c:215)
+11/20 17:47:10.035: [smf] DEBUG: smf_pfcp_state_associated(): SMF_EVT_N4_MESSAGE (../openamsm-source/src/smf/pfcp-sm.c:215)
+[32m11/20 17:47:10.035[0m: [[33msmf[0m] [1;37mDEBUG[0m: Session Deletion Response [5gc] (../openamsm-source/src/smf/n4-handler.c:1145)
+11/20 17:47:10.035: [smf] DEBUG: Session Deletion Response [5gc] (../openamsm-source/src/smf/n4-handler.c:1145)
+[32m11/20 17:47:10.035[0m: [[33mpfcp[0m] [1;37mDEBUG[0m: [5] LOCAL  Commit  peer [10.30.20.7]:8805 (../openamsm-source/lib/pfcp/xact.c:498)
+11/20 17:47:10.035: [pfcp] DEBUG: [5] LOCAL  Commit  peer [10.30.20.7]:8805 (../openamsm-source/lib/pfcp/xact.c:498)
+[32m11/20 17:47:10.035[0m: [[33mpfcp[0m] [1;37mDEBUG[0m: [5] LOCAL  Delete  peer [10.30.20.7]:8805 (../openamsm-source/lib/pfcp/xact.c:829)
+11/20 17:47:10.035: [pfcp] DEBUG: [5] LOCAL  Delete  peer [10.30.20.7]:8805 (../openamsm-source/lib/pfcp/xact.c:829)
+[32m11/20 17:47:10.035[0m: [[33msmf[0m] [1;37mDEBUG[0m: PDUSessionResourceReleaseCommandTransfer (../openamsm-source/src/smf/ngap-build.c:653)
+11/20 17:47:10.035: [smf] DEBUG: PDUSessionResourceReleaseCommandTransfer (../openamsm-source/src/smf/ngap-build.c:653)
+[32m11/20 17:47:10.035[0m: [[33msmf[0m] [1;37mDEBUG[0m:     Group[3] Cause[0] (../openamsm-source/src/smf/ngap-build.c:657)
+11/20 17:47:10.035: [smf] DEBUG:     Group[3] Cause[0] (../openamsm-source/src/smf/ngap-build.c:657)
+[32m11/20 17:47:10.035[0m: [[33msbi[0m] [1;37mDEBUG[0m: STATUS [200] (../openamsm-source/lib/sbi/nghttp2-server.c:702)
+11/20 17:47:10.035: [sbi] DEBUG: STATUS [200] (../openamsm-source/lib/sbi/nghttp2-server.c:702)
+[32m11/20 17:47:10.035[0m: [[33msbi[0m] [1;37mDEBUG[0m: SENDING...: 402 (../openamsm-source/lib/sbi/nghttp2-server.c:710)
+11/20 17:47:10.035: [sbi] DEBUG: SENDING...: 402 (../openamsm-source/lib/sbi/nghttp2-server.c:710)
+[32m11/20 17:47:10.035[0m: [[33msbi[0m] [1;37mDEBUG[0m: --=-40GYAe+mQXXuI3OLljQC3w==
+Content-Type: application/json
+
+{"n1SmMsg":{"contentId":"5gnas-sm"},"n2SmInfo":{"contentId":"ngap-sm"},"n2SmInfoType":"PDU_RES_REL_CMD"}
+--=-40GYAe+mQXXuI3OLljQC3w==
+Content-Id: 5gnas-sm
+Content-Type: application/vnd.3gpp.5gnas
+
+.Ó$
+--=-40GYAe+mQXXuI3OLljQC3w==
+Content-Id: ngap-sm
+Content-Type: application/vnd.3gpp.ngap
+
+
+--=-40GYAe+mQXXuI3OLljQC3w==--
+ (../openamsm-source/lib/sbi/nghttp2-server.c:711)
+11/20 17:47:10.035: [sbi] DEBUG: --=-40GYAe+mQXXuI3OLljQC3w==
+Content-Type: application/json
+
+{"n1SmMsg":{"contentId":"5gnas-sm"},"n2SmInfo":{"contentId":"ngap-sm"},"n2SmInfoType":"PDU_RES_REL_CMD"}
+--=-40GYAe+mQXXuI3OLljQC3w==
+Content-Id: 5gnas-sm
+Content-Type: application/vnd.3gpp.5gnas
+
+.Ó$
+--=-40GYAe+mQXXuI3OLljQC3w==
+Content-Id: ngap-sm
+Content-Type: application/vnd.3gpp.ngap
+
+
+--=-40GYAe+mQXXuI3OLljQC3w==--
+ (../openamsm-source/lib/sbi/nghttp2-server.c:711)
+[32m11/20 17:47:10.035[0m: [[33msbi[0m] [1;37mDEBUG[0m: STREAM closed [1] (../openamsm-source/lib/sbi/nghttp2-server.c:1419)
+11/20 17:47:10.035: [sbi] DEBUG: STREAM closed [1] (../openamsm-source/lib/sbi/nghttp2-server.c:1419)
+0000: 00005a01 04000000 0188768b d5596a6f   ..Z.......v..Yjo
+0010: 16e53b89 77970761 96c361be 941014d2   ..;.w..a..a.....
+0020: 7eea0802 71403f71 a76e040a 62d1bf0f   ~...q@?q.n..b...
+0030: 0d826802 5fada6da 126ac762 58b0b40d   ..h._....j.bX...
+0040: 2593ed48 cf6d520e cf507f30 2cd03173   %..H.mR..P.0,.1s
+0050: 84bfee9d 9f9f96e4 67567a3a 6cbccf88   ........gVz:l...
+0060: 20fe7f                                 ..
+0000: 00005a01 04000000 0188768b d5596a6f   ..Z.......v..Yjo
+0010: 16e53b89 77970761 96c361be 941014d2   ..;.w..a..a.....
+0020: 7eea0802 71403f71 a76e040a 62d1bf0f   ~...q@?q.n..b...
+0030: 0d826802 5fada6da 126ac762 58b0b40d   ..h._....j.bX...
+0040: 2593ed48 cf6d520e cf507f30 2cd03173   %..H.mR..P.0,.1s
+0050: 84bfee9d 9f9f96e4 67567a3a 6cbccf88   ........gVz:l...
+0060: 20fe7f                                 ..
+0000: 00019200 01000000 012d2d3d 2d343047   .........--=-40G
+0010: 5941652b 6d515858 7549334f 4c6c6a51   YAe+mQXXuI3OLljQ
+0020: 4333773d 3d0d0a43 6f6e7465 6e742d54   C3w==..Content-T
+0030: 7970653a 20617070 6c696361 74696f6e   ype: application
+0040: 2f6a736f 6e0d0a0d 0a7b226e 31536d4d   /json....{"n1SmM
+0050: 7367223a 7b22636f 6e74656e 74496422   sg":{"contentId"
+0060: 3a223567 6e61732d 736d227d 2c226e32   :"5gnas-sm"},"n2
+0070: 536d496e 666f223a 7b22636f 6e74656e   SmInfo":{"conten
+0080: 74496422 3a226e67 61702d73 6d227d2c   tId":"ngap-sm"},
+0090: 226e3253 6d496e66 6f547970 65223a22   "n2SmInfoType":"
+00a0: 5044555f 5245535f 52454c5f 434d4422   PDU_RES_REL_CMD"
+00b0: 7d0d0a2d 2d3d2d34 30475941 652b6d51   }..--=-40GYAe+mQ
+00c0: 58587549 334f4c6c 6a514333 773d3d0d   XXuI3OLljQC3w==.
+00d0: 0a436f6e 74656e74 2d49643a 2035676e   .Content-Id: 5gn
+00e0: 61732d73 6d0d0a43 6f6e7465 6e742d54   as-sm..Content-T
+00f0: 7970653a 20617070 6c696361 74696f6e   ype: application
+0100: 2f766e64 2e336770 702e3567 6e61730d   /vnd.3gpp.5gnas.
+0110: 0a0d0a2e 0601d324 0d0a2d2d 3d2d3430   .......$..--=-40
+0120: 47594165 2b6d5158 58754933 4f4c6c6a   GYAe+mQXXuI3OLlj
+0130: 51433377 3d3d0d0a 436f6e74 656e742d   QC3w==..Content-
+0140: 49643a20 6e676170 2d736d0d 0a436f6e   Id: ngap-sm..Con
+0150: 74656e74 2d547970 653a2061 70706c69   tent-Type: appli
+0160: 63617469 6f6e2f76 6e642e33 6770702e   cation/vnd.3gpp.
+0170: 6e676170 0d0a0d0a 100d0a2d 2d3d2d34   ngap.......--=-4
+0180: 30475941 652b6d51 58587549 334f4c6c   0GYAe+mQXXuI3OLl
+0190: 6a514333 773d3d2d 2d0d0a              jQC3w==--..
+0000: 00019200 01000000 012d2d3d 2d343047   .........--=-40G
+0010: 5941652b 6d515858 7549334f 4c6c6a51   YAe+mQXXuI3OLljQ
+0020: 4333773d 3d0d0a43 6f6e7465 6e742d54   C3w==..Content-T
+0030: 7970653a 20617070 6c696361 74696f6e   ype: application
+0040: 2f6a736f 6e0d0a0d 0a7b226e 31536d4d   /json....{"n1SmM
+0050: 7367223a 7b22636f 6e74656e 74496422   sg":{"contentId"
+0060: 3a223567 6e61732d 736d227d 2c226e32   :"5gnas-sm"},"n2
+0070: 536d496e 666f223a 7b22636f 6e74656e   SmInfo":{"conten
+0080: 74496422 3a226e67 61702d73 6d227d2c   tId":"ngap-sm"},
+0090: 226e3253 6d496e66 6f547970 65223a22   "n2SmInfoType":"
+00a0: 5044555f 5245535f 52454c5f 434d4422   PDU_RES_REL_CMD"
+00b0: 7d0d0a2d 2d3d2d34 30475941 652b6d51   }..--=-40GYAe+mQ
+00c0: 58587549 334f4c6c 6a514333 773d3d0d   XXuI3OLljQC3w==.
+00d0: 0a436f6e 74656e74 2d49643a 2035676e   .Content-Id: 5gn
+00e0: 61732d73 6d0d0a43 6f6e7465 6e742d54   as-sm..Content-T
+00f0: 7970653a 20617070 6c696361 74696f6e   ype: application
+0100: 2f766e64 2e336770 702e3567 6e61730d   /vnd.3gpp.5gnas.
+0110: 0a0d0a2e 0601d324 0d0a2d2d 3d2d3430   .......$..--=-40
+0120: 47594165 2b6d5158 58754933 4f4c6c6a   GYAe+mQXXuI3OLlj
+0130: 51433377 3d3d0d0a 436f6e74 656e742d   QC3w==..Content-
+0140: 49643a20 6e676170 2d736d0d 0a436f6e   Id: ngap-sm..Con
+0150: 74656e74 2d547970 653a2061 70706c69   tent-Type: appli
+0160: 63617469 6f6e2f76 6e642e33 6770702e   cation/vnd.3gpp.
+0170: 6e676170 0d0a0d0a 100d0a2d 2d3d2d34   ngap.......--=-4
+0180: 30475941 652b6d51 58587549 334f4c6c   0GYAe+mQXXuI3OLl
+0190: 6a514333 773d3d2d 2d0d0a              jQC3w==--..
+[32m11/20 17:47:10.036[0m: [[33msbi[0m] [1;32mINFO[0m: GOAWAY received: last-stream-id=0 (../openamsm-source/lib/sbi/nghttp2-server.c:1376)
+11/20 17:47:10.036: [sbi] INFO: GOAWAY received: last-stream-id=0 (../openamsm-source/lib/sbi/nghttp2-server.c:1376)
+[32m11/20 17:47:10.036[0m: [[33msbi[0m] [1;32mINFO[0m: error_code=0 (../openamsm-source/lib/sbi/nghttp2-server.c:1378)
+11/20 17:47:10.036: [sbi] INFO: error_code=0 (../openamsm-source/lib/sbi/nghttp2-server.c:1378)
+[32m11/20 17:47:10.036[0m: [[33msbi[0m] [1;37mDEBUG[0m: connection closed [10.30.20.4]:37054 (../openamsm-source/lib/sbi/nghttp2-server.c:1143)
+11/20 17:47:10.036: [sbi] DEBUG: connection closed [10.30.20.4]:37054 (../openamsm-source/lib/sbi/nghttp2-server.c:1143)
+0000: 00000604 00000000 00000300 004000     .............@.
+0000: 00000604 00000000 00000300 004000     .............@.
+[32m11/20 17:47:10.055[0m: [[33msbi[0m] [1;37mDEBUG[0m: FLAGS(0x0) [NO-ACK] (../openamsm-source/lib/sbi/nghttp2-server.c:1337)
+11/20 17:47:10.055: [sbi] DEBUG: FLAGS(0x0) [NO-ACK] (../openamsm-source/lib/sbi/nghttp2-server.c:1337)
+[32m11/20 17:47:10.055[0m: [[33msbi[0m] [1;37mDEBUG[0m: MAX_CONCURRENT_STREAMS = 100 (../openamsm-source/lib/sbi/nghttp2-server.c:1348)
+11/20 17:47:10.055: [sbi] DEBUG: MAX_CONCURRENT_STREAMS = 100 (../openamsm-source/lib/sbi/nghttp2-server.c:1348)
+[32m11/20 17:47:10.055[0m: [[33msbi[0m] [1;37mDEBUG[0m: ENABLE_PUSH = false (../openamsm-source/lib/sbi/nghttp2-server.c:1350)
+11/20 17:47:10.055: [sbi] DEBUG: ENABLE_PUSH = false (../openamsm-source/lib/sbi/nghttp2-server.c:1350)
+[32m11/20 17:47:10.055[0m: [[33msbi[0m] [1;37mDEBUG[0m: STREAM added [1] (../openamsm-source/lib/sbi/nghttp2-server.c:1737)
+11/20 17:47:10.055: [sbi] DEBUG: STREAM added [1] (../openamsm-source/lib/sbi/nghttp2-server.c:1737)
+[32m11/20 17:47:10.055[0m: [[33msbi[0m] [1;37mDEBUG[0m: [POST] /nsmf-pdusession/v1/sm-contexts/1/modify (../openamsm-source/lib/sbi/nghttp2-server.c:1308)
+11/20 17:47:10.055: [sbi] DEBUG: [POST] /nsmf-pdusession/v1/sm-contexts/1/modify (../openamsm-source/lib/sbi/nghttp2-server.c:1308)
+[32m11/20 17:47:10.055[0m: [[33msbi[0m] [1;37mDEBUG[0m: RECEIVED: 384 (../openamsm-source/lib/sbi/nghttp2-server.c:1312)
+11/20 17:47:10.055: [sbi] DEBUG: RECEIVED: 384 (../openamsm-source/lib/sbi/nghttp2-server.c:1312)
+[32m11/20 17:47:10.055[0m: [[33msbi[0m] [1;37mDEBUG[0m: --984564b5982a176eef03f92d1eea28e7357b669310a667ddd4ced7c53b4c
+Content-Id: root
+Content-Type: application/json
+
+{"n2SmInfo":{"contentId":"ngap-sm"},"n2SmInfoType":"PDU_RES_REL_RSP"}
+--984564b5982a176eef03f92d1eea28e7357b669310a667ddd4ced7c53b4c
+Content-Id: ngap-sm
+Content-Type: application/vnd.3gpp.ngap
+
+ (../openamsm-source/lib/sbi/nghttp2-server.c:1314)
+11/20 17:47:10.055: [sbi] DEBUG: --984564b5982a176eef03f92d1eea28e7357b669310a667ddd4ced7c53b4c
+Content-Id: root
+Content-Type: application/json
+
+{"n2SmInfo":{"contentId":"ngap-sm"},"n2SmInfoType":"PDU_RES_REL_RSP"}
+--984564b5982a176eef03f92d1eea28e7357b669310a667ddd4ced7c53b4c
+Content-Id: ngap-sm
+Content-Type: application/vnd.3gpp.ngap
+
+ (../openamsm-source/lib/sbi/nghttp2-server.c:1314)
+[32m11/20 17:47:10.055[0m: [[33msbi[0m] [1;37mDEBUG[0m: FLAGS(0x1) [ACK] (../openamsm-source/lib/sbi/nghttp2-server.c:1337)
+11/20 17:47:10.055: [sbi] DEBUG: FLAGS(0x1) [ACK] (../openamsm-source/lib/sbi/nghttp2-server.c:1337)
+0000: 00000004 01000000 00                  .........
+0000: 00000004 01000000 00                  .........
+[32m11/20 17:47:10.055[0m: [[33msmf[0m] [1;37mDEBUG[0m: smf_state_operational(): OGS_EVENT_NAME_SBI_SERVER (../openamsm-source/src/smf/smf-sm.c:140)
+11/20 17:47:10.055: [smf] DEBUG: smf_state_operational(): OGS_EVENT_NAME_SBI_SERVER (../openamsm-source/src/smf/smf-sm.c:140)
+[32m11/20 17:47:10.055[0m: [[33msmf[0m] [1;37mDEBUG[0m: smf_gsm_state_operational(): OGS_EVENT_NAME_SBI_SERVER (../openamsm-source/src/smf/gsm-sm.c:1447)
+11/20 17:47:10.055: [smf] DEBUG: smf_gsm_state_operational(): OGS_EVENT_NAME_SBI_SERVER (../openamsm-source/src/smf/gsm-sm.c:1447)
+[32m11/20 17:47:10.055[0m: [[33msmf[0m] [1;37mDEBUG[0m: smf_state_operational(): SMF_EVT_NGAP_MESSAGE (../openamsm-source/src/smf/smf-sm.c:140)
+11/20 17:47:10.055: [smf] DEBUG: smf_state_operational(): SMF_EVT_NGAP_MESSAGE (../openamsm-source/src/smf/smf-sm.c:140)
+[32m11/20 17:47:10.055[0m: [[33msmf[0m] [1;37mDEBUG[0m: smf_gsm_state_operational(): SMF_EVT_NGAP_MESSAGE (../openamsm-source/src/smf/gsm-sm.c:1447)
+11/20 17:47:10.055: [smf] DEBUG: smf_gsm_state_operational(): SMF_EVT_NGAP_MESSAGE (../openamsm-source/src/smf/gsm-sm.c:1447)
+[32m11/20 17:47:10.055[0m: [[33msbi[0m] [1;37mDEBUG[0m: STATUS [204] (../openamsm-source/lib/sbi/nghttp2-server.c:702)
+11/20 17:47:10.055: [sbi] DEBUG: STATUS [204] (../openamsm-source/lib/sbi/nghttp2-server.c:702)
+[32m11/20 17:47:10.055[0m: [[33msbi[0m] [1;37mDEBUG[0m: STREAM closed [1] (../openamsm-source/lib/sbi/nghttp2-server.c:1419)
+11/20 17:47:10.055: [sbi] DEBUG: STREAM closed [1] (../openamsm-source/lib/sbi/nghttp2-server.c:1419)
+0000: 00002601 05000000 0189768b d5596a6f   ..&.......v..Yjo
+0010: 16e53b89 77970761 96c361be 941014d2   ..;.w..a..a.....
+0020: 7eea0802 71403f71 a76e040a 62d1bf     ~...q@?q.n..b..
+0000: 00002601 05000000 0189768b d5596a6f   ..&.......v..Yjo
+0010: 16e53b89 77970761 96c361be 941014d2   ..;.w..a..a.....
+0020: 7eea0802 71403f71 a76e040a 62d1bf     ~...q@?q.n..b..
+[32m11/20 17:47:10.056[0m: [[33msbi[0m] [1;32mINFO[0m: GOAWAY received: last-stream-id=0 (../openamsm-source/lib/sbi/nghttp2-server.c:1376)
+11/20 17:47:10.056: [sbi] INFO: GOAWAY received: last-stream-id=0 (../openamsm-source/lib/sbi/nghttp2-server.c:1376)
+[32m11/20 17:47:10.056[0m: [[33msbi[0m] [1;32mINFO[0m: error_code=0 (../openamsm-source/lib/sbi/nghttp2-server.c:1378)
+11/20 17:47:10.056: [sbi] INFO: error_code=0 (../openamsm-source/lib/sbi/nghttp2-server.c:1378)
+[32m11/20 17:47:10.056[0m: [[33msbi[0m] [1;37mDEBUG[0m: connection closed [10.30.20.4]:37060 (../openamsm-source/lib/sbi/nghttp2-server.c:1143)
+11/20 17:47:10.056: [sbi] DEBUG: connection closed [10.30.20.4]:37060 (../openamsm-source/lib/sbi/nghttp2-server.c:1143)
+0000: 00000604 00000000 00000300 004000     .............@.
+0000: 00000604 00000000 00000300 004000     .............@.
+[32m11/20 17:47:10.074[0m: [[33msbi[0m] [1;37mDEBUG[0m: FLAGS(0x0) [NO-ACK] (../openamsm-source/lib/sbi/nghttp2-server.c:1337)
+11/20 17:47:10.074: [sbi] DEBUG: FLAGS(0x0) [NO-ACK] (../openamsm-source/lib/sbi/nghttp2-server.c:1337)
+[32m11/20 17:47:10.074[0m: [[33msbi[0m] [1;37mDEBUG[0m: MAX_CONCURRENT_STREAMS = 100 (../openamsm-source/lib/sbi/nghttp2-server.c:1348)
+11/20 17:47:10.074: [sbi] DEBUG: MAX_CONCURRENT_STREAMS = 100 (../openamsm-source/lib/sbi/nghttp2-server.c:1348)
+[32m11/20 17:47:10.074[0m: [[33msbi[0m] [1;37mDEBUG[0m: ENABLE_PUSH = false (../openamsm-source/lib/sbi/nghttp2-server.c:1350)
+11/20 17:47:10.074: [sbi] DEBUG: ENABLE_PUSH = false (../openamsm-source/lib/sbi/nghttp2-server.c:1350)
+[32m11/20 17:47:10.074[0m: [[33msbi[0m] [1;37mDEBUG[0m: STREAM added [1] (../openamsm-source/lib/sbi/nghttp2-server.c:1737)
+11/20 17:47:10.074: [sbi] DEBUG: STREAM added [1] (../openamsm-source/lib/sbi/nghttp2-server.c:1737)
+[32m11/20 17:47:10.074[0m: [[33msbi[0m] [1;37mDEBUG[0m: [POST] /nsmf-pdusession/v1/sm-contexts/1/modify (../openamsm-source/lib/sbi/nghttp2-server.c:1308)
+11/20 17:47:10.074: [sbi] DEBUG: [POST] /nsmf-pdusession/v1/sm-contexts/1/modify (../openamsm-source/lib/sbi/nghttp2-server.c:1308)
+[32m11/20 17:47:10.074[0m: [[33msbi[0m] [1;37mDEBUG[0m: RECEIVED: 356 (../openamsm-source/lib/sbi/nghttp2-server.c:1312)
+11/20 17:47:10.074: [sbi] DEBUG: RECEIVED: 356 (../openamsm-source/lib/sbi/nghttp2-server.c:1312)
+[32m11/20 17:47:10.074[0m: [[33msbi[0m] [1;37mDEBUG[0m: --8b138edeb824ee7f529bd771ac4de1b758b37912ba429b275097d2f1b897
+Content-Id: root
+Content-Type: application/json
+
+{"n1SmMsg":{"contentId":"5gnas-sm"}}
+--8b138edeb824ee7f529bd771ac4de1b758b37912ba429b275097d2f1b897
+Content-Id: 5gnas-sm
+Content-Type: application/vnd.3gpp.5gnas
+
+.Ô
+--8b138edeb824ee7f529bd771ac4de1b758b37912ba429b275097d2f1b897--
+ (../openamsm-source/lib/sbi/nghttp2-server.c:1314)
+11/20 17:47:10.074: [sbi] DEBUG: --8b138edeb824ee7f529bd771ac4de1b758b37912ba429b275097d2f1b897
+Content-Id: root
+Content-Type: application/json
+
+{"n1SmMsg":{"contentId":"5gnas-sm"}}
+--8b138edeb824ee7f529bd771ac4de1b758b37912ba429b275097d2f1b897
+Content-Id: 5gnas-sm
+Content-Type: application/vnd.3gpp.5gnas
+
+.Ô
+--8b138edeb824ee7f529bd771ac4de1b758b37912ba429b275097d2f1b897--
+ (../openamsm-source/lib/sbi/nghttp2-server.c:1314)
+[32m11/20 17:47:10.074[0m: [[33msmf[0m] [1;37mDEBUG[0m: smf_state_operational(): OGS_EVENT_NAME_SBI_SERVER (../openamsm-source/src/smf/smf-sm.c:140)
+11/20 17:47:10.074: [smf] DEBUG: smf_state_operational(): OGS_EVENT_NAME_SBI_SERVER (../openamsm-source/src/smf/smf-sm.c:140)
+[32m11/20 17:47:10.074[0m: [[33msmf[0m] [1;37mDEBUG[0m: smf_gsm_state_operational(): OGS_EVENT_NAME_SBI_SERVER (../openamsm-source/src/smf/gsm-sm.c:1447)
+11/20 17:47:10.074: [smf] DEBUG: smf_gsm_state_operational(): OGS_EVENT_NAME_SBI_SERVER (../openamsm-source/src/smf/gsm-sm.c:1447)
+[32m11/20 17:47:10.074[0m: [[33msmf[0m] [1;37mDEBUG[0m: smf_state_operational(): SMF_EVT_5GSM_MESSAGE (../openamsm-source/src/smf/smf-sm.c:140)
+11/20 17:47:10.074: [smf] DEBUG: smf_state_operational(): SMF_EVT_5GSM_MESSAGE (../openamsm-source/src/smf/smf-sm.c:140)
+[32m11/20 17:47:10.074[0m: [[33msmf[0m] [1;37mDEBUG[0m: smf_gsm_state_operational(): SMF_EVT_5GSM_MESSAGE (../openamsm-source/src/smf/gsm-sm.c:1447)
+11/20 17:47:10.074: [smf] DEBUG: smf_gsm_state_operational(): SMF_EVT_5GSM_MESSAGE (../openamsm-source/src/smf/gsm-sm.c:1447)
+[32m11/20 17:47:10.074[0m: [[33msbi[0m] [1;37mDEBUG[0m: STATUS [204] (../openamsm-source/lib/sbi/nghttp2-server.c:702)
+11/20 17:47:10.074: [sbi] DEBUG: STATUS [204] (../openamsm-source/lib/sbi/nghttp2-server.c:702)
+[32m11/20 17:47:10.074[0m: [[33msbi[0m] [1;37mDEBUG[0m: STREAM closed [1] (../openamsm-source/lib/sbi/nghttp2-server.c:1419)
+11/20 17:47:10.074: [sbi] DEBUG: STREAM closed [1] (../openamsm-source/lib/sbi/nghttp2-server.c:1419)
+[32m11/20 17:47:10.074[0m: [[33msbi[0m] [1;37mDEBUG[0m: OGS_SBI_GET_NF_INSTANCE [nf_instance:0x62508fd8f6a0,service_name:npcf-smpolicycontrol] (../openamsm-source/lib/sbi/path.c:340)
+11/20 17:47:10.074: [sbi] DEBUG: OGS_SBI_GET_NF_INSTANCE [nf_instance:0x62508fd8f6a0,service_name:npcf-smpolicycontrol] (../openamsm-source/lib/sbi/path.c:340)
+[32m11/20 17:47:10.074[0m: [[33msock[0m] [1;37mDEBUG[0m: addr:10.30.20.13, port:7777 (../openamsm-source/lib/core/ogs-sockaddr.c:171)
+11/20 17:47:10.074: [sock] DEBUG: addr:10.30.20.13, port:7777 (../openamsm-source/lib/core/ogs-sockaddr.c:171)
+[32m11/20 17:47:10.074[0m: [[33msbi[0m] [1;37mDEBUG[0m: apiroot [http://10.30.20.13:7777] (../openamsm-source/lib/sbi/path.c:398)
+11/20 17:47:10.074: [sbi] DEBUG: apiroot [http://10.30.20.13:7777] (../openamsm-source/lib/sbi/path.c:398)
+[32m11/20 17:47:10.074[0m: [[33msbi[0m] [1;37mDEBUG[0m: [POST] http://10.30.20.200:7777/npcf-smpolicycontrol/v1/sm-policies/1/delete (../openamsm-source/lib/sbi/client.c:848)
+11/20 17:47:10.074: [sbi] DEBUG: [POST] http://10.30.20.200:7777/npcf-smpolicycontrol/v1/sm-policies/1/delete (../openamsm-source/lib/sbi/client.c:848)
+[32m11/20 17:47:10.074[0m: [[33msbi[0m] [1;37mDEBUG[0m: [POST] http://10.30.20.200:7777/npcf-smpolicycontrol/v1/sm-policies/1/delete (../openamsm-source/lib/sbi/client.c:798)
+11/20 17:47:10.074: [sbi] DEBUG: [POST] http://10.30.20.200:7777/npcf-smpolicycontrol/v1/sm-policies/1/delete (../openamsm-source/lib/sbi/client.c:798)
+[32m11/20 17:47:10.074[0m: [[33msbi[0m] [1;37mDEBUG[0m: SENDING...[43] (../openamsm-source/lib/sbi/client.c:546)
+11/20 17:47:10.074: [sbi] DEBUG: SENDING...[43] (../openamsm-source/lib/sbi/client.c:546)
+[32m11/20 17:47:10.074[0m: [[33msbi[0m] [1;37mDEBUG[0m: {"servingNetwork":{"mcc":"999","mnc":"70"}} (../openamsm-source/lib/sbi/client.c:548)
+11/20 17:47:10.074: [sbi] DEBUG: {"servingNetwork":{"mcc":"999","mnc":"70"}} (../openamsm-source/lib/sbi/client.c:548)
+[32m11/20 17:47:10.074[0m: [[33msbi[0m] [1;37mDEBUG[0m: FLAGS(0x1) [ACK] (../openamsm-source/lib/sbi/nghttp2-server.c:1337)
+11/20 17:47:10.074: [sbi] DEBUG: FLAGS(0x1) [ACK] (../openamsm-source/lib/sbi/nghttp2-server.c:1337)
+0000: 00000004 01000000 00                  .........
+0000: 00000004 01000000 00                  .........
+0000: 00002601 05000000 0189768b d5596a6f   ..&.......v..Yjo
+0010: 16e53b89 77970761 96c361be 941014d2   ..;.w..a..a.....
+0020: 7eea0802 71403f71 a76e040a 62d1bf     ~...q@?q.n..b..
+0000: 00002601 05000000 0189768b d5596a6f   ..&.......v..Yjo
+0010: 16e53b89 77970761 96c361be 941014d2   ..;.w..a..a.....
+0020: 7eea0802 71403f71 a76e040a 62d1bf     ~...q@?q.n..b..
+[32m11/20 17:47:10.075[0m: [[33msbi[0m] [1;32mINFO[0m: GOAWAY received: last-stream-id=0 (../openamsm-source/lib/sbi/nghttp2-server.c:1376)
+11/20 17:47:10.075: [sbi] INFO: GOAWAY received: last-stream-id=0 (../openamsm-source/lib/sbi/nghttp2-server.c:1376)
+[32m11/20 17:47:10.075[0m: [[33msbi[0m] [1;32mINFO[0m: error_code=0 (../openamsm-source/lib/sbi/nghttp2-server.c:1378)
+11/20 17:47:10.075: [sbi] INFO: error_code=0 (../openamsm-source/lib/sbi/nghttp2-server.c:1378)
+[32m11/20 17:47:10.075[0m: [[33msbi[0m] [1;37mDEBUG[0m: connection closed [10.30.20.4]:37064 (../openamsm-source/lib/sbi/nghttp2-server.c:1143)
+11/20 17:47:10.075: [sbi] DEBUG: connection closed [10.30.20.4]:37064 (../openamsm-source/lib/sbi/nghttp2-server.c:1143)
+[32m11/20 17:47:10.075[0m: [[33msbi[0m] [1;37mDEBUG[0m: [204:POST] http://10.30.20.200:7777/npcf-smpolicycontrol/v1/sm-policies/1/delete (../openamsm-source/lib/sbi/client.c:745)
+11/20 17:47:10.075: [sbi] DEBUG: [204:POST] http://10.30.20.200:7777/npcf-smpolicycontrol/v1/sm-policies/1/delete (../openamsm-source/lib/sbi/client.c:745)
+[32m11/20 17:47:10.075[0m: [[33msbi[0m] [1;37mDEBUG[0m: RECEIVED[0] (../openamsm-source/lib/sbi/client.c:756)
+11/20 17:47:10.075: [sbi] DEBUG: RECEIVED[0] (../openamsm-source/lib/sbi/client.c:756)
+[32m11/20 17:47:10.075[0m: [[33msmf[0m] [1;37mDEBUG[0m: smf_state_operational(): OGS_EVENT_NAME_SBI_CLIENT (../openamsm-source/src/smf/smf-sm.c:140)
+11/20 17:47:10.075: [smf] DEBUG: smf_state_operational(): OGS_EVENT_NAME_SBI_CLIENT (../openamsm-source/src/smf/smf-sm.c:140)
+[32m11/20 17:47:10.075[0m: [[33msmf[0m] [1;37mDEBUG[0m: smf_gsm_state_operational(): OGS_EVENT_NAME_SBI_CLIENT (../openamsm-source/src/smf/gsm-sm.c:1447)
+11/20 17:47:10.075: [smf] DEBUG: smf_gsm_state_operational(): OGS_EVENT_NAME_SBI_CLIENT (../openamsm-source/src/smf/gsm-sm.c:1447)
+[32m11/20 17:47:10.075[0m: [[33msbi[0m] [1;37mDEBUG[0m: OGS_SBI_GET_NF_INSTANCE [nf_instance:0x62508fd8ef50,service_name:nudm-uecm] (../openamsm-source/lib/sbi/path.c:340)
+11/20 17:47:10.075: [sbi] DEBUG: OGS_SBI_GET_NF_INSTANCE [nf_instance:0x62508fd8ef50,service_name:nudm-uecm] (../openamsm-source/lib/sbi/path.c:340)
+[32m11/20 17:47:10.075[0m: [[33msbi[0m] [1;37mDEBUG[0m: apiroot [http://10.30.20.12:7777] (../openamsm-source/lib/sbi/path.c:398)
+11/20 17:47:10.075: [sbi] DEBUG: apiroot [http://10.30.20.12:7777] (../openamsm-source/lib/sbi/path.c:398)
+[32m11/20 17:47:10.075[0m: [[33msbi[0m] [1;37mDEBUG[0m: [DELETE] http://10.30.20.200:7777/nudm-uecm/v1/imsi-999700000000001/registrations/smf-registrations/6 (../openamsm-source/lib/sbi/client.c:798)
+11/20 17:47:10.075: [sbi] DEBUG: [DELETE] http://10.30.20.200:7777/nudm-uecm/v1/imsi-999700000000001/registrations/smf-registrations/6 (../openamsm-source/lib/sbi/client.c:798)
+[32m11/20 17:47:10.078[0m: [[33msbi[0m] [1;37mDEBUG[0m: [204:DELETE] http://10.30.20.200:7777/nudm-uecm/v1/imsi-999700000000001/registrations/smf-registrations/6 (../openamsm-source/lib/sbi/client.c:745)
+11/20 17:47:10.078: [sbi] DEBUG: [204:DELETE] http://10.30.20.200:7777/nudm-uecm/v1/imsi-999700000000001/registrations/smf-registrations/6 (../openamsm-source/lib/sbi/client.c:745)
+[32m11/20 17:47:10.078[0m: [[33msbi[0m] [1;37mDEBUG[0m: RECEIVED[0] (../openamsm-source/lib/sbi/client.c:756)
+11/20 17:47:10.078: [sbi] DEBUG: RECEIVED[0] (../openamsm-source/lib/sbi/client.c:756)
+[32m11/20 17:47:10.078[0m: [[33msmf[0m] [1;37mDEBUG[0m: smf_state_operational(): OGS_EVENT_NAME_SBI_CLIENT (../openamsm-source/src/smf/smf-sm.c:140)
+11/20 17:47:10.078: [smf] DEBUG: smf_state_operational(): OGS_EVENT_NAME_SBI_CLIENT (../openamsm-source/src/smf/smf-sm.c:140)
+[32m11/20 17:47:10.078[0m: [[33msmf[0m] [1;36mWARNING[0m: [6] no AMF client for SM Context status notification; skipped (../openamsm-source/src/smf/sbi-path.c:1014)
+11/20 17:47:10.078: [smf] WARNING: [6] no AMF client for SM Context status notification; skipped (../openamsm-source/src/smf/sbi-path.c:1014)
+[32m11/20 17:47:10.078[0m: [[33msmf[0m] [1;32mINFO[0m: Removed Session: UE IMSI:[imsi-999700000000001] DNN:[internet:6] IPv4:[10.45.0.2] IPv6:[2001:db8:cafe:1::2] (../openamsm-source/src/smf/context.c:2414)
+11/20 17:47:10.078: [smf] INFO: Removed Session: UE IMSI:[imsi-999700000000001] DNN:[internet:6] IPv4:[10.45.0.2] IPv6:[2001:db8:cafe:1::2] (../openamsm-source/src/smf/context.c:2414)
+[32m11/20 17:47:10.078[0m: [[33msmf[0m] [1;37mDEBUG[0m: smf_gsm_state_operational(): EXIT (../openamsm-source/src/smf/gsm-sm.c:1447)
+11/20 17:47:10.078: [smf] DEBUG: smf_gsm_state_operational(): EXIT (../openamsm-source/src/smf/gsm-sm.c:1447)
+[32m11/20 17:47:10.078[0m: [[33msbi[0m] [1;37mDEBUG[0m: CLIENT UnRef [5] (../openamsm-source/lib/sbi/client.c:186)
+11/20 17:47:10.078: [sbi] DEBUG: CLIENT UnRef [5] (../openamsm-source/lib/sbi/client.c:186)
+[32m11/20 17:47:10.078[0m: [[33msbi[0m] [1;37mDEBUG[0m: - addr [10.30.20.13:7777] (../openamsm-source/lib/sbi/client.c:192)
+11/20 17:47:10.078: [sbi] DEBUG: - addr [10.30.20.13:7777] (../openamsm-source/lib/sbi/client.c:192)
+[32m11/20 17:47:10.078[0m: [[33msbi[0m] [1;37mDEBUG[0m: [UNREF] 5 (../openamsm-source/lib/sbi/client.c:200)
+11/20 17:47:10.078: [sbi] DEBUG: [UNREF] 5 (../openamsm-source/lib/sbi/client.c:200)
+[32m11/20 17:47:10.078[0m: [[33msmf[0m] [1;32mINFO[0m: [Removed] Number of SMF-Sessions is now 0 (../openamsm-source/src/smf/context.c:4005)
+11/20 17:47:10.078: [smf] INFO: [Removed] Number of SMF-Sessions is now 0 (../openamsm-source/src/smf/context.c:4005)
+[32m11/20 17:47:10.078[0m: [[33msmf[0m] [1;32mINFO[0m: [Removed] Number of SMF-UEs is now 0 (../openamsm-source/src/smf/context.c:1630)
+11/20 17:47:10.078: [smf] INFO: [Removed] Number of SMF-UEs is now 0 (../openamsm-source/src/smf/context.c:1630)

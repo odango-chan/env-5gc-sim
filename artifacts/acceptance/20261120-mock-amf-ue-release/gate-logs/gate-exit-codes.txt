@@ -1,0 +1,13 @@
+﻿go-version=0
+go-test=0
+go-vet=0
+go-test-race-internal=0
+go-test-race-all=0
+build-mock-amf=0
+build-env-5gc-sim=0
+contract-gate=0
+package-boundary=0
+embedded-contract-assets=0
+ca-client-tools-tests=0
+gofmt-note=evaluated over the staged LF index in WSL; see gofmt.log
+git-diff-check=0

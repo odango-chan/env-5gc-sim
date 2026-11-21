@@ -1,0 +1,51 @@
+{
+  "run_id": "macos-pr76-ue-release-03",
+  "generated_at": "2026-11-21T01:29:45.635889+00:00",
+  "host": {
+    "os": "darwin",
+    "arch": "arm64"
+  },
+  "topology": "mock-amf -> scp -> nw-agent scheme C -> real smf/mas -> real upf",
+  "procedure": "TS 23.502 4.3.4.2 UE-requested PDU session release",
+  "openamsm_tree": "/Users/xiaotuanzi/ConnectionAgent/env-openamsm",
+  "openamsm_is_patched": true,
+  "patches": [
+    "0003-ue-requested-release-guard.patch",
+    "0004-ue-requested-release-plan.patch",
+    "0005-nw-agent-ue-requested-release.patch",
+    "0006-sm-context-status-notify-no-client.patch",
+    "0007-oes-async-ok-step.patch",
+    "0008-oes-finish-clears-session.patch"
+  ],
+  "result": "PASS",
+  "verdict": "PASS",
+  "checks": {
+    "scenario_status": true,
+    "steps_all_pass": true,
+    "ue_release_steps_present": true,
+    "peer_release_mode": true,
+    "smf_release_request_observed": true,
+    "pfcp_deletion_54": true,
+    "pfcp_deletion_55": true,
+    "upf_session_removed": true,
+    "smf_session_removed_log": true,
+    "smf_context_absent": true,
+    "evidence_available": true
+  },
+  "mock_amf_exit": 0,
+  "pfcp_types": [
+    "5",
+    "5",
+    "6",
+    "1",
+    "1",
+    "2",
+    "2",
+    "50",
+    "51",
+    "52",
+    "53",
+    "54",
+    "55"
+  ]
+}

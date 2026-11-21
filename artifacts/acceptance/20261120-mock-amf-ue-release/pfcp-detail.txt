@@ -1,0 +1,1693 @@
+Frame 1: Packet, 72 bytes on wire (576 bits), 72 bytes captured (576 bits)
+    Encapsulation type: Ethernet (1)
+    Arrival Time: Nov 20, 2026 17:47:05.085291000 CST
+    UTC Arrival Time: Nov 20, 2026 09:47:05.085291000 UTC
+    Epoch Arrival Time: 1795168025.085291000
+    [Time shift for this packet: 0.000000000 seconds]
+    [Time since reference or first frame: 0.000000000 seconds]
+    Frame Number: 1
+    Frame Length: 72 bytes (576 bits)
+    Capture Length: 72 bytes (576 bits)
+    [Frame is marked: False]
+    [Frame is ignored: False]
+    [Protocols in frame: eth:ethertype:ip:udp:pfcp]
+    Character encoding: ASCII (0)
+Ethernet II, Src: 00:00:00_00:00:00 (00:00:00:00:00:00), Dst: 00:00:00_00:00:00 (00:00:00:00:00:00)
+    Destination: 00:00:00_00:00:00 (00:00:00:00:00:00)
+        .... ..0. .... .... .... .... = LG bit: Globally unique address (factory default)
+        .... ...0 .... .... .... .... = IG bit: Individual address (unicast)
+    Source: 00:00:00_00:00:00 (00:00:00:00:00:00)
+        .... ..0. .... .... .... .... = LG bit: Globally unique address (factory default)
+        .... ...0 .... .... .... .... = IG bit: Individual address (unicast)
+    Type: IPv4 (0x0800)
+    [Stream index: 0]
+Internet Protocol Version 4, Src: 10.30.20.4, Dst: 10.30.20.7
+    0100 .... = Version: 4
+    .... 0101 = Header Length: 20 bytes (5)
+    Differentiated Services Field: 0x00 (DSCP: CS0, ECN: Not-ECT)
+        0000 00.. = Differentiated Services Codepoint: Default (0)
+        .... ..00 = Explicit Congestion Notification: Not ECN-Capable Transport (0)
+    Total Length: 58
+    Identification: 0xa27c (41596)
+    010. .... = Flags: 0x2, Don't fragment
+        0... .... = Reserved bit: Not set
+        .1.. .... = Don't fragment: Set
+        ..0. .... = More fragments: Not set
+    ...0 0000 0000 0000 = Fragment Offset: 0
+    Time to Live: 64
+    Protocol: UDP (17)
+    Header Checksum: 0x5bf0 [validation disabled]
+    [Header checksum status: Unverified]
+    Source Address: 10.30.20.4
+    Destination Address: 10.30.20.7
+    [Stream index: 0]
+User Datagram Protocol, Src Port: 8805, Dst Port: 8805
+    Source Port: 8805
+    Destination Port: 8805
+    Length: 38
+    Checksum: 0x3c7e [unverified]
+    [Checksum Status: Unverified]
+    [Stream index: 0]
+    [Stream Packet Number: 1]
+    [Timestamps]
+        [Time since first frame: 0.000000000 seconds]
+        [Time since previous frame: 0.000000000 seconds]
+    UDP payload (30 bytes)
+Packet Forwarding Control Protocol
+    Flags: 0x20
+        001. .... = Version: 1
+        ...0 .... = Spare: 0
+        .... 0... = Spare: 0
+        .... .0.. = Follow On (FO): False
+        .... ..0. = Message Priority (MP): False
+        .... ...0 = SEID (S): False
+    Message Type: PFCP Association Setup Request (5)
+    Length: 26
+    Sequence Number: 1
+    Spare: 0
+    Node ID : IPv4 address: 10.30.20.4
+        IE Type: Node ID (60)
+        IE Length: 5
+        0000 .... = Spare: 0
+        .... 0000 = Address Type: IPv4 address (0)
+        IPv4: 10.30.20.4
+    Recovery Time Stamp : Nov 20, 2026 09:47:04.000000000 UTC
+        IE Type: Recovery Time Stamp (96)
+        IE Length: 4
+        Recovery Time Stamp: Nov 20, 2026 09:47:04.000000000 UTC
+    CP Function Features :
+        IE Type: CP Function Features (89)
+        IE Length: 1
+        0... .... = UIAUR: Not supported
+        .0.. .... = ARDR: Not supported
+        ..0. .... = MPAS: Not supported
+        ...0 .... = BUNDL: Not supported
+        .... 0... = SSET: Not supported
+        .... .0.. = EPFAR: Not supported
+        .... ..0. = OVRL: Not supported
+        .... ...0 = LOAD: Not supported
+
+Frame 2: Packet, 72 bytes on wire (576 bits), 72 bytes captured (576 bits)
+    Encapsulation type: Ethernet (1)
+    Arrival Time: Nov 20, 2026 17:47:07.588146000 CST
+    UTC Arrival Time: Nov 20, 2026 09:47:07.588146000 UTC
+    Epoch Arrival Time: 1795168027.588146000
+    [Time shift for this packet: 0.000000000 seconds]
+    [Time delta from previous captured frame: 2.502855000 seconds]
+    [Time delta from previous displayed frame: 2.502855000 seconds]
+    [Time since reference or first frame: 2.502855000 seconds]
+    Frame Number: 2
+    Frame Length: 72 bytes (576 bits)
+    Capture Length: 72 bytes (576 bits)
+    [Frame is marked: False]
+    [Frame is ignored: False]
+    [Protocols in frame: eth:ethertype:ip:udp:pfcp]
+    Character encoding: ASCII (0)
+Ethernet II, Src: 00:00:00_00:00:00 (00:00:00:00:00:00), Dst: 00:00:00_00:00:00 (00:00:00:00:00:00)
+    Destination: 00:00:00_00:00:00 (00:00:00:00:00:00)
+        .... ..0. .... .... .... .... = LG bit: Globally unique address (factory default)
+        .... ...0 .... .... .... .... = IG bit: Individual address (unicast)
+    Source: 00:00:00_00:00:00 (00:00:00:00:00:00)
+        .... ..0. .... .... .... .... = LG bit: Globally unique address (factory default)
+        .... ...0 .... .... .... .... = IG bit: Individual address (unicast)
+    Type: IPv4 (0x0800)
+    [Stream index: 0]
+Internet Protocol Version 4, Src: 10.30.20.4, Dst: 10.30.20.7
+    0100 .... = Version: 4
+    .... 0101 = Header Length: 20 bytes (5)
+    Differentiated Services Field: 0x00 (DSCP: CS0, ECN: Not-ECT)
+        0000 00.. = Differentiated Services Codepoint: Default (0)
+        .... ..00 = Explicit Congestion Notification: Not ECN-Capable Transport (0)
+    Total Length: 58
+    Identification: 0xa45f (42079)
+    010. .... = Flags: 0x2, Don't fragment
+        0... .... = Reserved bit: Not set
+        .1.. .... = Don't fragment: Set
+        ..0. .... = More fragments: Not set
+    ...0 0000 0000 0000 = Fragment Offset: 0
+    Time to Live: 64
+    Protocol: UDP (17)
+    Header Checksum: 0x5a0d [validation disabled]
+    [Header checksum status: Unverified]
+    Source Address: 10.30.20.4
+    Destination Address: 10.30.20.7
+    [Stream index: 0]
+User Datagram Protocol, Src Port: 8805, Dst Port: 8805
+    Source Port: 8805
+    Destination Port: 8805
+    Length: 38
+    Checksum: 0x3c7e [unverified]
+    [Checksum Status: Unverified]
+    [Stream index: 0]
+    [Stream Packet Number: 2]
+    [Timestamps]
+        [Time since first frame: 2.502855000 seconds]
+        [Time since previous frame: 2.502855000 seconds]
+    UDP payload (30 bytes)
+Packet Forwarding Control Protocol
+    Flags: 0x20
+        001. .... = Version: 1
+        ...0 .... = Spare: 0
+        .... 0... = Spare: 0
+        .... .0.. = Follow On (FO): False
+        .... ..0. = Message Priority (MP): False
+        .... ...0 = SEID (S): False
+    Message Type: PFCP Association Setup Request (5)
+    Length: 26
+    Sequence Number: 1
+    Spare: 0
+    Node ID : IPv4 address: 10.30.20.4
+        IE Type: Node ID (60)
+        IE Length: 5
+        0000 .... = Spare: 0
+        .... 0000 = Address Type: IPv4 address (0)
+        IPv4: 10.30.20.4
+    Recovery Time Stamp : Nov 20, 2026 09:47:04.000000000 UTC
+        IE Type: Recovery Time Stamp (96)
+        IE Length: 4
+        Recovery Time Stamp: Nov 20, 2026 09:47:04.000000000 UTC
+    CP Function Features :
+        IE Type: CP Function Features (89)
+        IE Length: 1
+        0... .... = UIAUR: Not supported
+        .0.. .... = ARDR: Not supported
+        ..0. .... = MPAS: Not supported
+        ...0 .... = BUNDL: Not supported
+        .... 0... = SSET: Not supported
+        .... .0.. = EPFAR: Not supported
+        .... ..0. = OVRL: Not supported
+        .... ...0 = LOAD: Not supported
+
+Frame 3: Packet, 80 bytes on wire (640 bits), 80 bytes captured (640 bits)
+    Encapsulation type: Ethernet (1)
+    Arrival Time: Nov 20, 2026 17:47:07.589066000 CST
+    UTC Arrival Time: Nov 20, 2026 09:47:07.589066000 UTC
+    Epoch Arrival Time: 1795168027.589066000
+    [Time shift for this packet: 0.000000000 seconds]
+    [Time delta from previous captured frame: 920.000 microseconds]
+    [Time delta from previous displayed frame: 920.000 microseconds]
+    [Time since reference or first frame: 2.503775000 seconds]
+    Frame Number: 3
+    Frame Length: 80 bytes (640 bits)
+    Capture Length: 80 bytes (640 bits)
+    [Frame is marked: False]
+    [Frame is ignored: False]
+    [Protocols in frame: eth:ethertype:ip:udp:pfcp]
+    Character encoding: ASCII (0)
+Ethernet II, Src: 00:00:00_00:00:00 (00:00:00:00:00:00), Dst: 00:00:00_00:00:00 (00:00:00:00:00:00)
+    Destination: 00:00:00_00:00:00 (00:00:00:00:00:00)
+        .... ..0. .... .... .... .... = LG bit: Globally unique address (factory default)
+        .... ...0 .... .... .... .... = IG bit: Individual address (unicast)
+    Source: 00:00:00_00:00:00 (00:00:00:00:00:00)
+        .... ..0. .... .... .... .... = LG bit: Globally unique address (factory default)
+        .... ...0 .... .... .... .... = IG bit: Individual address (unicast)
+    Type: IPv4 (0x0800)
+    [Stream index: 0]
+Internet Protocol Version 4, Src: 10.30.20.7, Dst: 10.30.20.4
+    0100 .... = Version: 4
+    .... 0101 = Header Length: 20 bytes (5)
+    Differentiated Services Field: 0x00 (DSCP: CS0, ECN: Not-ECT)
+        0000 00.. = Differentiated Services Codepoint: Default (0)
+        .... ..00 = Explicit Congestion Notification: Not ECN-Capable Transport (0)
+    Total Length: 66
+    Identification: 0x6505 (25861)
+    010. .... = Flags: 0x2, Don't fragment
+        0... .... = Reserved bit: Not set
+        .1.. .... = Don't fragment: Set
+        ..0. .... = More fragments: Not set
+    ...0 0000 0000 0000 = Fragment Offset: 0
+    Time to Live: 64
+    Protocol: UDP (17)
+    Header Checksum: 0x995f [validation disabled]
+    [Header checksum status: Unverified]
+    Source Address: 10.30.20.7
+    Destination Address: 10.30.20.4
+    [Stream index: 0]
+User Datagram Protocol, Src Port: 8805, Dst Port: 8805
+    Source Port: 8805
+    Destination Port: 8805
+    Length: 46
+    Checksum: 0x3c86 [unverified]
+    [Checksum Status: Unverified]
+    [Stream index: 0]
+    [Stream Packet Number: 3]
+    [Timestamps]
+        [Time since first frame: 2.503775000 seconds]
+        [Time since previous frame: 920.000 microseconds]
+    UDP payload (38 bytes)
+Packet Forwarding Control Protocol
+    Flags: 0x20
+        001. .... = Version: 1
+        ...0 .... = Spare: 0
+        .... 0... = Spare: 0
+        .... .0.. = Follow On (FO): False
+        .... ..0. = Message Priority (MP): False
+        .... ...0 = SEID (S): False
+    Message Type: PFCP Association Setup Response (6)
+    Length: 34
+    Sequence Number: 1
+    Spare: 0
+    Node ID : IPv4 address: 10.30.20.7
+        IE Type: Node ID (60)
+        IE Length: 5
+        0000 .... = Spare: 0
+        .... 0000 = Address Type: IPv4 address (0)
+        IPv4: 10.30.20.7
+    Cause : Request accepted(success)
+        IE Type: Cause (19)
+        IE Length: 1
+        Cause: Request accepted(success) (1)
+    Recovery Time Stamp : Nov 20, 2026 09:47:05.000000000 UTC
+        IE Type: Recovery Time Stamp (96)
+        IE Length: 4
+        Recovery Time Stamp: Nov 20, 2026 09:47:05.000000000 UTC
+    UP Function Features :
+        IE Type: UP Function Features (43)
+        IE Length: 4
+        0... .... = TREU: Not supported
+        .0.. .... = HEEU: Not supported
+        ..0. .... = PFDM: Not supported
+        ...1 .... = FTUP: Supported
+        .... 0... = TRST: Not supported
+        .... .0.. = DLBD: Not supported
+        .... ..0. = DDND: Not supported
+        .... ...0 = BUCP: Not supported
+        0... .... = EPFAR: Not supported
+        .0.. .... = PFDE: Not supported
+        ..1. .... = FRRT: Supported
+        ...0 .... = TRACE: Not supported
+        .... 0... = QUOAC: Not supported
+        .... .0.. = UDBC: Not supported
+        .... ..0. = PDIU: Not supported
+        .... ...1 = EMPU: Supported
+        0... .... = GCOM: Not supported
+        .0.. .... = BUNDL: Not supported
+        ..0. .... = MTE N4: Not supported
+        ...1 .... = MNOP: Supported
+        .... 0... = SSET: Not supported
+        .... .0.. = UEIP: Not supported
+        .... ..0. = ADPDP: Not supported
+        .... ...0 = DPDRA: Not supported
+        0... .... = MPTCP: Not supported
+        .0.. .... = TSN: Not supported
+        ..0. .... = IP6PL: Not supported
+        ...0 .... = IPTV: Not supported
+        .... 0... = NORP: Not supported
+        .... .1.. = VTIME: Supported
+        .... ..0. = RTTL: Not supported
+        .... ...0 = MPAS: Not supported
+    [Response To: 2]
+    [Response Time: 920.000 microseconds]
+
+Frame 4: Packet, 58 bytes on wire (464 bits), 58 bytes captured (464 bits)
+    Encapsulation type: Ethernet (1)
+    Arrival Time: Nov 20, 2026 17:47:07.590518000 CST
+    UTC Arrival Time: Nov 20, 2026 09:47:07.590518000 UTC
+    Epoch Arrival Time: 1795168027.590518000
+    [Time shift for this packet: 0.000000000 seconds]
+    [Time delta from previous captured frame: 1.452000 milliseconds]
+    [Time delta from previous displayed frame: 1.452000 milliseconds]
+    [Time since reference or first frame: 2.505227000 seconds]
+    Frame Number: 4
+    Frame Length: 58 bytes (464 bits)
+    Capture Length: 58 bytes (464 bits)
+    [Frame is marked: False]
+    [Frame is ignored: False]
+    [Protocols in frame: eth:ethertype:ip:udp:pfcp]
+    Character encoding: ASCII (0)
+Ethernet II, Src: 00:00:00_00:00:00 (00:00:00:00:00:00), Dst: 00:00:00_00:00:00 (00:00:00:00:00:00)
+    Destination: 00:00:00_00:00:00 (00:00:00:00:00:00)
+        .... ..0. .... .... .... .... = LG bit: Globally unique address (factory default)
+        .... ...0 .... .... .... .... = IG bit: Individual address (unicast)
+    Source: 00:00:00_00:00:00 (00:00:00:00:00:00)
+        .... ..0. .... .... .... .... = LG bit: Globally unique address (factory default)
+        .... ...0 .... .... .... .... = IG bit: Individual address (unicast)
+    Type: IPv4 (0x0800)
+    [Stream index: 0]
+Internet Protocol Version 4, Src: 10.30.20.7, Dst: 10.30.20.4
+    0100 .... = Version: 4
+    .... 0101 = Header Length: 20 bytes (5)
+    Differentiated Services Field: 0x00 (DSCP: CS0, ECN: Not-ECT)
+        0000 00.. = Differentiated Services Codepoint: Default (0)
+        .... ..00 = Explicit Congestion Notification: Not ECN-Capable Transport (0)
+    Total Length: 44
+    Identification: 0x6506 (25862)
+    010. .... = Flags: 0x2, Don't fragment
+        0... .... = Reserved bit: Not set
+        .1.. .... = Don't fragment: Set
+        ..0. .... = More fragments: Not set
+    ...0 0000 0000 0000 = Fragment Offset: 0
+    Time to Live: 64
+    Protocol: UDP (17)
+    Header Checksum: 0x9974 [validation disabled]
+    [Header checksum status: Unverified]
+    Source Address: 10.30.20.7
+    Destination Address: 10.30.20.4
+    [Stream index: 0]
+User Datagram Protocol, Src Port: 8805, Dst Port: 8805
+    Source Port: 8805
+    Destination Port: 8805
+    Length: 24
+    Checksum: 0x3c70 [unverified]
+    [Checksum Status: Unverified]
+    [Stream index: 0]
+    [Stream Packet Number: 4]
+    [Timestamps]
+        [Time since first frame: 2.505227000 seconds]
+        [Time since previous frame: 1.452000 milliseconds]
+    UDP payload (16 bytes)
+Packet Forwarding Control Protocol
+    Flags: 0x20
+        001. .... = Version: 1
+        ...0 .... = Spare: 0
+        .... 0... = Spare: 0
+        .... .0.. = Follow On (FO): False
+        .... ..0. = Message Priority (MP): False
+        .... ...0 = SEID (S): False
+    Message Type: PFCP Heartbeat Request (1)
+    Length: 12
+    Sequence Number: 1
+    Spare: 0
+    Recovery Time Stamp : Nov 20, 2026 09:47:05.000000000 UTC
+        IE Type: Recovery Time Stamp (96)
+        IE Length: 4
+        Recovery Time Stamp: Nov 20, 2026 09:47:05.000000000 UTC
+
+Frame 5: Packet, 58 bytes on wire (464 bits), 58 bytes captured (464 bits)
+    Encapsulation type: Ethernet (1)
+    Arrival Time: Nov 20, 2026 17:47:07.590707000 CST
+    UTC Arrival Time: Nov 20, 2026 09:47:07.590707000 UTC
+    Epoch Arrival Time: 1795168027.590707000
+    [Time shift for this packet: 0.000000000 seconds]
+    [Time delta from previous captured frame: 189.000 microseconds]
+    [Time delta from previous displayed frame: 189.000 microseconds]
+    [Time since reference or first frame: 2.505416000 seconds]
+    Frame Number: 5
+    Frame Length: 58 bytes (464 bits)
+    Capture Length: 58 bytes (464 bits)
+    [Frame is marked: False]
+    [Frame is ignored: False]
+    [Protocols in frame: eth:ethertype:ip:udp:pfcp]
+    Character encoding: ASCII (0)
+Ethernet II, Src: 00:00:00_00:00:00 (00:00:00:00:00:00), Dst: 00:00:00_00:00:00 (00:00:00:00:00:00)
+    Destination: 00:00:00_00:00:00 (00:00:00:00:00:00)
+        .... ..0. .... .... .... .... = LG bit: Globally unique address (factory default)
+        .... ...0 .... .... .... .... = IG bit: Individual address (unicast)
+    Source: 00:00:00_00:00:00 (00:00:00:00:00:00)
+        .... ..0. .... .... .... .... = LG bit: Globally unique address (factory default)
+        .... ...0 .... .... .... .... = IG bit: Individual address (unicast)
+    Type: IPv4 (0x0800)
+    [Stream index: 0]
+Internet Protocol Version 4, Src: 10.30.20.4, Dst: 10.30.20.7
+    0100 .... = Version: 4
+    .... 0101 = Header Length: 20 bytes (5)
+    Differentiated Services Field: 0x00 (DSCP: CS0, ECN: Not-ECT)
+        0000 00.. = Differentiated Services Codepoint: Default (0)
+        .... ..00 = Explicit Congestion Notification: Not ECN-Capable Transport (0)
+    Total Length: 44
+    Identification: 0xa460 (42080)
+    010. .... = Flags: 0x2, Don't fragment
+        0... .... = Reserved bit: Not set
+        .1.. .... = Don't fragment: Set
+        ..0. .... = More fragments: Not set
+    ...0 0000 0000 0000 = Fragment Offset: 0
+    Time to Live: 64
+    Protocol: UDP (17)
+    Header Checksum: 0x5a1a [validation disabled]
+    [Header checksum status: Unverified]
+    Source Address: 10.30.20.4
+    Destination Address: 10.30.20.7
+    [Stream index: 0]
+User Datagram Protocol, Src Port: 8805, Dst Port: 8805
+    Source Port: 8805
+    Destination Port: 8805
+    Length: 24
+    Checksum: 0x3c70 [unverified]
+    [Checksum Status: Unverified]
+    [Stream index: 0]
+    [Stream Packet Number: 5]
+    [Timestamps]
+        [Time since first frame: 2.505416000 seconds]
+        [Time since previous frame: 189.000 microseconds]
+    UDP payload (16 bytes)
+Packet Forwarding Control Protocol
+    Flags: 0x20
+        001. .... = Version: 1
+        ...0 .... = Spare: 0
+        .... 0... = Spare: 0
+        .... .0.. = Follow On (FO): False
+        .... ..0. = Message Priority (MP): False
+        .... ...0 = SEID (S): False
+    Message Type: PFCP Heartbeat Request (1)
+    Length: 12
+    Sequence Number: 2
+    Spare: 0
+    Recovery Time Stamp : Nov 20, 2026 09:47:04.000000000 UTC
+        IE Type: Recovery Time Stamp (96)
+        IE Length: 4
+        Recovery Time Stamp: Nov 20, 2026 09:47:04.000000000 UTC
+
+Frame 6: Packet, 58 bytes on wire (464 bits), 58 bytes captured (464 bits)
+    Encapsulation type: Ethernet (1)
+    Arrival Time: Nov 20, 2026 17:47:07.590884000 CST
+    UTC Arrival Time: Nov 20, 2026 09:47:07.590884000 UTC
+    Epoch Arrival Time: 1795168027.590884000
+    [Time shift for this packet: 0.000000000 seconds]
+    [Time delta from previous captured frame: 177.000 microseconds]
+    [Time delta from previous displayed frame: 177.000 microseconds]
+    [Time since reference or first frame: 2.505593000 seconds]
+    Frame Number: 6
+    Frame Length: 58 bytes (464 bits)
+    Capture Length: 58 bytes (464 bits)
+    [Frame is marked: False]
+    [Frame is ignored: False]
+    [Protocols in frame: eth:ethertype:ip:udp:pfcp]
+    Character encoding: ASCII (0)
+Ethernet II, Src: 00:00:00_00:00:00 (00:00:00:00:00:00), Dst: 00:00:00_00:00:00 (00:00:00:00:00:00)
+    Destination: 00:00:00_00:00:00 (00:00:00:00:00:00)
+        .... ..0. .... .... .... .... = LG bit: Globally unique address (factory default)
+        .... ...0 .... .... .... .... = IG bit: Individual address (unicast)
+    Source: 00:00:00_00:00:00 (00:00:00:00:00:00)
+        .... ..0. .... .... .... .... = LG bit: Globally unique address (factory default)
+        .... ...0 .... .... .... .... = IG bit: Individual address (unicast)
+    Type: IPv4 (0x0800)
+    [Stream index: 0]
+Internet Protocol Version 4, Src: 10.30.20.4, Dst: 10.30.20.7
+    0100 .... = Version: 4
+    .... 0101 = Header Length: 20 bytes (5)
+    Differentiated Services Field: 0x00 (DSCP: CS0, ECN: Not-ECT)
+        0000 00.. = Differentiated Services Codepoint: Default (0)
+        .... ..00 = Explicit Congestion Notification: Not ECN-Capable Transport (0)
+    Total Length: 44
+    Identification: 0xa461 (42081)
+    010. .... = Flags: 0x2, Don't fragment
+        0... .... = Reserved bit: Not set
+        .1.. .... = Don't fragment: Set
+        ..0. .... = More fragments: Not set
+    ...0 0000 0000 0000 = Fragment Offset: 0
+    Time to Live: 64
+    Protocol: UDP (17)
+    Header Checksum: 0x5a19 [validation disabled]
+    [Header checksum status: Unverified]
+    Source Address: 10.30.20.4
+    Destination Address: 10.30.20.7
+    [Stream index: 0]
+User Datagram Protocol, Src Port: 8805, Dst Port: 8805
+    Source Port: 8805
+    Destination Port: 8805
+    Length: 24
+    Checksum: 0x3c70 [unverified]
+    [Checksum Status: Unverified]
+    [Stream index: 0]
+    [Stream Packet Number: 6]
+    [Timestamps]
+        [Time since first frame: 2.505593000 seconds]
+        [Time since previous frame: 177.000 microseconds]
+    UDP payload (16 bytes)
+Packet Forwarding Control Protocol
+    Flags: 0x20
+        001. .... = Version: 1
+        ...0 .... = Spare: 0
+        .... 0... = Spare: 0
+        .... .0.. = Follow On (FO): False
+        .... ..0. = Message Priority (MP): False
+        .... ...0 = SEID (S): False
+    Message Type: PFCP Heartbeat Response (2)
+    Length: 12
+    Sequence Number: 1
+    Spare: 0
+    Recovery Time Stamp : Nov 20, 2026 09:47:04.000000000 UTC
+        IE Type: Recovery Time Stamp (96)
+        IE Length: 4
+        Recovery Time Stamp: Nov 20, 2026 09:47:04.000000000 UTC
+    [Response To: 4]
+    [Response Time: 366.000 microseconds]
+
+Frame 7: Packet, 58 bytes on wire (464 bits), 58 bytes captured (464 bits)
+    Encapsulation type: Ethernet (1)
+    Arrival Time: Nov 20, 2026 17:47:07.590999000 CST
+    UTC Arrival Time: Nov 20, 2026 09:47:07.590999000 UTC
+    Epoch Arrival Time: 1795168027.590999000
+    [Time shift for this packet: 0.000000000 seconds]
+    [Time delta from previous captured frame: 115.000 microseconds]
+    [Time delta from previous displayed frame: 115.000 microseconds]
+    [Time since reference or first frame: 2.505708000 seconds]
+    Frame Number: 7
+    Frame Length: 58 bytes (464 bits)
+    Capture Length: 58 bytes (464 bits)
+    [Frame is marked: False]
+    [Frame is ignored: False]
+    [Protocols in frame: eth:ethertype:ip:udp:pfcp]
+    Character encoding: ASCII (0)
+Ethernet II, Src: 00:00:00_00:00:00 (00:00:00:00:00:00), Dst: 00:00:00_00:00:00 (00:00:00:00:00:00)
+    Destination: 00:00:00_00:00:00 (00:00:00:00:00:00)
+        .... ..0. .... .... .... .... = LG bit: Globally unique address (factory default)
+        .... ...0 .... .... .... .... = IG bit: Individual address (unicast)
+    Source: 00:00:00_00:00:00 (00:00:00:00:00:00)
+        .... ..0. .... .... .... .... = LG bit: Globally unique address (factory default)
+        .... ...0 .... .... .... .... = IG bit: Individual address (unicast)
+    Type: IPv4 (0x0800)
+    [Stream index: 0]
+Internet Protocol Version 4, Src: 10.30.20.7, Dst: 10.30.20.4
+    0100 .... = Version: 4
+    .... 0101 = Header Length: 20 bytes (5)
+    Differentiated Services Field: 0x00 (DSCP: CS0, ECN: Not-ECT)
+        0000 00.. = Differentiated Services Codepoint: Default (0)
+        .... ..00 = Explicit Congestion Notification: Not ECN-Capable Transport (0)
+    Total Length: 44
+    Identification: 0x6507 (25863)
+    010. .... = Flags: 0x2, Don't fragment
+        0... .... = Reserved bit: Not set
+        .1.. .... = Don't fragment: Set
+        ..0. .... = More fragments: Not set
+    ...0 0000 0000 0000 = Fragment Offset: 0
+    Time to Live: 64
+    Protocol: UDP (17)
+    Header Checksum: 0x9973 [validation disabled]
+    [Header checksum status: Unverified]
+    Source Address: 10.30.20.7
+    Destination Address: 10.30.20.4
+    [Stream index: 0]
+User Datagram Protocol, Src Port: 8805, Dst Port: 8805
+    Source Port: 8805
+    Destination Port: 8805
+    Length: 24
+    Checksum: 0x3c70 [unverified]
+    [Checksum Status: Unverified]
+    [Stream index: 0]
+    [Stream Packet Number: 7]
+    [Timestamps]
+        [Time since first frame: 2.505708000 seconds]
+        [Time since previous frame: 115.000 microseconds]
+    UDP payload (16 bytes)
+Packet Forwarding Control Protocol
+    Flags: 0x20
+        001. .... = Version: 1
+        ...0 .... = Spare: 0
+        .... 0... = Spare: 0
+        .... .0.. = Follow On (FO): False
+        .... ..0. = Message Priority (MP): False
+        .... ...0 = SEID (S): False
+    Message Type: PFCP Heartbeat Response (2)
+    Length: 12
+    Sequence Number: 2
+    Spare: 0
+    Recovery Time Stamp : Nov 20, 2026 09:47:05.000000000 UTC
+        IE Type: Recovery Time Stamp (96)
+        IE Length: 4
+        Recovery Time Stamp: Nov 20, 2026 09:47:05.000000000 UTC
+    [Response To: 5]
+    [Response Time: 292.000 microseconds]
+
+Frame 8: Packet, 645 bytes on wire (5160 bits), 645 bytes captured (5160 bits)
+    Encapsulation type: Ethernet (1)
+    Arrival Time: Nov 20, 2026 17:47:09.360012000 CST
+    UTC Arrival Time: Nov 20, 2026 09:47:09.360012000 UTC
+    Epoch Arrival Time: 1795168029.360012000
+    [Time shift for this packet: 0.000000000 seconds]
+    [Time delta from previous captured frame: 1.769013000 seconds]
+    [Time delta from previous displayed frame: 1.769013000 seconds]
+    [Time since reference or first frame: 4.274721000 seconds]
+    Frame Number: 8
+    Frame Length: 645 bytes (5160 bits)
+    Capture Length: 645 bytes (5160 bits)
+    [Frame is marked: False]
+    [Frame is ignored: False]
+    [Protocols in frame: eth:ethertype:ip:udp:pfcp]
+    Character encoding: ASCII (0)
+Ethernet II, Src: 00:00:00_00:00:00 (00:00:00:00:00:00), Dst: 00:00:00_00:00:00 (00:00:00:00:00:00)
+    Destination: 00:00:00_00:00:00 (00:00:00:00:00:00)
+        .... ..0. .... .... .... .... = LG bit: Globally unique address (factory default)
+        .... ...0 .... .... .... .... = IG bit: Individual address (unicast)
+    Source: 00:00:00_00:00:00 (00:00:00:00:00:00)
+        .... ..0. .... .... .... .... = LG bit: Globally unique address (factory default)
+        .... ...0 .... .... .... .... = IG bit: Individual address (unicast)
+    Type: IPv4 (0x0800)
+    [Stream index: 0]
+Internet Protocol Version 4, Src: 10.30.20.4, Dst: 10.30.20.7
+    0100 .... = Version: 4
+    .... 0101 = Header Length: 20 bytes (5)
+    Differentiated Services Field: 0x00 (DSCP: CS0, ECN: Not-ECT)
+        0000 00.. = Differentiated Services Codepoint: Default (0)
+        .... ..00 = Explicit Congestion Notification: Not ECN-Capable Transport (0)
+    Total Length: 631
+    Identification: 0xa563 (42339)
+    010. .... = Flags: 0x2, Don't fragment
+        0... .... = Reserved bit: Not set
+        .1.. .... = Don't fragment: Set
+        ..0. .... = More fragments: Not set
+    ...0 0000 0000 0000 = Fragment Offset: 0
+    Time to Live: 64
+    Protocol: UDP (17)
+    Header Checksum: 0x56cc [validation disabled]
+    [Header checksum status: Unverified]
+    Source Address: 10.30.20.4
+    Destination Address: 10.30.20.7
+    [Stream index: 0]
+User Datagram Protocol, Src Port: 8805, Dst Port: 8805
+    Source Port: 8805
+    Destination Port: 8805
+    Length: 611
+    Checksum: 0x3ebb [unverified]
+    [Checksum Status: Unverified]
+    [Stream index: 0]
+    [Stream Packet Number: 8]
+    [Timestamps]
+        [Time since first frame: 4.274721000 seconds]
+        [Time since previous frame: 1.769013000 seconds]
+    UDP payload (603 bytes)
+Packet Forwarding Control Protocol
+    Flags: 0x21, SEID (S)
+        001. .... = Version: 1
+        ...0 .... = Spare: 0
+        .... 0... = Spare: 0
+        .... .0.. = Follow On (FO): False
+        .... ..0. = Message Priority (MP): False
+        .... ...1 = SEID (S): True
+    Message Type: PFCP Session Establishment Request (50)
+    Length: 599
+    SEID: 0x0000000000000000
+    Sequence Number: 3
+    Spare: 0
+    Node ID : IPv4 address: 10.30.20.4
+        IE Type: Node ID (60)
+        IE Length: 5
+        0000 .... = Spare: 0
+        .... 0000 = Address Type: IPv4 address (0)
+        IPv4: 10.30.20.4
+    F-SEID : SEID: 0x0000000000000e40, IPv4 10.30.20.4
+        IE Type: F-SEID (57)
+        IE Length: 13
+        0... .... = Spare: 0
+        .0.. .... = Spare: 0
+        ..0. .... = Spare: 0
+        ...0 .... = Spare: 0
+        .... 0... = Spare: 0
+        .... .0.. = Spare: 0
+        .... ..1. = V4 (IPv4): Present
+        .... ...0 = V6 (IPv6): Not Present
+        SEID: 0x0000000000000e40
+        IPv4 address: 10.30.20.4
+    Create PDR : [Grouped IE]: PDR ID: 1
+        IE Type: Create PDR (1)
+        IE Length: 90
+        PDR ID : 1
+            IE Type: PDR ID (56)
+            IE Length: 2
+            Rule ID: 1
+        Precedence : 65535
+            IE Type: Precedence (29)
+            IE Length: 4
+            Precedence: 65535
+        PDI : [Grouped IE]
+            IE Type: PDI (2)
+            IE Length: 48
+            Source Interface : Core
+                IE Type: Source Interface (20)
+                IE Length: 1
+                0000 .... = Spare: 0
+                .... 0001 = Source Interface: Core (1)
+            Network Instance : internet
+                IE Type: Network Instance (22)
+                IE Length: 9
+                Network Instance: internet
+            UE IP Address :
+                IE Type: UE IP Address (93)
+                IE Length: 21
+                0... .... = Spare: 0
+                .0.. .... = IPV6PL: Source IP address
+                ..0. .... = CHV6: Source IP address
+                ...0 .... = CHV4: Source IP address
+                .... 0... = IPv6D: Source IP address
+                .... .1.. = S/D: Destination IP address
+                .... ..1. = V4 (IPv4): Present
+                .... ...1 = V6 (IPv6): Present
+                IPv4 address: 10.45.0.2
+                IPv6 address: 2001:db8:cafe:1::2
+            3GPP Interface Type : N6:
+                IE Type: 3GPP Interface Type (160)
+                IE Length: 1
+                0001 .... = Spare: 1
+                ..01 0001 = 3GPP Interface Type: N6 (17)
+        FAR ID : Dynamic by CP 1
+            IE Type: FAR ID (108)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0001 = FAR ID: 1
+        URR ID : Dynamic by CP 1
+            IE Type: URR ID (81)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0001 = URR ID: 1
+        QER ID : Dynamic by CP 1
+            IE Type: QER ID (109)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0001 = QER ID: 1
+    Create PDR : [Grouped IE]: PDR ID: 2
+        IE Type: Create PDR (1)
+        IE Length: 73
+        PDR ID : 2
+            IE Type: PDR ID (56)
+            IE Length: 2
+            Rule ID: 2
+        Precedence : 65535
+            IE Type: Precedence (29)
+            IE Length: 4
+            Precedence: 65535
+        PDI : [Grouped IE]
+            IE Type: PDI (2)
+            IE Length: 34
+            Source Interface : Access
+                IE Type: Source Interface (20)
+                IE Length: 1
+                0000 .... = Spare: 0
+                .... 0000 = Source Interface: Access (0)
+            F-TEID :
+                IE Type: F-TEID (21)
+                IE Length: 2
+                0000 .... = Spare: 0
+                .... 1... = CHID (CHOOSE_ID): True
+                .... .1.. = CH (CHOOSE): True
+                .... ..1. = V6 (IPv6): Present
+                .... ...1 = V4 (IPv4): Present
+                Choose Id: 05
+            Network Instance : internet
+                IE Type: Network Instance (22)
+                IE Length: 9
+                Network Instance: internet
+            QFI :
+                IE Type: QFI (124)
+                IE Length: 1
+                00.. .... = Spare: 0
+                ..00 0001 = QFI: 0x01
+            3GPP Interface Type : N3 3GPP Access:
+                IE Type: 3GPP Interface Type (160)
+                IE Length: 1
+                0000 .... = Spare: 0
+                ..00 1011 = 3GPP Interface Type: N3 3GPP Access (11)
+        Outer Header Removal : GTP-U/UDP/IP
+            IE Type: Outer Header Removal (95)
+            IE Length: 1
+            Outer Header Removal Description: GTP-U/UDP/IP (6)
+        FAR ID : Dynamic by CP 2
+            IE Type: FAR ID (108)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0010 = FAR ID: 2
+        QER ID : Dynamic by CP 1
+            IE Type: QER ID (109)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0001 = QER ID: 1
+    Create PDR : [Grouped IE]: PDR ID: 3
+        IE Type: Create PDR (1)
+        IE Length: 41
+        PDR ID : 3
+            IE Type: PDR ID (56)
+            IE Length: 2
+            Rule ID: 3
+        Precedence : 255
+            IE Type: Precedence (29)
+            IE Length: 4
+            Precedence: 255
+        PDI : [Grouped IE]
+            IE Type: PDI (2)
+            IE Length: 10
+            Source Interface : CP-function
+                IE Type: Source Interface (20)
+                IE Length: 1
+                0000 .... = Spare: 0
+                .... 0011 = Source Interface: CP-function (3)
+            F-TEID :
+                IE Type: F-TEID (21)
+                IE Length: 1
+                0000 .... = Spare: 0
+                .... 0... = CHID (CHOOSE_ID): False
+                .... .1.. = CH (CHOOSE): True
+                .... ..1. = V6 (IPv6): Present
+                .... ...1 = V4 (IPv4): Present
+        Outer Header Removal : GTP-U/UDP/IP
+            IE Type: Outer Header Removal (95)
+            IE Length: 1
+            Outer Header Removal Description: GTP-U/UDP/IP (6)
+        FAR ID : Dynamic by CP 1
+            IE Type: FAR ID (108)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0001 = FAR ID: 1
+    Create PDR : [Grouped IE]: PDR ID: 4
+        IE Type: Create PDR (1)
+        IE Length: 110
+        PDR ID : 4
+            IE Type: PDR ID (56)
+            IE Length: 2
+            Rule ID: 4
+        Precedence : 255
+            IE Type: Precedence (29)
+            IE Length: 4
+            Precedence: 255
+        PDI : [Grouped IE]
+            IE Type: PDI (2)
+            IE Length: 79
+            Source Interface : Access
+                IE Type: Source Interface (20)
+                IE Length: 1
+                0000 .... = Spare: 0
+                .... 0000 = Source Interface: Access (0)
+            F-TEID :
+                IE Type: F-TEID (21)
+                IE Length: 2
+                0000 .... = Spare: 0
+                .... 1... = CHID (CHOOSE_ID): True
+                .... .1.. = CH (CHOOSE): True
+                .... ..1. = V6 (IPv6): Present
+                .... ...1 = V4 (IPv4): Present
+                Choose Id: 05
+            Network Instance : internet
+                IE Type: Network Instance (22)
+                IE Length: 9
+                Network Instance: internet
+            SDF Filter :
+                IE Type: SDF Filter (23)
+                IE Length: 46
+                0000 .... = Spare: 0
+                ...0 .... = BID (Bidirectional SDF Filter): False
+                .... 0... = FL (Flow Label): False
+                .... .0.. = SPI (Security Parameter Index): False
+                .... ..0. = TTC (ToS Traffic Class): False
+                .... ...1 = FD (Flow Description): True
+                Spare: 0
+                Length of Flow Description: 42
+                Flow Description: permit out 58 from ff02::2/128 to assigned
+            3GPP Interface Type : N3 3GPP Access:
+                IE Type: 3GPP Interface Type (160)
+                IE Length: 1
+                0000 .... = Spare: 0
+                ..00 1011 = 3GPP Interface Type: N3 3GPP Access (11)
+        Outer Header Removal : GTP-U/UDP/IP
+            IE Type: Outer Header Removal (95)
+            IE Length: 1
+            Outer Header Removal Description: GTP-U/UDP/IP (6)
+        FAR ID : Dynamic by CP 3
+            IE Type: FAR ID (108)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0011 = FAR ID: 3
+    Create FAR : [Grouped IE]: FAR ID: Dynamic by CP 1
+        IE Type: Create FAR (3)
+        IE Length: 19
+        FAR ID : Dynamic by CP 1
+            IE Type: FAR ID (108)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0001 = FAR ID: 1
+        Apply Action :
+            IE Type: Apply Action (44)
+            IE Length: 2
+            0... .... = DFRT (Duplicate for Redundant Transmission): False
+            .0.. .... = IPMD (IP Multicast Deny): False
+            ..0. .... = IPMA (IP Multicast Accept): False
+            ...0 .... = DUPL (Duplicate): False
+            .... 1... = NOCP (Notify the CP function): True
+            .... .1.. = BUFF (Buffer): True
+            .... ..0. = FORW (Forward): False
+            .... ...0 = DROP (Drop): False
+            000. .... = Spare: 0
+            ...0 .... = MBSU (Forward and replicate MBS data using Unicast transport): False
+            .... 0... = FSSM (Forward packets to lower layer SSM): False
+            .... .0.. = DDPN (Discared Downlink Packet Notification): False
+            .... ..0. = BDPN (Buffered Downlink Packet Notification): False
+            .... ...0 = EDRT (Eliminate Duplicate Packets for Redundant Transmission): False
+        BAR ID : 1
+            IE Type: BAR ID (88)
+            IE Length: 1
+            BAR ID: 1
+    Create FAR : [Grouped IE]: FAR ID: Dynamic by CP 2
+        IE Type: Create FAR (3)
+        IE Length: 41
+        FAR ID : Dynamic by CP 2
+            IE Type: FAR ID (108)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0010 = FAR ID: 2
+        Apply Action :
+            IE Type: Apply Action (44)
+            IE Length: 2
+            0... .... = DFRT (Duplicate for Redundant Transmission): False
+            .0.. .... = IPMD (IP Multicast Deny): False
+            ..0. .... = IPMA (IP Multicast Accept): False
+            ...0 .... = DUPL (Duplicate): False
+            .... 0... = NOCP (Notify the CP function): False
+            .... .0.. = BUFF (Buffer): False
+            .... ..1. = FORW (Forward): True
+            .... ...0 = DROP (Drop): False
+            000. .... = Spare: 0
+            ...0 .... = MBSU (Forward and replicate MBS data using Unicast transport): False
+            .... 0... = FSSM (Forward packets to lower layer SSM): False
+            .... .0.. = DDPN (Discared Downlink Packet Notification): False
+            .... ..0. = BDPN (Buffered Downlink Packet Notification): False
+            .... ...0 = EDRT (Eliminate Duplicate Packets for Redundant Transmission): False
+        Forwarding Parameters : [Grouped IE]
+            IE Type: Forwarding Parameters (4)
+            IE Length: 23
+            Destination Interface : Core
+                IE Type: Destination Interface (42)
+                IE Length: 1
+                0000 .... = Spare: 0
+                .... 0001 = Interface: Core (1)
+            Network Instance : internet
+                IE Type: Network Instance (22)
+                IE Length: 9
+                Network Instance: internet
+            3GPP Interface Type : N6:
+                IE Type: 3GPP Interface Type (160)
+                IE Length: 1
+                0001 .... = Spare: 1
+                ..01 0001 = 3GPP Interface Type: N6 (17)
+    Create FAR : [Grouped IE]: FAR ID: Dynamic by CP 3
+        IE Type: Create FAR (3)
+        IE Length: 37
+        FAR ID : Dynamic by CP 3
+            IE Type: FAR ID (108)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0011 = FAR ID: 3
+        Apply Action :
+            IE Type: Apply Action (44)
+            IE Length: 2
+            0... .... = DFRT (Duplicate for Redundant Transmission): False
+            .0.. .... = IPMD (IP Multicast Deny): False
+            ..0. .... = IPMA (IP Multicast Accept): False
+            ...0 .... = DUPL (Duplicate): False
+            .... 0... = NOCP (Notify the CP function): False
+            .... .0.. = BUFF (Buffer): False
+            .... ..1. = FORW (Forward): True
+            .... ...0 = DROP (Drop): False
+            000. .... = Spare: 0
+            ...0 .... = MBSU (Forward and replicate MBS data using Unicast transport): False
+            .... 0... = FSSM (Forward packets to lower layer SSM): False
+            .... .0.. = DDPN (Discared Downlink Packet Notification): False
+            .... ..0. = BDPN (Buffered Downlink Packet Notification): False
+            .... ...0 = EDRT (Eliminate Duplicate Packets for Redundant Transmission): False
+        Forwarding Parameters : [Grouped IE]
+            IE Type: Forwarding Parameters (4)
+            IE Length: 19
+            Destination Interface : CP- Function
+                IE Type: Destination Interface (42)
+                IE Length: 1
+                0000 .... = Spare: 0
+                .... 0011 = Interface: CP- Function (3)
+            Outer Header Creation :
+                IE Type: Outer Header Creation (84)
+                IE Length: 10
+                0... .... .... .... = S-TAG: False
+                .0.. .... .... .... = C-TAG: False
+                ..0. .... .... .... = IPv6: False
+                ...0 .... .... .... = IPv4: False
+                .... 0... .... .... = UDP/IPv6: False
+                .... .0.. .... .... = UDP/IPv4: False
+                .... ..0. .... .... = GTP-U/UDP/IPv6: False
+                .... ...1 .... .... = GTP-U/UDP/IPv4: True
+                .... .... 0000 0... = Spare: 0
+                .... .... .... .0.. = Low Layer SSM and C-TEID: False
+                .... .... .... ..0. = N6 Indication: False
+                .... .... .... ...0 = N19 Indication: False
+                TEID: 0x00000001
+                IPv4 Address: 10.30.20.4
+    Create URR : [Grouped IE]: URR ID: Dynamic by CP 1
+        IE Type: Create URR (6)
+        IE Length: 33
+        URR ID : Dynamic by CP 1
+            IE Type: URR ID (81)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0001 = URR ID: 1
+        Measurement Method :
+            IE Type: Measurement Method (62)
+            IE Length: 1
+            0000 0... = Spare: 0
+            .... .0.. = EVENT (Event): False
+            .... ..1. = VOLUM (Volume): True
+            .... ...0 = DURAT (Duration): False
+        Reporting Triggers :
+            IE Type: Reporting Triggers (37)
+            IE Length: 3
+            0... .... = LIUSA (Linked Usage Reporting): False
+            .0.. .... = DROTH (Dropped DL Traffic Threshold): False
+            ..0. .... = STOPT (Stop of Traffic): False
+            ...0 .... = START (Start of Traffic): False
+            .... 0... = QUHTI (Quota Holding Time): False
+            .... .0.. = TIMTH (Time Threshold): False
+            .... ..1. = VOLTH (Volume Threshold): True
+            .... ...0 = PERIO (Periodic Reporting): False
+            0... .... = QUVTI (Quota Validity Time): False
+            .0.. .... = IPMJL (IP Multicast Join/Leave): False
+            ..0. .... = EVEQU (Event Quota): False
+            ...0 .... = EVETH (Event Threshold): False
+            .... 0... = MACAR (MAC Addresses Reporting): False
+            .... .0.. = ENVCL (Envelope Closure): False
+            .... ..0. = TIMQU (Time Quota): False
+            .... ...0 = VOLQU (Volume Quota): False
+            0000 00.. = Spare: 0
+            .... ..0. = UPINT (User Plane Inactivity Timer): False
+            .... ...0 = REEMR (REport the End Marker Reception): False
+        Volume Threshold :
+            IE Type: Volume Threshold (31)
+            IE Length: 9
+            0000 0... = Spare: 0
+            .... .0.. = DLVOL: False
+            .... ..0. = ULVOL: False
+            .... ...1 = TOVOL: True
+            Total Volume: 104857600
+    Create QER : [Grouped IE]: QER ID: Dynamic by CP 1
+        IE Type: Create QER (7)
+        IE Length: 32
+        QER ID : Dynamic by CP 1
+            IE Type: QER ID (109)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0001 = QER ID: 1
+        Gate Status :
+            IE Type: Gate Status (25)
+            IE Length: 1
+            .... 00.. = UL Gate: OPEN (0)
+            .... ..00 = DL Gate: OPEN (0)
+        MBR :
+            IE Type: MBR (26)
+            IE Length: 10
+            UL MBR: 1000000
+            DL MBR: 1000000
+        QFI :
+            IE Type: QFI (124)
+            IE Length: 1
+            00.. .... = Spare: 0
+            ..00 0001 = QFI: 0x01
+    Create BAR : [Grouped IE]: BAR ID: 1
+        IE Type: Create BAR (85)
+        IE Length: 5
+        BAR ID : 1
+            IE Type: BAR ID (88)
+            IE Length: 1
+            BAR ID: 1
+    PDN Type : IPv4V6
+        IE Type: PDN Type (113)
+        IE Length: 1
+        .... .011 = PDN Type: IPv4V6 (3)
+    User ID :
+        IE Type: User ID (141)
+        IE Length: 10
+        0... .... = Spare: 0
+        .0.. .... = PEIF: Not Present
+        ..0. .... = GPSIF: Not Present
+        ...0 .... = SUPIF: Not Present
+        .... 0... = NAIF: Not Present
+        .... .0.. = MSISDNF: Not Present
+        .... ..0. = IMEIF: Not Present
+        .... ...1 = IMSIF: Present
+        Length of IMSI: 8
+        IMSI: 999700000000001
+        [Association IMSI: 999700000000001]
+            Mobile Country Code (MCC): Private network (999)
+            Mobile Network Code (MNC): Unknown (700)
+    APN/DNN : internet
+        IE Type: APN/DNN (159)
+        IE Length: 9
+        APN/DNN: internet
+    S-NSSAI :
+        IE Type: S-NSSAI (257)
+        IE Length: 4
+        SST: 01
+        SD: 010000
+
+Frame 9: Packet, 158 bytes on wire (1264 bits), 158 bytes captured (1264 bits)
+    Encapsulation type: Ethernet (1)
+    Arrival Time: Nov 20, 2026 17:47:09.360523000 CST
+    UTC Arrival Time: Nov 20, 2026 09:47:09.360523000 UTC
+    Epoch Arrival Time: 1795168029.360523000
+    [Time shift for this packet: 0.000000000 seconds]
+    [Time delta from previous captured frame: 511.000 microseconds]
+    [Time delta from previous displayed frame: 511.000 microseconds]
+    [Time since reference or first frame: 4.275232000 seconds]
+    Frame Number: 9
+    Frame Length: 158 bytes (1264 bits)
+    Capture Length: 158 bytes (1264 bits)
+    [Frame is marked: False]
+    [Frame is ignored: False]
+    [Protocols in frame: eth:ethertype:ip:udp:pfcp]
+    Character encoding: ASCII (0)
+Ethernet II, Src: 00:00:00_00:00:00 (00:00:00:00:00:00), Dst: 00:00:00_00:00:00 (00:00:00:00:00:00)
+    Destination: 00:00:00_00:00:00 (00:00:00:00:00:00)
+        .... ..0. .... .... .... .... = LG bit: Globally unique address (factory default)
+        .... ...0 .... .... .... .... = IG bit: Individual address (unicast)
+    Source: 00:00:00_00:00:00 (00:00:00:00:00:00)
+        .... ..0. .... .... .... .... = LG bit: Globally unique address (factory default)
+        .... ...0 .... .... .... .... = IG bit: Individual address (unicast)
+    Type: IPv4 (0x0800)
+    [Stream index: 0]
+Internet Protocol Version 4, Src: 10.30.20.7, Dst: 10.30.20.4
+    0100 .... = Version: 4
+    .... 0101 = Header Length: 20 bytes (5)
+    Differentiated Services Field: 0x00 (DSCP: CS0, ECN: Not-ECT)
+        0000 00.. = Differentiated Services Codepoint: Default (0)
+        .... ..00 = Explicit Congestion Notification: Not ECN-Capable Transport (0)
+    Total Length: 144
+    Identification: 0x6524 (25892)
+    010. .... = Flags: 0x2, Don't fragment
+        0... .... = Reserved bit: Not set
+        .1.. .... = Don't fragment: Set
+        ..0. .... = More fragments: Not set
+    ...0 0000 0000 0000 = Fragment Offset: 0
+    Time to Live: 64
+    Protocol: UDP (17)
+    Header Checksum: 0x98f2 [validation disabled]
+    [Header checksum status: Unverified]
+    Source Address: 10.30.20.7
+    Destination Address: 10.30.20.4
+    [Stream index: 0]
+User Datagram Protocol, Src Port: 8805, Dst Port: 8805
+    Source Port: 8805
+    Destination Port: 8805
+    Length: 124
+    Checksum: 0x3cd4 [unverified]
+    [Checksum Status: Unverified]
+    [Stream index: 0]
+    [Stream Packet Number: 9]
+    [Timestamps]
+        [Time since first frame: 4.275232000 seconds]
+        [Time since previous frame: 511.000 microseconds]
+    UDP payload (116 bytes)
+Packet Forwarding Control Protocol
+    Flags: 0x21, SEID (S)
+        001. .... = Version: 1
+        ...0 .... = Spare: 0
+        .... 0... = Spare: 0
+        .... .0.. = Follow On (FO): False
+        .... ..0. = Message Priority (MP): False
+        .... ...1 = SEID (S): True
+    Message Type: PFCP Session Establishment Response (51)
+    Length: 112
+    SEID: 0x0000000000000e40
+    Sequence Number: 3
+    Spare: 0
+    Node ID : IPv4 address: 10.30.20.7
+        IE Type: Node ID (60)
+        IE Length: 5
+        0000 .... = Spare: 0
+        .... 0000 = Address Type: IPv4 address (0)
+        IPv4: 10.30.20.7
+    Cause : Request accepted(success)
+        IE Type: Cause (19)
+        IE Length: 1
+        Cause: Request accepted(success) (1)
+    F-SEID : SEID: 0x0000000000000be2, IPv4 10.30.20.7
+        IE Type: F-SEID (57)
+        IE Length: 13
+        0... .... = Spare: 0
+        .0.. .... = Spare: 0
+        ..0. .... = Spare: 0
+        ...0 .... = Spare: 0
+        .... 0... = Spare: 0
+        .... .0.. = Spare: 0
+        .... ..1. = V4 (IPv4): Present
+        .... ...0 = V6 (IPv6): Not Present
+        SEID: 0x0000000000000be2
+        IPv4 address: 10.30.20.7
+    Created PDR : [Grouped IE]: PDR ID: 2
+        IE Type: Created PDR (8)
+        IE Length: 19
+        PDR ID : 2
+            IE Type: PDR ID (56)
+            IE Length: 2
+            Rule ID: 2
+        F-TEID : TEID: 0x00001485, IPv4 10.30.20.7
+            IE Type: F-TEID (21)
+            IE Length: 9
+            0000 .... = Spare: 0
+            .... 0... = CHID (CHOOSE_ID): False
+            .... .0.. = CH (CHOOSE): False
+            .... ..0. = V6 (IPv6): Not Present
+            .... ...1 = V4 (IPv4): Present
+            TEID: 0x00001485
+            IPv4 address: 10.30.20.7
+    Created PDR : [Grouped IE]: PDR ID: 3
+        IE Type: Created PDR (8)
+        IE Length: 19
+        PDR ID : 3
+            IE Type: PDR ID (56)
+            IE Length: 2
+            Rule ID: 3
+        F-TEID : TEID: 0x0000debf, IPv4 10.30.20.7
+            IE Type: F-TEID (21)
+            IE Length: 9
+            0000 .... = Spare: 0
+            .... 0... = CHID (CHOOSE_ID): False
+            .... .0.. = CH (CHOOSE): False
+            .... ..0. = V6 (IPv6): Not Present
+            .... ...1 = V4 (IPv4): Present
+            TEID: 0x0000debf
+            IPv4 address: 10.30.20.7
+    Created PDR : [Grouped IE]: PDR ID: 4
+        IE Type: Created PDR (8)
+        IE Length: 19
+        PDR ID : 4
+            IE Type: PDR ID (56)
+            IE Length: 2
+            Rule ID: 4
+        F-TEID : TEID: 0x00001485, IPv4 10.30.20.7
+            IE Type: F-TEID (21)
+            IE Length: 9
+            0000 .... = Spare: 0
+            .... 0... = CHID (CHOOSE_ID): False
+            .... .0.. = CH (CHOOSE): False
+            .... ..0. = V6 (IPv6): Not Present
+            .... ...1 = V4 (IPv4): Present
+            TEID: 0x00001485
+            IPv4 address: 10.30.20.7
+    [Response To: 8]
+    [Response Time: 511.000 microseconds]
+
+Frame 10: Packet, 117 bytes on wire (936 bits), 117 bytes captured (936 bits)
+    Encapsulation type: Ethernet (1)
+    Arrival Time: Nov 20, 2026 17:47:09.424025000 CST
+    UTC Arrival Time: Nov 20, 2026 09:47:09.424025000 UTC
+    Epoch Arrival Time: 1795168029.424025000
+    [Time shift for this packet: 0.000000000 seconds]
+    [Time delta from previous captured frame: 63.502000 milliseconds]
+    [Time delta from previous displayed frame: 63.502000 milliseconds]
+    [Time since reference or first frame: 4.338734000 seconds]
+    Frame Number: 10
+    Frame Length: 117 bytes (936 bits)
+    Capture Length: 117 bytes (936 bits)
+    [Frame is marked: False]
+    [Frame is ignored: False]
+    [Protocols in frame: eth:ethertype:ip:udp:pfcp]
+    Character encoding: ASCII (0)
+Ethernet II, Src: 00:00:00_00:00:00 (00:00:00:00:00:00), Dst: 00:00:00_00:00:00 (00:00:00:00:00:00)
+    Destination: 00:00:00_00:00:00 (00:00:00:00:00:00)
+        .... ..0. .... .... .... .... = LG bit: Globally unique address (factory default)
+        .... ...0 .... .... .... .... = IG bit: Individual address (unicast)
+    Source: 00:00:00_00:00:00 (00:00:00:00:00:00)
+        .... ..0. .... .... .... .... = LG bit: Globally unique address (factory default)
+        .... ...0 .... .... .... .... = IG bit: Individual address (unicast)
+    Type: IPv4 (0x0800)
+    [Stream index: 0]
+Internet Protocol Version 4, Src: 10.30.20.4, Dst: 10.30.20.7
+    0100 .... = Version: 4
+    .... 0101 = Header Length: 20 bytes (5)
+    Differentiated Services Field: 0x00 (DSCP: CS0, ECN: Not-ECT)
+        0000 00.. = Differentiated Services Codepoint: Default (0)
+        .... ..00 = Explicit Congestion Notification: Not ECN-Capable Transport (0)
+    Total Length: 103
+    Identification: 0xa568 (42344)
+    010. .... = Flags: 0x2, Don't fragment
+        0... .... = Reserved bit: Not set
+        .1.. .... = Don't fragment: Set
+        ..0. .... = More fragments: Not set
+    ...0 0000 0000 0000 = Fragment Offset: 0
+    Time to Live: 64
+    Protocol: UDP (17)
+    Header Checksum: 0x58d7 [validation disabled]
+    [Header checksum status: Unverified]
+    Source Address: 10.30.20.4
+    Destination Address: 10.30.20.7
+    [Stream index: 0]
+User Datagram Protocol, Src Port: 8805, Dst Port: 8805
+    Source Port: 8805
+    Destination Port: 8805
+    Length: 83
+    Checksum: 0x3cab [unverified]
+    [Checksum Status: Unverified]
+    [Stream index: 0]
+    [Stream Packet Number: 10]
+    [Timestamps]
+        [Time since first frame: 4.338734000 seconds]
+        [Time since previous frame: 63.502000 milliseconds]
+    UDP payload (75 bytes)
+Packet Forwarding Control Protocol
+    Flags: 0x21, SEID (S)
+        001. .... = Version: 1
+        ...0 .... = Spare: 0
+        .... 0... = Spare: 0
+        .... .0.. = Follow On (FO): False
+        .... ..0. = Message Priority (MP): False
+        .... ...1 = SEID (S): True
+    Message Type: PFCP Session Modification Request (52)
+    Length: 71
+    SEID: 0x0000000000000be2
+    Sequence Number: 4
+    Spare: 0
+    Update FAR : [Grouped IE]: FAR ID: Dynamic by CP 1
+        IE Type: Update FAR (10)
+        IE Length: 55
+        FAR ID : Dynamic by CP 1
+            IE Type: FAR ID (108)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0001 = FAR ID: 1
+        Apply Action :
+            IE Type: Apply Action (44)
+            IE Length: 2
+            0... .... = DFRT (Duplicate for Redundant Transmission): False
+            .0.. .... = IPMD (IP Multicast Deny): False
+            ..0. .... = IPMA (IP Multicast Accept): False
+            ...0 .... = DUPL (Duplicate): False
+            .... 0... = NOCP (Notify the CP function): False
+            .... .0.. = BUFF (Buffer): False
+            .... ..1. = FORW (Forward): True
+            .... ...0 = DROP (Drop): False
+            000. .... = Spare: 0
+            ...0 .... = MBSU (Forward and replicate MBS data using Unicast transport): False
+            .... 0... = FSSM (Forward packets to lower layer SSM): False
+            .... .0.. = DDPN (Discared Downlink Packet Notification): False
+            .... ..0. = BDPN (Buffered Downlink Packet Notification): False
+            .... ...0 = EDRT (Eliminate Duplicate Packets for Redundant Transmission): False
+        Update Forwarding Parameters : [Grouped IE]
+            IE Type: Update Forwarding Parameters (11)
+            IE Length: 37
+            Destination Interface : Access
+                IE Type: Destination Interface (42)
+                IE Length: 1
+                0000 .... = Spare: 0
+                .... 0000 = Interface: Access (0)
+            Network Instance : internet
+                IE Type: Network Instance (22)
+                IE Length: 9
+                Network Instance: internet
+            Outer Header Creation :
+                IE Type: Outer Header Creation (84)
+                IE Length: 10
+                0... .... .... .... = S-TAG: False
+                .0.. .... .... .... = C-TAG: False
+                ..0. .... .... .... = IPv6: False
+                ...0 .... .... .... = IPv4: False
+                .... 0... .... .... = UDP/IPv6: False
+                .... .0.. .... .... = UDP/IPv4: False
+                .... ..0. .... .... = GTP-U/UDP/IPv6: False
+                .... ...1 .... .... = GTP-U/UDP/IPv4: True
+                .... .... 0000 0... = Spare: 0
+                .... .... .... .0.. = Low Layer SSM and C-TEID: False
+                .... .... .... ..0. = N6 Indication: False
+                .... .... .... ...0 = N19 Indication: False
+                TEID: 0x000003e9
+                IPv4 Address: 10.10.0.8
+            3GPP Interface Type : N3 3GPP Access:
+                IE Type: 3GPP Interface Type (160)
+                IE Length: 1
+                0000 .... = Spare: 0
+                ..00 1011 = 3GPP Interface Type: N3 3GPP Access (11)
+
+Frame 11: Packet, 63 bytes on wire (504 bits), 63 bytes captured (504 bits)
+    Encapsulation type: Ethernet (1)
+    Arrival Time: Nov 20, 2026 17:47:09.424326000 CST
+    UTC Arrival Time: Nov 20, 2026 09:47:09.424326000 UTC
+    Epoch Arrival Time: 1795168029.424326000
+    [Time shift for this packet: 0.000000000 seconds]
+    [Time delta from previous captured frame: 301.000 microseconds]
+    [Time delta from previous displayed frame: 301.000 microseconds]
+    [Time since reference or first frame: 4.339035000 seconds]
+    Frame Number: 11
+    Frame Length: 63 bytes (504 bits)
+    Capture Length: 63 bytes (504 bits)
+    [Frame is marked: False]
+    [Frame is ignored: False]
+    [Protocols in frame: eth:ethertype:ip:udp:pfcp]
+    Character encoding: ASCII (0)
+Ethernet II, Src: 00:00:00_00:00:00 (00:00:00:00:00:00), Dst: 00:00:00_00:00:00 (00:00:00:00:00:00)
+    Destination: 00:00:00_00:00:00 (00:00:00:00:00:00)
+        .... ..0. .... .... .... .... = LG bit: Globally unique address (factory default)
+        .... ...0 .... .... .... .... = IG bit: Individual address (unicast)
+    Source: 00:00:00_00:00:00 (00:00:00:00:00:00)
+        .... ..0. .... .... .... .... = LG bit: Globally unique address (factory default)
+        .... ...0 .... .... .... .... = IG bit: Individual address (unicast)
+    Type: IPv4 (0x0800)
+    [Stream index: 0]
+Internet Protocol Version 4, Src: 10.30.20.7, Dst: 10.30.20.4
+    0100 .... = Version: 4
+    .... 0101 = Header Length: 20 bytes (5)
+    Differentiated Services Field: 0x00 (DSCP: CS0, ECN: Not-ECT)
+        0000 00.. = Differentiated Services Codepoint: Default (0)
+        .... ..00 = Explicit Congestion Notification: Not ECN-Capable Transport (0)
+    Total Length: 49
+    Identification: 0x652d (25901)
+    010. .... = Flags: 0x2, Don't fragment
+        0... .... = Reserved bit: Not set
+        .1.. .... = Don't fragment: Set
+        ..0. .... = More fragments: Not set
+    ...0 0000 0000 0000 = Fragment Offset: 0
+    Time to Live: 64
+    Protocol: UDP (17)
+    Header Checksum: 0x9948 [validation disabled]
+    [Header checksum status: Unverified]
+    Source Address: 10.30.20.7
+    Destination Address: 10.30.20.4
+    [Stream index: 0]
+User Datagram Protocol, Src Port: 8805, Dst Port: 8805
+    Source Port: 8805
+    Destination Port: 8805
+    Length: 29
+    Checksum: 0x3c75 [unverified]
+    [Checksum Status: Unverified]
+    [Stream index: 0]
+    [Stream Packet Number: 11]
+    [Timestamps]
+        [Time since first frame: 4.339035000 seconds]
+        [Time since previous frame: 301.000 microseconds]
+    UDP payload (21 bytes)
+Packet Forwarding Control Protocol
+    Flags: 0x21, SEID (S)
+        001. .... = Version: 1
+        ...0 .... = Spare: 0
+        .... 0... = Spare: 0
+        .... .0.. = Follow On (FO): False
+        .... ..0. = Message Priority (MP): False
+        .... ...1 = SEID (S): True
+    Message Type: PFCP Session Modification Response (53)
+    Length: 17
+    SEID: 0x0000000000000e40
+    Sequence Number: 4
+    Spare: 0
+    Cause : Request accepted(success)
+        IE Type: Cause (19)
+        IE Length: 1
+        Cause: Request accepted(success) (1)
+    [Response To: 10]
+    [Response Time: 301.000 microseconds]
+
+Frame 12: Packet, 58 bytes on wire (464 bits), 58 bytes captured (464 bits)
+    Encapsulation type: Ethernet (1)
+    Arrival Time: Nov 20, 2026 17:47:10.035214000 CST
+    UTC Arrival Time: Nov 20, 2026 09:47:10.035214000 UTC
+    Epoch Arrival Time: 1795168030.035214000
+    [Time shift for this packet: 0.000000000 seconds]
+    [Time delta from previous captured frame: 610.888000 milliseconds]
+    [Time delta from previous displayed frame: 610.888000 milliseconds]
+    [Time since reference or first frame: 4.949923000 seconds]
+    Frame Number: 12
+    Frame Length: 58 bytes (464 bits)
+    Capture Length: 58 bytes (464 bits)
+    [Frame is marked: False]
+    [Frame is ignored: False]
+    [Protocols in frame: eth:ethertype:ip:udp:pfcp]
+    Character encoding: ASCII (0)
+Ethernet II, Src: 00:00:00_00:00:00 (00:00:00:00:00:00), Dst: 00:00:00_00:00:00 (00:00:00:00:00:00)
+    Destination: 00:00:00_00:00:00 (00:00:00:00:00:00)
+        .... ..0. .... .... .... .... = LG bit: Globally unique address (factory default)
+        .... ...0 .... .... .... .... = IG bit: Individual address (unicast)
+    Source: 00:00:00_00:00:00 (00:00:00:00:00:00)
+        .... ..0. .... .... .... .... = LG bit: Globally unique address (factory default)
+        .... ...0 .... .... .... .... = IG bit: Individual address (unicast)
+    Type: IPv4 (0x0800)
+    [Stream index: 0]
+Internet Protocol Version 4, Src: 10.30.20.4, Dst: 10.30.20.7
+    0100 .... = Version: 4
+    .... 0101 = Header Length: 20 bytes (5)
+    Differentiated Services Field: 0x00 (DSCP: CS0, ECN: Not-ECT)
+        0000 00.. = Differentiated Services Codepoint: Default (0)
+        .... ..00 = Explicit Congestion Notification: Not ECN-Capable Transport (0)
+    Total Length: 44
+    Identification: 0xa596 (42390)
+    010. .... = Flags: 0x2, Don't fragment
+        0... .... = Reserved bit: Not set
+        .1.. .... = Don't fragment: Set
+        ..0. .... = More fragments: Not set
+    ...0 0000 0000 0000 = Fragment Offset: 0
+    Time to Live: 64
+    Protocol: UDP (17)
+    Header Checksum: 0x58e4 [validation disabled]
+    [Header checksum status: Unverified]
+    Source Address: 10.30.20.4
+    Destination Address: 10.30.20.7
+    [Stream index: 0]
+User Datagram Protocol, Src Port: 8805, Dst Port: 8805
+    Source Port: 8805
+    Destination Port: 8805
+    Length: 24
+    Checksum: 0x3c70 [unverified]
+    [Checksum Status: Unverified]
+    [Stream index: 0]
+    [Stream Packet Number: 12]
+    [Timestamps]
+        [Time since first frame: 4.949923000 seconds]
+        [Time since previous frame: 610.888000 milliseconds]
+    UDP payload (16 bytes)
+Packet Forwarding Control Protocol
+    Flags: 0x21, SEID (S)
+        001. .... = Version: 1
+        ...0 .... = Spare: 0
+        .... 0... = Spare: 0
+        .... .0.. = Follow On (FO): False
+        .... ..0. = Message Priority (MP): False
+        .... ...1 = SEID (S): True
+    Message Type: PFCP Session Deletion Request (54)
+    Length: 12
+    SEID: 0x0000000000000be2
+    Sequence Number: 5
+    Spare: 0
+
+Frame 13: Packet, 175 bytes on wire (1400 bits), 175 bytes captured (1400 bits)
+    Encapsulation type: Ethernet (1)
+    Arrival Time: Nov 20, 2026 17:47:10.035457000 CST
+    UTC Arrival Time: Nov 20, 2026 09:47:10.035457000 UTC
+    Epoch Arrival Time: 1795168030.035457000
+    [Time shift for this packet: 0.000000000 seconds]
+    [Time delta from previous captured frame: 243.000 microseconds]
+    [Time delta from previous displayed frame: 243.000 microseconds]
+    [Time since reference or first frame: 4.950166000 seconds]
+    Frame Number: 13
+    Frame Length: 175 bytes (1400 bits)
+    Capture Length: 175 bytes (1400 bits)
+    [Frame is marked: False]
+    [Frame is ignored: False]
+    [Protocols in frame: eth:ethertype:ip:udp:pfcp]
+    Character encoding: ASCII (0)
+Ethernet II, Src: 00:00:00_00:00:00 (00:00:00:00:00:00), Dst: 00:00:00_00:00:00 (00:00:00:00:00:00)
+    Destination: 00:00:00_00:00:00 (00:00:00:00:00:00)
+        .... ..0. .... .... .... .... = LG bit: Globally unique address (factory default)
+        .... ...0 .... .... .... .... = IG bit: Individual address (unicast)
+    Source: 00:00:00_00:00:00 (00:00:00:00:00:00)
+        .... ..0. .... .... .... .... = LG bit: Globally unique address (factory default)
+        .... ...0 .... .... .... .... = IG bit: Individual address (unicast)
+    Type: IPv4 (0x0800)
+    [Stream index: 0]
+Internet Protocol Version 4, Src: 10.30.20.7, Dst: 10.30.20.4
+    0100 .... = Version: 4
+    .... 0101 = Header Length: 20 bytes (5)
+    Differentiated Services Field: 0x00 (DSCP: CS0, ECN: Not-ECT)
+        0000 00.. = Differentiated Services Codepoint: Default (0)
+        .... ..00 = Explicit Congestion Notification: Not ECN-Capable Transport (0)
+    Total Length: 161
+    Identification: 0x657a (25978)
+    010. .... = Flags: 0x2, Don't fragment
+        0... .... = Reserved bit: Not set
+        .1.. .... = Don't fragment: Set
+        ..0. .... = More fragments: Not set
+    ...0 0000 0000 0000 = Fragment Offset: 0
+    Time to Live: 64
+    Protocol: UDP (17)
+    Header Checksum: 0x988b [validation disabled]
+    [Header checksum status: Unverified]
+    Source Address: 10.30.20.7
+    Destination Address: 10.30.20.4
+    [Stream index: 0]
+User Datagram Protocol, Src Port: 8805, Dst Port: 8805
+    Source Port: 8805
+    Destination Port: 8805
+    Length: 141
+    Checksum: 0x3ce5 [unverified]
+    [Checksum Status: Unverified]
+    [Stream index: 0]
+    [Stream Packet Number: 13]
+    [Timestamps]
+        [Time since first frame: 4.950166000 seconds]
+        [Time since previous frame: 243.000 microseconds]
+    UDP payload (133 bytes)
+Packet Forwarding Control Protocol
+    Flags: 0x21, SEID (S)
+        001. .... = Version: 1
+        ...0 .... = Spare: 0
+        .... 0... = Spare: 0
+        .... .0.. = Follow On (FO): False
+        .... ..0. = Message Priority (MP): False
+        .... ...1 = SEID (S): True
+    Message Type: PFCP Session Deletion Response (55)
+    Length: 129
+    SEID: 0x0000000000000e40
+    Sequence Number: 5
+    Spare: 0
+    Cause : Request accepted(success)
+        IE Type: Cause (19)
+        IE Length: 1
+        Cause: Request accepted(success) (1)
+    Usage Report (Session Deletion Response) : [Grouped IE]: URR ID: Dynamic by CP 1
+        IE Type: Usage Report (Session Deletion Response) (79)
+        IE Length: 108
+        URR ID : Dynamic by CP 1
+            IE Type: URR ID (81)
+            IE Length: 4
+            0... .... .... .... .... .... .... .... = Allocation type: Dynamic by CP
+            .000 0000 0000 0000 0000 0000 0000 0001 = URR ID: 1
+        UR-SEQN : 0
+            IE Type: UR-SEQN (104)
+            IE Length: 4
+            UR-SEQN: 0
+        Usage Report Trigger :
+            IE Type: Usage Report Trigger (63)
+            IE Length: 3
+            0... .... = IMMER (Immediate Report): False
+            .0.. .... = DROTH (Dropped DL Traffic Threshold): False
+            ..0. .... = STOPT (Stop of Traffic): False
+            ...0 .... = START (Start of Traffic): False
+            .... 0... = QUHTI (Quota Holding Time): False
+            .... .0.. = TIMTH (Time Threshold): False
+            .... ..0. = VOLTH (Volume Threshold): False
+            .... ...0 = PERIO (Periodic Reporting): False
+            0... .... = EVETH (Event Threshold): False
+            .0.. .... = MACAR (MAC Addresses Reporting): False
+            ..0. .... = ENVCL (Envelope Closure): False
+            ...0 .... = MONIT (Monitoring Time): False
+            .... 1... = TERMR (Termination Report): True
+            .... .0.. = LIUSA (Linked Usage Reporting): False
+            .... ..0. = TIMQU (Time Quota): False
+            .... ...0 = VOLQU (Volume Quota): False
+            00.. .... = Spare: 0
+            ..0. .... = UPINT (User Plane Inactivity Timer): False
+            ...0 .... = EMRRE (End Marker Reception REport): False
+            .... 0... = QUVTI (Quota Validity Time): False
+            .... .0.. = IPMJL (IP Multicast Join/Leave): False
+            .... ..0. = TEBUR (Termination By UP function Report): False
+            .... ...0 = EVEQU (Event Quota): False
+        End Time : Nov 20, 2026 09:47:10.000000000 UTC
+            IE Type: End Time (76)
+            IE Length: 4
+            End Time: Nov 20, 2026 09:47:10.000000000 UTC
+        Volume Measurement :
+            IE Type: Volume Measurement (66)
+            IE Length: 49
+            00.. .... = Spare: 0
+            ..1. .... = DLNOP: True
+            ...1 .... = ULNOP: True
+            .... 1... = TONOP: True
+            .... .1.. = DLVOL: True
+            .... ..1. = ULVOL: True
+            .... ...1 = TOVOL: True
+            Total Volume: 0
+            Uplink Volume: 0
+            Downlink Volume: 0
+            Total Number of Packets: 0
+            Uplink Number of Packets: 0
+            Downlink Number of Packets: 0
+        Duration Measurement : 1795168030 s
+            IE Type: Duration Measurement (67)
+            IE Length: 4
+            Duration: 1795168030
+        Time of First Packet : NULL
+            IE Type: Time of First Packet (69)
+            IE Length: 4
+            Time of First Packet: NULL
+        Time of Last Packet : NULL
+            IE Type: Time of Last Packet (70)
+            IE Length: 4
+            Time of Last Packet: NULL
+    [Response To: 12]
+    [Response Time: 243.000 microseconds]

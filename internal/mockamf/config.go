@@ -412,7 +412,9 @@ func (s *Scenario) Validate() error {
 			return fmt.Errorf("steps[%d].ue %d outside 0..%d", i, st.UE, len(s.UEs)-1)
 		}
 		switch st.Action {
-		case "create", "await-n1n2", "update-setup-response", "release", "notify-failure", "expect-no-n1n2":
+		case "create", "await-n1n2", "update-setup-response", "release", "notify-failure",
+			"expect-no-n1n2", "await-control", "ue-release-request", "ue-release-complete",
+			"ue-release-n2-response":
 		default:
 			return fmt.Errorf("steps[%d].action %q is not supported", i, st.Action)
 		}

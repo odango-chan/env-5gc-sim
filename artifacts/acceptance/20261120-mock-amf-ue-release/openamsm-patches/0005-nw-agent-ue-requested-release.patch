@@ -1,0 +1,41 @@
+--- a/tools/nw-agent/server.py
++++ b/tools/nw-agent/server.py
+@@ -598,6 +598,26 @@
+     return obj, None
+ 
+ 
++def _is_ue_release_update(raw: bytes, content_type: str) -> bool:
++    """True for an UpdateSMContext of a UE-requested release.
++
++    Those updates carry the 5GSM Release Request (0xd1) / Release Complete
++    (0xd4), or the NGAP PDU Session Resource Release Response
++    (n2SmInfoType=PDU_RES_REL_RSP). They are completions of a UE-initiated
++    procedure and must be forwarded to the SMF, not turned into a MODIFY
++    workflow (the SMF drives the release from its 5GSM FSM).
++    """
++    if "multipart/" not in (content_type or "").lower():
++        return False
++    intent, err = _parse_multipart(raw, content_type)
++    if err or not intent:
++        return False
++    if intent.get("n2SmInfoType") == "PDU_RES_REL_RSP":
++        return True
++    n1 = intent.get("_n1_sm_bytes") or b""
++    return len(n1) >= 4 and n1[0] == 0x2E and n1[3] in (0xD1, 0xD4)
++
++
+ def _handle_nsmf_facade(
+     path: str, headers: Dict[str, str], raw: bytes
+ ) -> Optional[Tuple[int, Dict[str, str], bytes]]:
+@@ -673,7 +693,10 @@
+         if entry is None:
+             return _resp_problem(404, "SESSION_ASSOC_NOT_FOUND", sm_ref)
+ 
+-        if action == "modify" and has_signal_outstanding(entry.session_ref):
++        if action == "modify" and (
++            has_signal_outstanding(entry.session_ref)
++            or _is_ue_release_update(raw, ctype)
++        ):
+             status, body_out, fwd_headers = forward_to_smf(path, raw, ctype)
+             loc = fwd_headers.get("Location") or fwd_headers.get("location")
+             extra = {"Location": loc} if loc else None
