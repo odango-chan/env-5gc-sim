@@ -414,7 +414,7 @@ func (s *Scenario) Validate() error {
 		switch st.Action {
 		case "create", "await-n1n2", "update-setup-response", "release", "notify-failure",
 			"expect-no-n1n2", "await-control", "ue-release-request", "ue-release-complete",
-			"ue-release-n2-response":
+			"ue-release-n2-response", "await-n2-modify", "update-modify-response":
 		default:
 			return fmt.Errorf("steps[%d].action %q is not supported", i, st.Action)
 		}

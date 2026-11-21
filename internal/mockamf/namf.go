@@ -39,9 +39,10 @@ func rejectf(status int, cause, format string, args ...any) *namfRejection {
 var ueContextIDPattern = regexp.MustCompile(`^imsi-[0-9]{5,15}$`)
 
 const (
-	ngapIeTypeSetupRequest = "PDU_RES_SETUP_REQ"
-	n2InformationClassSM   = "SM"
-	n1MessageClassSM       = "SM"
+	ngapIeTypeSetupRequest  = "PDU_RES_SETUP_REQ"
+	ngapIeTypeModifyRequest = "PDU_RES_MOD_REQ"
+	n2InformationClassSM    = "SM"
+	n1MessageClassSM        = "SM"
 )
 
 // handleNamfN1N2 serves POST
@@ -98,13 +99,19 @@ func (p *Peer) handleNamfN1N2(w http.ResponseWriter, r *http.Request) {
 
 	ev := &N1N2Event{
 		ReceivedAt: p.now(),
-		NGAPIEType: ngapIeTypeSetupRequest,
+		NGAPIEType: req.NGAPIEType,
 		ContentID:  req.N2.ContentID,
 		FailureURI: req.FailureURI,
 		N2Digest:   req.N2.digest(),
-		UPFAddress: req.N2Transfer.UPFAddress.String(),
-		UPFTeid:    req.N2Transfer.UPFTeid,
-		QosFlowIDs: req.N2Transfer.QosFlowIDs,
+	}
+	if req.N2Modify != nil {
+		ev.UPFAddress = req.N2Modify.ULAddress.String()
+		ev.UPFTeid = req.N2Modify.ULTeid
+		ev.QosFlowIDs = req.N2Modify.QosFlowIDs
+	} else {
+		ev.UPFAddress = req.N2Transfer.UPFAddress.String()
+		ev.UPFTeid = req.N2Transfer.UPFTeid
+		ev.QosFlowIDs = req.N2Transfer.QosFlowIDs
 	}
 	if req.N1 != nil {
 		ev.N1Digest = req.N1.digest()
@@ -255,10 +262,14 @@ func (p *Peer) parseN1N2Request(supi, contentType string, body []byte) (*resolve
 		return nil, rejectf(http.StatusBadRequest, "MISSING_NGAP_IE_TYPE",
 			"n2InfoContent.ngapIeType is required")
 	}
-	if *nic.NGAPIEType != ngapIeTypeSetupRequest {
+	switch *nic.NGAPIEType {
+	case ngapIeTypeSetupRequest, ngapIeTypeModifyRequest:
+	default:
 		return nil, rejectf(http.StatusBadRequest, "UNSUPPORTED_NGAP_IE_TYPE",
-			"ngapIeType %q is not supported; only %s is implemented", *nic.NGAPIEType, ngapIeTypeSetupRequest)
+			"ngapIeType %q is not supported; implemented: %s, %s",
+			*nic.NGAPIEType, ngapIeTypeSetupRequest, ngapIeTypeModifyRequest)
 	}
+	out.NGAPIEType = *nic.NGAPIEType
 	if nic.NGAPData == nil || nic.NGAPData.contentID() == "" {
 		return nil, rejectf(http.StatusBadRequest, "MISSING_NGAP_DATA",
 			"n2InfoContent.ngapData.contentId is required")
@@ -357,6 +368,18 @@ func (p *Peer) parseN1N2Request(supi, contentType string, body []byte) (*resolve
 		}
 	}
 
+	if out.NGAPIEType == ngapIeTypeModifyRequest {
+		transfer, err := n2transfer.DecodeModifyRequestTransfer(out.N2.Data)
+		if err != nil {
+			cause := "INVALID_N2_TRANSFER"
+			if errors.Is(err, n2transfer.ErrUnsupported) {
+				cause = "UNSUPPORTED_N2_TRANSFER"
+			}
+			return nil, rejectf(http.StatusBadRequest, cause, "%v", err)
+		}
+		out.N2Modify = &transfer
+		return out, nil
+	}
 	transfer, err := n2transfer.DecodeSetupRequestTransfer(out.N2.Data)
 	if err != nil {
 		cause := "INVALID_N2_TRANSFER"

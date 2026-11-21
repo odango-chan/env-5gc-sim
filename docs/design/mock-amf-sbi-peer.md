@@ -310,6 +310,20 @@ Expected evidence includes Create/Location, effective Update destination, Namf r
 
 Release must call the actual Nsmf Release operation and independently verify authoritative SMF cleanup (including the expected lifecycle and absence/retention semantics). Modify must be driven by a specific contract-correct update condition; a generic empty Update is insufficient to certify a modify path. Neither path may be marked PASS solely because the Mock AMF replied with HTTP 2xx.
 
+**Modify-response capability (2026-11-21, D5).** The peer accepts an SMF-initiated
+`PDU_RES_MOD_REQ` N1N2 transfer on an already `UPDATE_ACKNOWLEDGED` session and
+replaces the consumed establishment transfer with a new modify transaction. The
+scenario steps are `await-n2-modify` (consume the exact `PDU_RES_MOD_REQ`) and
+`update-modify-response` (send multipart `UpdateSMContext` with
+`n2SmInfoType=PDU_RES_MOD_RSP` and a valid `PDUSessionResourceModifyResponseTransfer`
+carrying the scenario RAN address and `N3Teid+1`). The modify request decoder
+projects the UL/DL NGU-UP TNL modify list; the response codec is covered by
+`internal/mockamf/n2transfer/modify_test.go` and the Namf parser by
+`internal/mockamf/modify_test.go`. This is a test-peer capability only. It does
+not make the pinned OpenAMSM SMF emit a modify request; with an SMF that never
+emits `PDU_RES_MOD_REQ`, the `await-n2-modify` step fails closed by timeout and
+must not be reported as a modify PASS.
+
 ### 8.3 Negative and concurrency scenarios
 
 | Case ID | Scenario | Required assertion |

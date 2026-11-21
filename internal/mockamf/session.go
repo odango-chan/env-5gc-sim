@@ -96,17 +96,20 @@ type FailureNotificationRecord struct {
 
 // Session is Mock AMF-local protocol state. It is never authoritative SMF state.
 type Session struct {
-	Key                       string                     `json:"key"`
-	RunID                     string                     `json:"runId"`
-	Generation                uint64                     `json:"generation"`
-	TransactionID             string                     `json:"transactionId"`
-	SUPI                      string                     `json:"supi"`
-	PSI                       uint8                      `json:"pduSessionId"`
-	State                     string                     `json:"state"`
-	LogicalURI                string                     `json:"logicalSmContextUri,omitempty"`
-	EffectiveURI              string                     `json:"effectiveRequestUri,omitempty"`
-	CreateStatus              int                        `json:"createStatus,omitempty"`
-	N1N2                      *N1N2Event                 `json:"n1n2,omitempty"`
+	Key           string     `json:"key"`
+	RunID         string     `json:"runId"`
+	Generation    uint64     `json:"generation"`
+	TransactionID string     `json:"transactionId"`
+	SUPI          string     `json:"supi"`
+	PSI           uint8      `json:"pduSessionId"`
+	State         string     `json:"state"`
+	LogicalURI    string     `json:"logicalSmContextUri,omitempty"`
+	EffectiveURI  string     `json:"effectiveRequestUri,omitempty"`
+	CreateStatus  int        `json:"createStatus,omitempty"`
+	N1N2          *N1N2Event `json:"n1n2,omitempty"`
+	// SetupN1N2 pins the original establishment transfer. A later Modify
+	// Request replaces N1N2 but must not erase the Setup Response correlation.
+	SetupN1N2                 *N1N2Event                 `json:"setupN1N2,omitempty"`
 	N1N2Delivered             bool                       `json:"n1n2Delivered"`
 	N1N2Duplicates            int                        `json:"n1n2Duplicates"`
 	N1N2Ambiguous             int                        `json:"n1n2Ambiguous"`
@@ -214,6 +217,9 @@ func (p *Peer) BindCreate(runID, supi string, psi uint8, status int, location st
 		// for a session whose callback simply arrived before the 201.
 		ev.Disposition = dispositionConsumed
 		s.N1N2 = ev
+		if ev.NGAPIEType != ngapIeTypeModifyRequest {
+			s.SetupN1N2 = ev
+		}
 		s.State = stateN1N2Received
 		p.event(Event{Type: "namf.n1n2.attached_from_buffer", SUPI: supi, PSI: psi,
 			Detail: map[string]any{"transactionId": tx, "disposition": dispositionConsumed}})
@@ -295,7 +301,11 @@ func (p *Peer) acceptN1N2(supi string, psi uint8, ev *N1N2Event) (string, int, s
 		p.event(Event{Type: "namf.n1n2.unknown_context", SUPI: supi, PSI: psi})
 		return "", http.StatusNotFound, "", fmt.Errorf("%w: no SM Context for %s", ErrNotFound, key)
 	}
-	if s.N1N2 != nil {
+	// A Modify Request is a new N1N2 transaction on an already-acknowledged
+	// session. It replaces the consumed establishment transfer instead of being
+	// rejected as a duplicate.
+	modify := ev.NGAPIEType == ngapIeTypeModifyRequest
+	if s.N1N2 != nil && !(modify && s.State == stateUpdateAcknowledged) {
 		s.N1N2Duplicates++
 		p.event(Event{Type: "namf.n1n2.duplicate", SUPI: supi, PSI: psi, Detail: map[string]any{
 			"duplicates": s.N1N2Duplicates, "transactionId": s.TransactionID,
@@ -311,9 +321,16 @@ func (p *Peer) acceptN1N2(supi string, psi uint8, ev *N1N2Event) (string, int, s
 		return "", http.StatusNotFound, "", fmt.Errorf(
 			"%w: SM Context for %s is %s", ErrCorrelation, key, s.State)
 	}
-	if s.State != stateSMContextBound {
+	if s.State != stateSMContextBound &&
+		!(modify && s.State == stateUpdateAcknowledged) {
 		p.event(Event{Type: "namf.n1n2.wrong_state", SUPI: supi, PSI: psi, Detail: map[string]any{"state": s.State}})
 		return "", http.StatusConflict, "", fmt.Errorf("%w: %s is in state %s", ErrConflict, key, s.State)
+	}
+	if modify && s.State == stateUpdateAcknowledged {
+		s.N1N2 = nil
+		s.N1N2Delivered = false
+		p.event(Event{Type: "namf.n1n2.modify_transaction", SUPI: supi, PSI: psi,
+			Detail: map[string]any{"priorState": stateUpdateAcknowledged}})
 	}
 
 	ev.TransactionID = s.TransactionID
@@ -346,6 +363,9 @@ func (p *Peer) acceptN1N2(supi string, psi uint8, ev *N1N2Event) (string, int, s
 		ev.ResponseStatus = http.StatusOK
 		ev.ResponseCause = causeTransferInitiated
 		s.N1N2 = ev
+		if !modify {
+			s.SetupN1N2 = ev
+		}
 		s.State = stateN1N2Received
 		p.event(Event{Type: "namf.n1n2.received", SUPI: supi, PSI: psi, Detail: map[string]any{
 			"ngapIeType": ev.NGAPIEType, "n2Digest": ev.N2Digest, "n1Digest": ev.N1Digest,
@@ -416,6 +436,55 @@ func (p *Peer) WaitForN1N2(ctx context.Context, supi string, psi uint8, timeout 
 			return N1N2Event{}, ctx.Err()
 		case <-deadline.C:
 			return N1N2Event{}, fmt.Errorf("%w: waiting for N1N2 for %s", ErrTimeout, key)
+		case <-ch:
+		}
+	}
+}
+
+// WaitForN1N2Type waits for the next undelivered N1N2 transfer of one exact
+// NGAP IE type. A transfer of a different type is left untouched and fails the
+// wait instead of being silently consumed.
+func (p *Peer) WaitForN1N2Type(ctx context.Context, supi string, psi uint8,
+	ngapIEType string, timeout time.Duration) (N1N2Event, error) {
+	key := sessionKey(supi, psi)
+	deadline := time.NewTimer(timeout)
+	defer deadline.Stop()
+	var own chan struct{}
+	defer func() {
+		if own == nil {
+			return
+		}
+		p.mu.Lock()
+		if p.waiters[key] == own {
+			delete(p.waiters, key)
+		}
+		p.mu.Unlock()
+	}()
+	for {
+		p.mu.Lock()
+		if s, ok := p.sessions[key]; ok && s.N1N2 != nil && !s.N1N2Delivered {
+			ev := *s.N1N2
+			if ev.NGAPIEType != ngapIEType {
+				p.mu.Unlock()
+				return N1N2Event{}, fmt.Errorf("%w: next N1N2 for %s is %s, want %s",
+					ErrCorrelation, key, ev.NGAPIEType, ngapIEType)
+			}
+			s.N1N2Delivered = true
+			p.mu.Unlock()
+			return ev, nil
+		}
+		ch, ok := p.waiters[key]
+		if !ok {
+			ch = make(chan struct{}, 1)
+			p.waiters[key] = ch
+			own = ch
+		}
+		p.mu.Unlock()
+		select {
+		case <-ctx.Done():
+			return N1N2Event{}, ctx.Err()
+		case <-deadline.C:
+			return N1N2Event{}, fmt.Errorf("%w: waiting for %s on %s", ErrTimeout, ngapIEType, key)
 		case <-ch:
 		}
 	}

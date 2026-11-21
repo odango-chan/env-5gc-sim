@@ -303,6 +303,8 @@ type resolvedN1N2 struct {
 	N1                *binaryPart
 	N2                *binaryPart
 	N2Transfer        n2transfer.SetupRequest
+	N2Modify          *n2transfer.ModifyRequest
+	NGAPIEType        string
 	FailureURI        string
 	SkipInd           bool
 	LastMsgIndication bool
