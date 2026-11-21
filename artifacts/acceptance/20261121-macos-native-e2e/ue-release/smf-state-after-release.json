@@ -1,0 +1,11 @@
+[
+  {
+    "at": "2026-11-21T01:29:41.149050+00:00",
+    "pdu": {
+      "ok": true,
+      "http_status": 200,
+      "present": false
+    },
+    "pfcp_sessions_active": "0"
+  }
+]

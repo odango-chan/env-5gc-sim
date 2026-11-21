@@ -1,0 +1,124 @@
+[INFO] host adapter override applied: macos/arm64
+[PASS] rendered 11 OpenAMSM config(s) to /Users/xiaotuanzi/ConnectionAgent/env-openamsm/.runtime/config/openamsm/local
+[PASS] profile local; SCP required; NRF=http://127.0.0.10:7777; SCP=http://127.0.0.200:7777
+[PASS] host macos/arm64; address override=True
+[PASS] full-5gc configuration manifest: /Users/xiaotuanzi/ConnectionAgent/env-openamsm/.runtime/config/openamsm/local/manifest.json
+[PASS] Scheme C config applied: /Users/xiaotuanzi/ConnectionAgent/env-openamsm/.runtime/config/openamsm/local/smf.yaml
+[PASS] relay=http://127.0.0.1:18091 public_base=http://127.0.0.4:7777 trace=/Users/xiaotuanzi/ConnectionAgent/.agent-tmp/runtime-consumers/ca-5gc-sim/artifacts/acceptance/20261121-macos-native-e2e/d3-establishment/mas-trace.jsonl
+[INFO] host: os=darwin cpu=arm64 environment=macos description=macos/arm64
+[INFO] kernel: Darwin release 27.2.0
+[PASS] environment: macOS 27.2.1
+[PASS] architecture: arm64
+[PASS] repository filesystem: Darwin mount type /
+[PASS] Xcode command line tools: /Applications/Xcode.app/Contents/Developer
+[PASS] command: git
+[PASS] command: curl
+[PASS] command: tar
+[PASS] command: shasum
+[PASS] command: cc
+[PASS] command: c++
+[PASS] command: pkg-config
+[PASS] command: python3
+[PASS] command: meson
+[PASS] command: ninja
+[PASS] command: patch
+[PASS] Homebrew: /opt/homebrew
+[PASS] bison: bison (GNU Bison) 3.8.2
+[PASS] Python YAML parser: available (6.0.3)
+[PASS] elevation: running as root
+[PASS] pkg-config: yaml-0.1 0.2.5
+[PASS] pkg-config: talloc 2.5.0
+[PASS] pkg-config: libnghttp2 1.70.0
+[PASS] pkg-config: libmicrohttpd 1.0.10
+[PASS] pkg-config: gnutls 3.8.13
+[PASS] pkg-config: libssl 3.6.5
+[PASS] pkg-config: libcrypto 3.6.5
+[PASS] pkg-config: libcurl 8.7.1
+[PASS] pkg-config: usrsctp 0.9.5.0
+[PASS] pkg-config: libtins 4.6
+[PASS] pkg-config: mongoc2 2.5.5 (mongo-c-driver 2.x)
+[PASS] user-plane tunnel: creatable (UPF can open the native tun/utun device)
+[PASS] loopback: 127.0.0.1 bindable
+[PASS] loopback: 127.0.0.10 provisionable via recorded rollback (lo0 alias, running as root)
+[PASS] loopback: 127.0.0.200 provisionable via recorded rollback (lo0 alias, running as root)
+[WARN] IPv4 forwarding: disabled (the runtime will enable it reversibly for the user plane)
+[PASS] SCTP: userspace usrsctp 0.9.5.0 (N2/NGAP uses libusrsctp on macOS)
+[NOT_APPLICABLE] systemd: not a macOS service manager
+[PASS] pf: reachable (Status: Disabled                              Debug: Urgent)
+[PASS] MongoDB: binary installed (/opt/homebrew/bin/mongod) and localhost:27017 reachable
+[PASS] upstream: OpenAMSM 2.8.0 (c27e1761ae09957a474cc2b0208d227cde64aabf)
+[PASS] archive SHA256 recorded: 6b61b330c15e01464039fed3b916507f94f760303fb8aeedf9b9a8bfa380547f
+[PASS] normalized tree SHA256: 7dfe5a3db4d4bc920bfaa7b844b80336698f90f6c7086b060b93afa4c8556c8d
+net.inet.ip.forwarding: 0 -> 1
+[INFO] host network provisioning plan:
+[INFO]   ifconfig lo0 alias 127.0.0.10 up
+[INFO]   ifconfig lo0 alias 127.0.0.11 up
+[INFO]   ifconfig lo0 alias 127.0.0.12 up
+[INFO]   ifconfig lo0 alias 127.0.0.13 up
+[INFO]   ifconfig lo0 alias 127.0.0.14 up
+[INFO]   ifconfig lo0 alias 127.0.0.15 up
+[INFO]   ifconfig lo0 alias 127.0.0.20 up
+[INFO]   ifconfig lo0 alias 127.0.0.4 up
+[INFO]   ifconfig lo0 alias 127.0.0.5 up
+[INFO]   ifconfig lo0 alias 127.0.0.7 up
+[INFO]   ifconfig lo0 alias 127.0.0.200 up
+[INFO]   sysctl -w net.inet.ip.forwarding=1
+[INFO] applying: ifconfig lo0 alias 127.0.0.10 up
+[INFO] applying: ifconfig lo0 alias 127.0.0.11 up
+[INFO] applying: ifconfig lo0 alias 127.0.0.12 up
+[INFO] applying: ifconfig lo0 alias 127.0.0.13 up
+[INFO] applying: ifconfig lo0 alias 127.0.0.14 up
+[INFO] applying: ifconfig lo0 alias 127.0.0.15 up
+[INFO] applying: ifconfig lo0 alias 127.0.0.20 up
+[INFO] applying: ifconfig lo0 alias 127.0.0.4 up
+[INFO] applying: ifconfig lo0 alias 127.0.0.5 up
+[INFO] applying: ifconfig lo0 alias 127.0.0.7 up
+[INFO] applying: ifconfig lo0 alias 127.0.0.200 up
+[INFO] applying: sysctl -w net.inet.ip.forwarding=1
+[PASS] host network applied and journaled for rollback: 127.0.0.10, 127.0.0.11, 127.0.0.12, 127.0.0.13, 127.0.0.14, 127.0.0.15, 127.0.0.20, 127.0.0.4, 127.0.0.5, 127.0.0.7, 127.0.0.200, net.inet.ip.forwarding
+[PASS] started nrf pid=21377
+[PASS] started scp pid=21409
+[PASS] started ausf pid=21415
+[PASS] started udm pid=21430
+[PASS] started udr pid=21434
+[PASS] started pcf pid=21451
+[PASS] started nssf pid=21479
+[PASS] started bsf pid=21488
+[PASS] started amf pid=21498
+[PASS] started smf pid=21528
+[PASS] started upf pid=21531
+[PASS] UPF native tunnel: utun6 10.45.0.1, fe80::9c0a:da6a:bcf0:d555%utun6, 2001:db8:cafe::1
+[PASS] full-5gc processes started for profile local; SCP is required
+[INFO] D3 run id: macos-pr76-d3-baseline-03
+[INFO] host: {'os': 'darwin', 'cpu': 'arm64', 'environment': 'macos', 'platform': 'macOS-27.2.1-arm64-arm-64bit'}
+[INFO] evidence: /Users/xiaotuanzi/ConnectionAgent/.agent-tmp/runtime-consumers/ca-5gc-sim/artifacts/acceptance/20261121-macos-native-e2e/d3-establishment
+[RUN] /Users/xiaotuanzi/ConnectionAgent/env-openamsm/bin/env-openamsm stop
+[RUN] /Users/xiaotuanzi/ConnectionAgent/env-openamsm/.runtime/venv/bin/python /Users/xiaotuanzi/ConnectionAgent/env-openamsm/scripts/render-config.py --profile local
+[RUN] /Users/xiaotuanzi/ConnectionAgent/env-openamsm/.runtime/venv/bin/python /Users/xiaotuanzi/ConnectionAgent/env-openamsm/tests/e2e/d3/patch_smf_scheme_c.py /Users/xiaotuanzi/ConnectionAgent/env-openamsm/.runtime/config/openamsm/local/smf.yaml --token lab-orch-token-20261120 --relay http://127.0.0.1:18091 --public-base http://127.0.0.4:7777 --trace /Users/xiaotuanzi/ConnectionAgent/.agent-tmp/runtime-consumers/ca-5gc-sim/artifacts/acceptance/20261121-macos-native-e2e/d3-establishment/mas-trace.jsonl
+[RUN] /Users/xiaotuanzi/ConnectionAgent/env-openamsm/bin/env-openamsm start --profile local
+[PASS] SMF/UPF PFCP association established
+[PASS] NW-Agent ready (healthz 200)
+[INFO] PFCP capture on lo0: /opt/homebrew/bin/dumpcap -i lo0 -f udp port 8805 -w /Users/xiaotuanzi/ConnectionAgent/.agent-tmp/runtime-consumers/ca-5gc-sim/artifacts/acceptance/20261121-macos-native-e2e/d3-establishment/pfcp.pcap
+[INFO] mock-amf exit=0 scenario=PASS
+[INFO] /pdu-info: pdu_state=active n3={'gnb': {'teid': 1001, 'addr': '[10.10.0.8]:2152'}, 'upf': {'teid': 1151, 'addr': '[127.0.0.7]:2152', 'pdr_id': 2}}
+[INFO] MAS Context Query against http://127.0.0.4:7777 for imsi-999700000000001 PSI 6
+[PASS] SC: http=200 status=AVAILABLE key={'supi': 'imsi-999700000000001', 'pduSessionId': 6} (2ms)
+[PASS] PA: http=200 status=AVAILABLE key={'supi': 'imsi-999700000000001', 'pduSessionId': 6} (0ms)
+[PASS] UPN: http=200 status=AVAILABLE key={'supi': 'imsi-999700000000001', 'pduSessionId': 6} (1ms)
+[PASS] SSM: http=200 status=AVAILABLE key={'supi': 'imsi-999700000000001', 'pduSessionId': 6} (0ms)
+[PASS] IAM: http=200 status=AVAILABLE key={'supi': 'imsi-999700000000001', 'pduSessionId': 6} (2ms)
+[PASS] UPS: http=200 status=AVAILABLE key={'supi': 'imsi-999700000000001', 'pduSessionId': 6} (1ms)
+[PASS] CA: http=200 status=AVAILABLE key={'supi': 'imsi-999700000000001', 'pduSessionId': 6} (1ms)
+[PASS] SAA: http=200 status=AVAILABLE key={'supi': 'imsi-999700000000001', 'pduSessionId': 6} (0ms)
+[PASS] IAM(ipv4-only): http=200 body={"masId":"IAM","status":"AVAILABLE","key":{"ueIpv4":"10.45.0.2"},"context":{"allocated":true,"allocator":"LOCAL_POOL","ueAddr":"10.45.0.2,2001:db8:cafe:1::2"}}
+[PASS] negative wrong-token: http=403 body={"title":"Forbidden","status":403,"detail":"Missing or invalid query token","cause":"FORBIDDEN"}
+[PASS] negative missing-session: http=404 body={"title":"Not Found","status":404,"detail":"Session not found","cause":"SESSION_NOT_FOUND"}
+[PASS] negative unknown-service: http=404 body={"title":"Not Found","status":404,"detail":"Unknown context query service or path","cause":"UNKNOWN_QUERY_SERVICE"}
+[PASS] MAS query evidence: /Users/xiaotuanzi/ConnectionAgent/.agent-tmp/runtime-consumers/ca-5gc-sim/artifacts/acceptance/20261121-macos-native-e2e/d3-establishment/mas-context-query.json
+[PASS] MAS Context Query finished: 8/8 positive queries matched identity
+[PASS] MAS_CONTEXT_QUERY_PASS=True
+
+[INFO] PFCP capture size: 1976 bytes
+[INFO] PFCP capture: 10 messages types=['5', '6', '1', '1', '2', '2', '50', '51', '52', '53']; modification=PASS
+[PASS] stopped nw-agent
+[PASS] D3_NATIVE_ESTABLISHMENT:PASS (/Users/xiaotuanzi/ConnectionAgent/.agent-tmp/runtime-consumers/ca-5gc-sim/artifacts/acceptance/20261121-macos-native-e2e/d3-establishment/run-manifest.json)

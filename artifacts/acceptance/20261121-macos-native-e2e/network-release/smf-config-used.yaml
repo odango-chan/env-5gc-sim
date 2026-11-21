@@ -1,0 +1,70 @@
+logger:
+  level: debug
+  file:
+    path: /Users/xiaotuanzi/ConnectionAgent/env-openamsm/.runtime/state/log/smf.log
+global:
+  max:
+    ue: 1024
+smf:
+  sbi:
+    server:
+    - address: 127.0.0.4
+      port: 7777
+    client:
+      scp:
+      - uri: http://127.0.0.200:7777
+  pfcp:
+    server:
+    - address: 127.0.0.4
+    client:
+      upf:
+      - address: 127.0.0.7
+  gtpc:
+    server:
+    - address: 127.0.0.4
+  gtpu:
+    server:
+    - address: 127.0.0.4
+  metrics:
+    server:
+    - address: 127.0.0.4
+      port: 9090
+  session:
+  - subnet: 10.45.0.0/16
+    gateway: 10.45.0.1
+  - subnet: 2001:db8:cafe::/48
+    gateway: 2001:db8:cafe::1
+  mas:
+    plan_provider: agent_step
+    trace: true
+    trace_path: /Users/xiaotuanzi/ConnectionAgent/.agent-tmp/runtime-consumers/ca-5gc-sim/artifacts/acceptance/20261121-macos-native-e2e/network-release/mas-trace.jsonl
+    mas_orchestration:
+      enabled: true
+      allow_tokens:
+      - lab-orch-token-20261120
+      agent_relay_url: http://127.0.0.1:18091
+      namf_peer: agent_relay
+      sbi_public_base: http://127.0.0.4:7777
+    plan_library_dir: /Users/xiaotuanzi/ConnectionAgent/env-openamsm/upstream/openamsm/tools/nw-agent/plans
+    agent_base_url: http://127.0.0.1:8091
+    agent_timeout_ms: 200
+    fallback_on_error: true
+    context_query:
+      enabled: true
+      allow_tokens:
+      - lab-query-token-20261120
+      sc: true
+      pa: true
+      upn: true
+      ssm: true
+      iam: true
+      ups: true
+      ca: true
+      saa: true
+  dns:
+  - 8.8.8.8
+  - 8.8.4.4
+  - 2001:4860:4860::8888
+  - 2001:4860:4860::8844
+  mtu: 1400
+  freeDiameter: /Users/xiaotuanzi/ConnectionAgent/env-openamsm/.runtime/install/etc/freeDiameter/smf.conf

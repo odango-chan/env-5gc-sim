@@ -1,0 +1,10 @@
+1	127.0.0.4	127.0.0.7	5	PFCP Association Setup Request
+2	127.0.0.7	127.0.0.4	6	PFCP Association Setup Response
+3	127.0.0.7	127.0.0.4	1	PFCP Heartbeat Request
+4	127.0.0.4	127.0.0.7	1	PFCP Heartbeat Request
+5	127.0.0.4	127.0.0.7	2	PFCP Heartbeat Response
+6	127.0.0.7	127.0.0.4	2	PFCP Heartbeat Response
+7	127.0.0.4	127.0.0.7	50	PFCP Session Establishment Request
+8	127.0.0.7	127.0.0.4	51	PFCP Session Establishment Response
+9	127.0.0.4	127.0.0.7	52	PFCP Session Modification Request
+10	127.0.0.7	127.0.0.4	53	PFCP Session Modification Response

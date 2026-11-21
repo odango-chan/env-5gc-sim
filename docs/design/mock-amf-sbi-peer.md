@@ -1,15 +1,14 @@
 # Mock AMF SBI Test Peer — Design
 
 Status: Accepted (implementation tracked by #66)
-Version: v0.6
-Date: 2026-11-20
+Version: v0.7
+Date: 2026-11-21
 Owner: `env-5gc-sim`
 Tracking: [#66](https://github.com/odango-chan/env-5gc-sim/issues/66)
 
 Implementation status: D0–D2 are implemented and owner-local PASS for the
-claimed scope (§16). **D3 is PASS**: a real OpenAMSM SMF decoded the Mock AMF's
-N2 Setup Response, committed the RAN F-TEID to its MAS/SSM state and completed
-the PFCP Session Modification (§17). D4 (CA Agent parity) remains **BLOCKED**
+claimed scope (§16). **D3 is PASS** on Linux/WSL2 (§17) and was reproduced
+natively on macOS/arm64 (§20). D4 (CA Agent parity) remains **BLOCKED**
 (§15.5). No `FULL_INTERFACE_PARITY_PASS` is claimed by this document.
 
 ## 1. Purpose and status
@@ -1017,7 +1016,10 @@ SCP → patched NW-Agent facade → real `env-openamsm@594dec78`:
 
 Acceptance: `MOCK_AMF_UE_RELEASE_PASS`, `REAL_OPENAMSM_UE_RELEASE_PASS`,
 `REAL_PFCP_DELETION_PASS`, `REAL_UPF_CLEANUP_PASS`,
-`UE_REQUESTED_RELEASE_LIFECYCLE_PASS` all PASS. The outbound SM Context status
+`UE_REQUESTED_RELEASE_LIFECYCLE_PASS` all PASS **on the patched build**. This is
+not a claim about `env-openamsm` main: the six patches are still OPEN in
+`env-openamsm#12`, and the unpatched baseline remains BLOCKED for this
+procedure. The outbound SM Context status
 notification is `NOT_RUN` in this mode (no AMF NF client; see 19.4).
 
 ### 19.4 OpenAMSM support delivered as patches
@@ -1044,3 +1046,64 @@ No outbound status notification in Scheme C; no real gNB/UE, NAS security,
 NGAP/SCTP or user-plane probe; no CI PASS (`#73`). The network-requested
 `ReleaseSMContext` SMF-state limitation (§18, `env-openamsm#10`) is unchanged —
 this section proves the other procedure, not that one.
+
+## 20. macOS/arm64 native record (2026-11-21)
+
+Status: **`MOCK_AMF_MACOS_NATIVE_PASS`** for the peer and the
+Create/Update/SBI-Release lanes. The real lifecycle verdicts remain
+owner-split: network-requested release is **BLOCKED** by `env-openamsm#10`,
+and UE-requested release is **BLOCKED** by `env-openamsm#12` in the unpatched
+baseline; the UE procedure passed only on a build carrying the six patches.
+
+Evidence: `artifacts/acceptance/20261121-macos-native-e2e/` (environment,
+gate logs, the three lane directories, the UE harness, and the retained failed
+attempt).
+
+### 20.1 Host and binary
+
+One Go implementation, same `mock-amf` executable semantics as Linux/WSL2:
+native Mach-O arm64 build, `go1.26.2 darwin/arm64`, macOS 27.2.1, no Docker,
+Linux VM or Rosetta. Binary
+`sha256:2549993a63e162da84c403ac6dd154f5d063b90d5ce2fee160a7e4858a33b4e0`.
+The real core is `env-openamsm` PR #14 HEAD `778a1e8` (native macOS baseline,
+still OPEN), reached through the mandatory SCP with TS 29.500 indirect
+communication.
+
+### 20.2 Gates and lanes
+
+| Gate / lane | Result |
+| --- | --- |
+| `go build`, `go test`, `go test -race` (`./...` and `./internal/...`), `go vet`, `gofmt`, contract/package/embedded gates, `git diff --check` | PASS |
+| Focused `internal/mockamf` + `n2transfer` + `cmd/mock-amf` suite | PASS (192 entries, 86 top-level PASS, 0 FAIL) |
+| D3 establishment (`macos-pr76-d3-baseline-03`) | PASS — Create `201`, Namf `200`, Update `204`, PFCP `50/51` + `52/53`, `/pdu-info` active, no `54/55`; repeat run also PASS |
+| Network-requested release (`macos-pr76-network-baseline-03`) | SBI PASS, PFCP `54/55`, UPF 0, **SM Context retained** → `BLOCKED` / `env-openamsm#10` |
+| UE-requested release (`macos-pr76-ue-release-03`, patched build only) | PASS — N1 Release Request → Release Command + N2 REL_CMD → N2 REL_RSP + N1 Complete → PFCP `50/51`, `52/53`, `54/55` → UPF 0, `[Removed] Number of SMF-Sessions is now 0`, `/pdu-info` absent |
+
+The network-requested run uses the unpatched PR #14 build
+(`open5gs-smfd sha256:600d3c71…`). The UE run uses a locally patched build
+(`open5gs-smfd sha256:5be40ea2…`); patch digests and the apply/rebuild steps are
+in `environment.txt` and `harness/README.md`. The unpatched tree does **not**
+support the UE procedure, and this section does not claim that it does.
+
+### 20.3 Result tokens
+
+| Token | Status |
+| --- | --- |
+| `MOCK_AMF_COMPONENT_PASS` / `MOCK_AMF_PROCESS_PASS` | PASS |
+| `MOCK_AMF_CREATE_PASS` / `MOCK_AMF_UPDATE_PASS` | PASS |
+| `MOCK_AMF_RELEASE_SBI_PASS` / `MOCK_AMF_UE_RELEASE_PASS` | PASS |
+| `MOCK_AMF_MACOS_NATIVE_PASS` | PASS |
+| `REAL_PFCP_DELETION_PASS` / `REAL_UPF_CLEANUP_PASS` | PASS |
+| `REAL_OPENAMSM_RELEASE_PASS` | FAIL (`env-openamsm#10`) |
+| `REAL_OPENAMSM_UE_RELEASE_PASS` | PASS_PATCHED_BUILD_ONLY |
+| `NETWORK_REQUESTED_RELEASE_LIFECYCLE_PASS` | BLOCKED (`env-openamsm#10`) |
+| `UE_REQUESTED_RELEASE_LIFECYCLE_PASS` | BLOCKED (`env-openamsm#12` unmerged) |
+| `CREATE_UPDATE_RELEASE_LIFECYCLE_PASS` | FAIL (same `#10`) |
+| `MOCK_AMF_V1_LIFECYCLE_ACCEPTED` | NOT_CLAIMED |
+
+### 20.4 Not claimed
+
+No Linux/WSL2 re-run in this round (`NOT_RUN`; no Linux host). No CI PASS
+(`#73`). No D4 parity. The macOS result does not upgrade the OpenAMSM#10 or
+#12 blockers, and no Mock AMF success criterion was relaxed to make the real
+SMF look clean.

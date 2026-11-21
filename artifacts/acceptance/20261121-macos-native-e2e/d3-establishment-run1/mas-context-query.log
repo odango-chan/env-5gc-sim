@@ -1,0 +1,16 @@
+[INFO] MAS Context Query against http://127.0.0.4:7777 for imsi-999700000000001 PSI 6
+[PASS] SC: http=200 status=AVAILABLE key={'supi': 'imsi-999700000000001', 'pduSessionId': 6} (3ms)
+[PASS] PA: http=200 status=AVAILABLE key={'supi': 'imsi-999700000000001', 'pduSessionId': 6} (1ms)
+[PASS] UPN: http=200 status=AVAILABLE key={'supi': 'imsi-999700000000001', 'pduSessionId': 6} (1ms)
+[PASS] SSM: http=200 status=AVAILABLE key={'supi': 'imsi-999700000000001', 'pduSessionId': 6} (1ms)
+[PASS] IAM: http=200 status=AVAILABLE key={'supi': 'imsi-999700000000001', 'pduSessionId': 6} (0ms)
+[PASS] UPS: http=200 status=AVAILABLE key={'supi': 'imsi-999700000000001', 'pduSessionId': 6} (1ms)
+[PASS] CA: http=200 status=AVAILABLE key={'supi': 'imsi-999700000000001', 'pduSessionId': 6} (1ms)
+[PASS] SAA: http=200 status=AVAILABLE key={'supi': 'imsi-999700000000001', 'pduSessionId': 6} (1ms)
+[PASS] IAM(ipv4-only): http=200 body={"masId":"IAM","status":"AVAILABLE","key":{"ueIpv4":"10.45.0.2"},"context":{"allocated":true,"allocator":"LOCAL_POOL","ueAddr":"10.45.0.2,2001:db8:cafe:1::2"}}
+[PASS] negative wrong-token: http=403 body={"title":"Forbidden","status":403,"detail":"Missing or invalid query token","cause":"FORBIDDEN"}
+[PASS] negative missing-session: http=404 body={"title":"Not Found","status":404,"detail":"Session not found","cause":"SESSION_NOT_FOUND"}
+[PASS] negative unknown-service: http=404 body={"title":"Not Found","status":404,"detail":"Unknown context query service or path","cause":"UNKNOWN_QUERY_SERVICE"}
+[PASS] MAS query evidence: /Users/xiaotuanzi/ConnectionAgent/.agent-tmp/runtime-consumers/ca-5gc-sim/artifacts/acceptance/20261121-macos-native-e2e/d3-establishment/mas-context-query.json
+[PASS] MAS Context Query finished: 8/8 positive queries matched identity
+[PASS] MAS_CONTEXT_QUERY_PASS=True

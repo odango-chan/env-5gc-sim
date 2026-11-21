@@ -1,0 +1,245 @@
+{
+  "scenario": "release-network-requested",
+  "runId": "macos-pr76-network-baseline-03",
+  "status": "PASS",
+  "steps": [
+    {
+      "index": 0,
+      "action": "create",
+      "ue": 0,
+      "status": "PASS"
+    },
+    {
+      "index": 1,
+      "action": "await-n1n2",
+      "ue": 0,
+      "status": "PASS"
+    },
+    {
+      "index": 2,
+      "action": "update-setup-response",
+      "ue": 0,
+      "status": "PASS"
+    },
+    {
+      "index": 3,
+      "action": "release",
+      "ue": 0,
+      "status": "PASS"
+    }
+  ],
+  "sessions": [
+    {
+      "key": "imsi-999700000000001/6",
+      "runId": "macos-pr76-network-baseline-03",
+      "generation": 1,
+      "transactionId": "tx-1-1",
+      "supi": "imsi-999700000000001",
+      "pduSessionId": 6,
+      "state": "RELEASED",
+      "logicalSmContextUri": "http://127.0.0.4:7777/nsmf-pdusession/v1/sm-contexts/1",
+      "effectiveRequestUri": "http://127.0.0.200:7777/nsmf-pdusession/v1/sm-contexts/1/release",
+      "createStatus": 201,
+      "n1n2": {
+        "receivedAt": "2026-11-21T01:32:01.921463Z",
+        "transactionId": "tx-1-1",
+        "ngapIeType": "PDU_RES_SETUP_REQ",
+        "contentId": "ngap-sm",
+        "n2Digest": "sha256:6479f09d58b6a8ee80aaad65779ab1f00d6aff9366e5a2a818ce4afc1055a228",
+        "n1Digest": "sha256:509c74c7d0535f8be70796de67a106ab108d0585c81592aa2b76d48fac0a0ac6",
+        "upfAddress": "127.0.0.7",
+        "upfTeid": 20487,
+        "qosFlowIds": "AQ==",
+        "responseStatus": 200,
+        "responseCause": "N1_N2_TRANSFER_INITIATED",
+        "disposition": "CONSUMED"
+      },
+      "n1n2Delivered": true,
+      "n1n2Duplicates": 0,
+      "n1n2Ambiguous": 0,
+      "smContextStatusDuplicates": 0,
+      "updateStatus": 204,
+      "releaseStatus": 200,
+      "releaseMode": "network_requested"
+    }
+  ],
+  "events": [
+    {
+      "seq": 0,
+      "at": "2026-11-21T01:32:01.696899Z",
+      "runId": "macos-pr76-network-baseline-03",
+      "type": "nsmf.create.pending",
+      "supi": "imsi-999700000000001",
+      "pduSessionId": 6,
+      "detail": {
+        "key": "imsi-999700000000001/6"
+      }
+    },
+    {
+      "seq": 1,
+      "at": "2026-11-21T01:32:01.895956Z",
+      "runId": "macos-pr76-network-baseline-03",
+      "type": "nsmf.create.bound",
+      "supi": "imsi-999700000000001",
+      "pduSessionId": 6,
+      "detail": {
+        "createContentType": "multipart/related; type=\"application/json\"; boundary=\"2284ae46a51df786f747fe038f96a8303e584f0794e9430ac45d3755908e\"",
+        "createN1Bytes": 8,
+        "createN1Digest": "sha256:95d8896d755881f771f82245fd40bc0f9cb100daa181b16acba2d5bb08d125d9",
+        "createRequestBytes": 943,
+        "createRequestDigest": "sha256:46b428897624cd10e42b677e410224a9c7fc8f0db3ea745f360460a2ab643462",
+        "createRequestHex": "2d2d3232383461653436613531646637383666373437666530333866393661383330336535383466303739346539343330616334356433373535393038650d0a436f6e74656e742d49643a20726f6f740d0a436f6e74656e742d547970653a206170706c69636174696f6e2f6a736f6e0d0a0d0a7b22616e54797065223a22334750505f414343455353222c22646e6e223a22696e7465726e6574222c226775616d69223a7b22616d664964223a22303130323033222c22706c6d6e4964223a7b226d6363223a22393939222c226d6e63223a223730227d7d2c226e31536d4d7367223a7b22636f6e74656e744964223a2235676e61732d736d227d2c2270647553657373696f6e4964223a362c2272617454797065223a224e52222c227265717565737454797065223a22494e495449414c5f52455155455354222c22734e73736169223a7b227364223a22303030303031222c22737374223a317d2c2273657276696e674e6574776f726b223a7b226d6363223a22393939222c226d6e63223a223730227d2c2273657276696e674e664964223a226d6f636b2d616d662d6d61636f732d707237362d6e6574776f726b2d626173656c696e652d3033222c22736d436f6e74657874537461747573557269223a22687474703a2f2f3132372e302e302e313a31383039322f6e616d662d63616c6c6261636b2f76312f696d73692d3939393730303030303030303030312f736d2d636f6e746578742d7374617475732f36222c2273757069223a22696d73692d393939373030303030303030303031222c2275654c6f636174696f6e223a7b226e724c6f636174696f6e223a7b226e636769223a7b226e7243656c6c4964223a22303030303030303031222c22706c6d6e4964223a7b226d6363223a22393939222c226d6e63223a223730227d7d2c22746169223a7b22706c6d6e4964223a7b226d6363223a22393939222c226d6e63223a223730227d2c22746163223a22303030303031227d7d7d7d0d0a2d2d3232383461653436613531646637383666373437666530333866393661383330336535383466303739346539343330616334356433373535393038650d0a436f6e74656e742d49643a2035676e61732d736d0d0a436f6e74656e742d547970653a206170706c69636174696f6e2f766e642e336770702e35676e61730d0a0d0a2e0601c1ffff91a10d0a2d2d3232383461653436613531646637383666373437666530333866393661383330336535383466303739346539343330616334356433373535393038652d2d0d0a",
+        "createRoutingProfile": "openamsm_agent_step_override",
+        "createTargetUri": "http://127.0.0.200:7777/nsmf-pdusession/v1/sm-contexts",
+        "generation": 1,
+        "location": "http://127.0.0.4:7777/nsmf-pdusession/v1/sm-contexts/1",
+        "status": 201,
+        "transactionId": "tx-1-1"
+      }
+    },
+    {
+      "seq": 2,
+      "at": "2026-11-21T01:32:01.921235Z",
+      "runId": "macos-pr76-network-baseline-03",
+      "type": "namf.n1n2.request_received",
+      "supi": "imsi-999700000000001",
+      "detail": {
+        "bodyBytes": 670,
+        "bodySha256": "sha256:65cbca8e0d319d04847c48e8ce0edd2b9c23b57b9ddd4727cf6fec5c80c94371",
+        "contentType": "multipart/related; boundary=\"=-dyEuNRv6FPtG55Oqnc8ncw==\"",
+        "httpProto": "HTTP/2.0",
+        "method": "POST",
+        "path": "/namf-comm/v1/ue-contexts/{id}/n1-n2-messages",
+        "route": "POST /namf-comm/v1/ue-contexts/{ueContextId}/n1-n2-messages",
+        "ueContextIdHash": "sha256:0291e1753376"
+      }
+    },
+    {
+      "seq": 3,
+      "at": "2026-11-21T01:32:01.921449Z",
+      "runId": "macos-pr76-network-baseline-03",
+      "type": "namf.n1n2.parsed",
+      "supi": "imsi-999700000000001",
+      "pduSessionId": 6,
+      "detail": {
+        "lastMsg": false,
+        "n1Bytes": 64,
+        "n1ContentId": "5gnas-sm",
+        "n1Digest": "sha256:509c74c7d0535f8be70796de67a106ab108d0585c81592aa2b76d48fac0a0ac6",
+        "n2Bytes": 47,
+        "n2ContentId": "ngap-sm",
+        "n2Digest": "sha256:6479f09d58b6a8ee80aaad65779ab1f00d6aff9366e5a2a818ce4afc1055a228",
+        "ngapIeType": "PDU_RES_SETUP_REQ",
+        "partCount": 3,
+        "pduSessionId": 6,
+        "qosFlowIds": "AQ==",
+        "skipInd": false,
+        "upfAddress": "127.0.0.7",
+        "upfTeid": 20487
+      }
+    },
+    {
+      "seq": 4,
+      "at": "2026-11-21T01:32:01.921465Z",
+      "runId": "macos-pr76-network-baseline-03",
+      "type": "namf.n1n2.received",
+      "supi": "imsi-999700000000001",
+      "pduSessionId": 6,
+      "detail": {
+        "contentId": "ngap-sm",
+        "n1Digest": "sha256:509c74c7d0535f8be70796de67a106ab108d0585c81592aa2b76d48fac0a0ac6",
+        "n2Digest": "sha256:6479f09d58b6a8ee80aaad65779ab1f00d6aff9366e5a2a818ce4afc1055a228",
+        "ngapIeType": "PDU_RES_SETUP_REQ",
+        "qosFlowIds": "AQ==",
+        "transactionId": "tx-1-1",
+        "upfTeid": 20487
+      }
+    },
+    {
+      "seq": 5,
+      "at": "2026-11-21T01:32:01.921466Z",
+      "runId": "macos-pr76-network-baseline-03",
+      "type": "namf.n1n2.accepted",
+      "supi": "imsi-999700000000001",
+      "pduSessionId": 6,
+      "detail": {
+        "cause": "N1_N2_TRANSFER_INITIATED",
+        "disposition": "CONSUMED",
+        "status": 200,
+        "transactionId": "tx-1-1"
+      }
+    },
+    {
+      "seq": 6,
+      "at": "2026-11-21T01:32:01.9216Z",
+      "runId": "macos-pr76-network-baseline-03",
+      "type": "nsmf.routing.bound",
+      "supi": "imsi-999700000000001",
+      "pduSessionId": 6,
+      "detail": {
+        "effectiveRequestUri": "http://127.0.0.200:7777/nsmf-pdusession/v1/sm-contexts/1/modify",
+        "indirectCommunication": true,
+        "logicalSmContextUri": "http://127.0.0.4:7777/nsmf-pdusession/v1/sm-contexts/1",
+        "routingProfile": "openamsm_agent_step_override",
+        "sbiTargetApiRoot": "http://127.0.0.1:18091",
+        "userAgent": "AMF-mock-amf"
+      }
+    },
+    {
+      "seq": 7,
+      "at": "2026-11-21T01:32:01.939343Z",
+      "runId": "macos-pr76-network-baseline-03",
+      "type": "nsmf.update",
+      "supi": "imsi-999700000000001",
+      "pduSessionId": 6,
+      "detail": {
+        "n2SetupResponseBytes": 13,
+        "n2SetupResponseDigest": "sha256:b3016cf15696960d92259f61a5c88fb46dbf5963040968ef62c55977f3abc196",
+        "n2SetupResponseHex": "0003e00a0a0008000003e90001",
+        "qosFlowIds": "AQ==",
+        "ranN3Address": "10.10.0.8",
+        "ranN3Teid": 1001,
+        "status": 204,
+        "transactionId": "tx-1-1",
+        "updateBodyDigest": "sha256:9245d85d2bcf651c66ac2c819cba551fbb42106b9f59931f1f2fb194efc14aa3",
+        "updateContentType": "multipart/related; type=\"application/json\"; boundary=\"c5da752ff6fbcb86266f9044abe9ea9e8381d23c8c4dc984d79045fcbe87\"",
+        "updateSmContextRequest": "PDU_RES_SETUP_RSP"
+      }
+    },
+    {
+      "seq": 8,
+      "at": "2026-11-21T01:32:01.939353Z",
+      "runId": "macos-pr76-network-baseline-03",
+      "type": "nsmf.routing.bound",
+      "supi": "imsi-999700000000001",
+      "pduSessionId": 6,
+      "detail": {
+        "effectiveRequestUri": "http://127.0.0.200:7777/nsmf-pdusession/v1/sm-contexts/1/release",
+        "indirectCommunication": true,
+        "logicalSmContextUri": "http://127.0.0.4:7777/nsmf-pdusession/v1/sm-contexts/1",
+        "routingProfile": "openamsm_agent_step_override",
+        "sbiTargetApiRoot": "http://127.0.0.1:18091",
+        "userAgent": "AMF-mock-amf"
+      }
+    },
+    {
+      "seq": 9,
+      "at": "2026-11-21T01:32:02.024616Z",
+      "runId": "macos-pr76-network-baseline-03",
+      "type": "nsmf.release",
+      "supi": "imsi-999700000000001",
+      "pduSessionId": 6,
+      "detail": {
+        "releaseContentType": "application/json",
+        "releaseRequestBytes": 2,
+        "releaseRequestDigest": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "releaseRequestUri": "http://127.0.0.200:7777/nsmf-pdusession/v1/sm-contexts/1/release",
+        "releaseResponseBytes": 21,
+        "releaseResponseDigest": "sha256:a913a9b70c8071f2d0653b6b2fafc0c48f3e6144ed9b03e5a01ae70d071631e6",
+        "releaseResponseHex": "7b22736d436f6e74657874526566223a202231227d",
+        "status": 200,
+        "transactionId": "tx-1-1"
+      }
+    }
+  ]
+}

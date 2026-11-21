@@ -1,0 +1,17 @@
+{
+  "go_version": "go1.26.2 darwin/arm64",
+  "go_build": 0,
+  "go_vet": 0,
+  "go_test": 0,
+  "go_test_race_all": 0,
+  "go_test_race_internal": 0,
+  "gofmt": 0,
+  "git_diff_check": 0,
+  "contract_gate": 0,
+  "package_boundary": 0,
+  "embedded_contract_assets": 0,
+  "mock_amf_focused_component_process": 0,
+  "mock_amf_focused_tests_run": 192,
+  "mock_amf_focused_tests_pass": 86,
+  "notes": "All commands ran locally on macOS/arm64. CI is billing-blocked (#73); no CI PASS is claimed."
+}

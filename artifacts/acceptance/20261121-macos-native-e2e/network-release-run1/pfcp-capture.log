@@ -1,0 +1,4 @@
+Capturing on 'Loopback: lo0'
+File: /Users/xiaotuanzi/ConnectionAgent/.agent-tmp/runtime-consumers/ca-5gc-sim/artifacts/acceptance/20261121-macos-native-e2e/network-release/pfcp.pcap
+Packets: 6 Packets: 12 Packets captured: 12
+Packets received/dropped on interface 'Loopback: lo0': 12/0 (pcap:0/dumpcap:0/flushed:0/ps_ifdrop:0) (100.0%)

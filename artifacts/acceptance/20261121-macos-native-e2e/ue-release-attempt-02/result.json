@@ -1,0 +1,39 @@
+{
+  "scenario": "ue-release",
+  "runId": "macos-pr76-ue-release-02",
+  "status": "FAIL",
+  "steps": [
+    {
+      "index": 0,
+      "action": "create",
+      "ue": 0,
+      "status": "FAIL",
+      "detail": "mockamf: transport failure: CreateSMContext returned 500: {\"title\":\"response_handler() failed\",\"status\":500}"
+    }
+  ],
+  "sessions": [],
+  "events": [
+    {
+      "seq": 0,
+      "at": "2026-11-21T01:28:01.449095Z",
+      "runId": "macos-pr76-ue-release-02",
+      "type": "nsmf.create.pending",
+      "supi": "imsi-999700000000001",
+      "pduSessionId": 6,
+      "detail": {
+        "key": "imsi-999700000000001/6"
+      }
+    },
+    {
+      "seq": 1,
+      "at": "2026-11-21T01:28:12.456718Z",
+      "runId": "macos-pr76-ue-release-02",
+      "type": "nsmf.create.aborted",
+      "supi": "imsi-999700000000001",
+      "pduSessionId": 6,
+      "detail": {
+        "bufferedN1N2": 0
+      }
+    }
+  ]
+}

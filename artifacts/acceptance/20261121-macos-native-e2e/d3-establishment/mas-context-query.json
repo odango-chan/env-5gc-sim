@@ -1,0 +1,382 @@
+{
+  "schema_version": 1,
+  "smf_base": "http://127.0.0.4:7777",
+  "supi": "imsi-999700000000001",
+  "pdu_session_id": 6,
+  "queries": [
+    {
+      "service": "nsmf-sc-context",
+      "request": {
+        "supi": "imsi-999700000000001",
+        "pduSessionId": 6
+      },
+      "http_status": 200,
+      "body": "{\"masId\":\"SC\",\"status\":\"AVAILABLE\",\"key\":{\"supi\":\"imsi-999700000000001\",\"pduSessionId\":6},\"context\":{\"lifecycle\":\"OPERATIONAL\",\"dnn\":\"internet\",\"sst\":1,\"sd\":\"000001\",\"amfRef\":\"1\",\"subscriptionValidated\":true,\"secondaryAuthRequired\":false,\"uecmRegistered\":true,\"subSummary\":\"ok\"}}",
+      "json": {
+        "masId": "SC",
+        "status": "AVAILABLE",
+        "key": {
+          "supi": "imsi-999700000000001",
+          "pduSessionId": 6
+        },
+        "context": {
+          "lifecycle": "OPERATIONAL",
+          "dnn": "internet",
+          "sst": 1,
+          "sd": "000001",
+          "amfRef": "1",
+          "subscriptionValidated": true,
+          "secondaryAuthRequired": false,
+          "uecmRegistered": true,
+          "subSummary": "ok"
+        }
+      },
+      "headers": {
+        "server": "Open5GS v2.8.0",
+        "date": "Sat, 21 Nov 2026 01:31:49 GMT",
+        "content-length": "279",
+        "content-type": "application/json"
+      },
+      "duration_ms": 2,
+      "mas": "SC",
+      "identity_match": true
+    },
+    {
+      "service": "nsmf-pa-context",
+      "request": {
+        "supi": "imsi-999700000000001",
+        "pduSessionId": 6
+      },
+      "http_status": 200,
+      "body": "{\"masId\":\"PA\",\"status\":\"AVAILABLE\",\"key\":{\"supi\":\"imsi-999700000000001\",\"pduSessionId\":6},\"context\":{\"bound\":true,\"policyAssocId\":\"1\",\"upIntent\":\"1\",\"authorizedQos\":\"1\",\"dnn\":\"internet\",\"sst\":1,\"sd\":\"000001\",\"pduSessionType\":\"IPV4\"}}",
+      "json": {
+        "masId": "PA",
+        "status": "AVAILABLE",
+        "key": {
+          "supi": "imsi-999700000000001",
+          "pduSessionId": 6
+        },
+        "context": {
+          "bound": true,
+          "policyAssocId": "1",
+          "upIntent": "1",
+          "authorizedQos": "1",
+          "dnn": "internet",
+          "sst": 1,
+          "sd": "000001",
+          "pduSessionType": "IPV4"
+        }
+      },
+      "headers": {
+        "server": "Open5GS v2.8.0",
+        "date": "Sat, 21 Nov 2026 01:31:49 GMT",
+        "content-length": "233",
+        "content-type": "application/json"
+      },
+      "duration_ms": 0,
+      "mas": "PA",
+      "identity_match": true
+    },
+    {
+      "service": "nsmf-upn-context",
+      "request": {
+        "supi": "imsi-999700000000001",
+        "pduSessionId": 6
+      },
+      "http_status": 200,
+      "body": "{\"masId\":\"UPN\",\"status\":\"AVAILABLE\",\"key\":{\"supi\":\"imsi-999700000000001\",\"pduSessionId\":6},\"context\":{\"n4Seid\":\"1878\",\"estDone\":true,\"n3Synced\":true,\"dnn\":\"internet\",\"sst\":1,\"sd\":\"000001\",\"pduSessionType\":\"IPV4\"}}",
+      "json": {
+        "masId": "UPN",
+        "status": "AVAILABLE",
+        "key": {
+          "supi": "imsi-999700000000001",
+          "pduSessionId": 6
+        },
+        "context": {
+          "n4Seid": "1878",
+          "estDone": true,
+          "n3Synced": true,
+          "dnn": "internet",
+          "sst": 1,
+          "sd": "000001",
+          "pduSessionType": "IPV4"
+        }
+      },
+      "headers": {
+        "server": "Open5GS v2.8.0",
+        "date": "Sat, 21 Nov 2026 01:31:49 GMT",
+        "content-length": "213",
+        "content-type": "application/json"
+      },
+      "duration_ms": 1,
+      "mas": "UPN",
+      "identity_match": true
+    },
+    {
+      "service": "nsmf-ssm-context",
+      "request": {
+        "supi": "imsi-999700000000001",
+        "pduSessionId": 6
+      },
+      "http_status": 200,
+      "body": "{\"masId\":\"SSM\",\"status\":\"AVAILABLE\",\"key\":{\"supi\":\"imsi-999700000000001\",\"pduSessionId\":6},\"context\":{\"fteidReady\":true,\"anTunnel\":\"1\",\"ranTeid\":1001,\"anTunnelIp\":\"10.10.0.8\",\"lastSignal\":\"upd_n2\"}}",
+      "json": {
+        "masId": "SSM",
+        "status": "AVAILABLE",
+        "key": {
+          "supi": "imsi-999700000000001",
+          "pduSessionId": 6
+        },
+        "context": {
+          "fteidReady": true,
+          "anTunnel": "1",
+          "ranTeid": 1001,
+          "anTunnelIp": "10.10.0.8",
+          "lastSignal": "upd_n2"
+        }
+      },
+      "headers": {
+        "server": "Open5GS v2.8.0",
+        "date": "Sat, 21 Nov 2026 01:31:49 GMT",
+        "content-length": "198",
+        "content-type": "application/json"
+      },
+      "duration_ms": 0,
+      "mas": "SSM",
+      "identity_match": true
+    },
+    {
+      "service": "nsmf-iam-context",
+      "request": {
+        "supi": "imsi-999700000000001",
+        "pduSessionId": 6
+      },
+      "http_status": 200,
+      "body": "{\"masId\":\"IAM\",\"status\":\"AVAILABLE\",\"key\":{\"supi\":\"imsi-999700000000001\",\"pduSessionId\":6},\"context\":{\"allocated\":true,\"allocator\":\"LOCAL_POOL\",\"ueAddr\":\"10.45.0.2,2001:db8:cafe:1::2\"}}",
+      "json": {
+        "masId": "IAM",
+        "status": "AVAILABLE",
+        "key": {
+          "supi": "imsi-999700000000001",
+          "pduSessionId": 6
+        },
+        "context": {
+          "allocated": true,
+          "allocator": "LOCAL_POOL",
+          "ueAddr": "10.45.0.2,2001:db8:cafe:1::2"
+        }
+      },
+      "headers": {
+        "server": "Open5GS v2.8.0",
+        "date": "Sat, 21 Nov 2026 01:31:49 GMT",
+        "content-length": "185",
+        "content-type": "application/json"
+      },
+      "duration_ms": 2,
+      "mas": "IAM",
+      "identity_match": true
+    },
+    {
+      "service": "nsmf-ups-context",
+      "request": {
+        "supi": "imsi-999700000000001",
+        "pduSessionId": 6
+      },
+      "http_status": 200,
+      "body": "{\"masId\":\"UPS\",\"status\":\"AVAILABLE\",\"key\":{\"supi\":\"imsi-999700000000001\",\"pduSessionId\":6},\"context\":{\"decided\":true,\"upAnchor\":\"1\"}}",
+      "json": {
+        "masId": "UPS",
+        "status": "AVAILABLE",
+        "key": {
+          "supi": "imsi-999700000000001",
+          "pduSessionId": 6
+        },
+        "context": {
+          "decided": true,
+          "upAnchor": "1"
+        }
+      },
+      "headers": {
+        "server": "Open5GS v2.8.0",
+        "date": "Sat, 21 Nov 2026 01:31:49 GMT",
+        "content-length": "133",
+        "content-type": "application/json"
+      },
+      "duration_ms": 1,
+      "mas": "UPS",
+      "identity_match": true
+    },
+    {
+      "service": "nsmf-ca-context",
+      "request": {
+        "supi": "imsi-999700000000001",
+        "pduSessionId": 6
+      },
+      "http_status": 200,
+      "body": "{\"masId\":\"CA\",\"status\":\"AVAILABLE\",\"key\":{\"supi\":\"imsi-999700000000001\",\"pduSessionId\":6},\"context\":{\"bound\":true,\"chargingRef\":\"1\"}}",
+      "json": {
+        "masId": "CA",
+        "status": "AVAILABLE",
+        "key": {
+          "supi": "imsi-999700000000001",
+          "pduSessionId": 6
+        },
+        "context": {
+          "bound": true,
+          "chargingRef": "1"
+        }
+      },
+      "headers": {
+        "server": "Open5GS v2.8.0",
+        "date": "Sat, 21 Nov 2026 01:31:49 GMT",
+        "content-length": "133",
+        "content-type": "application/json"
+      },
+      "duration_ms": 1,
+      "mas": "CA",
+      "identity_match": true
+    },
+    {
+      "service": "nsmf-saa-context",
+      "request": {
+        "supi": "imsi-999700000000001",
+        "pduSessionId": 6
+      },
+      "http_status": 200,
+      "body": "{\"masId\":\"SAA\",\"status\":\"AVAILABLE\",\"key\":{\"supi\":\"imsi-999700000000001\",\"pduSessionId\":6},\"context\":{\"required\":false,\"phase\":\"SKIPPED\",\"eapRound\":0}}",
+      "json": {
+        "masId": "SAA",
+        "status": "AVAILABLE",
+        "key": {
+          "supi": "imsi-999700000000001",
+          "pduSessionId": 6
+        },
+        "context": {
+          "required": false,
+          "phase": "SKIPPED",
+          "eapRound": 0
+        }
+      },
+      "headers": {
+        "server": "Open5GS v2.8.0",
+        "date": "Sat, 21 Nov 2026 01:31:49 GMT",
+        "content-length": "151",
+        "content-type": "application/json"
+      },
+      "duration_ms": 0,
+      "mas": "SAA",
+      "identity_match": true
+    },
+    {
+      "service": "nsmf-iam-context",
+      "request": {
+        "ueIpv4": "10.45.0.2"
+      },
+      "http_status": 200,
+      "body": "{\"masId\":\"IAM\",\"status\":\"AVAILABLE\",\"key\":{\"ueIpv4\":\"10.45.0.2\"},\"context\":{\"allocated\":true,\"allocator\":\"LOCAL_POOL\",\"ueAddr\":\"10.45.0.2,2001:db8:cafe:1::2\"}}",
+      "json": {
+        "masId": "IAM",
+        "status": "AVAILABLE",
+        "key": {
+          "ueIpv4": "10.45.0.2"
+        },
+        "context": {
+          "allocated": true,
+          "allocator": "LOCAL_POOL",
+          "ueAddr": "10.45.0.2,2001:db8:cafe:1::2"
+        }
+      },
+      "headers": {
+        "server": "Open5GS v2.8.0",
+        "date": "Sat, 21 Nov 2026 01:31:49 GMT",
+        "content-length": "159",
+        "content-type": "application/json"
+      },
+      "duration_ms": 0,
+      "mas": "IAM",
+      "variant": "ipv4-only",
+      "identity_match": true
+    }
+  ],
+  "negative": [
+    {
+      "label": "wrong-token",
+      "result": {
+        "service": "nsmf-iam-context",
+        "request": {
+          "supi": "imsi-999700000000001",
+          "pduSessionId": 6
+        },
+        "http_status": 403,
+        "body": "{\"title\":\"Forbidden\",\"status\":403,\"detail\":\"Missing or invalid query token\",\"cause\":\"FORBIDDEN\"}",
+        "json": {
+          "title": "Forbidden",
+          "status": 403,
+          "detail": "Missing or invalid query token",
+          "cause": "FORBIDDEN"
+        },
+        "headers": {
+          "server": "Open5GS v2.8.0",
+          "date": "Sat, 21 Nov 2026 01:31:49 GMT",
+          "content-length": "96",
+          "content-type": "application/problem+json"
+        },
+        "duration_ms": 0
+      },
+      "ok": true
+    },
+    {
+      "label": "missing-session",
+      "result": {
+        "service": "nsmf-sc-context",
+        "request": {
+          "supi": "imsi-999700000000001",
+          "pduSessionId": 106
+        },
+        "http_status": 404,
+        "body": "{\"title\":\"Not Found\",\"status\":404,\"detail\":\"Session not found\",\"cause\":\"SESSION_NOT_FOUND\"}",
+        "json": {
+          "title": "Not Found",
+          "status": 404,
+          "detail": "Session not found",
+          "cause": "SESSION_NOT_FOUND"
+        },
+        "headers": {
+          "server": "Open5GS v2.8.0",
+          "date": "Sat, 21 Nov 2026 01:31:49 GMT",
+          "content-length": "91",
+          "content-type": "application/problem+json"
+        },
+        "duration_ms": 0
+      },
+      "ok": true
+    },
+    {
+      "label": "unknown-service",
+      "result": {
+        "service": "nsmf-zz-context",
+        "request": {
+          "supi": "imsi-999700000000001",
+          "pduSessionId": 6
+        },
+        "http_status": 404,
+        "body": "{\"title\":\"Not Found\",\"status\":404,\"detail\":\"Unknown context query service or path\",\"cause\":\"UNKNOWN_QUERY_SERVICE\"}",
+        "json": {
+          "title": "Not Found",
+          "status": 404,
+          "detail": "Unknown context query service or path",
+          "cause": "UNKNOWN_QUERY_SERVICE"
+        },
+        "headers": {
+          "server": "Open5GS v2.8.0",
+          "date": "Sat, 21 Nov 2026 01:31:49 GMT",
+          "content-length": "115",
+          "content-type": "application/problem+json"
+        },
+        "duration_ms": 0
+      },
+      "ok": true
+    }
+  ],
+  "result": "PASS"
+}
