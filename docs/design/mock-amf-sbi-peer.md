@@ -15,7 +15,7 @@ natively on macOS/arm64 (§20). D4 (CA Agent parity) remains **BLOCKED**
 
 This document defines a reusable AMF-side **SBI test peer** for 5GC PDU Session lifecycle integration tests. Its first consumers are the existing OpenAMSM NW-Agent (baseline) and the CA Agent Host (replacement candidate), both driving the **same real OpenAMSM SMF/MAS**. The peer lives in `env-5gc-sim` to share deterministic network-simulation engineering, fixtures, and maintenance ownership; it must not become a second SMF, orchestration engine, Runtime, or E2E Harness.
 
-This is a **design proposal**, not a published OpenAPI or implemented feature. As of this proposal, the first slice is **NOT_IMPLEMENTED / NOT_RUN**. **Implementation is stage-ready**, but real full-interface parity has independently tracked external dependencies; see §14. The existing `env-5gc-sim` deterministic reference world, C2/C6, PFCP/UDP process and its previously verified N4 slice are unchanged.
+This is the **accepted design and implementation reference** for the independently runnable Mock AMF SBI test peer, **not a separately published OpenAPI**. The D0–D3 implementation and native macOS/arm64 evidence are recorded in §§16–20; UE-requested Release passes **only on the six-patch `env-openamsm#12` build**, while network-requested Release is blocked by `env-openamsm#10` on the real SMF. **`MOCK_AMF_V1_LIFECYCLE_ACCEPTED` and full-interface parity are not claimed**; D4 remains externally blocked (see §15.5). The existing `env-5gc-sim` deterministic reference world, C2/C6, PFCP/UDP process and its previously verified N4 slice are unchanged.
 
 ### 1.1 Verified starting point
 
