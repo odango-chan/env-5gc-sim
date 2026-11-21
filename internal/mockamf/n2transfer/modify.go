@@ -14,6 +14,10 @@ type ModifyRequest struct {
 	ULTeid    uint32
 	DLAddress net.IP
 	DLTeid    uint32
+	// QosFlowIDs is the exact QFI set carried by the
+	// QosFlowAddOrModifyRequestList, when present. It is empty for a
+	// tunnel-only modify.
+	QosFlowIDs []uint8
 }
 
 // ModifyResponse is the semantic input for a
@@ -45,12 +49,13 @@ var modifyRequestKnownIgnoreIEs = map[uint16]struct {
 	criticality uint64
 }{
 	166: {"CommonNetworkInstance", criticalityIgnore},
-	195: {"AdditionalRedundantUL-NGU-UP-TNLInformation", criticalityIgnore},
+	195: {"RedundantUL-NGU-UP-TNLInformation", criticalityIgnore},
 	186: {"AdditionalRedundantUL-NGU-UP-TNLInformation", criticalityIgnore},
 	190: {"RedundantCommonNetworkInstance", criticalityIgnore},
-	197: {"RedundantUL-NGU-UP-TNLInformation", criticalityIgnore},
-	318: {"MBSSessionSetuporModifyRequestList", criticalityIgnore},
-	394: {"MBSSessionToReleaseList", criticalityIgnore},
+	197: {"RedundantPDUSessionInformation", criticalityIgnore},
+	318: {"MBSSessionSetupRequestList", criticalityIgnore},
+	319: {"MBSSessionSetuporModifyRequestList", criticalityIgnore},
+	394: {"DownlinkTLContainer", criticalityIgnore},
 }
 
 // DecodeModifyRequestTransfer validates the root IE container of a
@@ -104,7 +109,13 @@ func DecodeModifyRequestTransfer(data []byte) (ModifyRequest, error) {
 			haveTunnel = true
 		case ieIDQosFlowAddOrModifyRequestList:
 			// A network-requested flow add/modify may carry no AN tunnel
-			// change at all. Its QoS-flow list is sufficient for the peer.
+			// change at all. Project its exact QFI set so the response can
+			// accept the flows the SMF actually asked to modify.
+			qfis, err := decodeQosFlowModifyRequestList(value)
+			if err != nil {
+				return out, fmt.Errorf("QosFlowAddOrModifyRequestList: %w", err)
+			}
+			out.QosFlowIDs = qfis
 			haveQoS = true
 		case ieIDQosFlowToReleaseList, ieIDPDUSessionAggregateMaxBitRate,
 			ieIDNetworkInstance:
@@ -337,6 +348,58 @@ func DecodeModifyResponseTransfer(data []byte) (ModifyResponse, error) {
 		return out, fmt.Errorf("%w: trailing bits after modify response", ErrMalformed)
 	}
 	return out, nil
+}
+
+// decodeQosFlowModifyRequestList decodes the exact QFI set of a
+// QosFlowAddOrModifyRequestList. The narrow decoder supports exactly one item:
+// a second item would require interpreting the mandatory
+// QosFlowLevelQosParameters tree, so multi-flow lists fail closed rather than
+// being guessed.
+func decodeQosFlowModifyRequestList(value []byte) ([]uint8, error) {
+	r := &bitReader{buf: value}
+	offset, err := r.readBits(6)
+	if err != nil {
+		return nil, err
+	}
+	if int(offset)+1 != 1 {
+		return nil, fmt.Errorf("%w: %d QoS flows in the modify request; this decoder supports exactly 1",
+			ErrUnsupported, int(offset)+1)
+	}
+	// QosFlowAddOrModifyRequestItem ::= SEQUENCE {
+	//   qosFlowIdentifier QosFlowIdentifier,
+	//   qosFlowLevelQosParameters QosFlowLevelQosParameters OPTIONAL,
+	//   e-RAB-ID E-RAB-ID OPTIONAL,
+	//   iE-Extensions ProtocolExtensionContainer OPTIONAL, ... }
+	qosParamsPresent, err := r.readBit()
+	if err != nil {
+		return nil, err
+	}
+	erabPresent, err := r.readBit()
+	if err != nil {
+		return nil, err
+	}
+	extensionsPresent, err := r.readBit()
+	if err != nil {
+		return nil, err
+	}
+	itemExt, err := r.readBit()
+	if err != nil {
+		return nil, err
+	}
+	if itemExt != 0 {
+		return nil, fmt.Errorf("%w: QosFlowAddOrModifyRequestItem extension additions are not supported", ErrUnsupported)
+	}
+	if erabPresent != 0 || extensionsPresent != 0 {
+		return nil, fmt.Errorf("%w: QosFlowAddOrModifyRequestItem optional e-RAB-ID/iE-Extensions are not supported", ErrUnsupported)
+	}
+	qfi, err := decodeQosFlowIdentifier(r)
+	if err != nil {
+		return nil, err
+	}
+	if qosParamsPresent != 0 && r.remaining() < 8 {
+		return nil, fmt.Errorf("%w: truncated QosFlowLevelQosParameters (%d bits left)", ErrMalformed, r.remaining())
+	}
+	return []uint8{qfi}, nil
 }
 
 // decodeTNLModifyList decodes UL-NGU-UP-TNLModifyList (SIZE(1..4)) and returns

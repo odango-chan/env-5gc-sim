@@ -138,3 +138,73 @@ func encodeModifyRequestForTest(t *testing.T, ulIP net.IP, ulTeid uint32,
 }
 
 var _ = bytes.Equal
+
+func TestDecodeModifyRequestProjectsTheExactQoSSet(t *testing.T) {
+	for _, paramsPresent := range []bool{false, true} {
+		encoded := encodeQoSOnlyModifyRequestForTest(t, []uint8{9}, paramsPresent)
+		decoded, err := DecodeModifyRequestTransfer(encoded)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(decoded.QosFlowIDs) != 1 || decoded.QosFlowIDs[0] != 9 {
+			t.Fatalf("decoded QFIs = %v, want [9]", decoded.QosFlowIDs)
+		}
+	}
+}
+
+func TestDecodeModifyRequestRejectsMultiFlowQoSList(t *testing.T) {
+	encoded := encodeQoSOnlyModifyRequestForTest(t, []uint8{1, 9}, false)
+	if _, err := DecodeModifyRequestTransfer(encoded); err == nil {
+		t.Fatal("accepted a multi-flow QoS list instead of failing closed")
+	}
+}
+
+// encodeQoSOnlyModifyRequestForTest builds a modify request whose only IE is a
+// QosFlowAddOrModifyRequestList carrying the given QFIs. It is deliberately
+// independent of EncodeModifyRequestTransfer, which only emits the TNL list.
+func encodeQoSOnlyModifyRequestForTest(t *testing.T, qfis []uint8, paramsPresent bool) []byte {
+	t.Helper()
+	list := &bitWriter{}
+	list.putBits(uint64(len(qfis)-1), 6)
+	for _, qfi := range qfis {
+		list.putBit(0) // qosFlowLevelQosParameters absent/present (filled below)
+		list.putBit(0) // e-RAB-ID absent
+		list.putBit(0) // iE-Extensions absent
+		list.putBit(0) // item extension
+		list.putBit(0) // QosFlowIdentifier extension
+		list.putBits(uint64(qfi), 6)
+		if paramsPresent {
+			list.putBits(0, 8) // opaque non-empty QosFlowLevelQosParameters bytes
+		}
+	}
+	// Rebuild with the presence bit set correctly: the loop above always wrote
+	// 0, so patch the first preamble bit when params are requested.
+	if paramsPresent {
+		setBit(list.buf, 6, 1)
+	}
+	list.align()
+
+	w := &bitWriter{}
+	w.putBit(0)
+	w.align()
+	w.putBits(1, 16)
+	w.putBits(ieIDQosFlowAddOrModifyRequestList, 16)
+	w.putBits(criticalityReject, 2)
+	w.align()
+	if len(list.buf) >= 128 {
+		t.Fatalf("test value too large: %d", len(list.buf))
+	}
+	w.putBits(uint64(len(list.buf)), 8)
+	w.buf = append(w.buf, list.buf...)
+	w.n = len(w.buf) * 8
+	return append([]byte(nil), w.buf...)
+}
+
+func setBit(buf []byte, bit int, value byte) {
+	mask := byte(1 << (7 - bit%8))
+	if value == 0 {
+		buf[bit/8] &^= mask
+		return
+	}
+	buf[bit/8] |= mask
+}

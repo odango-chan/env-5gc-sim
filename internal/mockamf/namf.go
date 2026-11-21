@@ -107,6 +107,7 @@ func (p *Peer) handleNamfN1N2(w http.ResponseWriter, r *http.Request) {
 	if req.N2Modify != nil {
 		ev.UPFAddress = req.N2Modify.ULAddress.String()
 		ev.UPFTeid = req.N2Modify.ULTeid
+		ev.QosFlowIDs = req.N2Modify.QosFlowIDs
 	} else {
 		ev.UPFAddress = req.N2Transfer.UPFAddress.String()
 		ev.UPFTeid = req.N2Transfer.UPFTeid
