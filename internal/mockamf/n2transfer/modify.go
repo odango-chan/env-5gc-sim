@@ -389,15 +389,16 @@ func decodeQosFlowModifyRequestList(value []byte) ([]uint8, error) {
 	if itemExt != 0 {
 		return nil, fmt.Errorf("%w: QosFlowAddOrModifyRequestItem extension additions are not supported", ErrUnsupported)
 	}
-	if erabPresent != 0 || extensionsPresent != 0 {
-		return nil, fmt.Errorf("%w: QosFlowAddOrModifyRequestItem optional e-RAB-ID/iE-Extensions are not supported", ErrUnsupported)
-	}
+	// The QFI is the first root field. Any present optional fields
+	// (QosFlowLevelQosParameters, e-RAB-ID, iE-Extensions) follow it; the
+	// enclosing open type already bounds them, so they are skipped rather than
+	// interpreted.
+	_ = qosParamsPresent
+	_ = erabPresent
+	_ = extensionsPresent
 	qfi, err := decodeQosFlowIdentifier(r)
 	if err != nil {
 		return nil, err
-	}
-	if qosParamsPresent != 0 && r.remaining() < 8 {
-		return nil, fmt.Errorf("%w: truncated QosFlowLevelQosParameters (%d bits left)", ErrMalformed, r.remaining())
 	}
 	return []uint8{qfi}, nil
 }

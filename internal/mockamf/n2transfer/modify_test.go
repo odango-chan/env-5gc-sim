@@ -2,6 +2,7 @@ package n2transfer
 
 import (
 	"bytes"
+	"encoding/hex"
 	"net"
 	"testing"
 )
@@ -207,4 +208,24 @@ func setBit(buf []byte, bit int, value byte) {
 		return
 	}
 	buf[bit/8] |= mask
+}
+
+func TestDecodeModifyRequestLiveD5Shape(t *testing.T) {
+	// Exact live PDU_RES_MOD_REQ transfer captured from the isolated D5 SMF:
+	// one QosFlowAddOrModifyRequestList item with an e-RAB-ID present.
+	const live = "000001008700170100a000011c0040030d4020030d40200186a0200186a0"
+	raw, err := hex.DecodeString(live)
+	if err != nil {
+		t.Fatal(err)
+	}
+	decoded, err := DecodeModifyRequestTransfer(raw)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(decoded.QosFlowIDs) != 1 || decoded.QosFlowIDs[0] != 1 {
+		t.Fatalf("decoded QFIs = %v, want [1]", decoded.QosFlowIDs)
+	}
+	if decoded.ULTeid != 0 || decoded.DLTeid != 0 {
+		t.Fatalf("QoS-only modify unexpectedly projected tunnels: %+v", decoded)
+	}
 }
