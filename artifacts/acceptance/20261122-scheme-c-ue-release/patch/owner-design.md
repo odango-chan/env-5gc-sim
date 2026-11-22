@@ -191,3 +191,9 @@ Mock AMF 发送真实 N1：
   `failedStep=r-upn`，无 204/成功；`No PFCP session deletion response` 与
   `PFCP deletion unresolved; retain SM context` 出现；`/pdu-info` 仍可见会话；
   再次确认返回 409。
+
+### 9.5 只在成功时收口 SM Context（0014）
+
+`patches/openamsm/0014-release-finalize-success-only.patch`：`SC.RELEASE_SM_CONTEXT` 的
+`finalize=1` 只在 Orch 响应为成功时执行 `SMF_SESS_CLEAR`。若 UDM/UECM 收口失败，
+Agent 收到失败，SMF 保留真实 Session，避免“失败但 Context 已被删除”的半释放状态。

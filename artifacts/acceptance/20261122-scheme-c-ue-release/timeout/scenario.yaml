@@ -15,7 +15,7 @@ allowedCallbackHosts:
 scenario:
   version: mock-amf/v1alpha1
   name: scheme-c-release-negative-base
-  runId: c-release-timeout-20261122-04
+  runId: c-release-timeout-20261122-05
   ues:
     - supi: imsi-999700000000001
       pduSessionId: 6

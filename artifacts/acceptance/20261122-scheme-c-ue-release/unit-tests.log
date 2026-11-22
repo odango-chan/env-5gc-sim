@@ -43,20 +43,20 @@ test_signal_requires_matching_identity (test_host_adapter.ProcessIdentityTest) .
 ok
 test_start_token_tampering_is_rejected (test_host_adapter.ProcessIdentityTest) ... fake: {}
 ok
-test_alias_removal_failure_keeps_the_recovery_record (test_host_network_transaction.JournalTest) ... [FAIL] host network rollback incomplete: loopback:127.0.0.10; recovery record kept at /var/folders/bd/8flhggmd45n4lf4thtqpvvnw0000gn/T/tmpf_696_oe/network.json
+test_alias_removal_failure_keeps_the_recovery_record (test_host_network_transaction.JournalTest) ... [FAIL] host network rollback incomplete: loopback:127.0.0.10; recovery record kept at /var/folders/bd/8flhggmd45n4lf4thtqpvvnw0000gn/T/tmp2_eahvnm/network.json
 ok
 test_already_enabled_forwarding_is_not_touched (test_host_network_transaction.JournalTest) ... ok
 test_apply_journals_every_mutation_as_applied (test_host_network_transaction.JournalTest) ... ok
 test_forwarding_failure_rolls_back_aliases (test_host_network_transaction.JournalTest) ... ok
-test_forwarding_restore_failure_keeps_the_recovery_record (test_host_network_transaction.JournalTest) ... [FAIL] host network rollback incomplete: forwarding:net.inet.ip.forwarding; recovery record kept at /var/folders/bd/8flhggmd45n4lf4thtqpvvnw0000gn/T/tmp14z8g4r9/network.json
+test_forwarding_restore_failure_keeps_the_recovery_record (test_host_network_transaction.JournalTest) ... [FAIL] host network rollback incomplete: forwarding:net.inet.ip.forwarding; recovery record kept at /var/folders/bd/8flhggmd45n4lf4thtqpvvnw0000gn/T/tmpkcdhb_hu/network.json
 ok
 test_interrupted_applying_mutation_is_recovered (test_host_network_transaction.JournalTest) ... ok
 test_interrupted_planned_mutation_without_effect_is_recovered (test_host_network_transaction.JournalTest) ... ok
 test_legacy_state_file_is_rolled_back (test_host_network_transaction.JournalTest) ... ok
-test_linux_alias_delete_failure_keeps_journal (test_host_network_transaction.JournalTest) ... [FAIL] host network rollback incomplete: loopback:10.30.20.10; recovery record kept at /var/folders/bd/8flhggmd45n4lf4thtqpvvnw0000gn/T/tmpgm4_10qn/network.json
+test_linux_alias_delete_failure_keeps_journal (test_host_network_transaction.JournalTest) ... [FAIL] host network rollback incomplete: loopback:10.30.20.10; recovery record kept at /var/folders/bd/8flhggmd45n4lf4thtqpvvnw0000gn/T/tmp7u27urda/network.json
 ok
 test_linux_uses_ip_addr_and_restores (test_host_network_transaction.JournalTest) ... ok
-test_partial_rollback_can_be_resumed (test_host_network_transaction.JournalTest) ... [FAIL] host network rollback incomplete: loopback:127.0.0.11; recovery record kept at /var/folders/bd/8flhggmd45n4lf4thtqpvvnw0000gn/T/tmp_evfoymb/network.json
+test_partial_rollback_can_be_resumed (test_host_network_transaction.JournalTest) ... [FAIL] host network rollback incomplete: loopback:127.0.0.11; recovery record kept at /var/folders/bd/8flhggmd45n4lf4thtqpvvnw0000gn/T/tmpqn80ss0a/network.json
 ok
 test_preexisting_alias_is_never_removed (test_host_network_transaction.JournalTest) ... ok
 test_repeated_apply_reconciles_before_reapplying (test_host_network_transaction.JournalTest) ... ok
@@ -110,7 +110,7 @@ test_state_flapping_tail_is_inconclusive (test_release_assessment.ReleaseAssessm
 test_upf_not_cleaned_is_inconclusive (test_release_assessment.ReleaseAssessmentTest) ... ok
 test_already_running_instance_is_rejected_before_network (test_runtime_preflight.RuntimePreflightTest) ... [FAIL] managed component already running: nrf pid=1234
 ok
-test_missing_binary_is_rejected_before_network (test_runtime_preflight.RuntimePreflightTest) ... [FAIL] required runtime binary missing: /var/folders/bd/8flhggmd45n4lf4thtqpvvnw0000gn/T/tmphtkc6p3x/install/bin/open5gs-amfd
+test_missing_binary_is_rejected_before_network (test_runtime_preflight.RuntimePreflightTest) ... [FAIL] required runtime binary missing: /var/folders/bd/8flhggmd45n4lf4thtqpvvnw0000gn/T/tmp6dnv5xlu/install/bin/open5gs-amfd
 ok
 test_missing_scp_requirement_is_rejected_before_network (test_runtime_preflight.RuntimePreflightTest) ... [FAIL] refusing to start profile without mandatory SCP routing
 ok
@@ -120,7 +120,7 @@ test_start_rolls_back_when_network_apply_fails (test_runtime_preflight.RuntimePr
 test_stop_fails_when_network_rollback_is_incomplete (test_runtime_preflight.RuntimePreflightTest) ... ok
 
 ----------------------------------------------------------------------
-Ran 107 tests in 8.997s
+Ran 107 tests in 9.312s
 
 OK
 [INFO] PFCP capture: 4 messages types=['50', '51', '52', '53']; modification=PASS

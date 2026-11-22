@@ -1,19 +1,19 @@
     Message Type: PFCP Session Establishment Request (50)
     SEID: 0x0000000000000000
-    F-SEID : SEID: 0x0000000000000df2, IPv4 127.0.2.4
-        SEID: 0x0000000000000df2
+    F-SEID : SEID: 0x0000000000000ec7, IPv4 127.0.2.4
+        SEID: 0x0000000000000ec7
     Message Type: PFCP Session Establishment Response (51)
-    SEID: 0x0000000000000df2
-    F-SEID : SEID: 0x0000000000000c77, IPv4 127.0.2.7
-        SEID: 0x0000000000000c77
+    SEID: 0x0000000000000ec7
+    F-SEID : SEID: 0x000000000000085b, IPv4 127.0.2.7
+        SEID: 0x000000000000085b
     Message Type: PFCP Session Modification Request (52)
-    SEID: 0x0000000000000c77
+    SEID: 0x000000000000085b
     Message Type: PFCP Session Modification Response (53)
-    SEID: 0x0000000000000df2
+    SEID: 0x0000000000000ec7
     Message Type: PFCP Session Deletion Request (54)
-    SEID: 0x0000000000000c77
+    SEID: 0x000000000000085b
     Message Type: PFCP Session Deletion Request (54)
-    SEID: 0x0000000000000c77
+    SEID: 0x000000000000085b
     Message Type: PFCP Session Deletion Request (54)
-    SEID: 0x0000000000000c77
+    SEID: 0x000000000000085b
     Message Type: PFCP Heartbeat Request (1)

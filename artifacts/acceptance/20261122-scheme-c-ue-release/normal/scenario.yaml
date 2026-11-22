@@ -15,7 +15,7 @@ allowedCallbackHosts:
 scenario:
   version: mock-amf/v1alpha1
   name: scheme-c-ue-release
-  runId: c-release-20261122-03
+  runId: c-release-20261122-04
   ues:
     - supi: imsi-999700000000001
       pduSessionId: 6
