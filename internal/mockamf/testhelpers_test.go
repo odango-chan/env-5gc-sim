@@ -183,6 +183,9 @@ type fakeSMF struct {
 	n1Part       bool
 	n2Part       bool
 	omitFailure  bool
+	// createBodyN1N2 makes the fake SMF return the native CreateSMContext
+	// body (N1 + N2 setup request parts) instead of a Namf transfer.
+	createBodyN1N2 bool
 	// Release request capture and deterministic response control.
 	releaseTarget    string
 	releaseContent   string
@@ -282,6 +285,30 @@ func (f *fakeSMF) handleCreate(w http.ResponseWriter, r *http.Request) {
 	f.location = fmt.Sprintf("%s/nsmf-pdusession/v1/sm-contexts/ref-%d", f.selfURL, f.creates)
 	location := f.location
 	f.mu.Unlock()
+
+	if f.createBodyN1N2 {
+		root := mustMarshal(f.t, map[string]any{
+			"pduSessionId": psiFloat,
+			"n1SmMsg":      map[string]any{"contentId": contentID5GNAS},
+			"n2SmInfoType": "PDU_RES_SETUP_REQ",
+			"n2SmInfo":     map[string]any{"contentId": contentIDNGAP},
+		})
+		ct, body, err := BuildMultipartRelated([]Part{
+			{ContentID: "root", ContentType: mimeJSON, Data: root},
+			{ContentID: contentID5GNAS, ContentType: mime5GNAS, Data: []byte{0x2e, n1[1], n1[2], 0xc2}},
+			{ContentID: contentIDNGAP, ContentType: mimeNGAP, Data: mustDecodeHex(f.t, testN2SetupRequest)},
+		})
+		if err != nil {
+			f.t.Errorf("fake SMF create body: %v", err)
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+		w.Header().Set("Location", location)
+		w.Header().Set("Content-Type", ct)
+		w.WriteHeader(http.StatusCreated)
+		_, _ = w.Write(body)
+		return
+	}
 
 	w.Header().Set("Location", location)
 	w.Header().Set("Content-Type", "application/json")

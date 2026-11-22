@@ -1,0 +1,60 @@
+logger:
+  file:
+    path: /Users/xiaotuanzi/ConnectionAgent/env-openamsm-ac/.runtime/state/log/smf.log
+global:
+  max:
+    ue: 1024
+smf:
+  sbi:
+    server:
+    - address: 127.0.2.4
+      port: 7777
+    client:
+      scp:
+      - uri: http://127.0.2.200:7777
+  pfcp:
+    server:
+    - address: 127.0.2.4
+    client:
+      upf:
+      - address: 127.0.2.7
+  gtpc:
+    server:
+    - address: 127.0.2.4
+  gtpu:
+    server:
+    - address: 127.0.2.4
+  metrics:
+    server:
+    - address: 127.0.2.4
+      port: 9090
+  session:
+  - subnet: 10.47.0.0/16
+    gateway: 10.47.0.1
+  - subnet: 2001:db8:ac::/48
+    gateway: 2001:db8:ac::1
+  mas:
+    plan_provider: agent
+    plan_library_dir: /Users/xiaotuanzi/ConnectionAgent/env-openamsm-ac/upstream/openamsm/tools/nw-agent/plans
+    agent_base_url: http://127.0.0.1:18093
+    agent_timeout_ms: 2000
+    fallback_on_error: false
+    context_query:
+      enabled: true
+      allow_tokens:
+      - change-me
+      sc: true
+      pa: true
+      upn: true
+      ssm: true
+      iam: true
+      ups: true
+      ca: true
+      saa: true
+  dns:
+  - 8.8.8.8
+  - 8.8.4.4
+  - 2001:4860:4860::8888
+  - 2001:4860:4860::8844
+  mtu: 1400
+  freeDiameter: /Users/xiaotuanzi/ConnectionAgent/env-openamsm-ac/.runtime/config/openamsm/ac/freeDiameter/smf.conf

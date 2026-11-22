@@ -279,3 +279,66 @@ func TestUEModifyDuplicateRequestFailsClosed(t *testing.T) {
 		t.Fatalf("SMF saw %d modification requests, want 1", requests)
 	}
 }
+
+// TestCreateResponseCarriesN1N2 proves the peer consumes the native
+// CreateSMContext response body carrying the N1/N2 setup parts, which is how
+// a plain Scheme A SMF returns the establishment information. No Namf
+// transfer is involved.
+func TestCreateResponseCarriesN1N2(t *testing.T) {
+	sc := baseScenario()
+	smf := newFakeSMF(t)
+	smf.createBodyN1N2 = true
+	smfURL, closeSMF := startH2CServer(t, smf.handler())
+	defer closeSMF()
+	p, peerURL, closePeer := startPeerForTest(t, Config{
+		Listen: "127.0.0.1:0", AMFApiRoot: "http://127.0.0.1:0", NsmfApiRoot: smfURL,
+		Routing: RoutingLocationFollow, Scenario: &sc,
+	})
+	defer closePeer()
+	smf.peerURL = peerURL
+	smf.selfURL = smfURL
+	res, err := p.RunScenario(t.Context(), sc)
+	if err != nil {
+		t.Fatalf("RunScenario: %v", err)
+	}
+	sess, ok := p.Session(testSUPI, 1)
+	if !ok {
+		t.Fatal("session missing")
+	}
+	if sess.State != stateUpdateAcknowledged {
+		t.Fatalf("state = %s", sess.State)
+	}
+	if sess.SetupN1N2 == nil || sess.SetupN1N2.NGAPIEType != ngapIeTypeSetupRequest {
+		t.Fatalf("setup N1N2 = %+v", sess.SetupN1N2)
+	}
+	found := false
+	for _, ev := range res.Events {
+		if ev.Type == "nsmf.create.n1n2" {
+			found = true
+		}
+	}
+	if !found {
+		t.Fatal("missing nsmf.create.n1n2 ledger event")
+	}
+}
+
+// TestCreateResponseN1N2RejectsWrongQFI proves a Create body N2 whose QFI set
+// does not match the scenario fails closed.
+func TestCreateResponseN1N2RejectsWrongQFI(t *testing.T) {
+	sc := baseScenario()
+	sc.UEs[0].RAN.QosFlowIDs = []uint8{2}
+	smf := newFakeSMF(t)
+	smf.createBodyN1N2 = true
+	smfURL, closeSMF := startH2CServer(t, smf.handler())
+	defer closeSMF()
+	p, peerURL, closePeer := startPeerForTest(t, Config{
+		Listen: "127.0.0.1:0", AMFApiRoot: "http://127.0.0.1:0", NsmfApiRoot: smfURL,
+		Routing: RoutingLocationFollow, Scenario: &sc,
+	})
+	defer closePeer()
+	smf.peerURL = peerURL
+	smf.selfURL = smfURL
+	if _, err := p.RunScenario(t.Context(), sc); err == nil {
+		t.Fatal("a Create body with mismatched QFIs must fail closed")
+	}
+}

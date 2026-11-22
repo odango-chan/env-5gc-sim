@@ -287,7 +287,81 @@ func (p *Peer) createSMContext(ctx context.Context, s Scenario, ue UEScenario) e
 	}); err != nil {
 		return err
 	}
+	if err := p.attachCreateBodyN1N2(header.Get("Content-Type"), respBody, ue); err != nil {
+		return err
+	}
 	return nil
+}
+
+// attachCreateBodyN1N2 consumes the N1/N2 information a native SMF returns in
+// the CreateSMContext response body. A NW-Agent facade in Scheme C returns a
+// Location and delivers N1/N2 through Namf instead, so a body without N1/N2 is
+// left to the existing transfer path.
+func (p *Peer) attachCreateBodyN1N2(contentType string, body []byte, ue UEScenario) error {
+	if len(body) == 0 {
+		return nil
+	}
+	mt, _, err := mediaType(contentType)
+	if err != nil || mt != multipartMixed {
+		return nil
+	}
+	parts, err := ParseMultipartRelated(contentType, body, p.cfg.MaxBodyBytes)
+	if err != nil {
+		return fmt.Errorf("%w: Create response multipart: %v", ErrCorrelation, err)
+	}
+	var root map[string]any
+	byID := map[string][]byte{}
+	for _, part := range parts {
+		if isJSONMediaType(part.ContentType) {
+			if err := json.Unmarshal(part.Data, &root); err != nil {
+				return fmt.Errorf("%w: Create response JSON: %v", ErrCorrelation, err)
+			}
+		}
+		if part.ContentID != "" {
+			byID[part.ContentID] = part.Data
+		}
+	}
+	if root == nil {
+		return nil
+	}
+	n1Ref, _ := root["n1SmMsg"].(map[string]any)
+	n1ID, _ := n1Ref["contentId"].(string)
+	n2Type, _ := root["n2SmInfoType"].(string)
+	n2Ref, _ := root["n2SmInfo"].(map[string]any)
+	n2ID, _ := n2Ref["contentId"].(string)
+	if n1ID == "" || n2ID == "" || n2Type == "" {
+		return nil
+	}
+	n1, n2 := byID[n1ID], byID[n2ID]
+	if len(n1) == 0 || len(n2) == 0 {
+		return fmt.Errorf("%w: Create response references missing parts n1=%q n2=%q", ErrCorrelation, n1ID, n2ID)
+	}
+	if n2Type != ngapIeTypeSetupRequest {
+		return fmt.Errorf("%w: Create response n2SmInfoType %q, want %s", ErrCorrelation, n2Type, ngapIeTypeSetupRequest)
+	}
+	decoded, err := n2transfer.DecodeSetupRequestTransfer(n2)
+	if err != nil {
+		return fmt.Errorf("%w: Create response N2 setup request: %v", ErrCorrelation, err)
+	}
+	if !sameQFISet(decoded.QosFlowIDs, ue.RAN.QosFlowIDs) {
+		return fmt.Errorf("%w: Create N2 QFIs %v do not match scenario %v",
+			ErrCorrelation, decoded.QosFlowIDs, ue.RAN.QosFlowIDs)
+	}
+	return p.AttachCreateN1N2(ue.SUPI, ue.PDUSessionID, N1N2Event{
+		ReceivedAt: p.now(),
+		NGAPIEType: n2Type,
+		ContentID:  n2ID,
+		N1Digest:   sha256Hex(n1),
+		N2Digest:   sha256Hex(n2),
+		UPFAddress: decoded.UPFAddress.String(),
+		UPFTeid:    decoded.UPFTeid,
+		QosFlowIDs: decoded.QosFlowIDs,
+	}, map[string]any{
+		"source":            "create_response",
+		"n1Bytes":           len(n1),
+		"n2Bytes":           len(n2),
+		"createContentType": contentType,
+	})
 }
 
 func (p *Peer) effectiveURL(logical string) (string, error) {

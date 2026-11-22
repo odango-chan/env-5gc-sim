@@ -1,0 +1,113 @@
+{
+  "schema": "scheme-a-ue-modify-release/v1",
+  "recorded_at": "2026-11-22T11:06:00Z",
+  "host": {
+    "os": "Darwin 27.2.0 arm64",
+    "product": "macOS 27.2.1",
+    "environment": "macos/arm64 native (no Docker, no Linux VM)"
+  },
+  "source": {
+    "env_openamsm_head": "778a1e84cf758cb5613beff9fa52519758b5a7b5",
+    "env_openamsm_upstream_tree_sha256": "7dfe5a3db4d4bc920bfaa7b844b80336698f90f6c7086b060b93afa4c8556c8d",
+    "env_openamsm_patch_identity": "c42d245cada0c2bacacb1146b39e5c0f640ed8314a84e5e85c2adcb8aaceeb8c",
+    "env_openamsm_patches": [
+      "0001-mas-query-token-lowercase.patch",
+      "0002-ue-release-native-guard.patch",
+      "0003-ue-release-plan-trigger.patch",
+      "0004-oes-async-ok-step.patch",
+      "0005-oes-finish-clears-session.patch"
+    ],
+    "env_5gc_sim_peer_commit": "ea724f33bd1f4385edd29211bd6a3203d8ed6b4c",
+    "env_5gc_sim_peer_working_change": "CreateSMContext body N1/N2 attachment and component tests (this PR)",
+    "ca_client_tools_commit": "a3733f19b72e8fcb7530d1478dc108d4ed5baaa1",
+    "mock_amf_binary_sha256": "2f21a6a8d0b37de3e1bc36191c9d197317131579c144a3d698f272318f238330",
+    "open5gs_smfd_sha256": "feeac7a66fb62ce6a1f428cb33e6e37a4bf5a4bc94a019ad8f6266f7e0789142",
+    "open5gs_upfd_sha256": "865e4f8649f8d284894a4b0cce7bb1103b9545f73176110bf24f0ef4e8d0a5ea"
+  },
+  "topology": {
+    "profile": "ac",
+    "addresses": "127.0.2.0/24",
+    "scp": "127.0.2.200:7777 enforced as the Nsmf first hop (3gpp-Sbi-Target-ApiRoot 127.0.2.4)",
+    "smf": "127.0.2.4:7777, metrics 127.0.2.4:9090",
+    "upf": "127.0.2.7, N4 8805, N3 2152, session subnet 10.47.0.0/16",
+    "plan_provider": "agent",
+    "agent_base_url": "http://127.0.0.1:18093",
+    "fallback_on_error": false,
+    "mongo_database": "open5gs_ac on shared 127.0.0.1:27017",
+    "shared_stacks_untouched": "local 127.0.0.x 11-NF and D5 127.0.1.x stacks were not stopped, reconfigured or written"
+  },
+  "gates": {
+    "MOCK_AMF_UE_MODIFY_PROTOCOL": "PASS",
+    "SCHEME_A_UE_MODIFY_NATIVE_E2E": "PASS",
+    "SCHEME_A_UE_RELEASE_NATIVE_E2E": "PASS",
+    "SCHEME_C_NW_AGENT_MODIFY_E2E": "NOT_RUN",
+    "SCHEME_C_NW_AGENT_UE_RELEASE_E2E": "NOT_RUN",
+    "SCHEME_C_UE_RELEASE_PURE_MAS_PARITY": "NOT_RUN",
+    "SCHEME_C_NETWORK_RELEASE_CLEANUP": "NOT_RUN",
+    "CA_AGENT_UE_MODIFY_E2E": "NOT_RUN",
+    "CA_AGENT_UE_RELEASE_E2E": "NOT_RUN"
+  },
+  "modify": {
+    "scenario": "scenario-a-modify.yaml (runId a-modify-20261122-03, SUPI imsi-999700000000001, PSI 6)",
+    "steps": [
+      "create PASS",
+      "await-n1n2 PASS",
+      "update-setup-response PASS",
+      "ue-modify-request PASS",
+      "ue-modify-complete PASS",
+      "ue-modify-n2-response PASS"
+    ],
+    "n1_request": "0xc9, 33 bytes, sha256:21c9f0f9338b929a41a1f5bff833f4b022d9d53f8f0a7ddce9edfc0445581f6b, QFI 1, GFBR UL/DL 200/400 kbps, MFBR UL/DL 500/1000 kbps",
+    "smf_command": "0xcb, 33 bytes, sha256:aa64cc7019897633ba46eefffa37c7149636b17d774da99dcb9313b3a53ea142, PSI 6/PTI 1/QFI 1, authorized 5QI 9 and the same four bitrates",
+    "n2_command": "PDU_RES_MOD_REQ 30 bytes, sha256:6d8ba6ab7c161f99c9224f9b8341cbebd2677399171223bff2ad0b60d74ba2e8, QFI 1",
+    "pfcp": "50/51 establishment, three 52/53 modifications; frame 11 Update QER id 1 with MBR UL 500 / DL 1000, GBR UL 200 / DL 400 and Cause accepted in frame 12",
+    "smf_state_after": "/pdu-info PSI 6 active, QFI 1/5QI 9, gNB 10.10.0.8:1001, UPF 127.0.2.7",
+    "upf_after": "upf_sessionnbr 1, qosflows{dnn=internet} 1",
+    "evidence": [
+      "a-modify/result.json",
+      "a-modify/pfcp-messages.tsv",
+      "a-modify/pfcp-qer.tsv",
+      "a-modify/smf-pdu-info-after.json",
+      "a-modify/upf-metrics-after.txt",
+      "a-modify/smf-window.log",
+      "a-modify/upf-window.log",
+      "a-modify/pfcp.pcap"
+    ]
+  },
+  "release": {
+    "scenario": "scenario-a-release.yaml (runId a-release-20261122-02, SUPI imsi-999700000000001, PSI 7)",
+    "steps": [
+      "create PASS",
+      "await-n1n2 PASS",
+      "update-setup-response PASS",
+      "ue-release-request PASS",
+      "ue-release-complete PASS",
+      "ue-release-n2-response PASS"
+    ],
+    "procedure": "N1 0xd1 Release Request -> SMF N1 0xd3 Release Command + N2 PDU_RES_REL_CMD -> N1 0xd4 Release Complete -> N2 PDU_RES_REL_RSP, all through the mandatory SCP",
+    "pfcp": "50/51 establishment, 52/53 modification (setup response), exactly one 54/55 deletion pair",
+    "smf_context_after": "/pdu-info empty; [Removed] Number of SMF-Sessions is now 0; no second deletion/cleanup",
+    "upf_after": "upf_sessionnbr 0, qosflows{dnn=internet} 0",
+    "evidence": [
+      "a-release/result.json",
+      "a-release/pfcp-messages.tsv",
+      "a-release/smf-pdu-info-after.json",
+      "a-release/upf-metrics-after.txt",
+      "a-release/smf-window.log",
+      "a-release/upf-window.log",
+      "a-release/pfcp.pcap"
+    ]
+  },
+  "observations": [
+    "A native SMF returns an empty JSON Create body and sends establishment N1/N2 through Namf; the Mock AMF must be registered in the NRF as an AMF instance whose servingNfId matches the Create request. The profile is recorded; a long heartBeatTimer is required so the NRF does not deregister it mid-run.",
+    "main OpenAMSM could not complete a UE-requested release (OES.Start(Release) rv=1, then missing trigger bind, async_ok parking and session-clear ordering). The acceptance build carries four minimal native fixes (0002-0005); the NW-Agent C-only forwarding patch 0005 from env-openamsm#12 is deliberately not included and Scheme C release remains open.",
+    "After the release the SMF attempted an outbound SmContextStatusNotification to the peer and logged HTTP 500; the SM context was already removed and no duplicate PFCP deletion occurred. This is a notification-target observation, not part of the UE release gate."
+  ],
+  "not_claimed": [
+    "Scheme C NW-Agent UE Modify/Release parity",
+    "Scheme C pure MAS UE release orchestration",
+    "network-requested ReleaseSMContext cleanup (env-openamsm#10)",
+    "CA Agent UE Modify/Release E2E",
+    "CI PASS (CI unavailable)"
+  ]
+}

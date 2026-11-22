@@ -1,0 +1,35 @@
+# Scheme A UE Modify/Release acceptance environment (2026-11-22)
+
+host: Darwin 27.2.0 arm64 / macOS 27.2.1
+timezone: Asia/Shanghai (logs local, Mock AMF logs UTC)
+
+## repository revisions
+env-openamsm (isolated copy): 778a1e84cf758cb5613beff9fa52519758b5a7b5 on profile ac
+env-openamsm upstream tree sha256: 7dfe5a3db4d4bc920bfaa7b844b80336698f90f6c7086b060b93afa4c8556c8d
+env-openamsm build patch identity: c42d245cada0c2bacacb1146b39e5c0f640ed8314a84e5e85c2adcb8aaceeb8c
+env-5gc-sim peer commit: ea724f33bd1f4385edd29211bd6a3203d8ed6b4c (plus the working change adding Create-body N1/N2 plus the modify peer; see file-list)
+ca-client-tools: a3733f19b72e8fcb7530d1478dc108d4ed5baaa1 (PR #26)
+
+## binaries
+2f21a6a8d0b37de3e1bc36191c9d197317131579c144a3d698f272318f238330  /Users/xiaotuanzi/ConnectionAgent/.agent-tmp/ac-run/mock-amf
+open5gs-smfd sha256: feeac7a66fb62ce6a1f428cb33e6e37a4bf5a4bc94a019ad8f6266f7e0789142
+open5gs-upfd sha256: 865e4f8649f8d284894a4b0cce7bb1103b9545f73176110bf24f0ef4e8d0a5ea
+nw-agent: NW Agent listening http2-prior-knowledge on http://127.0.0.1:18093 (per-stream workers) honor_n1=on smf_sbi=http://127.0.0.4:7777 query_token=set
+
+## isolation
+profile ac: 127.0.2.0/24, SBI 7777, mandatory SCP 127.0.2.200
+UPF session subnet 10.47.0.0/16 (utun8, gateway 10.47.0.1)
+MongoDB database open5gs_ac on the shared 127.0.0.1:27017 mongod (separate database, no shared-collection writes)
+the shared local (127.0.0.x) and D5 (127.0.1.x) stacks were not stopped, reconfigured or written to
+
+## commands (per run)
+mock-amf run --config <scenario>.yaml --json
+PFCP capture: sudo dumpcap -i lo0 -f 'udp port 8805' -w pfcp.pcap
+state read: curl http://127.0.2.4:9090/pdu-info?page_size=10
+UPF metrics: curl http://127.0.2.7:9090/metrics
+PFCP decode: tshark -r pfcp.pcap -Y pfcp -T fields ...
+
+## route
+Mock AMF -> SCP (127.0.2.200, 3gpp-Sbi-Target-ApiRoot 127.0.2.4) -> real SMF
+Mock AMF registered in the AC NRF as AMF NF instance (profile JSON recorded) so the native A SMF can address Namf N1N2 to the peer
+NW-Agent plan service 127.0.0.1:18093 serves the staged patched plans to the SMF (plan_provider=agent, fallback_on_error=false)

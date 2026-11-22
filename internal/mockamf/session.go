@@ -637,6 +637,48 @@ func (p *Peer) MarkUEReleaseN2(supi string, psi uint8, status int) {
 	}})
 }
 
+// AttachCreateN1N2 binds the N1/N2 information a native SMF returns in the
+// CreateSMContext response body (SmContextCreatedData) instead of sending a
+// separate Namf N1N2MessageTransfer. The event is consumed exactly like an
+// accepted Namf transfer so the existing scenario steps work unchanged.
+func (p *Peer) AttachCreateN1N2(supi string, psi uint8, ev N1N2Event, detail map[string]any) error {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	s, ok := p.sessions[sessionKey(supi, psi)]
+	if !ok {
+		return fmt.Errorf("%w: session not bound", ErrNotFound)
+	}
+	if s.N1N2 != nil {
+		return fmt.Errorf("%w: an N1N2 transfer is already attached to %s", ErrConflict, s.Key)
+	}
+	ev.TransactionID = s.TransactionID
+	ev.Disposition = dispositionConsumed
+	ev.ResponseStatus = s.CreateStatus
+	if ev.ResponseCause == "" {
+		ev.ResponseCause = causeTransferInitiated
+	}
+	s.N1N2 = &ev
+	s.SetupN1N2 = &ev
+	s.State = stateN1N2Received
+	d := map[string]any{
+		"transactionId": s.TransactionID,
+		"status":        s.CreateStatus,
+		"ngapIeType":    ev.NGAPIEType,
+		"n1Digest":      ev.N1Digest,
+		"n2Digest":      ev.N2Digest,
+		"upfAddress":    ev.UPFAddress,
+		"upfTeid":       ev.UPFTeid,
+		"qosFlowIds":    ev.QosFlowIDs,
+		"contentId":     ev.ContentID,
+	}
+	for k, v := range detail {
+		d[k] = v
+	}
+	p.event(Event{Type: "nsmf.create.n1n2", SUPI: supi, PSI: psi, Detail: d})
+	p.signalLocked(sessionKey(supi, psi))
+	return nil
+}
+
 // MarkUEModifyCommand records the SMF's real N1 Modification Command answer to
 // the UE Modification Request together with the decoded authorized values.
 func (p *Peer) MarkUEModifyCommand(supi string, psi uint8, status int, record UEModifyRecord) {

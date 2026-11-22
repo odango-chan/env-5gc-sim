@@ -1,0 +1,5 @@
+1778931147c4ab47d11023efd89f0842c2df2a57659a8edd2f57470e2f7f966c  patches/openamsm/0001-mas-query-token-lowercase.patch
+5bb6e21cf62009305cc8e445e335f43199116308d0baa7a394c395a3cfabff25  patches/openamsm/0002-ue-release-native-guard.patch
+49b2fe7c6830dec16a470b7243cb2906a6d2214eb0f0234ded09094cb63a9714  patches/openamsm/0003-ue-release-plan-trigger.patch
+19dc8a45fcb5bade4b0487d5c4c062bf7d6d3da4c2d1a045a655d3cea8546a89  patches/openamsm/0004-oes-async-ok-step.patch
+2b16e15062f314da10ff398ee11918b1529e036c45cad5b5f64a6979e69b34b2  patches/openamsm/0005-oes-finish-clears-session.patch

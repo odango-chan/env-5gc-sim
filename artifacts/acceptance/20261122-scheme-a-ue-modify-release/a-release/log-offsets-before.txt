@@ -1,0 +1,3 @@
+ 12225232 /Users/xiaotuanzi/ConnectionAgent/env-openamsm-ac/.runtime/state/log/smf.log
+ 1318951 /Users/xiaotuanzi/ConnectionAgent/env-openamsm-ac/.runtime/state/log/upf.log
+ 13544183 total

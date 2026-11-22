@@ -1,0 +1,23 @@
+--- a/src/smf/mas/common/mas-context-query-sbi.c	2026-11-17 11:11:09.149371603 +0800
++++ b/src/smf/mas/common/mas-context-query-sbi.c	2026-11-17 11:11:09.199535346 +0800
+@@ -22,7 +22,9 @@
+ #include <string.h>
+ #include <stdlib.h>
+ 
+-#define QC_TOKEN_HDR "X-OpenAMSM-Query-Token"
++/* nghttp2 stores request header names in lowercase (RFC 9113). */
++#define QC_TOKEN_HDR "x-openamsm-query-token"
++#define QC_TOKEN_HDR_LEGACY "X-OpenAMSM-Query-Token"
+ 
+ typedef enum {
+     QC_MAS_UNKNOWN = 0,
+@@ -381,6 +383,9 @@
+     token = NULL;
+     if (request->http.headers) {
+         token = ogs_sbi_header_get(request->http.headers, QC_TOKEN_HDR);
++        if (!token)
++            token = ogs_sbi_header_get(request->http.headers,
++                    QC_TOKEN_HDR_LEGACY);
+     }
+     if (!token_allowed(token)) {
+         send_problem(stream, OGS_SBI_HTTP_STATUS_FORBIDDEN,

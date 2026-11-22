@@ -1,0 +1,55 @@
+--- a/src/smf/oes/runtime.c
++++ b/src/smf/oes/runtime.c
+@@ -665,6 +665,19 @@
+             return seed_rv;
+         }
+ 
++        /*
++         * UE-requested release: the PFCP delete trigger comes from the 5GSM
++         * procedure (UE_REQUESTED=2), not from a message field. Seed it so the
++         * release plan's from_start binds resolve to the same trigger the FSM
++         * and the PFCP/MAS ops use.
++         */
++        if (rtype == SMF_OES_REQ_RELEASE && ctx) {
++            char trig[16];
++
++            ogs_snprintf(trig, sizeof(trig), "%d", ctx->delete_trigger);
++            smf_mas_kvmap_set(&inst->ledger.start_inputs, "trigger", trig);
++        }
++
+         /* R5: seed SC only when start bag has an SC-owned key; skip otherwise. */
+         if (smf_mas_kvmap_has(&inst->ledger.start_inputs, "ue_identity") ||
+                 smf_mas_kvmap_has(&inst->ledger.start_inputs, "psi") ||
+--- a/tools/nw-agent/plans/release/pdu-rel-v4.json
++++ b/tools/nw-agent/plans/release/pdu-rel-v4.json
+@@ -4,7 +4,12 @@
+   "mas_capability_version": "sm-mas-ops/3.2",
+   "dsl_version": "oes-dsl/1.3",
+   "target_oes": "Nsmo_Orchestration",
+-  "start_inputs": {},
++  "start_inputs": {
++    "trigger": {
++      "from_msg": "/trigger",
++      "required": false
++    }
++  },
+   "steps": [
+     {
+       "id": "r1",
+--- a/tools/nw-agent/plans/release/pdu-rel-v4.yaml
++++ b/tools/nw-agent/plans/release/pdu-rel-v4.yaml
+@@ -3,7 +3,13 @@
+ mas_capability_version: sm-mas-ops/3.2
+ dsl_version: oes-dsl/1.3
+ target_oes: Nsmo_Orchestration
+-start_inputs: {}
++start_inputs:
++  # The delete trigger is a trusted procedure input (2 = UE_REQUESTED,
++  # 6 = AMF_RELEASE_SM_CONTEXT). The local OES seeds it from the intent
++  # context; the Agent supplies it in its start bag.
++  trigger:
++    from_msg: /trigger
++    required: false
+ steps:
+ - id: r1
+   mas: CA

@@ -30,6 +30,22 @@ golden vectors. This is a test-peer capability only: no real Modify E2E,
 PFCP/QER effect or Scheme C parity is claimed. See
 `docs/design/mock-amf-sbi-peer.md` §21.
 
+## 1.0.b Scheme A UE Modify/Release live acceptance (2026-11-22)
+
+The isolated `ac` stack (profile on 127.0.2.0/24, mandatory SCP, real OpenAMSM SMF/UPF/MAS,
+NW-Agent plan service, `plan_provider=agent`) completed both UE-initiated procedures:
+
+- **`SCHEME_A_UE_MODIFY_NATIVE_E2E` PASS**: real N1 `0xc9` → SMF `0xcb` with the exact
+  authorized bitrates → PFCP 52/53 `Update QER` MBR 500/1000, GBR 200/400 → UE `0xcc` +
+  N2 `PDU_RES_MOD_RSP`; `/pdu-info` active with QFI 1; UPF session 1.
+- **`SCHEME_A_UE_RELEASE_NATIVE_E2E` PASS**: N1 `0xd1` → SMF `0xd3` + N2 release command →
+  `0xd4` + N2 release response → PFCP 54/55 → UPF session 0 and `/pdu-info` empty.
+
+The acceptance build applies four minimal native OpenAMSM fixes (release guard, release
+plan trigger, `async_ok`, finish-clear ordering); the Scheme C-only NW-Agent forwarding patch
+is deliberately excluded. Evidence: `artifacts/acceptance/20261122-scheme-a-ue-modify-release/`.
+Scheme C modify/release, network-requested release and CA Agent E2E remain open.
+
 ## 1.1 Product positioning
 
 `env-5gc-sim` is the stable deterministic reference backend and is in maintenance mode. The primary real 5GC validation path is `env-open5gs` + `env-5gc-real`. New simulator work is limited to deterministic Runtime regression, fault reproduction, or an explicitly accepted simulator-owned contract. Existing simulator behavior and historical acceptance evidence remain supported.

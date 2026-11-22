@@ -1160,11 +1160,21 @@ Steps 3 and 4 are independent Updates and may arrive in either order.
   allowing either order.
 - `n2transfer.EncodeQoSModifyRequestTransfer` emits the QoS-only modify request
   shape the pinned SMF builds, and is covered by a decode round-trip.
+- A native (Scheme A) SMF returns the N1/N2 establishment parts in the
+  CreateSMContext response body without a Namf transfer. The peer now consumes
+  that body (`nsmf.create.n1n2`): it decodes the N2 `PDU_RES_SETUP_REQ`,
+  requires the scenario QFI set, and attaches the transfer to the session so
+  `await-n1n2` / `update-setup-response` work unchanged. A body without N1/N2
+  keeps the existing Namf path; a mismatch fails closed.
 - `ca-client-tools@a3733f1` (PR #26) provides the scoped `0xc9`/`0xcb`/`0xcc`
   codecs, including the OpenAMSM-decoder golden vectors.
 
 ### 21.3 Not claimed
 
-No real SMF/UPF effect, no PFCP 52/53 or QER assertion, no Scheme C parity. The
-peer values are pinned by component tests only; the live gates stay `NOT_RUN`
-until the isolated Scheme A run is executed.
+The isolated Scheme A run is executed and recorded in
+`artifacts/acceptance/20261122-scheme-a-ue-modify-release/`: real N1 `0xc9` /
+`0xd1`, mandatory SCP, real SMF `0xcb`/`0xd3` commands, N2 modify/release
+transfers, PFCP 50/51 + 52/53 (QER MBR/GBR 500/1000 and GBR 200/400) +
+54/55, UPF session 0 and SMF context removal. The test peer itself still does
+not assert PFCP/QER state (that proof comes from the independent packet
+capture); Scheme C parity remains open.
