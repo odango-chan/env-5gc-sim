@@ -473,15 +473,26 @@ func (r *resolvedN1N2) auditDetail() map[string]any {
 	detail := map[string]any{
 		"pduSessionId": r.PSI,
 		"partCount":    len(r.Parts),
-		"ngapIeType":   ngapIeTypeSetupRequest,
+		"ngapIeType":   r.NGAPIEType,
 		"n2ContentId":  r.N2.ContentID,
 		"n2Bytes":      len(r.N2.Data),
 		"n2Digest":     r.N2.digest(),
-		"upfAddress":   r.N2Transfer.UPFAddress.String(),
-		"upfTeid":      r.N2Transfer.UPFTeid,
-		"qosFlowIds":   r.N2Transfer.QosFlowIDs,
 		"skipInd":      r.SkipInd,
 		"lastMsg":      r.LastMsgIndication,
+	}
+	/*
+	 * A modify transfer must be projected from N2Modify, not the setup
+	 * decoder; otherwise the ledger reports PDU_RES_SETUP_REQ and an empty
+	 * QFI list for a valid PDU_RES_MOD_REQ.
+	 */
+	if r.N2Modify != nil {
+		detail["upfAddress"] = r.N2Modify.ULAddress.String()
+		detail["upfTeid"] = r.N2Modify.ULTeid
+		detail["qosFlowIds"] = r.N2Modify.QosFlowIDs
+	} else {
+		detail["upfAddress"] = r.N2Transfer.UPFAddress.String()
+		detail["upfTeid"] = r.N2Transfer.UPFTeid
+		detail["qosFlowIds"] = r.N2Transfer.QosFlowIDs
 	}
 	if r.N1 != nil {
 		detail["n1ContentId"] = r.N1.ContentID
