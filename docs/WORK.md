@@ -141,6 +141,31 @@ needs a separate authorization; Network-requested ReleaseSMContext and CA Agent
 E2E remain out of scope. Evidence:
 `artifacts/acceptance/20261123-scheme-c-reconcile/`.
 
+## 1.0.h Scheme C release — TS 23.502 §4.3.4.2 conformance determination (2026-11-23)
+
+On the same final build `93fcace…` (owner PR #21 head `0ce6cf8`, no owner source
+change), the UE-requested release was checked against the actual Rel-19 clause
+text (TS 23.502 V19.9.0 §4.3.4.1/§4.3.4.2). Determined relations: N4 Session
+Release (step 2), N1 Release Command + conditional N2 Resource Release (step 3),
+unordered N1/N2 acknowledgements (step 10 note), wait-then-notify (step 11), PCF
+termination (step 12), UDM SDM/UECM cleanup (steps 14/15) and overall resource
+release (§4.3.4.1). The Scheme C order (`SSM` parse/build → both confirmations →
+`PA → UPN → SE → SC`) differs from the figure's reference sequence (N4 before
+N1/N2; PCF after step 11) but the clause states no relative-order "shall" for
+steps 2/3/12. **No mandatory relation is missing in the exercised configuration**
+(UP active, dynamic PCC, one session); **no code change was made** for the
+formal step order. Disclosed residuals: inactive-UP N2 omission branch not
+implemented; step 11 `SMContextStatusNotify` skipped without an AMF client; SDM
+unsubscribe gated on subscription state rather than the per-(DNN,S-NSSAI)
+last-session predicate; no DN entity; PCF termination precedes N4 (a PCF failure
+can block N4 while failing closed); no "N1 not transferred" completion path.
+Same-build real `ac` E2E re-run: `SCHEME_C_UE_RELEASE_POSITIVE` and
+`SCHEME_C_UE_RELEASE_ORDERING_AND_DUPLICATES` PASS (one real PFCP 54/55,
+`/pdu-info` empty, UPF session 0). Evidence:
+`artifacts/acceptance/20261123-scheme-c-release-conformance/`; traceability and
+final mapping `ca-skills#83` §5.6.
+
+
 ## 1.1 Product positioning
 
 `env-5gc-sim` is the stable deterministic reference backend and is in maintenance mode. The primary real 5GC validation path is `env-open5gs` + `env-5gc-real`. New simulator work is limited to deterministic Runtime regression, fault reproduction, or an explicitly accepted simulator-owned contract. Existing simulator behavior and historical acceptance evidence remain supported.

@@ -1,0 +1,34 @@
+{
+  "base_mock_status": "PASS",
+  "early_complete_body": {
+    "title": "RELEASE_NOT_PENDING",
+    "status": 409,
+    "detail": "release is IDLE; n1 rejected",
+    "cause": "RELEASE_NOT_PENDING"
+  },
+  "early_complete_status": 409,
+  "early_complete_rejected": true,
+  "release_request_body": {},
+  "release_request_status": 200,
+  "release_request_ok": true,
+  "duplicate_request_status": 409,
+  "duplicate_request_rejected": true,
+  "n2_first_status": 204,
+  "n2_first_accepted_no_cleanup": true,
+  "complete_status": 204,
+  "complete_ok": true,
+  "duplicate_n2_status": 409,
+  "duplicate_n2_rejected": true,
+  "pdu_info": {
+    "items": [],
+    "pager": {
+      "page": 0,
+      "page_size": 100,
+      "count": 0
+    }
+  },
+  "single_session_removed": true,
+  "single_pfcp_delete": true,
+  "no_sessions_after": true,
+  "verdict": "PASS"
+}
