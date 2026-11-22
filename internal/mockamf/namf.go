@@ -115,6 +115,7 @@ func (p *Peer) handleNamfN1N2(w http.ResponseWriter, r *http.Request) {
 	}
 	if req.N1 != nil {
 		ev.N1Digest = req.N1.digest()
+		ev.n1 = append([]byte(nil), req.N1.Data...)
 	}
 	disposition, status, cause, acceptErr := p.acceptN1N2(ueContextID, req.PSI, ev)
 	if acceptErr != nil {
@@ -143,6 +144,15 @@ func (p *Peer) handleNamfN1N2(w http.ResponseWriter, r *http.Request) {
 	p.record(Event{Type: "namf.n1n2.accepted", SUPI: ueContextID, PSI: req.PSI, Detail: map[string]any{
 		"status": status, "cause": cause, "disposition": disposition, "transactionId": ev.TransactionID,
 	}})
+	if disposition == dispositionConsumed && ev.NGAPIEType == ngapIeTypeModifyRequest && len(ev.n1) > 0 {
+		if evErr := p.recordNamfModifyCommand(ueContextID, req.PSI, *ev); evErr != nil {
+			p.record(Event{Type: "namf.ue_modify.command_rejected", SUPI: ueContextID, PSI: req.PSI,
+				Detail: map[string]any{"error": evErr.Error()}})
+			p.rejectNamf(w, ueContextID, req.PSI, rejectf(http.StatusConflict,
+				"MODIFY_COMMAND_CORRELATION_FAILED", "%v", evErr))
+			return
+		}
+	}
 	writeN1N2Response(w, status, cause, ev.MsgDataURI)
 	// The response must be on the wire before a caller (for example the
 	// failure-notification step) can observe the accepted transfer.

@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net"
 	"net/http"
+	"time"
 
 	"github.com/odango-chan/ca-client-tools/protocol/nas5gsm"
 	"github.com/odango-chan/env-5gc-sim/internal/mockamf/n2transfer"
@@ -75,6 +76,54 @@ func (p *Peer) buildModificationRequest(ue UEScenario) ([]byte, error) {
 	})
 }
 
+// recordNamfModifyCommand consumes an N1 Modification Command delivered in a
+// Namf N1N2MessageTransfer (Scheme C), correlates it with the session and the
+// N2 QFI list, and records it as the observed command for this transaction.
+func (p *Peer) recordNamfModifyCommand(supi string, psi uint8, ev N1N2Event) error {
+	cmd, err := nas5gsm.DecodeModificationCommand(ev.n1)
+	if err != nil {
+		return fmt.Errorf("%w: N1 modification command: %v", ErrCorrelation, err)
+	}
+	if cmd.PduSessionID != psi {
+		return fmt.Errorf("%w: command PSI %d, want %d", ErrCorrelation, cmd.PduSessionID, psi)
+	}
+	record := UEModifyRecord{
+		CommandStatus:   ev.ResponseStatus,
+		CommandPTI:      cmd.PTI,
+		CommandDigest:   ev.N1Digest,
+		CommandBytes:    len(ev.n1),
+		N2CommandDigest: ev.N2Digest,
+	}
+	var authorized *nas5gsm.QoSFlowDescription
+	for i := range cmd.AuthorizedQoSFlowDescriptions {
+		d := &cmd.AuthorizedQoSFlowDescriptions[i]
+		if containsQFI(ev.QosFlowIDs, d.QFI) {
+			authorized = d
+			record.QFI = d.QFI
+			break
+		}
+	}
+	if authorized == nil {
+		return fmt.Errorf("%w: command has no authorized flow matching N2 QFIs %v", ErrCorrelation, ev.QosFlowIDs)
+	}
+	for _, param := range authorized.Parameters {
+		switch param.Identifier {
+		case nas5gsm.QoSFlowParameterFiveQI:
+			record.AuthorizedFiveQI = param.FiveQI
+		case nas5gsm.QoSFlowParameterGFBRUplink:
+			record.AuthorizedGFBRUplinkBps = param.Bitrate.BitsPerSecond()
+		case nas5gsm.QoSFlowParameterGFBRDownlink:
+			record.AuthorizedGFBRDownlinkBps = param.Bitrate.BitsPerSecond()
+		case nas5gsm.QoSFlowParameterMFBRUplink:
+			record.AuthorizedMFBRUplinkBps = param.Bitrate.BitsPerSecond()
+		case nas5gsm.QoSFlowParameterMFBRDownlink:
+			record.AuthorizedMFBRDownlinkBps = param.Bitrate.BitsPerSecond()
+		}
+	}
+	p.MarkUEModifyCommand(supi, psi, record.CommandStatus, record)
+	return nil
+}
+
 func (p *Peer) ueModifyRequest(ctx context.Context, ue UEScenario) error {
 	sess, ok := p.Session(ue.SUPI, ue.PDUSessionID)
 	if !ok {
@@ -128,6 +177,15 @@ func (p *Peer) ueModifyRequest(ctx context.Context, ue UEScenario) error {
 		p.record(Event{Type: "nsmf.ue_modify.rejected", SUPI: ue.SUPI, PSI: ue.PDUSessionID,
 			Detail: map[string]any{"effectiveRequestUri": updateURL, "status": status, "problem": problemDetail(respBody)}})
 		return fmt.Errorf("%w: UE modification request returned %d: %s", ErrTransport, status, problemDetail(respBody))
+	}
+	mt, _, mtErr := mediaType(header.Get("Content-Type"))
+	if len(respBody) == 0 || mtErr != nil || mt != multipartMixed {
+		p.MarkUEModifyRequestSent(ue.SUPI, ue.PDUSessionID, map[string]any{
+			"status": status, "effectiveRequestUri": updateURL,
+			"requestDigest": sha256Hex(n1), "requestBytes": len(n1),
+			"commandSource": "namf_expected",
+		})
+		return nil
 	}
 	record, err := p.parseUEModifyResponse(header.Get("Content-Type"), respBody, ue)
 	if err != nil {
@@ -297,6 +355,57 @@ func containsQFI(qfis []uint8, qfi uint8) bool {
 		}
 	}
 	return false
+}
+
+// awaitModifyCommand waits for a Namf-delivered N1 Modification Command and
+// validates it against the scenario request before any Complete is sent.
+func (p *Peer) awaitModifyCommand(ctx context.Context, ue UEScenario) error {
+	deadline := time.NewTimer(remainingTimeout(ctx))
+	defer deadline.Stop()
+	tick := time.NewTicker(20 * time.Millisecond)
+	defer tick.Stop()
+	for {
+		sess, ok := p.Session(ue.SUPI, ue.PDUSessionID)
+		if ok && sess.Modify != nil && sess.State == stateModifyCommandReceived {
+			if err := verifyModifyRecord(ue.Modify, sess.Modify); err != nil {
+				return err
+			}
+			return nil
+		}
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-deadline.C:
+			return fmt.Errorf("%w: waiting for the SMF Modification Command on %s/%d", ErrTimeout, ue.SUPI, ue.PDUSessionID)
+		case <-tick.C:
+		}
+	}
+}
+
+func verifyModifyRecord(m ModifyInput, record *UEModifyRecord) error {
+	if record.QFI != m.QFI {
+		return fmt.Errorf("%w: command QFI %d, want %d", ErrCorrelation, record.QFI, m.QFI)
+	}
+	for _, e := range []struct {
+		kbps uint32
+		got  uint64
+	}{
+		{m.GFBRUplinkKbps, record.AuthorizedGFBRUplinkBps},
+		{m.GFBRDownlinkKbps, record.AuthorizedGFBRDownlinkBps},
+		{m.MFBRUplinkKbps, record.AuthorizedMFBRUplinkBps},
+		{m.MFBRDownlinkKbps, record.AuthorizedMFBRDownlinkBps},
+	} {
+		if e.kbps == 0 {
+			continue
+		}
+		if e.got != uint64(e.kbps)*1000 {
+			return fmt.Errorf("%w: authorized bitrate %d bps, want %d bps", ErrCorrelation, e.got, e.kbps*1000)
+		}
+	}
+	if m.FiveQI != 0 && record.AuthorizedFiveQI != m.FiveQI {
+		return fmt.Errorf("%w: authorized 5QI %d, want %d", ErrCorrelation, record.AuthorizedFiveQI, m.FiveQI)
+	}
+	return nil
 }
 
 func (p *Peer) ueModifyComplete(ctx context.Context, ue UEScenario) error {

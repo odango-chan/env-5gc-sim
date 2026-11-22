@@ -342,3 +342,55 @@ func TestCreateResponseN1N2RejectsWrongQFI(t *testing.T) {
 		t.Fatal("a Create body with mismatched QFIs must fail closed")
 	}
 }
+
+// TestNamfModifyCommandCorrelation proves a Modification Command delivered by
+// Namf (Scheme C) is decoded, correlated by QFI and recorded for the peer's
+// transaction instead of being treated as an opaque digest.
+func TestNamfModifyCommandCorrelation(t *testing.T) {
+	key := sessionKey(testSUPI, 6)
+	p := &Peer{
+		cfg: Config{MaxEvents: 100},
+		sessions: map[string]*Session{key: {
+			Key: key, RunID: "run-test-1", SUPI: testSUPI, PSI: 6,
+			State: stateUpdateAcknowledged, TransactionID: "tx-1",
+		}},
+	}
+	command := mustDecodeHex(t, "2e0601cb79001a01604501010902030100c8030301019004030101f405030103e8")
+	ev := N1N2Event{
+		NGAPIEType: ngapIeTypeModifyRequest, ResponseStatus: http.StatusOK,
+		QosFlowIDs: []uint8{1}, n1: command,
+		N1Digest: "sha256:command", N2Digest: "sha256:n2",
+	}
+	if err := p.recordNamfModifyCommand(testSUPI, 6, ev); err != nil {
+		t.Fatal(err)
+	}
+	sess, _ := p.Session(testSUPI, 6)
+	if sess.State != stateModifyCommandReceived {
+		t.Fatalf("state = %s", sess.State)
+	}
+	if sess.Modify == nil || sess.Modify.QFI != 1 || sess.Modify.AuthorizedFiveQI != 9 {
+		t.Fatalf("record = %+v", sess.Modify)
+	}
+	if sess.Modify.AuthorizedGFBRUplinkBps != 200_000 ||
+		sess.Modify.AuthorizedMFBRDownlinkBps != 1_000_000 {
+		t.Fatalf("authorized = %+v", sess.Modify)
+	}
+	if err := verifyModifyRecord(ModifyInput{QFI: 1, FiveQI: 9, GFBRUplinkKbps: 200,
+		GFBRDownlinkKbps: 400, MFBRUplinkKbps: 500, MFBRDownlinkKbps: 1000}, sess.Modify); err != nil {
+		t.Fatalf("verify: %v", err)
+	}
+
+	// A command whose authorized QFI is not in the N2 list must fail closed and
+	// leave the session untouched.
+	p2 := &Peer{cfg: Config{MaxEvents: 10}, sessions: map[string]*Session{key: {
+		Key: key, SUPI: testSUPI, PSI: 6, State: stateUpdateAcknowledged, TransactionID: "tx-2",
+	}}}
+	bad := N1N2Event{NGAPIEType: ngapIeTypeModifyRequest, ResponseStatus: http.StatusOK,
+		QosFlowIDs: []uint8{2}, n1: command}
+	if err := p2.recordNamfModifyCommand(testSUPI, 6, bad); err == nil {
+		t.Fatal("mismatched N2 QFI set must fail closed")
+	}
+	if sess2, _ := p2.Session(testSUPI, 6); sess2.Modify != nil || sess2.State != stateUpdateAcknowledged {
+		t.Fatalf("session mutated on rejection: %+v", sess2)
+	}
+}

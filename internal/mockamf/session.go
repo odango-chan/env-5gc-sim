@@ -28,6 +28,7 @@ const (
 	// Modification Command -> N1 Modification Complete / RAN N2 Modify
 	// Response). MODIFY_COMPLETED returns to an active-session state that
 	// permits a subsequent independent modify.
+	stateModifyRequestSent     = "MODIFY_REQUEST_SENT"
 	stateModifyCommandReceived = "MODIFY_COMMAND_RECEIVED"
 	stateN1ModifyCompleteSent  = "N1_MODIFY_COMPLETE_SENT"
 	stateN2ModifySent          = "N2_MODIFY_SENT"
@@ -72,14 +73,15 @@ type N1N2Event struct {
 	ContentID      string    `json:"contentId"`
 	N2Digest       string    `json:"n2Digest,omitempty"`
 	N1Digest       string    `json:"n1Digest,omitempty"`
-	UPFAddress     string    `json:"upfAddress,omitempty"`
-	UPFTeid        uint32    `json:"upfTeid,omitempty"`
-	QosFlowIDs     []uint8   `json:"qosFlowIds,omitempty"`
-	FailureURI     string    `json:"n1n2FailureTxfNotifUri,omitempty"`
-	MsgDataURI     string    `json:"n1n2MsgDataUri,omitempty"`
-	ResponseStatus int       `json:"responseStatus"`
-	ResponseCause  string    `json:"responseCause"`
-	Disposition    string    `json:"disposition"`
+	n1             []byte
+	UPFAddress     string  `json:"upfAddress,omitempty"`
+	UPFTeid        uint32  `json:"upfTeid,omitempty"`
+	QosFlowIDs     []uint8 `json:"qosFlowIds,omitempty"`
+	FailureURI     string  `json:"n1n2FailureTxfNotifUri,omitempty"`
+	MsgDataURI     string  `json:"n1n2MsgDataUri,omitempty"`
+	ResponseStatus int     `json:"responseStatus"`
+	ResponseCause  string  `json:"responseCause"`
+	Disposition    string  `json:"disposition"`
 }
 
 // UEModifyRecord is the peer-observed evidence for one UE-requested
@@ -677,6 +679,28 @@ func (p *Peer) AttachCreateN1N2(supi string, psi uint8, ev N1N2Event, detail map
 	p.event(Event{Type: "nsmf.create.n1n2", SUPI: supi, PSI: psi, Detail: d})
 	p.signalLocked(sessionKey(supi, psi))
 	return nil
+}
+
+// MarkUEModifyRequestSent records a UE Modification Request that was accepted
+// by the Agent/SMF without an inline N1 command; the real command is expected
+// through the Namf relay (Scheme C).
+func (p *Peer) MarkUEModifyRequestSent(supi string, psi uint8, detail map[string]any) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	s, ok := p.sessions[sessionKey(supi, psi)]
+	if !ok {
+		return
+	}
+	// A Namf-delivered command may have arrived before the facade response;
+	// never overwrite the observed-command state.
+	if s.State != stateModifyCommandReceived {
+		s.State = stateModifyRequestSent
+	}
+	d := map[string]any{"transactionId": s.TransactionID}
+	for k, v := range detail {
+		d[k] = v
+	}
+	p.event(Event{Type: "nsmf.ue_modify.request_sent", SUPI: supi, PSI: psi, Detail: d})
 }
 
 // MarkUEModifyCommand records the SMF's real N1 Modification Command answer to

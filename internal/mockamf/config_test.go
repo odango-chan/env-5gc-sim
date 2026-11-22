@@ -120,7 +120,7 @@ func TestScenarioModifyInputValidation(t *testing.T) {
 			}
 		})
 	}
-	for _, action := range []string{"ue-modify-request", "ue-modify-complete", "ue-modify-n2-response"} {
+	for _, action := range []string{"ue-modify-request", "await-modify-command", "ue-modify-complete", "ue-modify-n2-response"} {
 		sc := baseScenario()
 		sc.Steps = append(sc.Steps, Step{Action: action, UE: 0})
 		if err := sc.Validate(); err != nil {

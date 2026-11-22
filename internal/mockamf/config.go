@@ -462,7 +462,8 @@ func (s *Scenario) Validate() error {
 		case "create", "await-n1n2", "update-setup-response", "release", "notify-failure",
 			"expect-no-n1n2", "await-control", "ue-release-request", "ue-release-complete",
 			"ue-release-n2-response", "await-n2-modify", "update-modify-response",
-			"ue-modify-request", "ue-modify-complete", "ue-modify-n2-response":
+			"ue-modify-request", "ue-modify-complete", "ue-modify-n2-response",
+			"await-modify-command":
 		default:
 			return fmt.Errorf("steps[%d].action %q is not supported", i, st.Action)
 		}

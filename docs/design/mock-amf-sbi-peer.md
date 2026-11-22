@@ -1160,6 +1160,12 @@ Steps 3 and 4 are independent Updates and may arrive in either order.
   allowing either order.
 - `n2transfer.EncodeQoSModifyRequestTransfer` emits the QoS-only modify request
   shape the pinned SMF builds, and is covered by a decode round-trip.
+- Scheme C delivers the N1 Modification Command through the Namf relay. The
+  peer retains the N1 bytes from the accepted transfer, decodes the `0xcb`
+  command, requires its authorized QFI to match the N2 `PDU_RES_MOD_REQ` QFI
+  set, records the command (`namf.ue_modify.command`) and exposes the new
+  `await-modify-command` step; a command-less facade response records
+  `MODIFY_REQUEST_SENT` and a Complete is only accepted after the real command.
 - A native (Scheme A) SMF returns the N1/N2 establishment parts in the
   CreateSMContext response body without a Namf transfer. The peer now consumes
   that body (`nsmf.create.n1n2`): it decodes the N2 `PDU_RES_SETUP_REQ`,

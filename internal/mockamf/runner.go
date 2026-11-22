@@ -113,6 +113,8 @@ func (p *Peer) runStep(ctx context.Context, s Scenario, step Step) error {
 		return p.ueModifyComplete(ctx, ue)
 	case "ue-modify-n2-response":
 		return p.ueModifyN2Response(ctx, ue)
+	case "await-modify-command":
+		return p.awaitModifyCommand(ctx, ue)
 	case "await-control":
 		return p.AwaitControl(ctx)
 	case "notify-failure":
