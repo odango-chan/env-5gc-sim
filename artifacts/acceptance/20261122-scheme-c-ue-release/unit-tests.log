@@ -1,0 +1,201 @@
+test_capture_not_run_is_fail (test_d3_evidence.D3EvidenceVerdictTest) ... ok
+test_complete_evidence_is_pass (test_d3_evidence.D3EvidenceVerdictTest) ... ok
+test_failed_independent_state_read_is_fail (test_d3_evidence.D3EvidenceVerdictTest) ... ok
+test_failed_mock_amf_scenario_is_fail (test_d3_evidence.D3EvidenceVerdictTest) ... ok
+test_mas_not_run_is_partial_only_when_explicit (test_d3_evidence.D3EvidenceVerdictTest) ... ok
+test_missing_capture_is_fail (test_d3_evidence.D3EvidenceVerdictTest) ... ok
+test_missing_same_run_file_is_fail (test_d3_evidence.D3EvidenceVerdictTest) ... ok
+test_missing_smf_n2_consumption_is_fail (test_d3_evidence.D3EvidenceVerdictTest) ... ok
+test_partial_mas_failure_is_fail_even_limited (test_d3_evidence.D3EvidenceVerdictTest) ... ok
+test_peer_success_without_real_smf_state_is_fail (test_d3_evidence.D3EvidenceVerdictTest) ... ok
+test_committed_manifest_reproduction_is_rejected (test_d3_evidence.ManifestConsistencyTest) ... ok
+test_contradictory_manifest_is_rejected (test_d3_evidence.ManifestConsistencyTest) ... ok
+test_finalize_makes_the_fields_agree (test_d3_evidence.ManifestConsistencyTest) ... ok
+test_finalize_partial_is_allowed (test_d3_evidence.ManifestConsistencyTest) ... ok
+test_finalize_rejects_pass_without_modification (test_d3_evidence.ManifestConsistencyTest) ... ok
+test_pass_with_failed_evidence_check_is_rejected (test_d3_evidence.ManifestConsistencyTest) ... ok
+test_complete_capture_passes (test_d3_evidence.PfcpCaptureTest) ... ok
+test_empty_capture_is_recorded (test_d3_evidence.PfcpCaptureTest) ... ok
+test_establishment_without_modification_is_not_pass (test_d3_evidence.PfcpCaptureTest) ... ok
+test_missing_capture_tool_is_recorded (test_d3_evidence.PfcpCaptureTest) ... ok
+test_missing_outer_header_creation_is_not_pass (test_d3_evidence.PfcpCaptureTest) ... ok
+test_missing_tshark_is_recorded (test_d3_evidence.PfcpCaptureTest) ... ok
+test_bindable_loopback (test_host_adapter.AddressTest) ... ok
+test_unbindable_address_has_a_plan (test_host_adapter.AddressTest) ... ok
+test_exact_argv_keeps_space_containing_path (test_host_adapter.DarwinArgvTest) ... fake: {}
+ok
+test_missing_argv_and_commandline_fails_closed (test_host_adapter.DarwinArgvTest) ... ok
+test_rendered_commandline_fallback_is_whole_line (test_host_adapter.DarwinArgvTest) ... ok
+test_corrupt_state_is_ignored (test_host_adapter.NetworkStateTest) ... ok
+test_state_round_trip (test_host_adapter.NetworkStateTest) ... ok
+test_environment_is_known (test_host_adapter.PlatformFactsTest) ... ok
+test_forwarding_key_matches_platform (test_host_adapter.PlatformFactsTest) ... ok
+test_loopback_plan_is_empty_for_bindable_address (test_host_adapter.PlatformFactsTest) ... ok
+test_summary_shape (test_host_adapter.PlatformFactsTest) ... ok
+test_utun_listing_only_on_darwin (test_host_adapter.PlatformFactsTest) ... ok
+test_config_identity_is_required (test_host_adapter.ProcessIdentityTest) ... fake: {}
+ok
+test_dead_process_does_not_match (test_host_adapter.ProcessIdentityTest) ... fake: {}
+ok
+test_identity_round_trip (test_host_adapter.ProcessIdentityTest) ... fake: {}
+ok
+test_signal_requires_matching_identity (test_host_adapter.ProcessIdentityTest) ... fake: {}
+ok
+test_start_token_tampering_is_rejected (test_host_adapter.ProcessIdentityTest) ... fake: {}
+ok
+test_alias_removal_failure_keeps_the_recovery_record (test_host_network_transaction.JournalTest) ... [FAIL] host network rollback incomplete: loopback:127.0.0.10; recovery record kept at /var/folders/bd/8flhggmd45n4lf4thtqpvvnw0000gn/T/tmp4emimtw_/network.json
+ok
+test_already_enabled_forwarding_is_not_touched (test_host_network_transaction.JournalTest) ... ok
+test_apply_journals_every_mutation_as_applied (test_host_network_transaction.JournalTest) ... ok
+test_forwarding_failure_rolls_back_aliases (test_host_network_transaction.JournalTest) ... ok
+test_forwarding_restore_failure_keeps_the_recovery_record (test_host_network_transaction.JournalTest) ... [FAIL] host network rollback incomplete: forwarding:net.inet.ip.forwarding; recovery record kept at /var/folders/bd/8flhggmd45n4lf4thtqpvvnw0000gn/T/tmp07cuu6rb/network.json
+ok
+test_interrupted_applying_mutation_is_recovered (test_host_network_transaction.JournalTest) ... ok
+test_interrupted_planned_mutation_without_effect_is_recovered (test_host_network_transaction.JournalTest) ... ok
+test_legacy_state_file_is_rolled_back (test_host_network_transaction.JournalTest) ... ok
+test_linux_alias_delete_failure_keeps_journal (test_host_network_transaction.JournalTest) ... [FAIL] host network rollback incomplete: loopback:10.30.20.10; recovery record kept at /var/folders/bd/8flhggmd45n4lf4thtqpvvnw0000gn/T/tmpxaddriw1/network.json
+ok
+test_linux_uses_ip_addr_and_restores (test_host_network_transaction.JournalTest) ... ok
+test_partial_rollback_can_be_resumed (test_host_network_transaction.JournalTest) ... [FAIL] host network rollback incomplete: loopback:127.0.0.11; recovery record kept at /var/folders/bd/8flhggmd45n4lf4thtqpvvnw0000gn/T/tmpyd2mp6sk/network.json
+ok
+test_preexisting_alias_is_never_removed (test_host_network_transaction.JournalTest) ... ok
+test_repeated_apply_reconciles_before_reapplying (test_host_network_transaction.JournalTest) ... ok
+test_restore_removes_exactly_the_journaled_mutations (test_host_network_transaction.JournalTest) ... ok
+test_second_alias_failure_rolls_back_the_first (test_host_network_transaction.JournalTest) ... ok
+test_unreadable_forwarding_blocks_mutation (test_host_network_transaction.JournalTest) ... ok
+test_linux_keeps_canonical_topology (test_platform_contract.HostOverrideTest) ... ok
+test_macos_overrides_only_wiring (test_platform_contract.HostOverrideTest) ... ok
+test_missing_override_is_a_noop (test_platform_contract.HostOverrideTest) ... ok
+test_bin_help_matches_implementations (test_platform_contract.PlatformEntryPointTest) ... ok
+test_documented_commands_have_implementations (test_platform_contract.PlatformEntryPointTest) ... ok
+test_profile_scp_required (test_platform_contract.PlatformEntryPointTest) ... ok
+test_shell_scripts_parse (test_platform_contract.PlatformEntryPointTest) ... ok
+test_patch_enables_scheme_c_and_preserves_context_query (test_platform_contract.SchemeCPatchTest) ... ok
+test_build_skip_is_partial_not_pass (test_platform_gate.GateEntryPointTest) ... ok
+test_missing_elevation_is_blocked (test_platform_gate.GateEntryPointTest) ... ok
+test_nf_not_running_is_fail (test_platform_gate.GateEntryPointTest) ... ok
+test_no_start_is_partial_not_pass (test_platform_gate.GateEntryPointTest) ... ok
+test_skipped_build_with_running_stack_is_still_partial (test_platform_gate.GateEntryPointTest) ... ok
+test_smoke_failure_is_fail (test_platform_gate.GateEntryPointTest) ... ok
+test_start_failure_is_fail (test_platform_gate.GateEntryPointTest) ... ok
+test_stub_full_run_is_pass_and_consistent (test_platform_gate.GateEntryPointTest) ... ok
+test_unit_test_failure_is_fail (test_platform_gate.GateEntryPointTest) ... ok
+test_all_mandatory_executed_pass_is_pass (test_platform_gate.VerdictMatrixTest) ... ok
+test_any_blocked_is_blocked (test_platform_gate.VerdictMatrixTest) ... ok
+test_any_fail_is_fail (test_platform_gate.VerdictMatrixTest) ... ok
+test_fault_injection_cannot_fabricate_pass (test_platform_gate.VerdictMatrixTest) ... ok
+test_missing_step_is_fail (test_platform_gate.VerdictMatrixTest) ... ok
+test_partial_mode_is_never_pass (test_platform_gate.VerdictMatrixTest) ... ok
+test_partial_mode_still_fails_on_fail (test_platform_gate.VerdictMatrixTest) ... ok
+test_unexpected_not_run_is_fail (test_platform_gate.VerdictMatrixTest) ... ok
+test_absent_session_and_unknown_shape_are_distinct (test_release_assessment.HttpGetClassificationTest) ... ok
+test_http_error_is_explicit (test_release_assessment.HttpGetClassificationTest) ... ok
+test_invalid_json_is_explicit (test_release_assessment.HttpGetClassificationTest) ... ok
+test_transport_failure_is_explicit (test_release_assessment.HttpGetClassificationTest) ... ok
+test_absent_pdu_with_active_metric_is_inconsistent (test_release_assessment.ReleaseAssessmentTest) ... ok
+test_active_pdu_with_zero_metric_is_inconsistent (test_release_assessment.ReleaseAssessmentTest) ... ok
+test_deletion_request_without_response_is_inconclusive (test_release_assessment.ReleaseAssessmentTest) ... ok
+test_failed_release_sbi_fails_closed (test_release_assessment.ReleaseAssessmentTest) ... ok
+test_legacy_none_samples_are_not_cleanup_evidence (test_release_assessment.ReleaseAssessmentTest) ... ok
+test_missing_pfcp_deletion_is_inconclusive (test_release_assessment.ReleaseAssessmentTest) ... ok
+test_pdu_info_http_error_is_evidence_unavailable (test_release_assessment.ReleaseAssessmentTest) ... ok
+test_pdu_info_invalid_json_is_evidence_unavailable (test_release_assessment.ReleaseAssessmentTest) ... ok
+test_pdu_info_timeout_is_evidence_unavailable (test_release_assessment.ReleaseAssessmentTest) ... ok
+test_pdu_info_unknown_state_is_evidence_unavailable (test_release_assessment.ReleaseAssessmentTest) ... ok
+test_read_failure_is_not_cleanup_even_with_pfcp_delete (test_release_assessment.ReleaseAssessmentTest) ... ok
+test_real_cleanup_requires_positive_absence_evidence (test_release_assessment.ReleaseAssessmentTest) ... ok
+test_retained_smf_context_is_the_known_defect (test_release_assessment.ReleaseAssessmentTest) ... ok
+test_retained_without_pfcp_delete_is_inconclusive (test_release_assessment.ReleaseAssessmentTest) ... ok
+test_state_flapping_tail_is_inconclusive (test_release_assessment.ReleaseAssessmentTest) ... ok
+test_upf_not_cleaned_is_inconclusive (test_release_assessment.ReleaseAssessmentTest) ... ok
+test_already_running_instance_is_rejected_before_network (test_runtime_preflight.RuntimePreflightTest) ... [FAIL] managed component already running: nrf pid=1234
+ok
+test_missing_binary_is_rejected_before_network (test_runtime_preflight.RuntimePreflightTest) ... [FAIL] required runtime binary missing: /var/folders/bd/8flhggmd45n4lf4thtqpvvnw0000gn/T/tmpbcepwbyj/install/bin/open5gs-amfd
+ok
+test_missing_scp_requirement_is_rejected_before_network (test_runtime_preflight.RuntimePreflightTest) ... [FAIL] refusing to start profile without mandatory SCP routing
+ok
+test_preflight_does_not_touch_the_host_network (test_runtime_preflight.RuntimePreflightTest) ... ok
+test_start_rolls_back_network_when_process_launch_fails (test_runtime_preflight.RuntimePreflightTest) ... ok
+test_start_rolls_back_when_network_apply_fails (test_runtime_preflight.RuntimePreflightTest) ... ok
+test_stop_fails_when_network_rollback_is_incomplete (test_runtime_preflight.RuntimePreflightTest) ... ok
+
+----------------------------------------------------------------------
+Ran 107 tests in 8.472s
+
+OK
+[INFO] PFCP capture: 4 messages types=['50', '51', '52', '53']; modification=PASS
+[INFO] applying: ifconfig lo0 alias 127.0.0.10 up
+[INFO] applying: ifconfig lo0 alias 127.0.0.11 up
+[INFO] applying: sysctl -w net.inet.ip.forwarding=1
+[PASS] restored net.inet.ip.forwarding=0
+[PASS] removed loopback alias 127.0.0.11
+[PASS] removed loopback alias 127.0.0.10
+[INFO] applying: ifconfig lo0 alias 127.0.0.10 up
+[PASS] removed loopback alias 127.0.0.10
+[INFO] applying: ifconfig lo0 alias 127.0.0.10 up
+[INFO] applying: ifconfig lo0 alias 127.0.0.11 up
+[INFO] applying: sysctl -w net.inet.ip.forwarding=1
+[INFO] applying: ifconfig lo0 alias 127.0.0.10 up
+[INFO] applying: sysctl -w net.inet.ip.forwarding=1
+[PASS] net.inet.ip.forwarding already restored to 0
+[PASS] removed loopback alias 127.0.0.10
+[INFO] applying: ifconfig lo0 alias 127.0.0.10 up
+[INFO] applying: sysctl -w net.inet.ip.forwarding=1
+[PASS] removed loopback alias 127.0.0.10
+[PASS] restored net.inet.ip.forwarding=0
+[PASS] removed loopback alias 127.0.0.10
+[PASS] loopback alias 127.0.0.11 already absent
+[PASS] removed loopback alias 127.0.0.10
+[PASS] restored net.inet.ip.forwarding=0
+[INFO] applying: ip addr add 10.30.20.10/32 dev lo
+[INFO] applying: sysctl -w net.ipv4.ip_forward=1
+[PASS] restored net.ipv4.ip_forward=0
+[INFO] applying: ip addr add 10.30.20.10/32 dev lo
+[INFO] applying: sysctl -w net.ipv4.ip_forward=1
+[PASS] restored net.ipv4.ip_forward=0
+[PASS] removed loopback alias 10.30.20.10
+[INFO] applying: ifconfig lo0 alias 127.0.0.10 up
+[INFO] applying: ifconfig lo0 alias 127.0.0.11 up
+[INFO] applying: ifconfig lo0 alias 127.0.0.12 up
+[INFO] applying: sysctl -w net.inet.ip.forwarding=1
+[PASS] restored net.inet.ip.forwarding=0
+[PASS] removed loopback alias 127.0.0.12
+[PASS] removed loopback alias 127.0.0.10
+[PASS] removed loopback alias 127.0.0.11
+[INFO] applying: ifconfig lo0 alias 127.0.0.11 up
+[INFO] applying: sysctl -w net.inet.ip.forwarding=1
+[PASS] restored net.inet.ip.forwarding=0
+[PASS] removed loopback alias 127.0.0.11
+[INFO] applying: ifconfig lo0 alias 127.0.0.10 up
+[INFO] applying: sysctl -w net.inet.ip.forwarding=1
+[PASS] restored net.inet.ip.forwarding=0
+[PASS] removed loopback alias 127.0.0.10
+[INFO] applying: ifconfig lo0 alias 127.0.0.10 up
+[INFO] applying: sysctl -w net.inet.ip.forwarding=1
+[PASS] restored net.inet.ip.forwarding=0
+[PASS] removed loopback alias 127.0.0.10
+[INFO] applying: ifconfig lo0 alias 127.0.0.10 up
+[INFO] applying: sysctl -w net.inet.ip.forwarding=1
+[PASS] restored net.inet.ip.forwarding=0
+[PASS] removed loopback alias 127.0.0.10
+[INFO] applying: ifconfig lo0 alias 127.0.0.10 up
+[INFO] applying: ifconfig lo0 alias 127.0.0.11 up
+[PASS] net.inet.ip.forwarding already restored to 0
+[PASS] loopback alias 127.0.0.11 already absent
+[PASS] removed loopback alias 127.0.0.10
+[INFO] release SBI=PASS pfcp_delete=True upf_removed=True smf_clean=False evidence_available=True pdu_states=[None, None, None, None, None, None, None, None]
+[INFO] release SBI=PASS pfcp_delete=True upf_removed=True smf_clean=False evidence_available=True pdu_states=['active', 'active', 'active', 'active', 'active', 'active', 'active', 'active']
+[INFO] release SBI=PASS pfcp_delete=False upf_removed=True smf_clean=True evidence_available=True pdu_states=[None, None, None, None, None, None, None, None]
+[INFO] release SBI=FAIL pfcp_delete=True upf_removed=True smf_clean=False evidence_available=True pdu_states=['active', 'active', 'active', 'active', 'active', 'active', 'active', 'active']
+[INFO] release SBI=PASS pfcp_delete=True upf_removed=True smf_clean=False evidence_available=False pdu_states=[None, None, None, None, None, None, None, None]
+[INFO] release SBI=PASS pfcp_delete=False upf_removed=True smf_clean=True evidence_available=True pdu_states=[None, None, None, None, None, None, None, None]
+[INFO] release SBI=PASS pfcp_delete=True upf_removed=True smf_clean=False evidence_available=False pdu_states=[None, None, None, None, None, None, None, None]
+[INFO] release SBI=PASS pfcp_delete=True upf_removed=True smf_clean=False evidence_available=False pdu_states=[None, None, None, None, None, None, None, None]
+[INFO] release SBI=PASS pfcp_delete=True upf_removed=True smf_clean=False evidence_available=False pdu_states=[None, None, None, None, None, None, None, None]
+[INFO] release SBI=PASS pfcp_delete=True upf_removed=True smf_clean=False evidence_available=False pdu_states=['UNKNOWN', 'UNKNOWN', 'UNKNOWN', 'UNKNOWN', 'UNKNOWN', 'UNKNOWN', 'UNKNOWN', 'UNKNOWN']
+[INFO] release SBI=PASS pfcp_delete=True upf_removed=True smf_clean=False evidence_available=False pdu_states=['READ_FAILED', 'READ_FAILED', 'READ_FAILED', 'READ_FAILED', 'READ_FAILED', 'READ_FAILED', 'READ_FAILED', 'READ_FAILED']
+[INFO] release SBI=PASS pfcp_delete=True upf_removed=True smf_clean=True evidence_available=True pdu_states=[None, None, None, None, None, None, None, None]
+[INFO] release SBI=PASS pfcp_delete=True upf_removed=True smf_clean=False evidence_available=True pdu_states=['active', 'active', 'active', 'active', 'active', 'active', 'active', 'active']
+[INFO] release SBI=PASS pfcp_delete=False upf_removed=True smf_clean=False evidence_available=True pdu_states=['active', 'active', 'active', 'active', 'active', 'active', 'active', 'active']
+[INFO] release SBI=PASS pfcp_delete=True upf_removed=True smf_clean=False evidence_available=True pdu_states=[None, None, 'active', None, 'active', None, 'active', None]
+[INFO] release SBI=PASS pfcp_delete=True upf_removed=False smf_clean=True evidence_available=True pdu_states=[None, None, None, None, None, None, None, None]
