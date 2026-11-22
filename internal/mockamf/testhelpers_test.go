@@ -192,13 +192,22 @@ type fakeSMF struct {
 	releaseResponse  []byte
 	releaseDelay     time.Duration
 	// UE-requested release exchange.
-	ueReleaseRequest   int
-	ueReleaseComplete  int
-	ueReleaseN2        int
-	ueCommandN1        []byte
-	ueRequestN1        []byte
-	ueReleaseN2Part    []byte
+	ueReleaseRequest  int
+	ueReleaseComplete int
+	ueReleaseN2       int
+	ueCommandN1       []byte
+	ueRequestN1       []byte
+	ueReleaseN2Part   []byte
+	// UE-requested modify exchange.
+	ueModifyRequest    int
+	ueModifyComplete   int
+	ueModifyN2         int
+	ueModifyRequestN1  []byte
+	ueModifyCommandN1  []byte
+	ueModifyN2Part     []byte
 	commandPSIOverride uint8
+	commandPTIOverride uint8
+	commandQFIOverride uint8
 	// Indirect-communication headers observed on the Nsmf facade requests.
 	createUserAgent     string
 	createTargetAPIRoot string
@@ -386,7 +395,29 @@ func (f *fakeSMF) handleModify(w http.ResponseWriter, r *http.Request) {
 			http.Error(w, "missing n1SmMsg part", http.StatusBadRequest)
 			return
 		}
-		f.handleUEReleaseUpdate(w, n1)
+		switch n1[3] {
+		case nas5gsm.MessageTypePDUSessionReleaseRequest, nas5gsm.MessageTypePDUSessionReleaseComplete:
+			f.handleUEReleaseUpdate(w, n1)
+		case nas5gsm.MessageTypePDUSessionModificationRequest, nas5gsm.MessageTypePDUSessionModificationComplete:
+			f.handleUEModifyUpdate(w, n1)
+		default:
+			http.Error(w, "unsupported N1 message", http.StatusBadRequest)
+		}
+		return
+	}
+	// RAN N2 Modify Response.
+	if got, _ := rootJSON["n2SmInfoType"].(string); got == "PDU_RES_MOD_RSP" {
+		ref, _ := rootJSON["n2SmInfo"].(map[string]any)
+		cid, _ := ref["contentId"].(string)
+		if len(byID[cid]) == 0 {
+			http.Error(w, "missing N2 modify response", http.StatusBadRequest)
+			return
+		}
+		f.mu.Lock()
+		f.ueModifyN2++
+		f.ueModifyN2Part = append([]byte(nil), byID[cid]...)
+		f.mu.Unlock()
+		w.WriteHeader(http.StatusNoContent)
 		return
 	}
 	// RAN N2 Release Response.
@@ -469,6 +500,86 @@ func (f *fakeSMF) handleUEReleaseUpdate(w http.ResponseWriter, n1 []byte) {
 	case nas5gsm.MessageTypePDUSessionReleaseComplete:
 		f.mu.Lock()
 		f.ueReleaseComplete++
+		f.mu.Unlock()
+		w.WriteHeader(http.StatusNoContent)
+	default:
+		http.Error(w, "unsupported N1 message", http.StatusBadRequest)
+	}
+}
+
+// handleUEModifyUpdate mirrors the real SMF's UE-requested modification
+// answers: the Modification Request returns 200 with the N1 Modification
+// Command and the N2 PDU_RES_MOD_REQ; the Modification Complete is answered
+// with 204.
+func (f *fakeSMF) handleUEModifyUpdate(w http.ResponseWriter, n1 []byte) {
+	psi := n1[1]
+	pti := n1[2]
+	switch n1[3] {
+	case nas5gsm.MessageTypePDUSessionModificationRequest:
+		req, err := nas5gsm.DecodeModificationRequest(n1)
+		if err != nil || len(req.QoSFlowDescriptions) != 1 {
+			http.Error(w, "invalid modification request", http.StatusBadRequest)
+			return
+		}
+		requested := req.QoSFlowDescriptions[0]
+		if f.commandPTIOverride != 0 {
+			pti = f.commandPTIOverride
+		}
+		if f.commandQFIOverride != 0 {
+			requested.QFI = f.commandQFIOverride
+		}
+		authorized := requested
+		hasFiveQI := false
+		for _, param := range requested.Parameters {
+			if param.Identifier == nas5gsm.QoSFlowParameterFiveQI {
+				hasFiveQI = true
+			}
+		}
+		if !hasFiveQI {
+			authorized.Parameters = append([]nas5gsm.QoSFlowParameter{
+				{Identifier: nas5gsm.QoSFlowParameterFiveQI, FiveQI: 9},
+			}, requested.Parameters...)
+		}
+		encoded, err := nas5gsm.EncodeModificationRequest(nas5gsm.ModificationRequest{
+			PduSessionID:        psi,
+			PTI:                 pti,
+			QoSFlowDescriptions: []nas5gsm.QoSFlowDescription{authorized},
+		})
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+		encoded[3] = nas5gsm.MessageTypePDUSessionModificationCommand
+		n2, err := n2transfer.EncodeQoSModifyRequestTransfer(requested.QFI)
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+		f.mu.Lock()
+		f.ueModifyRequest++
+		f.ueModifyRequestN1 = append([]byte(nil), n1...)
+		f.ueModifyCommandN1 = append([]byte(nil), encoded...)
+		f.mu.Unlock()
+		root := mustMarshal(f.t, map[string]any{
+			"n1SmMsg":      map[string]any{"contentId": contentID5GNAS},
+			"n2SmInfoType": "PDU_RES_MOD_REQ",
+			"n2SmInfo":     map[string]any{"contentId": contentIDNGAP},
+		})
+		ct, body, err := BuildMultipartRelated([]Part{
+			{ContentID: "root", ContentType: mimeJSON, Data: root},
+			{ContentID: contentID5GNAS, ContentType: mime5GNAS, Data: encoded},
+			{ContentID: contentIDNGAP, ContentType: mimeNGAP, Data: n2},
+		})
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+		w.Header().Set("Content-Type", ct)
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write(body)
+	case nas5gsm.MessageTypePDUSessionModificationComplete:
+		f.mu.Lock()
+		f.ueModifyComplete++
 		f.mu.Unlock()
 		w.WriteHeader(http.StatusNoContent)
 	default:

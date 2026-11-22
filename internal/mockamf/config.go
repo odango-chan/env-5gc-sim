@@ -147,13 +147,37 @@ func (p N1N2Policy) failureCause() string {
 
 // UEScenario is one test UE / PDU session.
 type UEScenario struct {
-	SUPI         string     `yaml:"supi"`
-	PDUSessionID uint8      `yaml:"pduSessionId"`
-	DNN          string     `yaml:"dnn"`
-	SNSSAI       SNSSAI     `yaml:"sNssai"`
-	NAS          NASInput   `yaml:"nas"`
-	RAN          RANInput   `yaml:"ran"`
-	N1N2         N1N2Policy `yaml:"n1n2"`
+	SUPI         string      `yaml:"supi"`
+	PDUSessionID uint8       `yaml:"pduSessionId"`
+	DNN          string      `yaml:"dnn"`
+	SNSSAI       SNSSAI      `yaml:"sNssai"`
+	NAS          NASInput    `yaml:"nas"`
+	RAN          RANInput    `yaml:"ran"`
+	N1N2         N1N2Policy  `yaml:"n1n2"`
+	Modify       ModifyInput `yaml:"modify"`
+}
+
+// ModifyInput is the semantic UE-requested QoS modification the peer sends in
+// a real 5GSM PDU Session Modification Request. Only the TS 24.501 Requested
+// QoS flow descriptions subset supported by protocol/nas5gsm is exposed: one
+// QFI plus the GFBR/MFBR values the OpenAMSM handler actually applies.
+type ModifyInput struct {
+	QFI uint8 `yaml:"qfi"`
+	// FiveQI, when nonzero, is requested as the target 5QI. OpenAMSM records
+	// the 5QI parameter but does not change the flow's 5QI from it, so the
+	// verified effect is the bitrate/QER change.
+	FiveQI uint8 `yaml:"fiveQI"`
+	// Bitrates are in Kbps; zero leaves the parameter out of the request.
+	GFBRUplinkKbps   uint32 `yaml:"gfbrUplinkKbps"`
+	GFBRDownlinkKbps uint32 `yaml:"gfbrDownlinkKbps"`
+	MFBRUplinkKbps   uint32 `yaml:"mfbrUplinkKbps"`
+	MFBRDownlinkKbps uint32 `yaml:"mfbrDownlinkKbps"`
+}
+
+// hasAnyBitrate reports whether at least one rate parameter is configured.
+func (m ModifyInput) hasAnyBitrate() bool {
+	return m.GFBRUplinkKbps != 0 || m.GFBRDownlinkKbps != 0 ||
+		m.MFBRUplinkKbps != 0 || m.MFBRDownlinkKbps != 0
 }
 
 // Step is one explicit scenario action. UE is a zero-based index into UEs.
@@ -387,6 +411,29 @@ func (s *Scenario) Validate() error {
 			}
 			seenQFI[q] = struct{}{}
 		}
+		if ue.Modify.QFI != 0 {
+			if ue.Modify.QFI < 1 || ue.Modify.QFI > 63 {
+				return fmt.Errorf("ues[%d].modify.qfi %d outside 1..63", i, ue.Modify.QFI)
+			}
+			if !ue.Modify.hasAnyBitrate() {
+				return fmt.Errorf("ues[%d].modify needs at least one GFBR/MFBR parameter", i)
+			}
+			for name, v := range map[string]uint32{
+				"gfbrUplinkKbps":   ue.Modify.GFBRUplinkKbps,
+				"gfbrDownlinkKbps": ue.Modify.GFBRDownlinkKbps,
+				"mfbrUplinkKbps":   ue.Modify.MFBRUplinkKbps,
+				"mfbrDownlinkKbps": ue.Modify.MFBRDownlinkKbps,
+			} {
+				if v == 0 {
+					continue
+				}
+				if _, err := nas5gsm.QoSFlowBitrateFromKbps(uint64(v)); err != nil {
+					return fmt.Errorf("ues[%d].modify.%s: %w", i, name, err)
+				}
+			}
+		} else if ue.Modify.hasAnyBitrate() || ue.Modify.FiveQI != 0 {
+			return fmt.Errorf("ues[%d].modify.qfi is required when any modify parameter is set", i)
+		}
 		switch ue.N1N2.Disposition {
 		case "", N1N2Accept, N1N2RejectSync, N1N2RejectAsync:
 		default:
@@ -414,7 +461,8 @@ func (s *Scenario) Validate() error {
 		switch st.Action {
 		case "create", "await-n1n2", "update-setup-response", "release", "notify-failure",
 			"expect-no-n1n2", "await-control", "ue-release-request", "ue-release-complete",
-			"ue-release-n2-response", "await-n2-modify", "update-modify-response":
+			"ue-release-n2-response", "await-n2-modify", "update-modify-response",
+			"ue-modify-request", "ue-modify-complete", "ue-modify-n2-response":
 		default:
 			return fmt.Errorf("steps[%d].action %q is not supported", i, st.Action)
 		}

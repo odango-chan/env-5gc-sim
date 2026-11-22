@@ -17,6 +17,19 @@ test-peer capability only; the pinned OpenAMSM SMF used by the D5 run does not
 emit `PDU_RES_MOD_REQ`, so no real modify E2E is claimed. PR: see the branch
 `feat/d5-mock-amf-modify` (OPEN, not merged).
 
+## 1.0.a D5 UE-requested Modify peer capability (2026-11-22, unmerged branch)
+
+`internal/mockamf` now implements the UE-initiated PDU Session Modification
+control-plane exchange needed by `env-5gc-sim#78` / `env-openamsm#16`: the
+`ues[].modify` scenario input, `ue-modify-request` / `ue-modify-complete` /
+`ue-modify-n2-response`, strict correlation of the real SMF `0xcb` command
+(PSI/PTI/QFI and authorized bitrates) and of the N2 `PDU_RES_MOD_REQ`, and a
+QoS-only N2 modify-request encoder. The 5GSM codecs come from
+`ca-client-tools@a3733f1` (`ca-client-tools#26`), including OpenAMSM-decoder
+golden vectors. This is a test-peer capability only: no real Modify E2E,
+PFCP/QER effect or Scheme C parity is claimed. See
+`docs/design/mock-amf-sbi-peer.md` §21.
+
 ## 1.1 Product positioning
 
 `env-5gc-sim` is the stable deterministic reference backend and is in maintenance mode. The primary real 5GC validation path is `env-open5gs` + `env-5gc-real`. New simulator work is limited to deterministic Runtime regression, fault reproduction, or an explicitly accepted simulator-owned contract. Existing simulator behavior and historical acceptance evidence remain supported.

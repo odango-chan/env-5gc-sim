@@ -1121,3 +1121,50 @@ No Linux/WSL2 re-run in this round (`NOT_RUN`; no Linux host). No CI PASS
 (`#73`). No D4 parity. The macOS result does not upgrade the OpenAMSM#10 or
 #12 blockers, and no Mock AMF success criterion was relaxed to make the real
 SMF look clean.
+
+## 21. UE-requested modify record — peer capability (2026-11-22)
+
+This section records the **test-peer** half of the UE-requested PDU Session
+Modification acceptance (`env-5gc-sim#78`, `env-openamsm#16`). It does not claim
+a real Modify E2E; the Scheme A/C network-effect gates are separate runs.
+
+### 21.1 Procedure
+
+TS 23.502 §4.3.3.2 over Nsmf `UpdateSMContext`:
+
+1. UE → AMF → SMF: 5GSM PDU Session Modification Request (`0xc9`) in the N1
+   part, with one Requested QoS flow descriptions IE (`0x79`).
+2. SMF → AMF: Update answer with the 5GSM Modification Command (`0xcb`,
+   Authorized QoS flow descriptions) and the NGAP `PDU_RES_MOD_REQ` transfer.
+3. UE → AMF → SMF: 5GSM Modification Complete (`0xcc`).
+4. RAN → AMF → SMF: `PDU_RES_MOD_RSP` carrying the accepted QFI list.
+
+Steps 3 and 4 are independent Updates and may arrive in either order.
+
+### 21.2 Peer additions
+
+- Scenario input `ues[].modify` with `qfi`, optional `fiveQI` and the
+  GFBR/MFBR UL/DL values in Kbps. Values the TS 24.501 bitrate grammar cannot
+  represent exactly are rejected before any I/O.
+- Scenario actions `ue-modify-request`, `ue-modify-complete`,
+  `ue-modify-n2-response`.
+- `ue-modify-request` requires an `UPDATE_ACKNOWLEDGED` (or previously
+  `MODIFY_COMPLETED`) session, sends the real `0xc9`, and accepts only a `200`
+  answer whose N1 part decodes as a `0xcb` Command for the same PSI/PTI and QFI
+  with the exact authorized bitrates, and whose N2 part decodes as a
+  `PDU_RES_MOD_REQ` containing that QFI. Any mismatch fails closed.
+- `ue-modify-complete` / `ue-modify-n2-response` require the observed command;
+  they never fabricate the UE/RAN side of the transaction. States
+  `MODIFY_COMMAND_RECEIVED`, `N1_MODIFY_COMPLETE_SENT`, `N2_MODIFY_SENT`,
+  `MODIFY_COMPLETED` make duplicate or out-of-order completion fail closed while
+  allowing either order.
+- `n2transfer.EncodeQoSModifyRequestTransfer` emits the QoS-only modify request
+  shape the pinned SMF builds, and is covered by a decode round-trip.
+- `ca-client-tools@a3733f1` (PR #26) provides the scoped `0xc9`/`0xcb`/`0xcc`
+  codecs, including the OpenAMSM-decoder golden vectors.
+
+### 21.3 Not claimed
+
+No real SMF/UPF effect, no PFCP 52/53 or QER assertion, no Scheme C parity. The
+peer values are pinned by component tests only; the live gates stay `NOT_RUN`
+until the isolated Scheme A run is executed.
