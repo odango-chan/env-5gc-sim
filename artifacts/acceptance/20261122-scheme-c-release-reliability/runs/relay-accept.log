@@ -1,0 +1,6 @@
+[runner] NW-Agent ready
+[runner] stack started (PFCP associated)
+[runner] AMF profile registration HTTP 201
+[runner] Mock AMF ready
+[runner] stopped nw-agent
+PASS accept mode

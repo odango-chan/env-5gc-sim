@@ -39,6 +39,11 @@ type Peer struct {
 	client *http.Client
 	logger *log.Logger
 
+	// mu guards every mutable field below. Inbound SBI handlers and concurrently
+	// executing `parallel` scenario sub-steps share one Peer, so all
+	// session/ledger/waiter access takes this lock. Published N1N2Event,
+	// UEModifyRecord and FailureNotificationRecord values are not mutated after
+	// they are attached to a session, which keeps snapshot copies safe to read.
 	mu             sync.Mutex
 	generation     uint64
 	txCounter      uint64

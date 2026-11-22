@@ -1,0 +1,2 @@
+[restart] Agent died at during_cleanup_pfcp rc=137
+PASS agent restart during_cleanup_pfcp

@@ -1,0 +1,51 @@
+--- a/src/smf/mas/ssm/ssm_query_context.c
++++ b/src/smf/mas/ssm/ssm_query_context.c
+@@ -46,6 +46,24 @@
+     if (ssm->last_signal[0]) {
+         cJSON_AddStringToObject(ctx, "lastSignal", ssm->last_signal);
+     }
++    /*
++     * Release procedure facts. Without these the Owner state is unreadable
++     * after an Agent restart, so "waiting for 0xd4/N2" cannot be distinguished
++     * from "PFCP send ambiguous" by observation alone.
++     */
++    cJSON_AddBoolToObject(ctx, "releaseInProgress", ssm->release_in_progress);
++    cJSON_AddBoolToObject(ctx, "releaseCommandBuilt",
++            ssm->release_command_built);
++    cJSON_AddBoolToObject(ctx, "releaseN1Complete", ssm->release_n1_complete);
++    cJSON_AddBoolToObject(ctx, "releaseN2Complete", ssm->release_n2_complete);
++    cJSON_AddBoolToObject(ctx, "releaseCleaned", ssm->release_cleaned);
++    cJSON_AddNumberToObject(ctx, "releaseGeneration",
++            (double)ssm->release_generation);
++    if (ssm->release_txn[0]) {
++        cJSON_AddStringToObject(ctx, "releaseTxn", ssm->release_txn);
++    }
++    cJSON_AddBoolToObject(ctx, "n1n2ReleaseOutstanding",
++            ssm->n1n2_release_outstanding);
+ 
+     out->mas_id = "SSM";
+     out->status = SMF_MAS_CQ_STATUS_AVAILABLE;
+--- a/src/smf/mas/pa/pa_query_context.c
++++ b/src/smf/mas/pa/pa_query_context.c
+@@ -37,6 +37,9 @@
+     }
+ 
+     cJSON_AddBoolToObject(ctx, "bound", pa->bound);
++    /* P2.2/P2.5: a pending PCF delete blocks a safe finalize/reconcile. */
++    cJSON_AddBoolToObject(ctx, "pcfDeleteOutstanding",
++            pa->pcf_delete_outstanding);
+     if (pa->policy_assoc_id[0]) {
+         cJSON_AddStringToObject(ctx, "policyAssocId", pa->policy_assoc_id);
+     }
+--- a/src/smf/mas/sc/sc_query_context.c
++++ b/src/smf/mas/sc/sc_query_context.c
+@@ -37,6 +37,9 @@
+ 
+     cJSON_AddStringToObject(ctx, "lifecycle",
+             smf_mas_cq_lifecycle_str(sc->lifecycle));
++    /* P2.5: how far the release commit got before an interruption. */
++    cJSON_AddNumberToObject(ctx, "releaseCommitPhase",
++            (double)sc->rel_commit_phase);
+     cJSON_AddStringToObject(ctx, "dnn", sc->dnn);
+     cJSON_AddNumberToObject(ctx, "sst", sc->sst);
+     smf_mas_cq_format_sd(sd, sizeof(sd), sc->sd);

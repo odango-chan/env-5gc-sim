@@ -76,6 +76,40 @@ retained by design. Focused C unit cases PASS. Evidence:
 (Scheme C pure-MAS UE Release), P2 (network-requested release) and P3 (CA Agent)
 are not started.
 
+## 1.0.e Concurrent mock-AMF scenario groups (2026-11-22, unmerged branch)
+
+`internal/mockamf` now has a `parallel` scenario action for true concurrent
+sub-steps (`Step.Steps`, per-sub-step timeouts, fail-fast group cancellation,
+`StepResult.SubSteps` ordered by declaration). This is a test-peer capability
+for concurrent UE/session isolation tests; it changes no SBI wire shape. Design
+and YAML syntax: `docs/design/mock-amf-sbi-peer.md` §22. Focused tests
+`parallel_test.go` cover two-UE parallel Create, an arrival barrier that only a
+truly concurrent runner can pass, validation (empty/nested/out-of-range), YAML
+decoding, and a failing sibling being cancelled and joined. Local
+`go test ./...`, `go test -race ./internal/...` (including
+`./internal/mockamf/...`) and `go vet ./...` PASS. The capability is now
+exercised by the live Scheme C concurrency acceptance in §1.0.f.
+
+## 1.0.f Scheme C release reliability convergence (2026-11-22, unmerged branch)
+
+Final pre-merge reliability pass on `env-openamsm#21` + `env-5gc-sim#79`, same
+final build (owner patch identity
+`d17699bf3fe8198076bafb8c1c491b85b8e7e8dd00176e0912465fd93207502e`, patches
+`0001,0006-0019`). Owner fixes: double-field success-only release finalize
+(`0015`), explicit PFCP deletion outcome and clear/finalize/restoration guards
+(`0017`), exact relay transaction correlation via Frame generation + SBI
+transaction id + param_state and fail-closed relay URL (`0016`), SSM/PA/SC
+release-state observation (`0018`), and Agent restart fail-closed semantics
+(`0019`). Live gates on the final build: normal UE Release, release
+ordering/duplicates, PFCP deletion timeout, real UDM UECM finalize-failure
+injection, relay accept/reject/hang, four Agent kill/restart points, and two
+truly concurrent Release ∥ Modify runs (different SUPI same PSI; same SUPI
+different PSI) all PASS. `CONCURRENT_RELEASE_VS_PFCP_TIMEOUT` is NOT_RUN
+(single-UPF fault removes every session), and explicit reconcile for
+`PFCP_UNKNOWN`/restarted Agent plus `after_build` recovery are BLOCKED and
+tracked in `env-openamsm#23`/`#24`. Evidence:
+`artifacts/acceptance/20261122-scheme-c-release-reliability/`.
+
 ## 1.1 Product positioning
 
 `env-5gc-sim` is the stable deterministic reference backend and is in maintenance mode. The primary real 5GC validation path is `env-open5gs` + `env-5gc-real`. New simulator work is limited to deterministic Runtime regression, fault reproduction, or an explicitly accepted simulator-owned contract. Existing simulator behavior and historical acceptance evidence remain supported.

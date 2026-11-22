@@ -180,11 +180,17 @@ func (m ModifyInput) hasAnyBitrate() bool {
 		m.MFBRUplinkKbps != 0 || m.MFBRDownlinkKbps != 0
 }
 
+// ParallelAction is the step action that runs its Steps concurrently.
+const ParallelAction = "parallel"
+
 // Step is one explicit scenario action. UE is a zero-based index into UEs.
+// A ParallelAction step ignores UE and runs Steps as concurrent sub-steps; each
+// sub-step keeps its own timeout. Nested parallel groups are rejected.
 type Step struct {
 	Action  string   `yaml:"action"`
 	UE      int      `yaml:"ue"`
 	Timeout Duration `yaml:"timeout"`
+	Steps   []Step   `yaml:"steps"`
 }
 
 // Scenario is the versioned test-control input. It is not a 3GPP wire contract.
@@ -455,18 +461,50 @@ func (s *Scenario) Validate() error {
 		return fmt.Errorf("at least one step is required")
 	}
 	for i, st := range s.Steps {
-		if st.UE < 0 || st.UE >= len(s.UEs) {
-			return fmt.Errorf("steps[%d].ue %d outside 0..%d", i, st.UE, len(s.UEs)-1)
+		if err := validateStep("steps", i, st, len(s.UEs), false); err != nil {
+			return err
 		}
-		switch st.Action {
-		case "create", "await-n1n2", "update-setup-response", "release", "notify-failure",
-			"expect-no-n1n2", "await-control", "ue-release-request", "ue-release-complete",
-			"ue-release-n2-response", "await-n2-modify", "update-modify-response",
-			"ue-modify-request", "ue-modify-complete", "ue-modify-n2-response",
-			"await-modify-command":
-		default:
-			return fmt.Errorf("steps[%d].action %q is not supported", i, st.Action)
+	}
+	return nil
+}
+
+// validateStep validates one top-level step or one parallel sub-step. inGroup
+// is true while validating the members of a parallel group; a parallel action
+// is only legal at the top level.
+func validateStep(path string, index int, st Step, ueCount int, inGroup bool) error {
+	label := fmt.Sprintf("%s[%d]", path, index)
+	if st.Action == ParallelAction {
+		if inGroup {
+			return fmt.Errorf("%s.action %q: nested parallel groups are not supported", label, st.Action)
 		}
+		if len(st.Steps) == 0 {
+			return fmt.Errorf("%s: action %q requires at least one sub-step", label, st.Action)
+		}
+		for j, sub := range st.Steps {
+			if sub.Action == ParallelAction {
+				return fmt.Errorf("%s.steps[%d].action %q: nested parallel groups are not supported",
+					label, j, sub.Action)
+			}
+			if err := validateStep(label+".steps", j, sub, ueCount, true); err != nil {
+				return err
+			}
+		}
+		return nil
+	}
+	if st.UE < 0 || st.UE >= ueCount {
+		return fmt.Errorf("%s.ue %d outside 0..%d", label, st.UE, ueCount-1)
+	}
+	if len(st.Steps) > 0 {
+		return fmt.Errorf("%s.steps is only allowed with action %q", label, ParallelAction)
+	}
+	switch st.Action {
+	case "create", "await-n1n2", "update-setup-response", "release", "notify-failure",
+		"expect-no-n1n2", "await-control", "ue-release-request", "ue-release-complete",
+		"ue-release-n2-response", "await-n2-modify", "update-modify-response",
+		"ue-modify-request", "ue-modify-complete", "ue-modify-n2-response",
+		"await-modify-command":
+	default:
+		return fmt.Errorf("%s.action %q is not supported", label, st.Action)
 	}
 	return nil
 }

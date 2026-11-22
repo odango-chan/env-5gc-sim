@@ -1,0 +1,2 @@
+[restart] Agent died at before_sc_finalize rc=137
+PASS agent restart before_sc_finalize

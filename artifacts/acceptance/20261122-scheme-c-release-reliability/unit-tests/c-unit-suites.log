@@ -1,0 +1,24 @@
+===== release-finalize-test
+release-finalize-test:  /-|\-|/-|\-|/-|\-|/-|\-|/-|\-|/-|\SUCCESS
+All tests passed.
+rc=0
+===== pfcp-del-state-test
+pfcp-del-state-test :  /-|\-|/-[32m11/22 23:01:35.048[0m: [[33msmf[0m] [1;33mERROR[0m: [MAS] release finalize blocked: PFCP deletion is in flight or has an unknown outcome (../openamsm-source/src/smf/mas/upn/upnode.c:195)
+|\-|/-|\-|/-|\-[32m11/22 23:01:35.049[0m: [[33msmf[0m] [1;33mERROR[0m: [0] PFCP deletion outcome UNKNOWN; retain SM context (../openamsm-source/src/smf/mas/upn/upnode.c:182)
+|/-|[32m11/22 23:01:35.049[0m: [[33msmf[0m] [1;33mERROR[0m: [MAS] release finalize blocked: PFCP deletion is in flight or has an unknown outcome (../openamsm-source/src/smf/mas/upn/upnode.c:195)
+\-SUCCESS
+All tests passed.
+rc=0
+===== qos-delta-test
+qos-delta-test      :  /-|\-|/-|\-|/-|\-|/-|\-|/-|\-|/-|\-|/-|\-|/[32m11/22 23:01:35.088[0m: [[33msmf[0m] [1;33mERROR[0m: [MAS] QoS delta Namf correlation mismatch [expected:3 received:4] (../openamsm-source/src/smf/mas/upn/upnode.c:927)
+-|\-|/-|\-|/-|\-|/[32m11/22 23:01:35.088[0m: [[33msmf[0m] [1;33mERROR[0m: [MAS] QoS delta Namf generation/frame mismatch [xact:12 epoch:1] (../openamsm-source/src/smf/mas/upn/upnode.c:920)
+-|\-|[32m11/22 23:01:35.089[0m: [[33msmf[0m] [1;33mERROR[0m: [MAS] QoS delta Namf transfer rejected [state:3] (../openamsm-source/src/smf/mas/upn/upnode.c:933)
+/-|\-|/-|\-|/-|\-|/-|[32m11/22 23:01:35.089[0m: [[33msmf[0m] [1;33mERROR[0m: [MAS] QoS delta Namf transfer rejected [state:3] (../openamsm-source/src/smf/mas/upn/upnode.c:933)
+\-|/SUCCESS
+All tests passed.
+rc=0
+===== release-facade-test (known pre-existing failures in unrelated cases)
+release-facade-test :  /-|\-|/-|\-|/[32m11/22 23:01:35.123[0m: [[33msmf[0m] [1;33mERROR[0m: [0] PFCP deletion outcome UNKNOWN; retain SM context (../openamsm-source/src/smf/mas/upn/upnode.c:182)
+-|\-|/-|\-|/-|Line 177: expected <0>, but saw <1>
+\-|/-|\-|/-|Line 268: expected <0>, but saw <1>
+\-|rc=139

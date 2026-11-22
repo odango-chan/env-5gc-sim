@@ -1,0 +1,148 @@
+{
+  "schema": "scheme-c-release-reliability/v1",
+  "recorded_at": "2026-11-22T15:05:00Z",
+  "gate": "SCHEME_C_RELEASE_RELIABILITY_CONVERGENCE",
+  "topology": "Mock AMF -> mandatory SCP 127.0.2.200:7777 -> NW-Agent 127.0.0.1:18091 -> real OpenAMSM SMF/UPF/UDM/PCF/UDK (isolated ac profile)",
+  "owner": {
+    "repo": "odango-chan/env-openamsm",
+    "pr": 21,
+    "branch": "feat/owner-qos-delta",
+    "base_commit": "efb5d17",
+    "patches": [
+      "0015-release-finalize-fail-closed.patch",
+      "0016-relay-transaction-correlation.patch",
+      "0017-pfcp-deletion-outcome.patch",
+      "0018-release-state-observability.patch",
+      "0019-agent-restart-fail-closed.patch"
+    ],
+    "source_tree_sha256": "7dfe5a3db4d4bc920bfaa7b844b80336698f90f6c7086b060b93afa4c8556c8d",
+    "build_patch_identity": "d17699bf3fe8198076bafb8c1c491b85b8e7e8dd00176e0912465fd93207502e",
+    "build_verdict": "PASS"
+  },
+  "peer": {
+    "repo": "odango-chan/env-5gc-sim",
+    "pr": 79,
+    "branch": "feat/d5-ue-modify-peer",
+    "mock_amf_sha256": "5cc130259d23394b734429a9736052a53abea7be3a0961b1f5a3cfd658e6370e",
+    "capability_added": "parallel scenario step groups (true concurrent UEs)"
+  },
+  "gates": {
+    "normal": {
+      "verdict": "PASS",
+      "checks": "runs/normal/run-manifest.json",
+      "pfcp_pcap": "runs/normal/pfcp.pcap",
+      "mas_trace": "runs/normal/mas-trace.ndjson",
+      "smf_window": "runs/normal/smf-window.log"
+    },
+    "negative": {
+      "verdict": "PASS",
+      "checks": "runs/negative/checks.json",
+      "pfcp_pcap": "runs/negative/pfcp.pcap",
+      "mas_trace": null,
+      "smf_window": "runs/negative/smf-window.log"
+    },
+    "timeout": {
+      "verdict": "PASS",
+      "checks": "runs/timeout/checks.json",
+      "pfcp_pcap": "runs/timeout/pfcp.pcap",
+      "mas_trace": null,
+      "smf_window": "runs/timeout/smf-window.log"
+    },
+    "relay-accept": {
+      "verdict": "PASS",
+      "checks": "runs/relay-accept/run-manifest.json",
+      "pfcp_pcap": "runs/relay-accept/pfcp.pcap",
+      "mas_trace": "runs/relay-accept/mas-trace.ndjson",
+      "smf_window": "runs/relay-accept/smf-window.log"
+    },
+    "relay-reject": {
+      "verdict": "PASS",
+      "checks": "runs/relay-reject/run-manifest.json",
+      "pfcp_pcap": "runs/relay-reject/pfcp.pcap",
+      "mas_trace": "runs/relay-reject/mas-trace.ndjson",
+      "smf_window": "runs/relay-reject/smf-window.log"
+    },
+    "relay-hang": {
+      "verdict": "PASS",
+      "checks": "runs/relay-hang/run-manifest.json",
+      "pfcp_pcap": "runs/relay-hang/pfcp.pcap",
+      "mas_trace": "runs/relay-hang/mas-trace.ndjson",
+      "smf_window": "runs/relay-hang/smf-window.log"
+    },
+    "finalize-failure": {
+      "verdict": "PASS",
+      "checks": "runs/finalize-failure/checks.json",
+      "pfcp_pcap": "runs/finalize-failure/pfcp.pcap",
+      "mas_trace": "runs/finalize-failure/mas-trace.ndjson",
+      "smf_window": "runs/finalize-failure/smf-window.log"
+    },
+    "restart-after_build": {
+      "verdict": "PASS",
+      "checks": "runs/restart-after_build/checks.json",
+      "pfcp_pcap": "runs/restart-after_build/pfcp.pcap",
+      "mas_trace": "runs/restart-after_build/mas-trace.ndjson",
+      "smf_window": "runs/restart-after_build/smf-window-before-stop.log"
+    },
+    "restart-before_cleanup": {
+      "verdict": "PASS",
+      "checks": "runs/restart-before_cleanup/checks.json",
+      "pfcp_pcap": "runs/restart-before_cleanup/pfcp.pcap",
+      "mas_trace": "runs/restart-before_cleanup/mas-trace.ndjson",
+      "smf_window": "runs/restart-before_cleanup/smf-window-before-stop.log"
+    },
+    "restart-during_cleanup_pfcp": {
+      "verdict": "PASS",
+      "checks": "runs/restart-during_cleanup_pfcp/checks.json",
+      "pfcp_pcap": "runs/restart-during_cleanup_pfcp/pfcp.pcap",
+      "mas_trace": "runs/restart-during_cleanup_pfcp/mas-trace.ndjson",
+      "smf_window": "runs/restart-during_cleanup_pfcp/smf-window-before-stop.log"
+    },
+    "restart-before_sc_finalize": {
+      "verdict": "PASS",
+      "checks": "runs/restart-before_sc_finalize/checks.json",
+      "pfcp_pcap": "runs/restart-before_sc_finalize/pfcp.pcap",
+      "mas_trace": "runs/restart-before_sc_finalize/mas-trace.ndjson",
+      "smf_window": "runs/restart-before_sc_finalize/smf-window-before-stop.log"
+    },
+    "concurrent-a": {
+      "verdict": "PASS",
+      "checks": "runs/concurrent-a/checks.json",
+      "pfcp_pcap": "runs/concurrent-a/pfcp.pcap",
+      "mas_trace": "runs/concurrent-a/mas-trace.ndjson",
+      "smf_window": "runs/concurrent-a/smf-window.log"
+    },
+    "concurrent-b": {
+      "verdict": "PASS",
+      "checks": "runs/concurrent-b/checks.json",
+      "pfcp_pcap": "runs/concurrent-b/pfcp.pcap",
+      "mas_trace": "runs/concurrent-b/mas-trace.ndjson",
+      "smf_window": "runs/concurrent-b/smf-window.log"
+    }
+  },
+  "final_verdicts": {
+    "SCHEME_C_UE_MODIFY_POSITIVE": "PASS",
+    "SCHEME_C_RELAY_FAIL_CLOSED": "PASS",
+    "SCHEME_C_UE_RELEASE_POSITIVE": "PASS",
+    "SCHEME_C_UE_RELEASE_ORDERING_AND_DUPLICATES": "PASS",
+    "SCHEME_C_PFCP_DELETION_TIMEOUT": "PASS",
+    "SCHEME_C_RELEASE_FINALIZE_FAILURE_INJECTION": "PASS",
+    "CONCURRENT_ISOLATION_DIFFERENT_SUPI_SAME_PSI": "PASS",
+    "CONCURRENT_ISOLATION_SAME_SUPI_DIFFERENT_PSI": "PASS",
+    "AGENT_RESTART_AFTER_BUILD": "PASS",
+    "AGENT_RESTART_BEFORE_CLEANUP": "PASS",
+    "AGENT_RESTART_DURING_PFCP_DELETE": "PASS",
+    "AGENT_RESTART_BEFORE_SC_FINALIZE": "PASS",
+    "CONCURRENT_RELEASE_VS_PFCP_TIMEOUT": "NOT_RUN",
+    "PFCP_UNKNOWN_EXPLICIT_RECONCILE": "BLOCKED",
+    "AGENT_RESTART_EXPLICIT_RECONCILE": "BLOCKED",
+    "NETWORK_REQUESTED_RELEASE_SM_CONTEXT": "BLOCKED (env-openamsm#10, out of this goal)",
+    "CA_AGENT_PROVIDER_SKILL_E2E": "NOT_RUN (out of scope)"
+  },
+  "limitations": [
+    "No explicit reconcile endpoint: PFCP UNKNOWN and a restarted Agent remain BLOCKED/OUTCOME_UNKNOWN with the SM context retained; no automated replay is attempted.",
+    "A release interrupted before the N1/N2 command answer (after_build) leaves the Owner release_in_progress sticky; the command bytes existed only in the lost HTTP response, so even a correct retry is refused. Reported as a product gap.",
+    "Concurrent normal-release + PFCP-timeout in the same run is NOT_RUN: the lab fault injection removes the single UPF process, which affects every session, so a per-session PFCP timeout needs a fault proxy that does not exist.",
+    "The OpenAMSM C abts suite has pre-existing failures/crashes in unrelated tests (plan-dsl, catalog, runtime-wait, rel-mod-state, pa-sc-err, finish-release, parts of release-facade); verified on the pre-P2 baseline. Only the touched suites are claimed PASS.",
+    "The isolated ac MongoDB fixture was extended with SUPI 999700000000020 (copied full subscription) and the ac PCF allowlist range; shared 11-NF/D5 environments were not modified."
+  ]
+}

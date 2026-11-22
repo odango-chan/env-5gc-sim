@@ -558,9 +558,10 @@ does not change the design contract above. Status authority remains
   `openamsm_agent_step_override`; both `logicalSmContextUri` and
   `effectiveRequestUri` are recorded.
 - Scenario runner: `create`, `await-n1n2`, `update-setup-response`, `release`,
-  `notify-failure`, `expect-no-n1n2`, and the test-control barrier
+  `notify-failure`, `expect-no-n1n2`, the test-control barrier
   `await-control` (blocks until `POST /mock-amf/v1/continue`, so an external
-  runner can read independent backend state at a deterministic point; §18.1).
+  runner can read independent backend state at a deterministic point; §18.1),
+  and `parallel` step groups for true concurrent sub-steps (§22).
 - NAS: `github.com/odango-chan/ca-client-tools/protocol/nas5gsm` at merged
   `ca-client-tools@0001c61e9bf752acc4b59147a387e708f61dbe14`; scenario input is
   encoded dynamically and decoded back before use.
@@ -689,7 +690,7 @@ real OpenAMSM NF. Nothing in this table is LIVE.
 | AMF-03 N1N2 reject / failure notify | COMPONENT + PROCESS: `reject_sync` (200 `N1_MSG_NOT_TRANSFERRED`) and `reject_async` (202 + Location, then standard failure notification) | Sync: 200 with `N1_MSG_NOT_TRANSFERRED`, no Update. Async: 202 `ATTEMPTING_TO_REACH_UE` + Location; notification body is exactly `{cause,n1n2MsgDataUri}` and the fake SMF correlates the session by that URI (204) | `failure_test.go::TestSyncRejectionReturnsN1NotTransferred`, `::TestAsyncRejectionSendsStandardFailureNotification`; `cmd/mock-amf/process_test.go::TestProcessRunFailureNotificationScenario` | COMPONENT+PROCESS PASS |
 | AMF-04 Application-level delayed reply | No delay action is implemented | — | — | NOT_RUN |
 | AMF-05 Duplicate N1N2 | COMPONENT: second transfer for a consumed session | 409 `N1N2MessageTransferError` (`cause=SESSION_CONFLICT`); first transfer kept; duplicate counted | `negative_test.go::TestDuplicateN1N2IsConflictWithoutSecondConsumption` | COMPONENT+PROCESS PASS |
-| AMF-06 Two UEs / concurrent sessions | PROCESS + COMPONENT: two UEs, two PSIs, both transfers delivered while both contexts are bound | Each session consumes only its own transfer (UPF TEID 2001 in both, distinct transactions and RAN TEIDs), no cross-delivery, both released | `peer_test.go::TestTwoUEParallelEstablishment`, `session_test.go::TestTwoSessionsDoNotCrossDeliver` | COMPONENT+PROCESS PASS |
+| AMF-06 Two UEs / concurrent sessions | PROCESS + COMPONENT: two UEs, two PSIs, both transfers delivered while both contexts are bound; optional `parallel` step group (§22) overlaps the Creates | Each session consumes only its own transfer (UPF TEID 2001 in both, distinct transactions and RAN TEIDs), no cross-delivery, both released; parallel sub-step results stay ordered by declaration | `peer_test.go::TestTwoUEParallelEstablishment`, `session_test.go::TestTwoSessionsDoNotCrossDeliver`, `parallel_test.go::TestParallelSubStepsActuallyOverlap` | COMPONENT+PROCESS PASS |
 | AMF-07 Same UE sequential transactions | COMPONENT: release then late callback, retired key, explicit reuse reset | Released key rejects late callback with 404 `STALE_SM_CONTEXT`; a new Create for the retired key is refused as ambiguous; `reset {reuseKeys:true}` (listener-drained contract) admits the next transaction | `session_test.go::TestReleaseRetiresKeyWithoutGuessing`; `peer_test.go::TestResetRejectsStaleCallback` | COMPONENT+PROCESS PASS (wire ambiguity rejected, never guessed) |
 | AMF-08 Reset + old callback isolation | COMPONENT: reset without/with key reuse; late status notification | Old-generation N1N2 and Status notifications get 404 `STALE_SM_CONTEXT`; generation advances; reuse reset admits a new key epoch | `peer_test.go::TestResetRejectsStaleCallback`; `status_test.go::TestSMContextStatusAfterResetIsStale`; `session_test.go::TestResetRotatesGenerationAndFencesSessions` | COMPONENT+PROCESS PASS (listener rotation remains runner-owned) |
 | AMF-09 Invalid identity / reference / multipart | COMPONENT: 24 negative request cases plus oversized body and non-JSON multipart root | Fail closed with the recorded status/cause pairs (`400`/`413`/`415`); no session mutation | `namf_test.go::TestNamfRequestValidation`, `::TestNamfBodyLimit`, `::TestNamfMultipartRootMustBeJSONFirst`; `negative_test.go::TestNamfRejectsPartWithoutContentID` | COMPONENT+PROCESS PASS |
@@ -1184,3 +1185,72 @@ transfers, PFCP 50/51 + 52/53 (QER MBR/GBR 500/1000 and GBR 200/400) +
 54/55, UPF session 0 and SMF context removal. The test peer itself still does
 not assert PFCP/QER state (that proof comes from the independent packet
 capture); Scheme C parity remains open.
+
+## 22. Concurrent scenario groups — peer capability (2026-11-22)
+
+The scenario runner executes top-level `steps` sequentially. The `parallel`
+action is the only way scenario actions overlap in time, so a release test can
+prove concurrent UE/session isolation instead of emulating it with sequential
+steps. This is test-control input only: it is not a 3GPP wire contract and does
+not change any SBI request/response shape or acceptance semantics.
+
+### 22.1 YAML syntax
+
+```yaml
+steps:
+  - action: parallel
+    timeout: 5s            # group deadline (default: requestTimeout)
+    steps:
+      - action: create
+        ue: 0
+        timeout: 3s        # sub-step deadline (default: requestTimeout)
+      - action: create
+        ue: 1
+        timeout: 3s
+  - action: await-n1n2
+    ue: 0
+  - action: await-n1n2
+    ue: 1
+```
+
+`steps` is a `Step` list and is valid only on `action: parallel`. Sub-steps use
+the normal supported actions (`create`, `await-n1n2`, release/modify actions,
+`await-control`, ...); a sub-step's `ue` must be in range. An empty `steps` list
+and a nested `parallel` are validation errors. The parent `parallel` step's
+`ue` is ignored.
+
+### 22.2 Execution, deadlines and results
+
+- All sub-steps are started before any is awaited and joined with a
+  `sync.WaitGroup`; the group never returns while a sub-step goroutine runs.
+- The group gets its own `context.WithTimeout` from the parent runner context.
+  Each sub-step derives its own timeout from that group context, so the parent
+  deadline always caps the group.
+- A failing sub-step makes the group FAIL. The implementation chooses
+  **fail-fast cancellation**: the first failure cancels the group's derived
+  context so in-flight siblings stop, and the group still waits for all of them.
+  Parent cancellation propagates to every sub-step. This is the documented
+  trade-off: a sibling can end as FAIL with `context canceled` even though its
+  own action was valid.
+- `StepResult.SubSteps` records every sub-step with its declared index, action
+  and UE. The slice is ordered by declaration, not completion; it is omitted
+  (`omitempty`) for normal steps, so existing `RunResult` JSON stays backward
+  compatible. The group is PASS only when every sub-step is PASS.
+
+### 22.3 Concurrency safety
+
+`Peer.mu` already serializes the session map, pending creates, tombstones, event
+ledger/sequence, waiters and control barrier; outbound request state is the
+`http.Client`/HTTP/2 transport, which is safe for concurrent use. Concurrent
+sub-steps therefore reuse the same synchronization as concurrent HTTP/2 streams.
+Sub-step results are written to per-index slots, requiring no shared lock.
+`go test -race ./internal/mockamf/...` covers the group path.
+
+### 22.4 Focused tests
+
+`internal/mockamf/parallel_test.go` covers: two parallel `create` sub-steps for
+two UEs that both bind; a fake-SMF arrival barrier that can only release after
+both Creates overlap (so a sequential runner would fail); empty/nested/out-of-
+range/unsupported validation; YAML decoding; and a failing sub-step that makes
+the group FAIL while its blocked sibling is cancelled and joined. Tests use
+context deadlines, not sleeps, as authority.
