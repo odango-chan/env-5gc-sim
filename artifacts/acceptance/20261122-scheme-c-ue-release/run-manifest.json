@@ -1,6 +1,6 @@
 {
   "schema": "scheme-c-ue-release/v1",
-  "recorded_at": "2026-11-22T13:20:00Z",
+  "recorded_at": "2026-11-22T13:40:00Z",
   "gates": {
     "SCHEME_C_UE_RELEASE_NETWORK_EFFECT": "PASS",
     "SCHEME_C_UE_RELEASE_CONTEXT_CLEANUP": "PASS",
@@ -11,27 +11,26 @@
     "repo": "odango-chan/env-openamsm",
     "branch": "feat/owner-qos-delta",
     "pr": 21,
-    "commit": "8afea2e",
-    "parent": "008a75f",
-    "issues": [
-      16,
-      11
-    ],
+    "commit": "9731475",
+    "parent": "8afea2e",
+    "issues": [16, 11],
     "patches": [
       "0011-ue-release-pure-mas.patch",
-      "0012-nw-agent-scheme-c-release.patch"
+      "0012-nw-agent-scheme-c-release.patch",
+      "0013-ue-release-pfcp-timeout.patch"
     ],
-    "build_patch_identity": "5bad4587f7595fbe71643e3409527c130018017380da48147586d8f05238d695",
-    "upstream_tree_sha256": "7dfe5a3db4d4bc920bfaa7b844b80336698f90f6c7086b060b93afa4c8556c8d"
+    "build_patch_identity": "98f3e6fc1c1d2773044383eabfe893666089e9b05cf9220bff1270b2f181e095",
+    "upstream_tree_sha256": "7dfe5a3db4d4bc920bfaa7b844b80336698f90f6c7086b060b93afa4c8556c8d",
+    "unit_tests": "107 tests OK"
   },
   "peer": {
-    "repo": "odango-chan/ca-5gc-sim",
+    "repo": "odango-chan/env-5gc-sim",
     "branch": "feat/d5-ue-modify-peer",
     "mock_amf_sha256": "0f33676a28209e4394604296717ded8569216b273e8237f6485c6dd5a568a215"
   },
   "runs": {
     "normal": {
-      "run_id": "c-release-20261122-02",
+      "run_id": "c-release-20261122-03",
       "verdict": "PASS",
       "sequence": [
         "SSM parse 0xd1",
@@ -48,14 +47,8 @@
       "pfcp_deletion": {
         "request_frame": 5,
         "response_frame": 6,
-        "message_types": [
-          54,
-          55
-        ],
-        "seids": [
-          "0x764",
-          "0x69e"
-        ]
+        "message_types": [54, 55],
+        "seids": ["0x105", "0x14"]
       },
       "after": {
         "pdu_info_items": 0,
@@ -64,17 +57,26 @@
       }
     },
     "negative": {
-      "run_id": "c-release-neg-20261122-05",
+      "run_id": "c-release-neg-20261122-06",
       "verdict": "PASS",
       "checks": "negative/checks.json"
     },
+    "timeout": {
+      "run_id": "c-release-timeout-20261122-04",
+      "verdict": "PASS",
+      "completion_status": 502,
+      "failed_step": "r-upn",
+      "pfcp_deletion_requests": 3,
+      "context_retained": true,
+      "retry_status": 409,
+      "checks": "timeout/checks.json"
+    },
     "regression_modify": {
-      "run_id": "c-modify-p1reg-01",
+      "run_id": "c-modify-p1final-01",
       "verdict": "PASS"
     }
   },
   "not_claimed": [
-    "PFCP deletion timeout/failure injection",
     "concurrent UE/session isolation run",
     "network-requested ReleaseSMContext cleanup (#10)",
     "CA Agent/provider/skill E2E",

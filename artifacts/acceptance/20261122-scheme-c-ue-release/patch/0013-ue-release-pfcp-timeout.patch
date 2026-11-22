@@ -1,0 +1,121 @@
+--- a/src/smf/mas/upn/upnode.h
++++ b/src/smf/mas/upn/upnode.h
+@@ -80,6 +80,8 @@
+ 
+ /* Clear PFCP delete outstanding after Deletion Response. */
+ void mas_upnode_pfcp_del_complete(smf_sess_t *sess);
++/* True while a PFCP Session Deletion is in flight or timed out unresolved. */
++bool mas_upnode_pfcp_del_pending(smf_sess_t *sess);
+ 
+ /* Single QoS-flow modification via Transfer. */
+ smf_mas_error_e mas_upnode_modify_one_qos_flow(
+--- a/src/smf/mas/upn/upnode.c
++++ b/src/smf/mas/upn/upnode.c
+@@ -102,7 +102,7 @@
+     b = smf_mas_bundle_ensure(sess);
+ 
+     if (b->upn.pfcp_del_outstanding)
+-        return SMF_MAS_OK;
++        return SMF_MAS_E_MAS; /* in flight or timed out: never re-send */
+ 
+     if (!sess->upf_n4_seid || !sess->pfcp_node)
+         return SMF_MAS_OK;
+@@ -125,6 +125,16 @@
+                 "RELEASE", (int)mas_rv, "ERR");
+     }
+     return mas_rv;
++}
++
++bool mas_upnode_pfcp_del_pending(smf_sess_t *sess)
++{
++    smf_mas_bundle_t *b;
++
++    if (!sess)
++        return false;
++    b = smf_mas_bundle_get(sess);
++    return b && b->upn.pfcp_del_outstanding;
+ }
+ 
+ void mas_upnode_pfcp_del_complete(smf_sess_t *sess)
+--- a/src/smf/pfcp-path.c
++++ b/src/smf/pfcp-path.c
+@@ -22,6 +22,8 @@
+ #include "mas/common/mas-registry.h"
+ 
+ #include "mas/common/mas-state.h"
++#include "mas/common/mas-frame.h"
++#include "mas/common/mas-types.h"
+ 
+ 
+ /* Converts PFCP "Usage Report" "Report Trigger" bitmask to Gy "Reporting-Reason" AVP enum value.
+@@ -341,12 +343,29 @@
+         } else if (trigger == OGS_PFCP_DELETE_TRIGGER_UE_REQUESTED ||
+                 trigger == OGS_PFCP_DELETE_TRIGGER_AMF_UPDATE_SM_CONTEXT ||
+                 trigger == OGS_PFCP_DELETE_TRIGGER_AMF_RELEASE_SM_CONTEXT) {
++            if (stream) {
++                ogs_assert(true ==
++                    ogs_sbi_server_send_error(stream,
++                        OGS_SBI_HTTP_STATUS_GATEWAY_TIMEOUT, NULL, strerror,
++                        NULL, NULL));
++            } else if (smf_mas_frame_is(
++                        sess, SMF_CATALOG_OP_DELETE_UP_SESSION)) {
++                /*
++                 * Scheme C: the deletion was invoked through the Orch
++                 * Catalog (no AMF stream). Fail the parked Invoke closed;
++                 * the Frame must not stay parked and the session is retained
++                 * because the UPF state is unknown.
++                 */
++                smf_mas_southbound_event_t ev;
+ 
+-            ogs_assert(stream);
+-            ogs_assert(true ==
+-                ogs_sbi_server_send_error(stream,
+-                    OGS_SBI_HTTP_STATUS_GATEWAY_TIMEOUT, NULL, strerror,
+-                    NULL, NULL));
++                memset(&ev, 0, sizeof(ev));
++                ev.sess = sess;
++                ev.nf_kind = SMF_MAS_NF_PFCP;
++                ev.result = SMF_MAS_SB_RESULT_TIMEOUT;
++                (void)smf_mas_on_southbound(sess, &ev);
++            } else {
++                ogs_error("%s (no stream for release error)", strerror);
++            }
+         } else {
+             ogs_fatal("Unknown trigger [%d]", trigger);
+             ogs_assert_if_reached();
+--- a/src/smf/pfcp-sm.c
++++ b/src/smf/pfcp-sm.c
+@@ -139,6 +139,16 @@
+ 
+                         SMF_SESS_GATE_REASON_OES_OWNS_RELEASE);
+ 
++                break;
++            }
++            /*
++             * Scheme C pure MAS: the UPF deletion timed out. Keep the session
++             * so the Agent can read/inspect the real state; a retry is
++             * rejected by UPN instead of reporting a false terminal state.
++             */
++            if (mas_upnode_pfcp_del_pending(sess)) {
++                ogs_error("[%d] PFCP deletion unresolved; retain SM context",
++                        sess->psi);
+                 break;
+             }
+             SMF_SESS_CLEAR(sess);
+@@ -476,6 +486,16 @@
+ 
+                 break;
+             }
++            /*
++             * Scheme C pure MAS: the UPF deletion timed out. Keep the session
++             * so the Agent can read/inspect the real state; a retry is
++             * rejected by UPN instead of reporting a false terminal state.
++             */
++            if (mas_upnode_pfcp_del_pending(sess)) {
++                ogs_error("[%d] PFCP deletion unresolved; retain SM context",
++                        sess->psi);
++                break;
++            }
+             SMF_SESS_CLEAR(sess);
+             break;
+         default:

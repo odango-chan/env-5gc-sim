@@ -176,3 +176,18 @@ Mock AMF 发送真实 N1：
 - 回归：Scheme C UE Modify（relay accept）仍 PASS。
 
 证据：`ca-5gc-sim artifacts/acceptance/20261122-scheme-c-ue-release/`。
+
+### 9.4 PFCP Deletion 超时/失败闭合（0013）
+
+`patches/openamsm/0013-ue-release-pfcp-timeout.patch`：
+
+- PFCP Session Deletion 无响应时，`sess_5gc_timeout()` 在 Scheme C 无 AMF stream
+  的情况下不再 `ogs_assert(stream)`，而是向 parked 的 `DELETE_UP_SESSION` Frame
+  投递 `result=TIMEOUT` 的 southbound 事件，Orch 调用以 502 失败结束。
+- `SMF_TIMER_PFCP_NO_DELETION_RESPONSE` 不再清除仍有未决删除的 Session；
+  保留 SM Context 供读取/恢复，重试的 `DELETE_UP_SESSION` 返回 `E_PFCP`
+  而不是永久 park。
+- 真实 `ac` 栈验证：删除 UPF 后发起 UE Release，N2/N1 完成请求得到 502
+  `failedStep=r-upn`，无 204/成功；`No PFCP session deletion response` 与
+  `PFCP deletion unresolved; retain SM context` 出现；`/pdu-info` 仍可见会话；
+  再次确认返回 409。

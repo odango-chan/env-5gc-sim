@@ -14,7 +14,7 @@
   },
   "source": {
     "tree_sha256": "7dfe5a3db4d4bc920bfaa7b844b80336698f90f6c7086b060b93afa4c8556c8d",
-    "patch_identity": "5bad4587f7595fbe71643e3409527c130018017380da48147586d8f05238d695",
+    "patch_identity": "98f3e6fc1c1d2773044383eabfe893666089e9b05cf9220bff1270b2f181e095",
     "patches": [
       "0001-mas-query-token-lowercase.patch",
       "0006-owner-qos-delta.patch",
@@ -23,7 +23,8 @@
       "0009-non-gbr-qos-delta.patch",
       "0010-relay-fail-closed.patch",
       "0011-ue-release-pure-mas.patch",
-      "0012-nw-agent-scheme-c-release.patch"
+      "0012-nw-agent-scheme-c-release.patch",
+      "0013-ue-release-pfcp-timeout.patch"
     ]
   },
   "build_source": "/Users/xiaotuanzi/ConnectionAgent/env-openamsm-qdelta/build/openamsm-source",
