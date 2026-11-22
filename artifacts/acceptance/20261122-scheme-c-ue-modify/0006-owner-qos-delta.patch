@@ -1,0 +1,978 @@
+diff --git a/src/smf/mas/common/mas-state.h b/src/smf/mas/common/mas-state.h
+index 0ef65d4..d707505 100644
+--- a/src/smf/mas/common/mas-state.h
++++ b/src/smf/mas/common/mas-state.h
+@@ -114,6 +114,18 @@ typedef struct smf_upn_state_s {
+     uint8_t sst;
+     uint32_t sd;
+     int pdu_session_type;
++    /* D5: one MAS-native QoS delta is in flight on the PFCP xact. */
++    bool qos_delta_outstanding;
++    /* D5: PFCP+N1/N2 applied; the later N2 response is a native continuation. */
++    bool qos_delta_n2_pending;
++    /* D5: rollback material for a delta that has been staged into state. */
++    bool qos_delta_rollback_valid;
++    uint8_t qos_delta_qfi;
++    uint8_t qos_delta_old_index;
++    uint64_t qos_delta_old_gbr_ul;
++    uint64_t qos_delta_old_gbr_dl;
++    uint64_t qos_delta_old_mbr_ul;
++    uint64_t qos_delta_old_mbr_dl;
+     /* SBI QueryContext: true after first Catalog authoritative write. */
+     bool written;
+ } smf_upn_state_t;
+diff --git a/src/smf/mas/upn/upnode.c b/src/smf/mas/upn/upnode.c
+index 0993e8e..fb5550a 100644
+--- a/src/smf/mas/upn/upnode.c
++++ b/src/smf/mas/upn/upnode.c
+@@ -4,6 +4,7 @@
+ 
+ #include "mas/upn/upnode.h"
+ #include "mas/upn/pfcp_transfer.h"
++#include "context.h"
+ #include "mas/sc/session_context.h"
+ #include "mas/se/session_exposure.h"
+ #include "mas/ssm/ssm.h"
+@@ -200,6 +201,17 @@ smf_mas_error_e mas_upnode_n3_sync_complete(smf_sess_t *sess)
+             "MODIFY_UP_SESSION", 0, "complete");
+ 
+ 
++    /*
++     * D5: a completed QoS delta leaves the later PDU_RES_MOD_RSP ->
++     * DL_ONLY|ACTIVATE N4 response as a native continuation, not a second
++     * session-establishment/exposure transition.
++     */
++    if (b->upn.qos_delta_n2_pending &&
++            !smf_mas_frame_is(sess, SMF_CATALOG_OP_MODIFY_UP_SESSION)) {
++        b->upn.qos_delta_n2_pending = false;
++        return SMF_MAS_OK;
++    }
++
+     /* RR4/RR7: MODIFY Frame owns the wait -- close via OnSouthbound. */
+     if (smf_mas_frame_is(sess, SMF_CATALOG_OP_MODIFY_UP_SESSION)) {
+         memset(&ev, 0, sizeof(ev));
+@@ -316,6 +328,517 @@ static bool modify_has_delta(const smf_mas_kvmap_t *inputs)
+     return false;
+ }
+ 
++
++static void deliver_upn_final(
++        smf_sess_t *sess, smf_mas_error_e err, smf_mas_response_t *prepared);
++
++/*
++ * D5 Owner QoS Modify transaction.
++ *
++ * One MAS-native delta on an existing QoS flow. The delta is closed and typed:
++ *   qos_flows_delta=1
++ *   qfi=<1..63>
++ *   five_qi=<known 5QI>          (optional; must resolve to a GBR 5QI)
++ *   gfbr_ul/gfbr_dl/mfbr_ul/mfbr_dl=<bits/s>
++ *
++ * The Owner stages the target values, reuses the existing
++ * smf_bearer_qos_update()/PFCP QoS modification path, parks the MAS invoke on
++ * the PFCP xact, and completes it only after the PFCP response has been
++ * accepted and the native N1/N2 Modify has been handed to the relay.
++ *
++ * Rejected by design:
++ *   - GBR/MBR on a non-GBR target (no illegal bitrate injection);
++ *   - partial or reversed GBR/MBR sets (gbr > mbr);
++ *   - unknown QFI, non-numeric/overflowing values, unknown 5QI;
++ *   - any collision with an already outstanding MAS frame or a non-empty
++ *     qos_flow_to_modify_list (never modify another flow by accident).
++ */
++typedef struct qos_delta_s {
++    uint8_t qfi;
++    bool    set_five_qi;
++    uint8_t five_qi;
++    bool    set_gbr_ul;
++    bool    set_gbr_dl;
++    bool    set_mbr_ul;
++    bool    set_mbr_dl;
++    uint64_t gbr_ul;
++    uint64_t gbr_dl;
++    uint64_t mbr_ul;
++    uint64_t mbr_dl;
++} qos_delta_t;
++
++static bool qos_delta_parse_u64(const char *value, uint64_t *out)
++{
++    uint64_t v = 0;
++    const char *p;
++
++    if (!value || !value[0] || !out)
++        return false;
++
++    for (p = value; *p; p++) {
++        unsigned digit;
++
++        if (*p < '0' || *p > '9')
++            return false;
++        digit = (unsigned)(*p - '0');
++        if (v > (UINT64_MAX - digit) / 10)
++            return false;
++        v = v * 10 + digit;
++    }
++    if (v == 0)
++        return false;
++
++    *out = v;
++    return true;
++}
++
++static bool qos_delta_is_known_5qi(uint8_t five_qi)
++{
++    switch (five_qi) {
++    case 1: case 2: case 3: case 4:
++    case 5: case 6: case 7: case 8: case 9: case 10:
++    case 65: case 66: case 67:
++    case 69: case 70:
++    case 71: case 72: case 73: case 74: case 75: case 76:
++    case 79: case 80:
++    case 82: case 83: case 84: case 85:
++        return true;
++    default:
++        return false;
++    }
++}
++
++static bool qos_delta_is_gbr_5qi(uint8_t five_qi)
++{
++    switch (five_qi) {
++    case 1: case 2: case 3: case 4:
++    case 65: case 66: case 67:
++    case 71: case 72: case 73: case 74: case 75: case 76:
++    case 82: case 83: case 84: case 85:
++        return true;
++    default:
++        return false;
++    }
++}
++
++static smf_mas_error_e qos_delta_parse(
++        const smf_mas_kvmap_t *inputs, qos_delta_t *delta)
++{
++    const char *v;
++
++    ogs_assert(inputs);
++    ogs_assert(delta);
++    memset(delta, 0, sizeof(*delta));
++
++    v = smf_mas_kvmap_get(inputs, "qos_flows_delta");
++    if (!v || strcmp(v, "1") != 0)
++        return SMF_MAS_E_VALIDATE;
++
++    v = smf_mas_kvmap_get(inputs, "qfi");
++    {
++        uint64_t qfi = 0;
++
++        if (!qos_delta_parse_u64(v, &qfi) || qfi < 1 || qfi > 63)
++            return SMF_MAS_E_VALIDATE;
++        delta->qfi = (uint8_t)qfi;
++    }
++
++    /*
++     * A 5QI change is a real QoS Flow modification (TS 24.501 requested QoS
++     * flow description), but it must be applied together with a consistent
++     * GBR/MBR set. PFCP carries the QER bitrates; N1/N2 carry the 5QI.
++     */
++    v = smf_mas_kvmap_get(inputs, "five_qi");
++    if (v && v[0]) {
++        uint64_t five_qi = 0;
++
++        if (!qos_delta_parse_u64(v, &five_qi) || five_qi > 255)
++            return SMF_MAS_E_VALIDATE;
++        if (!qos_delta_is_known_5qi((uint8_t)five_qi))
++            return SMF_MAS_E_VALIDATE;
++        delta->set_five_qi = true;
++        delta->five_qi = (uint8_t)five_qi;
++    }
++
++#define QOS_DELTA_PARSE_RATE(key, set_flag, field)                         \
++    do {                                                                   \
++        v = smf_mas_kvmap_get(inputs, key);                                \
++        if (v && v[0]) {                                                   \
++            if (!qos_delta_parse_u64(v, &delta->field) ||                  \
++                    delta->field > OGS_MAX_BITRATE_NGAP)                   \
++                return SMF_MAS_E_VALIDATE;                                 \
++            delta->set_flag = true;                                        \
++        }                                                                  \
++    } while (0)
++
++    QOS_DELTA_PARSE_RATE("gfbr_ul", set_gbr_ul, gbr_ul);
++    QOS_DELTA_PARSE_RATE("gfbr_dl", set_gbr_dl, gbr_dl);
++    QOS_DELTA_PARSE_RATE("mfbr_ul", set_mbr_ul, mbr_ul);
++    QOS_DELTA_PARSE_RATE("mfbr_dl", set_mbr_dl, mbr_dl);
++
++#undef QOS_DELTA_PARSE_RATE
++
++    return SMF_MAS_OK;
++}
++
++static smf_mas_error_e qos_delta_resolve(
++        smf_sess_t *sess, const qos_delta_t *delta,
++        smf_bearer_t **out_flow, ogs_qos_t *target, bool *changed)
++{
++    smf_bearer_t *flow;
++    uint8_t target_5qi;
++
++    ogs_assert(sess);
++    ogs_assert(delta);
++    ogs_assert(out_flow);
++    ogs_assert(target);
++    ogs_assert(changed);
++
++    flow = smf_qos_flow_find_by_qfi(sess, delta->qfi);
++    if (!flow)
++        return SMF_MAS_E_VALIDATE;
++    if (!flow->qer)
++        return SMF_MAS_E_VALIDATE;
++
++    target_5qi = delta->set_five_qi ? delta->five_qi : flow->qos.index;
++    if (target_5qi == 0 || !qos_delta_is_known_5qi(target_5qi))
++        return SMF_MAS_E_VALIDATE;
++
++    /*
++     * This transaction only targets a GBR QoS flow. A non-GBR flow may be
++     * converted by a request that changes the 5QI and supplies the complete,
++     * consistent GBR/MBR set; a bitrate-only change on a non-GBR flow is
++     * rejected (no illegal GBR injection).
++     */
++    if (!qos_delta_is_gbr_5qi(target_5qi))
++        return SMF_MAS_E_VALIDATE;
++    if (!qos_delta_is_gbr_5qi(flow->qos.index) && !delta->set_five_qi)
++        return SMF_MAS_E_VALIDATE;
++
++    memset(target, 0, sizeof(*target));
++    target->index = target_5qi;
++    target->gbr.uplink = delta->set_gbr_ul ?
++            delta->gbr_ul : flow->qos.gbr.uplink;
++    target->gbr.downlink = delta->set_gbr_dl ?
++            delta->gbr_dl : flow->qos.gbr.downlink;
++    target->mbr.uplink = delta->set_mbr_ul ?
++            delta->mbr_ul : flow->qos.mbr.uplink;
++    target->mbr.downlink = delta->set_mbr_dl ?
++            delta->mbr_dl : flow->qos.mbr.downlink;
++
++    if (target->gbr.uplink == 0 || target->gbr.downlink == 0 ||
++            target->mbr.uplink == 0 || target->mbr.downlink == 0)
++        return SMF_MAS_E_VALIDATE;
++    if (target->gbr.uplink > target->mbr.uplink ||
++            target->gbr.downlink > target->mbr.downlink)
++        return SMF_MAS_E_VALIDATE;
++
++    /* A non-GBR -> GBR conversion must state the complete target set. */
++    if (!qos_delta_is_gbr_5qi(flow->qos.index) &&
++            !(delta->set_gbr_ul && delta->set_gbr_dl &&
++              delta->set_mbr_ul && delta->set_mbr_dl))
++        return SMF_MAS_E_VALIDATE;
++
++    *changed = (target->index != flow->qos.index ||
++            target->gbr.uplink != flow->qos.gbr.uplink ||
++            target->gbr.downlink != flow->qos.gbr.downlink ||
++            target->mbr.uplink != flow->qos.mbr.uplink ||
++            target->mbr.downlink != flow->qos.mbr.downlink);
++
++    *out_flow = flow;
++    return SMF_MAS_OK;
++}
++
++static void qos_delta_fill_outputs(
++        smf_mas_response_t *rsp, const smf_bearer_t *flow,
++        const char *state, bool n1n2_dispatched)
++{
++    char buf[32];
++
++    ogs_assert(rsp);
++    ogs_assert(flow);
++    ogs_assert(state);
++
++    smf_mas_kvmap_set(&rsp->outputs, "qos_delta_state", state);
++    snprintf(buf, sizeof(buf), "%u", (unsigned)flow->qfi);
++    smf_mas_kvmap_set(&rsp->outputs, "qfi", buf);
++    if (flow->qos.index) {
++        snprintf(buf, sizeof(buf), "%u", (unsigned)flow->qos.index);
++        smf_mas_kvmap_set(&rsp->outputs, "five_qi", buf);
++    }
++    if (flow->qos.gbr.uplink) {
++        snprintf(buf, sizeof(buf), "%llu",
++                (unsigned long long)flow->qos.gbr.uplink);
++        smf_mas_kvmap_set(&rsp->outputs, "gfbr_ul", buf);
++    }
++    if (flow->qos.gbr.downlink) {
++        snprintf(buf, sizeof(buf), "%llu",
++                (unsigned long long)flow->qos.gbr.downlink);
++        smf_mas_kvmap_set(&rsp->outputs, "gfbr_dl", buf);
++    }
++    if (flow->qos.mbr.uplink) {
++        snprintf(buf, sizeof(buf), "%llu",
++                (unsigned long long)flow->qos.mbr.uplink);
++        smf_mas_kvmap_set(&rsp->outputs, "mfbr_ul", buf);
++    }
++    if (flow->qos.mbr.downlink) {
++        snprintf(buf, sizeof(buf), "%llu",
++                (unsigned long long)flow->qos.mbr.downlink);
++        smf_mas_kvmap_set(&rsp->outputs, "mfbr_dl", buf);
++    }
++    if (n1n2_dispatched)
++        smf_mas_kvmap_set(&rsp->outputs, "n1n2_dispatched", "1");
++}
++
++static void qos_delta_save_rollback(
++        smf_upn_state_t *upn, const smf_bearer_t *flow)
++{
++    ogs_assert(upn);
++    ogs_assert(flow);
++
++    upn->qos_delta_rollback_valid = true;
++    upn->qos_delta_qfi = flow->qfi;
++    upn->qos_delta_old_index = flow->qos.index;
++    upn->qos_delta_old_gbr_ul = flow->qos.gbr.uplink;
++    upn->qos_delta_old_gbr_dl = flow->qos.gbr.downlink;
++    upn->qos_delta_old_mbr_ul = flow->qos.mbr.uplink;
++    upn->qos_delta_old_mbr_dl = flow->qos.mbr.downlink;
++}
++
++static void qos_delta_restore(
++        smf_sess_t *sess, smf_upn_state_t *upn)
++{
++    smf_bearer_t *flow;
++
++    if (!sess || !upn || !upn->qos_delta_rollback_valid)
++        return;
++
++    flow = smf_qos_flow_find_by_qfi(sess, upn->qos_delta_qfi);
++    if (flow) {
++        flow->qos.index = upn->qos_delta_old_index;
++        flow->qos.gbr.uplink = upn->qos_delta_old_gbr_ul;
++        flow->qos.gbr.downlink = upn->qos_delta_old_gbr_dl;
++        flow->qos.mbr.uplink = upn->qos_delta_old_mbr_ul;
++        flow->qos.mbr.downlink = upn->qos_delta_old_mbr_dl;
++        if (flow->qer) {
++            flow->qer->mbr.uplink = upn->qos_delta_old_mbr_ul;
++            flow->qer->mbr.downlink = upn->qos_delta_old_mbr_dl;
++            flow->qer->gbr.uplink = upn->qos_delta_old_gbr_ul;
++            flow->qer->gbr.downlink = upn->qos_delta_old_gbr_dl;
++        }
++        ogs_list_remove(&sess->qos_flow_to_modify_list,
++                &flow->to_modify_node);
++    }
++
++    upn->qos_delta_rollback_valid = false;
++}
++
++static smf_mas_error_e modify_qos_delta_invoke(
++        const smf_mas_request_t *req, smf_mas_response_t *rsp)
++{
++    smf_sess_t *sess;
++    smf_mas_bundle_t *b;
++    smf_bearer_t *flow = NULL;
++    qos_delta_t delta;
++    ogs_qos_t target;
++    bool changed = false;
++    smf_mas_error_e rv;
++    int pfcp_rv;
++
++    ogs_assert(req);
++    ogs_assert(rsp);
++    ogs_assert(req->sess);
++
++    sess = req->sess;
++    b = smf_mas_bundle_ensure(sess);
++
++    rv = qos_delta_parse(&req->inputs, &delta);
++    if (rv != SMF_MAS_OK) {
++        smf_mas_response_from_error(rsp, rv, SMF_OES_WAIT_NONE);
++        return rv;
++    }
++
++    rv = qos_delta_resolve(sess, &delta, &flow, &target, &changed);
++    if (rv != SMF_MAS_OK) {
++        smf_mas_response_from_error(rsp, rv, SMF_OES_WAIT_NONE);
++        SMF_MAS_TRACE_API(sess, SMF_TRACE_ACTOR_UPN,
++                "QOS_DELTA", (int)rv, "invalid");
++        return rv;
++    }
++
++    if (!changed) {
++        smf_mas_response_from_error(rsp, SMF_MAS_OK, SMF_OES_WAIT_NONE);
++        qos_delta_fill_outputs(rsp, flow, "ALREADY", false);
++        SMF_MAS_TRACE_API(sess, SMF_TRACE_ACTOR_UPN,
++                "QOS_DELTA", 0, "already");
++        return SMF_MAS_OK;
++    }
++
++    if (!sess->pfcp_node) {
++        smf_mas_response_from_error(rsp, SMF_MAS_E_VALIDATE,
++                SMF_OES_WAIT_NONE);
++        return SMF_MAS_E_VALIDATE;
++    }
++
++    if (smf_mas_frame_outstanding(sess)) {
++        smf_mas_response_from_error(rsp, SMF_MAS_E_MAS, SMF_OES_WAIT_NONE);
++        return SMF_MAS_E_MAS;
++    }
++
++    /*
++     * Never share the native modify list: a stale entry would mutate a flow
++     * that this invocation never validated.
++     */
++    if (ogs_list_count(&sess->qos_flow_to_modify_list) != 0) {
++        smf_mas_response_from_error(rsp, SMF_MAS_E_MAS, SMF_OES_WAIT_NONE);
++        return SMF_MAS_E_MAS;
++    }
++
++    /*
++     * Park before the wire send: the PFCP response must always have an owner.
++     * A park failure therefore never leaves a sent-but-unowned transaction.
++     */
++    rv = smf_mas_park_invoke(req, SMF_MAS_NF_PFCP);
++    if (rv != SMF_MAS_E_PENDING) {
++        smf_mas_response_from_error(rsp, rv, SMF_OES_WAIT_NONE);
++        SMF_MAS_TRACE_API(sess, SMF_TRACE_ACTOR_UPN,
++                "QOS_DELTA", (int)rv, "park_failed");
++        return rv;
++    }
++
++    qos_delta_save_rollback(&b->upn, flow);
++    flow->qos.index = target.index;
++    flow->qos.gbr.uplink = target.gbr.uplink;
++    flow->qos.gbr.downlink = target.gbr.downlink;
++    flow->qos.mbr.uplink = target.mbr.uplink;
++    flow->qos.mbr.downlink = target.mbr.downlink;
++    /*
++     * The QER is already associated with the flow's PDRs. Write the PFCP view
++     * directly: smf_bearer_qos_update() performs a session-pool lookup and is
++     * unnecessary (and not unit-testable) here.
++     */
++    flow->qer->mbr.uplink = target.mbr.uplink;
++    flow->qer->mbr.downlink = target.mbr.downlink;
++    flow->qer->gbr.uplink = target.gbr.uplink;
++    flow->qer->gbr.downlink = target.gbr.downlink;
++    ogs_list_add(&sess->qos_flow_to_modify_list, &flow->to_modify_node);
++
++    pfcp_rv = upn_pft_qos_flow_list_modification(
++            sess, NULL,
++            OGS_PFCP_MODIFY_NETWORK_REQUESTED | OGS_PFCP_MODIFY_QOS_MODIFY,
++            0);
++    if (pfcp_rv != OGS_OK) {
++        /* PFCP never left the Owner: restore the pre-delta state. */
++        qos_delta_restore(sess, &b->upn);
++        smf_mas_frame_destroy(sess);
++        smf_mas_response_from_error(rsp, SMF_MAS_E_PFCP, SMF_OES_WAIT_NONE);
++        SMF_MAS_TRACE_API(sess, SMF_TRACE_ACTOR_UPN,
++                "QOS_DELTA", (int)SMF_MAS_E_PFCP, "send_failed");
++        return SMF_MAS_E_PFCP;
++    }
++
++    b->upn.qos_delta_outstanding = true;
++    smf_mas_response_from_error(rsp, SMF_MAS_E_PENDING, SMF_OES_WAIT_NONE);
++    SMF_MAS_TRACE_API(sess, SMF_TRACE_ACTOR_UPN,
++            "QOS_DELTA", (int)SMF_MAS_E_PENDING, "await_pfcp");
++    return SMF_MAS_E_PENDING;
++}
++
++smf_mas_error_e mas_upnode_qos_delta_dispatched(smf_sess_t *sess)
++{
++    smf_mas_bundle_t *b;
++    smf_bearer_t *flow;
++    smf_mas_response_t rsp;
++
++    if (!sess)
++        return SMF_MAS_E_VALIDATE;
++
++    b = smf_mas_bundle_get(sess);
++    if (!b || !b->upn.qos_delta_outstanding)
++        return SMF_MAS_E_VALIDATE;
++
++    flow = smf_qos_flow_find_by_qfi(sess, b->upn.qos_delta_qfi);
++    if (!flow) {
++        b->upn.qos_delta_outstanding = false;
++        b->upn.qos_delta_rollback_valid = false;
++        deliver_upn_final(sess, SMF_MAS_E_MAS, NULL);
++        return SMF_MAS_E_MAS;
++    }
++
++    b->upn.qos_delta_outstanding = false;
++    b->upn.qos_delta_rollback_valid = false;
++    b->upn.qos_delta_n2_pending = true;
++    /* N1/N2 builders already consumed the list; do not leak the node. */
++    ogs_list_remove(&sess->qos_flow_to_modify_list, &flow->to_modify_node);
++
++    smf_mas_response_init(&rsp);
++    smf_mas_response_from_error(&rsp, SMF_MAS_OK, SMF_OES_WAIT_NONE);
++    qos_delta_fill_outputs(&rsp, flow, "APPLIED", true);
++    if (sess->upf_n4_seid) {
++        char seid[32];
++
++        snprintf(seid, sizeof(seid), "%llu",
++                (unsigned long long)sess->upf_n4_seid);
++        smf_mas_kvmap_set(&rsp.outputs, "n4_seid", seid);
++    }
++    deliver_upn_final(sess, SMF_MAS_OK, &rsp);
++    SMF_MAS_TRACE_API(sess, SMF_TRACE_ACTOR_UPN,
++            "QOS_DELTA", 0, "applied");
++    return SMF_MAS_OK;
++}
++
++smf_mas_error_e mas_upnode_qos_delta_failed(smf_sess_t *sess, int cause)
++{
++    smf_mas_bundle_t *b;
++
++    if (!sess)
++        return SMF_MAS_E_VALIDATE;
++
++    b = smf_mas_bundle_get(sess);
++    if (!b || !b->upn.qos_delta_outstanding)
++        return SMF_MAS_E_VALIDATE;
++
++    qos_delta_restore(sess, &b->upn);
++    b->upn.qos_delta_outstanding = false;
++    deliver_upn_final(sess, SMF_MAS_E_PFCP, NULL);
++    SMF_MAS_TRACE_API(sess, SMF_TRACE_ACTOR_UPN,
++            "QOS_DELTA", cause, "pfcp_rejected");
++    return SMF_MAS_E_PFCP;
++}
++
++smf_mas_error_e mas_upnode_qos_delta_dispatch_failed(smf_sess_t *sess)
++{
++    smf_mas_bundle_t *b;
++    smf_bearer_t *flow;
++    smf_mas_response_t rsp;
++
++    if (!sess)
++        return SMF_MAS_E_VALIDATE;
++
++    b = smf_mas_bundle_get(sess);
++    if (!b || !b->upn.qos_delta_outstanding)
++        return SMF_MAS_E_VALIDATE;
++
++    flow = smf_qos_flow_find_by_qfi(sess, b->upn.qos_delta_qfi);
++    b->upn.qos_delta_outstanding = false;
++    /* PFCP already accepted: do not roll back; never report success. */
++    b->upn.qos_delta_rollback_valid = false;
++    b->upn.qos_delta_n2_pending = false;
++    if (flow)
++        ogs_list_remove(&sess->qos_flow_to_modify_list,
++                &flow->to_modify_node);
++
++    smf_mas_response_init(&rsp);
++    smf_mas_response_from_error(&rsp, SMF_MAS_E_MAS, SMF_OES_WAIT_NONE);
++    if (flow) {
++        qos_delta_fill_outputs(&rsp, flow, "PFCP_APPLIED_N1N2_FAILED", false);
++    }
++    deliver_upn_final(sess, SMF_MAS_E_MAS, &rsp);
++    SMF_MAS_TRACE_API(sess, SMF_TRACE_ACTOR_UPN,
++            "QOS_DELTA", (int)SMF_MAS_E_MAS, "n1n2_failed");
++    return SMF_MAS_E_MAS;
++}
++
+ static void deliver_upn_final(
+         smf_sess_t *sess, smf_mas_error_e err, smf_mas_response_t *prepared)
+ {
+@@ -484,6 +1007,15 @@ smf_mas_error_e mas_upnode_modify_invoke(
+     smf_upn_state_apply_inputs(&b->upn, &req->inputs);
+     b->upn.written = true;
+ 
++    /* D5: a typed QoS delta owns its own validated PFCP transaction. */
++    {
++        const char *delta_input =
++                smf_mas_kvmap_get(&req->inputs, "qos_flows_delta");
++
++        if (delta_input && delta_input[0])
++            return modify_qos_delta_invoke(req, rsp);
++    }
++
+     /* Rule / QoS / ULCL delta without N3: apply State and return n4_seid. */
+     if (!modify_has_an_tunnel(&req->inputs)) {
+         if (sess->upf_n4_seid) {
+diff --git a/src/smf/mas/upn/upnode.h b/src/smf/mas/upn/upnode.h
+index b59177f..223167e 100644
+--- a/src/smf/mas/upn/upnode.h
++++ b/src/smf/mas/upn/upnode.h
+@@ -24,6 +24,26 @@ struct smf_mas_context_query_out_s;
+ smf_mas_error_e mas_upnode_apply_establish(
+         smf_sess_t *sess, ogs_sbi_stream_t *stream, uint64_t flags);
+ 
++/*
++ * D5: complete the MAS-native QoS delta once the PFCP QoS response has been
++ * accepted and the N1/N2 Modify message has been handed to the existing relay.
++ * Returns SMF_MAS_OK only when one delta invoke was outstanding.
++ */
++smf_mas_error_e mas_upnode_qos_delta_dispatched(smf_sess_t *sess);
++
++/*
++ * D5: roll back a staged QoS delta after a PFCP rejection. The local QoS
++ * state is restored so a failed Owner transaction leaves no silent delta.
++ */
++smf_mas_error_e mas_upnode_qos_delta_failed(smf_sess_t *sess, int cause);
++
++/*
++ * D5: the PFCP delta was accepted but the N1/N2 relay dispatch failed. Keep
++ * the applied UPF state, complete the invoke as an error, and never claim a
++ * successful Modify. The Provider records UNKNOWN/FAILED, not APPLIED.
++ */
++smf_mas_error_e mas_upnode_qos_delta_dispatch_failed(smf_sess_t *sess);
++
+ /* MODIFY_UP_SESSION / N3 helper: send all-PDR modification via Transfer. */
+ smf_mas_error_e mas_upnode_sync_an_tunnel(
+         smf_sess_t *sess, ogs_sbi_stream_t *stream,
+diff --git a/src/smf/n4-handler.c b/src/smf/n4-handler.c
+index 90eed1a..17014e5 100644
+--- a/src/smf/n4-handler.c
++++ b/src/smf/n4-handler.c
+@@ -416,6 +416,8 @@ void smf_5gc_n4_handle_session_modification_response(
+                     stream, status, strerror, NULL);
+         ogs_error("%s", strerror);
+         ogs_free(strerror);
++        if (sess)
++            (void)mas_upnode_qos_delta_failed(sess, rsp->cause.u8);
+         return;
+     }
+ 
+@@ -1110,7 +1112,22 @@ void smf_5gc_n4_handle_session_modification_response(
+                     (flags & OGS_PFCP_MODIFY_QOS_MODIFY) ? true : false);
+             ogs_assert(param.n2smbuf);
+ 
+-            (void)mas_ssm_n1n2_transfer(sess, NULL, &param);
++            {
++                smf_mas_error_e n1n2_rv =
++                        mas_ssm_n1n2_transfer(sess, NULL, &param);
++
++                /*
++                 * D5: the PFCP QoS response has been accepted. Complete the
++                 * exact MAS delta invoke only if the native N1/N2 Modify was
++                 * actually handed to the relay; the N2 Modify Response remains
++                 * a separate native continuation and is not claimed as this
++                 * Operation's completion proof.
++                 */
++                if (n1n2_rv == SMF_MAS_OK)
++                    (void)mas_upnode_qos_delta_dispatched(sess);
++                else
++                    (void)mas_upnode_qos_delta_dispatch_failed(sess);
++            }
+ 
+         } else if (flags & OGS_PFCP_MODIFY_UE_REQUESTED) {
+             ogs_pkbuf_t *n1smbuf = NULL, *n2smbuf = NULL;
+diff --git a/src/smf/pdu-info.c b/src/smf/pdu-info.c
+index 7c31da0..ff63fcd 100644
+--- a/src/smf/pdu-info.c
++++ b/src/smf/pdu-info.c
+@@ -474,6 +474,33 @@ static cJSON *build_qos_flows_array_5g(const smf_sess_t *sess)
+             cJSON_AddItemToObjectCS(q, "5qi", q5);
+         }
+ 
++        /*
++         * D5: expose the per-flow GBR/MBR that the QoS Modify transaction
++         * changes. This is a read-only projection of Owner state; it lets the
++         * target postcondition be verified independently of the Provider
++         * result. Non-GBR flows keep these fields absent unless non-zero.
++         */
++        if (b->qos.gbr.uplink) {
++            cJSON *v = cJSON_CreateNumber((double)b->qos.gbr.uplink);
++            if (!v) { cJSON_Delete(q); cJSON_Delete(arr); return NULL; }
++            cJSON_AddItemToObjectCS(q, "gbr_ul", v);
++        }
++        if (b->qos.gbr.downlink) {
++            cJSON *v = cJSON_CreateNumber((double)b->qos.gbr.downlink);
++            if (!v) { cJSON_Delete(q); cJSON_Delete(arr); return NULL; }
++            cJSON_AddItemToObjectCS(q, "gbr_dl", v);
++        }
++        if (b->qos.mbr.uplink) {
++            cJSON *v = cJSON_CreateNumber((double)b->qos.mbr.uplink);
++            if (!v) { cJSON_Delete(q); cJSON_Delete(arr); return NULL; }
++            cJSON_AddItemToObjectCS(q, "mbr_ul", v);
++        }
++        if (b->qos.mbr.downlink) {
++            cJSON *v = cJSON_CreateNumber((double)b->qos.mbr.downlink);
++            if (!v) { cJSON_Delete(q); cJSON_Delete(arr); return NULL; }
++            cJSON_AddItemToObjectCS(q, "mbr_dl", v);
++        }
++
+         cJSON_AddItemToArray(arr, q);
+     }
+ 
+diff --git a/tests/smf-oes/abts-main.c b/tests/smf-oes/abts-main.c
+index 85b23fd..1eedd1a 100644
+--- a/tests/smf-oes/abts-main.c
++++ b/tests/smf-oes/abts-main.c
+@@ -35,6 +35,7 @@ abts_suite *test_oes_rel_mod_state(abts_suite *suite);
+ abts_suite *test_oes_pa_sc_err(abts_suite *suite);
+ abts_suite *test_oes_force_remove(abts_suite *suite);
+ abts_suite *test_oes_clear_skip_log(abts_suite *suite);
++abts_suite *test_qos_delta(abts_suite *suite);
+ 
+ const struct testlist {
+     abts_suite *(*func)(abts_suite *suite);
+@@ -55,6 +56,7 @@ const struct testlist {
+     {test_oes_release_instance},
+     {test_oes_force_remove},
+     {test_oes_clear_skip_log},
++    {test_qos_delta},
+     {test_oes_plan_provider},
+     {smf_oes_request_msg_suite},
+     {test_uecm_state},
+diff --git a/tests/smf-oes/meson.build b/tests/smf-oes/meson.build
+index dd0eef3..d385d16 100644
+--- a/tests/smf-oes/meson.build
++++ b/tests/smf-oes/meson.build
+@@ -24,6 +24,7 @@ test_smf_oes_sources = files('''
+     n4-dto-test.c
+     rel-mod-state-test.c
+     pa-sc-err-test.c
++    qos-delta-test.c
+ '''.split())
+ 
+ smf_oes_plan_dir = join_paths(meson.source_root(),
+diff --git a/tests/smf-oes/qos-delta-test.c b/tests/smf-oes/qos-delta-test.c
+new file mode 100644
+index 0000000..26948e5
+--- /dev/null
++++ b/tests/smf-oes/qos-delta-test.c
+@@ -0,0 +1,247 @@
++/*
++ * Copyright (C) 2026 OpenAMSM
++ * D5: MAS-native QoS delta validation and Already semantics.
++ */
++
++#include "ogs-core.h"
++#include "core/abts.h"
++
++#include "mas/common/mas-facade.h"
++#include "mas/common/mas-types.h"
++#include "mas/common/mas-state.h"
++#include "mas/upn/upnode.h"
++#include "context.h"
++
++static void qd_setup(smf_sess_t *sess, smf_bearer_t *flow,
++        ogs_pfcp_qer_t *qer, uint8_t qfi, uint8_t five_qi)
++{
++    memset(sess, 0, sizeof(*sess));
++    memset(flow, 0, sizeof(*flow));
++    memset(qer, 0, sizeof(*qer));
++
++    sess->index = 9;
++    flow->qfi = qfi;
++    flow->qos.index = five_qi;
++    flow->qer = qer;
++
++    ogs_list_init(&sess->bearer_list);
++    ogs_list_init(&sess->qos_flow_to_modify_list);
++    ogs_list_add(&sess->bearer_list, &flow->lnode);
++
++    smf_mas_bundle_ensure(sess)->upn.est_done = true;
++}
++
++static void qd_teardown(smf_sess_t *sess)
++{
++    smf_mas_bundle_destroy(sess);
++}
++
++static smf_mas_error_e qd_invoke(smf_sess_t *sess, smf_mas_response_t *rsp,
++        const char *qfi, const char *five_qi,
++        const char *gul, const char *gdl, const char *mul, const char *mdl)
++{
++    smf_mas_request_t req;
++    smf_mas_error_e rv;
++
++    memset(&req, 0, sizeof(req));
++    smf_mas_request_init(&req);
++    req.op = SMF_CATALOG_OP_MODIFY_UP_SESSION;
++    req.sess = sess;
++
++    smf_mas_kvmap_set(&req.inputs, "qos_flows_delta", "1");
++    if (qfi)
++        smf_mas_kvmap_set(&req.inputs, "qfi", qfi);
++    if (five_qi)
++        smf_mas_kvmap_set(&req.inputs, "five_qi", five_qi);
++    if (gul)
++        smf_mas_kvmap_set(&req.inputs, "gfbr_ul", gul);
++    if (gdl)
++        smf_mas_kvmap_set(&req.inputs, "gfbr_dl", gdl);
++    if (mul)
++        smf_mas_kvmap_set(&req.inputs, "mfbr_ul", mul);
++    if (mdl)
++        smf_mas_kvmap_set(&req.inputs, "mfbr_dl", mdl);
++
++    rv = mas_upnode_modify_invoke(&req, rsp);
++    smf_mas_kvmap_clear(&req.inputs);
++    return rv;
++}
++
++static void qd_set_rates(smf_bearer_t *flow,
++        uint64_t gul, uint64_t gdl, uint64_t mul, uint64_t mdl)
++{
++    flow->qos.gbr.uplink = gul;
++    flow->qos.gbr.downlink = gdl;
++    flow->qos.mbr.uplink = mul;
++    flow->qos.mbr.downlink = mdl;
++}
++
++static void test_qos_delta_already(abts_case *tc, void *data)
++{
++    smf_sess_t sess;
++    smf_bearer_t flow;
++    ogs_pfcp_qer_t qer;
++    smf_mas_response_t rsp;
++    const char *state;
++
++    (void)data;
++    qd_setup(&sess, &flow, &qer, 2, 1);
++    qd_set_rates(&flow, 100000, 100000, 200000, 200000);
++
++    smf_mas_response_init(&rsp);
++    ABTS_INT_EQUAL(tc, SMF_MAS_OK, qd_invoke(&sess, &rsp,
++            "2", NULL, "100000", "100000", "200000", "200000"));
++    state = smf_mas_kvmap_get(&rsp.outputs, "qos_delta_state");
++    ABTS_PTR_NOTNULL(tc, state);
++    ABTS_STR_EQUAL(tc, "ALREADY", state);
++    ABTS_PTR_EQUAL(tc, NULL,
++            smf_mas_kvmap_get(&rsp.outputs, "n1n2_dispatched"));
++
++    qd_teardown(&sess);
++}
++
++static void test_qos_delta_rejects(abts_case *tc, void *data)
++{
++    smf_sess_t sess;
++    smf_bearer_t flow;
++    ogs_pfcp_qer_t qer;
++    smf_mas_response_t rsp;
++
++    (void)data;
++    qd_setup(&sess, &flow, &qer, 2, 1);
++    qd_set_rates(&flow, 100000, 100000, 200000, 200000);
++
++    /* Missing QFI. */
++    smf_mas_response_init(&rsp);
++    ABTS_INT_EQUAL(tc, SMF_MAS_E_VALIDATE, qd_invoke(&sess, &rsp,
++            NULL, NULL, "100000", "100000", "200000", "200000"));
++
++    /* QFI out of range. */
++    smf_mas_response_init(&rsp);
++    ABTS_INT_EQUAL(tc, SMF_MAS_E_VALIDATE, qd_invoke(&sess, &rsp,
++            "64", NULL, "100000", "100000", "200000", "200000"));
++
++    /* Unknown QFI. */
++    smf_mas_response_init(&rsp);
++    ABTS_INT_EQUAL(tc, SMF_MAS_E_VALIDATE, qd_invoke(&sess, &rsp,
++            "1", NULL, "100000", "100000", "200000", "200000"));
++
++    /* 5QI is not part of this transaction. */
++    smf_mas_response_init(&rsp);
++    ABTS_INT_EQUAL(tc, SMF_MAS_E_VALIDATE, qd_invoke(&sess, &rsp,
++            "2", "9", "100000", "100000", "200000", "200000"));
++
++    /* Non-numeric / zero / overflow / reversed GBR. */
++    smf_mas_response_init(&rsp);
++    ABTS_INT_EQUAL(tc, SMF_MAS_E_VALIDATE, qd_invoke(&sess, &rsp,
++            "2", NULL, "10x", "100000", "200000", "200000"));
++    smf_mas_response_init(&rsp);
++    ABTS_INT_EQUAL(tc, SMF_MAS_E_VALIDATE, qd_invoke(&sess, &rsp,
++            "2", NULL, "0", "100000", "200000", "200000"));
++    smf_mas_response_init(&rsp);
++    ABTS_INT_EQUAL(tc, SMF_MAS_E_VALIDATE, qd_invoke(&sess, &rsp,
++            "2", NULL, "999999999999999999999999", "100000",
++            "200000", "200000"));
++    smf_mas_response_init(&rsp);
++    ABTS_INT_EQUAL(tc, SMF_MAS_E_VALIDATE, qd_invoke(&sess, &rsp,
++            "2", NULL, "300000", "100000", "200000", "200000"));
++
++    qd_teardown(&sess);
++}
++
++static void test_qos_delta_rejects_non_gbr_flow(abts_case *tc, void *data)
++{
++    smf_sess_t sess;
++    smf_bearer_t flow;
++    ogs_pfcp_qer_t qer;
++    smf_mas_response_t rsp;
++
++    (void)data;
++    qd_setup(&sess, &flow, &qer, 1, 9);
++
++    /* Bitrate-only change on a non-GBR flow is rejected. */
++    smf_mas_response_init(&rsp);
++    ABTS_INT_EQUAL(tc, SMF_MAS_E_VALIDATE, qd_invoke(&sess, &rsp,
++            "1", NULL, "100000", "100000", "200000", "200000"));
++
++    /* A 5QI conversion without the complete target bitrate set is rejected. */
++    smf_mas_response_init(&rsp);
++    ABTS_INT_EQUAL(tc, SMF_MAS_E_VALIDATE, qd_invoke(&sess, &rsp,
++            "1", "1", "100000", "100000", NULL, NULL));
++
++    qd_teardown(&sess);
++}
++
++static void test_qos_delta_rollback_on_pfcp_reject(abts_case *tc, void *data)
++{
++    smf_sess_t sess;
++    smf_bearer_t flow;
++    ogs_pfcp_qer_t qer;
++    smf_mas_bundle_t *b;
++
++    (void)data;
++    qd_setup(&sess, &flow, &qer, 2, 1);
++    qd_set_rates(&flow, 100000, 100000, 200000, 200000);
++    qer.mbr.uplink = 200000;
++    qer.mbr.downlink = 200000;
++    qer.gbr.uplink = 100000;
++    qer.gbr.downlink = 100000;
++
++    b = smf_mas_bundle_ensure(&sess);
++    b->upn.qos_delta_outstanding = true;
++    b->upn.qos_delta_rollback_valid = true;
++    b->upn.qos_delta_qfi = 2;
++    b->upn.qos_delta_old_index = 1;
++    b->upn.qos_delta_old_gbr_ul = 100000;
++    b->upn.qos_delta_old_gbr_dl = 100000;
++    b->upn.qos_delta_old_mbr_ul = 200000;
++    b->upn.qos_delta_old_mbr_dl = 200000;
++
++    /* Simulate a staged delta. */
++    flow.qos.gbr.uplink = 600000;
++    flow.qos.gbr.downlink = 600000;
++    flow.qos.mbr.uplink = 800000;
++    flow.qos.mbr.downlink = 800000;
++    qer.gbr.uplink = 600000;
++    qer.gbr.downlink = 600000;
++    qer.mbr.uplink = 800000;
++    qer.mbr.downlink = 800000;
++    ogs_list_add(&sess.qos_flow_to_modify_list, &flow.to_modify_node);
++
++    ABTS_INT_EQUAL(tc, SMF_MAS_E_PFCP,
++            mas_upnode_qos_delta_failed(&sess, 1));
++    ABTS_INT_EQUAL(tc, 100000, (int)flow.qos.gbr.uplink);
++    ABTS_INT_EQUAL(tc, 200000, (int)flow.qos.mbr.uplink);
++    ABTS_INT_EQUAL(tc, 100000, (int)qer.gbr.uplink);
++    ABTS_INT_EQUAL(tc, 200000, (int)qer.mbr.uplink);
++    ABTS_INT_EQUAL(tc, 0, ogs_list_count(&sess.qos_flow_to_modify_list));
++    ABTS_TRUE(tc, b->upn.qos_delta_outstanding == false);
++    ABTS_TRUE(tc, b->upn.qos_delta_rollback_valid == false);
++
++    qd_teardown(&sess);
++}
++
++static void test_qos_delta_dispatch_without_frame_is_rejected(
++        abts_case *tc, void *data)
++{
++    smf_sess_t sess;
++    smf_bearer_t flow;
++    ogs_pfcp_qer_t qer;
++
++    (void)data;
++    qd_setup(&sess, &flow, &qer, 2, 1);
++    ABTS_INT_EQUAL(tc, SMF_MAS_E_VALIDATE,
++            mas_upnode_qos_delta_dispatched(&sess));
++    qd_teardown(&sess);
++}
++
++abts_suite *test_qos_delta(abts_suite *suite)
++{
++    suite = ADD_SUITE(suite);
++    abts_run_test(suite, test_qos_delta_already, NULL);
++    abts_run_test(suite, test_qos_delta_rejects, NULL);
++    abts_run_test(suite, test_qos_delta_rejects_non_gbr_flow, NULL);
++    abts_run_test(suite, test_qos_delta_rollback_on_pfcp_reject, NULL);
++    abts_run_test(suite, test_qos_delta_dispatch_without_frame_is_rejected, NULL);
++    return suite;
++}

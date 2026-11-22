@@ -1,0 +1,4 @@
+b7ec67584d86f5d61605456f89fa831626a3a0715d65478afb5761dfa52de426  patches/openamsm/0006-owner-qos-delta.patch
+b6cb22f9229bd745565165691ae0d84d96f715b5501178881c95eceea3ddb4d3  patches/openamsm/0007-ssm-n1-modify-parse.patch
+24217d8841dbdf26ad79dbedee28b86e020d1c154fb08f879390a51ed93df2c2  patches/openamsm/0008-nw-agent-scheme-c-modify.patch
+06c8d3a50b163d824cb8e58cd12cf8fbfd8b96aa73b23cb761a95013d227784c  patches/openamsm/0009-non-gbr-qos-delta.patch

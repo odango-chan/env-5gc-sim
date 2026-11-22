@@ -1,0 +1,25 @@
+{
+  "schema": "scheme-c-ue-modify/v1",
+  "recorded_at": "2026-11-22T11:46:00Z",
+  "gate": "SCHEME_C_NW_AGENT_MODIFY_E2E",
+  "verdict": "PASS",
+  "topology": "Mock AMF -> SCP -> NW-Agent facade -> SMF MAS (agent_step) -> real UPF; mandatory SCP",
+  "source": {
+    "env_openamsm_head": "778a1e84cf758cb5613beff9fa52519758b5a7b5",
+    "patches": ["0006", "0007", "0008", "0009"],
+    "build_patch_identity": "see build-identity.json",
+    "ca_client_tools": "a3733f19b72e8fcb7530d1478dc108d4ed5baaa1",
+    "env_5gc_sim_peer": "feat/d5-ue-modify-peer 4d693bc plus the state-acceptance fix",
+    "mock_amf_sha256_file": "mock-amf.sha256"
+  },
+  "steps": ["create PASS", "await-n1n2 PASS", "update-setup-response PASS", "ue-modify-request PASS", "await-modify-command PASS", "ue-modify-complete PASS", "ue-modify-n2-response PASS"],
+  "observed": {
+    "n1_request": "real 0xC9, QFI 1, GFBR 200/400 kbps, MFBR 500/1000 kbps, 33 bytes",
+    "smf_command": "N1 0xCB, 33 bytes, authorized 5QI 9 and the exact bitrates",
+    "n2": "PDU_RES_MOD_REQ QFI 1, then PDU_RES_MOD_RSP 204",
+    "pfcp": "50/51 establishment; 52/53 with Update QER MBR UL 500/DL 1000 and GBR UL 200/DL 400; further 52/53 from the native N2 response continuation",
+    "pdu_info": "PSI 6 active, QFI 1/5QI 9, gbr_ul 200000, gbr_dl 400000, mbr_ul 500000, mbr_dl 1000000",
+    "upf": "session 1, qosflows 1"
+  },
+  "not_claimed": ["UE Release Scheme C", "network-requested release", "CA Agent E2E", "CI"]
+}

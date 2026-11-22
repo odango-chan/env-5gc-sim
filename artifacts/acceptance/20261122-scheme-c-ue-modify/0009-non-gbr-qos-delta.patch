@@ -1,0 +1,29 @@
+--- a/src/smf/mas/upn/upnode.c
++++ b/src/smf/mas/upn/upnode.c
+@@ -510,11 +510,22 @@
+      * consistent GBR/MBR set; a bitrate-only change on a non-GBR flow is
+      * rejected (no illegal GBR injection).
+      */
+-    if (!qos_delta_is_gbr_5qi(target_5qi))
+-        return SMF_MAS_E_VALIDATE;
+-    if (!qos_delta_is_gbr_5qi(flow->qos.index) && !delta->set_five_qi)
+-        return SMF_MAS_E_VALIDATE;
++    {
++        bool complete = delta->set_gbr_ul && delta->set_gbr_dl &&
++                delta->set_mbr_ul && delta->set_mbr_dl;
+ 
++        /*
++         * Native A accepts a bitrate-only QoS modification on the default
++         * 5QI 9 flow (PFCP Update QER). Keep C parity for the same N1: a
++         * non-GBR target is allowed only when the 5QI is unchanged and the
++         * complete GBR/MBR set is present; a 5QI change to non-GBR is still
++         * rejected.
++         */
++        if (!qos_delta_is_gbr_5qi(target_5qi) &&
++                !(complete && target_5qi == flow->qos.index))
++            return SMF_MAS_E_VALIDATE;
++    }
++
+     memset(target, 0, sizeof(*target));
+     target->index = target_5qi;
+     target->gbr.uplink = delta->set_gbr_ul ?

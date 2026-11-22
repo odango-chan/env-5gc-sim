@@ -46,6 +46,16 @@ plan trigger, `async_ok`, finish-clear ordering); the Scheme C-only NW-Agent for
 is deliberately excluded. Evidence: `artifacts/acceptance/20261122-scheme-a-ue-modify-release/`.
 Scheme C modify/release, network-requested release and CA Agent E2E remain open.
 
+## 1.0.c Scheme C NW-Agent UE Modify live acceptance (2026-11-22)
+
+`SCHEME_C_NW_AGENT_MODIFY_E2E` **PASS** on the isolated `agent_step` stack: real
+N1 `0xC9` through mandatory SCP → NW-Agent → `SSM.SIGNAL_UE_AN(parse_n1)` →
+`UPN.MODIFY_UP_SESSION(qos_flows_delta)` → PFCP 52/53 Update QER (MBR
+500/1000, GBR 200/400) → N1 `0xCB` + N2 `PDU_RES_MOD_REQ` → UE Complete/N2
+Response → `/pdu-info` shows the exact GBR/MBR. Owner patches 0006–0009;
+evidence `artifacts/acceptance/20261122-scheme-c-ue-modify/`. UE Release,
+network release and CA Agent gates remain open.
+
 ## 1.1 Product positioning
 
 `env-5gc-sim` is the stable deterministic reference backend and is in maintenance mode. The primary real 5GC validation path is `env-open5gs` + `env-5gc-real`. New simulator work is limited to deterministic Runtime regression, fault reproduction, or an explicitly accepted simulator-owned contract. Existing simulator behavior and historical acceptance evidence remain supported.

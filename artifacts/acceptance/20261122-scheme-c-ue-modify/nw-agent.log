@@ -1,0 +1,6 @@
+NW Agent listening http2-prior-knowledge on http://127.0.0.1:18091 (per-stream workers) honor_n1=on smf_sbi=http://127.0.2.4:7777 query_token=set
+DEBUG modify ctype='multipart/related; type="application/json"; boundary="3a96420d6d97514e586ae5e1138914aa600feb30f5c9ad2146dcdc8fe2ec"' perr=None keys=['n2SmInfo', 'n2SmInfoType'] n1=None
+DEBUG modify ctype='multipart/related; type="application/json"; boundary="4937c3fdead969baecb9970afe04c350536a68530f5da7aa059bb304edde"' perr=None keys=['n1SmMsg', '_n1_sm_bytes'] n1=(33, 201)
+DEBUG m-parse status=200 body={'outputs': {'qfi': '1', 'five_qi': '9', 'gfbr_ul': '200000', 'gfbr_dl': '400000', 'mfbr_ul': '500000', 'mfbr_dl': '1000000', 'requested_kind': 'qos_flow_descriptions'}, 'mas': 'SSM', 'op': 'SIGNAL_UE_AN', 'stepId': 'm-parse', 'status': 'OK'}
+DEBUG m-qos status=200 body={'outputs': {'qos_delta_state': 'APPLIED', 'qfi': '1', 'five_qi': '9', 'gfbr_ul': '200000', 'gfbr_dl': '400000', 'mfbr_ul': '500000', 'mfbr_dl': '1000000', 'n1n2_dispatched': '1', 'n4_seid': '3418'}, 'mas': 'UPN', 'op': 'MODIFY_UP_SESSION', 'stepId': 'm-qos', 'status': 'OK'}
+DEBUG modify ctype='multipart/related; type="application/json"; boundary="97b9d5d0948d11e80d3658e9d0ecc60203d5174d1a9a885668c895aac0fb"' perr=None keys=['n1SmMsg', '_n1_sm_bytes'] n1=(4, 204)

@@ -1,0 +1,134 @@
+--- a/src/smf/mas/ssm/ssm_ran.c
++++ b/src/smf/mas/ssm/ssm_ran.c
+@@ -3,6 +3,8 @@
+  */
+ 
+ #include "mas/ssm/ssm.h"
++#include "mas/common/mas-kv.h"
++#include "ogs-nas-5gs.h"
+ #include "mas/common/mas-trace.h"
+ #include "mas/common/mas-registry.h"
+ #include "mas/common/mas-state.h"
+@@ -173,7 +175,112 @@
+              op == SMF_CATALOG_OP_SIGNAL_UE_AN);
+     b->ssm.param_state = param.state;
+     snprintf(b->ssm.last_signal, sizeof(b->ssm.last_signal), "%s", "est_namf");
++
++    return SMF_MAS_OK;
++}
++
++static int hex_nibble(char c)
++{
++    if (c >= '0' && c <= '9') return c - '0';
++    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
++    if (c >= 'A' && c <= 'F') return c - 'A' + 10;
++    return -1;
++}
++
++/*
++ * Read-only N1 parse branch for Scheme C. The original 5GSM PDU Session
++ * Modification Request (0xc9) is decoded by the pinned OpenAMSM NAS codec and
++ * projected into a typed QoS delta. It never mutates session state, never
++ * starts PFCP and never signals N1/N2; the Agent binds the outputs into
++ * UPN.MODIFY_UP_SESSION and the later SSM signalling step.
++ */
++static smf_mas_error_e ssm_parse_n1_modify(
++        const smf_mas_request_t *req, smf_mas_response_t *rsp)
++{
++    const char *hex;
++    uint8_t raw[512];
++    size_t len;
++    ogs_pkbuf_t *pkbuf;
++    ogs_nas_5gs_message_t nas;
++    ogs_nas_5gs_pdu_session_modification_request_t *mod;
++    ogs_nas_qos_flow_description_t desc[OGS_NAS_MAX_NUM_OF_QOS_FLOW_DESCRIPTION];
++    int num, i, j;
++    char buf[32];
++
++    if (!req || !rsp)
++        return SMF_MAS_E_VALIDATE;
++    hex = smf_mas_kvmap_get(&req->inputs, "n1_sm");
++    if (!hex || !hex[0] || strlen(hex) % 2 != 0 || strlen(hex) / 2 > sizeof(raw))
++        return SMF_MAS_E_VALIDATE;
++    len = strlen(hex) / 2;
++    for (i = 0; i < (int)len; i++) {
++        int hi = hex_nibble(hex[i * 2]);
++        int lo = hex_nibble(hex[i * 2 + 1]);
++        if (hi < 0 || lo < 0)
++            return SMF_MAS_E_VALIDATE;
++        raw[i] = (uint8_t)((hi << 4) | lo);
++    }
++    pkbuf = ogs_pkbuf_alloc(NULL, (unsigned int)len);
++    if (!pkbuf)
++        return SMF_MAS_E_MAS;
++    ogs_pkbuf_put_data(pkbuf, raw, (unsigned int)len);
++    memset(&nas, 0, sizeof(nas));
++    if (ogs_nas_5gsm_decode(&nas, pkbuf) != OGS_OK) {
++        ogs_pkbuf_free(pkbuf);
++        return SMF_MAS_E_VALIDATE;
++    }
++    if (nas.gsm.h.message_type != OGS_NAS_5GS_PDU_SESSION_MODIFICATION_REQUEST) {
++        ogs_pkbuf_free(pkbuf);
++        return SMF_MAS_E_VALIDATE;
++    }
++    mod = &nas.gsm.pdu_session_modification_request;
++    if (!(mod->presencemask &
++            OGS_NAS_5GS_PDU_SESSION_MODIFICATION_REQUEST_REQUESTED_QOS_FLOW_DESCRIPTIONS_PRESENT)) {
++        ogs_pkbuf_free(pkbuf);
++        return SMF_MAS_E_VALIDATE;
++    }
++    num = ogs_nas_parse_qos_flow_descriptions(desc,
++            &mod->requested_qos_flow_descriptions);
++    if (num != 1) {
++        ogs_pkbuf_free(pkbuf);
++        return SMF_MAS_E_VALIDATE;
++    }
+ 
++    ogs_snprintf(buf, sizeof(buf), "%u", desc[0].identifier);
++    smf_mas_kvmap_set(&rsp->outputs, "qfi", buf);
++    for (j = 0; j < desc[0].num_of_parameter; j++) {
++        ogs_nas_qos_flow_parameter_t *p = &desc[0].param[j];
++        switch (p->identifier) {
++        case OGS_NAX_QOS_FLOW_PARAMETER_ID_5QI:
++            ogs_snprintf(buf, sizeof(buf), "%u", p->qos_index);
++            smf_mas_kvmap_set(&rsp->outputs, "five_qi", buf);
++            break;
++        case OGS_NAX_QOS_FLOW_PARAMETER_ID_GFBR_UPLINK:
++            ogs_snprintf(buf, sizeof(buf), "%llu",
++                    (unsigned long long)ogs_nas_bitrate_to_uint64(&p->br));
++            smf_mas_kvmap_set(&rsp->outputs, "gfbr_ul", buf);
++            break;
++        case OGS_NAX_QOS_FLOW_PARAMETER_ID_GFBR_DOWNLINK:
++            ogs_snprintf(buf, sizeof(buf), "%llu",
++                    (unsigned long long)ogs_nas_bitrate_to_uint64(&p->br));
++            smf_mas_kvmap_set(&rsp->outputs, "gfbr_dl", buf);
++            break;
++        case OGS_NAX_QOS_FLOW_PARAMETER_ID_MFBR_UPLINK:
++            ogs_snprintf(buf, sizeof(buf), "%llu",
++                    (unsigned long long)ogs_nas_bitrate_to_uint64(&p->br));
++            smf_mas_kvmap_set(&rsp->outputs, "mfbr_ul", buf);
++            break;
++        case OGS_NAX_QOS_FLOW_PARAMETER_ID_MFBR_DOWNLINK:
++            ogs_snprintf(buf, sizeof(buf), "%llu",
++                    (unsigned long long)ogs_nas_bitrate_to_uint64(&p->br));
++            smf_mas_kvmap_set(&rsp->outputs, "mfbr_dl", buf);
++            break;
++        default:
++            return SMF_MAS_E_VALIDATE;
++        }
++    }
++    smf_mas_kvmap_set(&rsp->outputs, "requested_kind", "qos_flow_descriptions");
++    ogs_pkbuf_free(pkbuf);
+     return SMF_MAS_OK;
+ }
+ 
+@@ -189,6 +296,9 @@
+ 
+     sess = req->sess;
+     smf_mas_response_init(rsp);
++    if (smf_mas_kvmap_get(&req->inputs, "parse_n1") &&
++            !strcmp(smf_mas_kvmap_get(&req->inputs, "parse_n1"), "1"))
++        return ssm_parse_n1_modify(req, rsp);
+     rsp->ctx_handle = req->ctx_handle;
+ 
+     if (mas_ssm_fteid_ready(sess) && sess->establishment_accept_sent) {

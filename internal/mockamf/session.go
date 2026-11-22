@@ -339,7 +339,9 @@ func (p *Peer) acceptN1N2(supi string, psi uint8, ev *N1N2Event) (string, int, s
 	// session. It replaces the consumed establishment transfer instead of being
 	// rejected as a duplicate.
 	modify := ev.NGAPIEType == ngapIeTypeModifyRequest
-	if s.N1N2 != nil && !(modify && s.State == stateUpdateAcknowledged) {
+	modifyReady := modify && (s.State == stateUpdateAcknowledged ||
+		s.State == stateModifyRequestSent)
+	if s.N1N2 != nil && !modifyReady {
 		s.N1N2Duplicates++
 		p.event(Event{Type: "namf.n1n2.duplicate", SUPI: supi, PSI: psi, Detail: map[string]any{
 			"duplicates": s.N1N2Duplicates, "transactionId": s.TransactionID,
@@ -355,16 +357,16 @@ func (p *Peer) acceptN1N2(supi string, psi uint8, ev *N1N2Event) (string, int, s
 		return "", http.StatusNotFound, "", fmt.Errorf(
 			"%w: SM Context for %s is %s", ErrCorrelation, key, s.State)
 	}
-	if s.State != stateSMContextBound &&
-		!(modify && s.State == stateUpdateAcknowledged) {
+	if s.State != stateSMContextBound && !modifyReady {
 		p.event(Event{Type: "namf.n1n2.wrong_state", SUPI: supi, PSI: psi, Detail: map[string]any{"state": s.State}})
 		return "", http.StatusConflict, "", fmt.Errorf("%w: %s is in state %s", ErrConflict, key, s.State)
 	}
-	if modify && s.State == stateUpdateAcknowledged {
+	if modifyReady {
+		prior := s.State
 		s.N1N2 = nil
 		s.N1N2Delivered = false
 		p.event(Event{Type: "namf.n1n2.modify_transaction", SUPI: supi, PSI: psi,
-			Detail: map[string]any{"priorState": stateUpdateAcknowledged}})
+			Detail: map[string]any{"priorState": prior}})
 	}
 
 	ev.TransactionID = s.TransactionID
