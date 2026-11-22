@@ -1,0 +1,8 @@
+    1   0.000000    127.0.2.4 → 127.0.2.7    PFCP 635 PFCP Session Establishment Request 
+    2   0.000386    127.0.2.7 → 127.0.2.4    PFCP 148 PFCP Session Establishment Response 
+    3   0.097226    127.0.2.4 → 127.0.2.7    PFCP 107 PFCP Session Modification Request 
+    4   0.097383    127.0.2.7 → 127.0.2.4    PFCP 53 PFCP Session Modification Response 
+    5   0.130760    127.0.2.4 → 127.0.2.7    PFCP 88 PFCP Session Modification Request 
+    6   0.130897    127.0.2.7 → 127.0.2.4    PFCP 53 PFCP Session Modification Response 
+    7   0.178708    127.0.2.4 → 127.0.2.7    PFCP 107 PFCP Session Modification Request 
+    8   0.178840    127.0.2.7 → 127.0.2.4    PFCP 53 PFCP Session Modification Response 

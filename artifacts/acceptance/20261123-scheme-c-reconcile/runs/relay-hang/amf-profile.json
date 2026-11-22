@@ -1,0 +1,42 @@
+{
+  "nfInstanceId": "mock-amf-relay-hang-02",
+  "nfType": "AMF",
+  "nfStatus": "REGISTERED",
+  "plmnList": [
+    {
+      "mcc": "999",
+      "mnc": "70"
+    }
+  ],
+  "sNssais": [
+    {
+      "sst": 1,
+      "sd": "000001"
+    }
+  ],
+  "ipv4Addresses": [
+    "127.0.0.1"
+  ],
+  "nfServices": [
+    {
+      "serviceInstanceId": "namf-comm-1",
+      "serviceName": "namf-comm",
+      "versions": [
+        {
+          "apiVersionInUri": "v1",
+          "apiFullVersion": "1.0.0"
+        }
+      ],
+      "scheme": "http",
+      "nfServiceStatus": "REGISTERED",
+      "ipEndPoints": [
+        {
+          "ipv4Address": "127.0.0.1",
+          "port": 18094,
+          "transport": "TCP"
+        }
+      ]
+    }
+  ],
+  "heartBeatTimer": 3600
+}

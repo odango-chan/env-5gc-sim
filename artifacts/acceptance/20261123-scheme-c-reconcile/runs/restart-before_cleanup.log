@@ -1,0 +1,2 @@
+[restart] Agent died at before_cleanup rc=137
+PASS agent restart before_cleanup

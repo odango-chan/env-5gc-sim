@@ -1,0 +1,4 @@
+mock-amf 2026/11/22 16:17:52 event=namf.n1n2.request_received supi=sha256:0291e1753376 psi=0 detail={bodyBytes=670 contentType=multipart/related httpProto=HTTP/2.0 method=POST path=/namf-comm/v1/ue-contexts/{id}/n1-n2-messages route=POST /namf-comm/v1/ue-contexts/{ueContextId}/n1-n2-messages}
+mock-amf 2026/11/22 16:17:52 event=namf.n1n2.parsed supi=sha256:0291e1753376 psi=6 detail={lastMsg=false ngapIeType=PDU_RES_SETUP_REQ partCount=3 pduSessionId=6 qosFlowIds=[1] skipInd=false upfTeid=31358}
+mock-amf 2026/11/22 16:17:52 event=namf.n1n2.accepted supi=sha256:0291e1753376 psi=6 detail={cause=N1_N2_TRANSFER_INITIATED disposition=CONSUMED status=200 transactionId=tx-1-1}
+scenario failed: step 3 (ue-modify-request): mockamf: transport failure: UE modification request returned 502: E_SOUTHBOUND: Catalog Invoke business failure

@@ -1,6 +1,6 @@
 # env-5gc-sim 当前工作状态
 
-Updated: 2026-11-21
+Updated: 2026-11-22
 
 ## 1. Overall
 
@@ -16,6 +16,155 @@ modify-transaction acceptance on an `UPDATE_ACKNOWLEDGED` session, the
 test-peer capability only; the pinned OpenAMSM SMF used by the D5 run does not
 emit `PDU_RES_MOD_REQ`, so no real modify E2E is claimed. PR: see the branch
 `feat/d5-mock-amf-modify` (OPEN, not merged).
+
+## 1.0.a D5 UE-requested Modify peer capability (2026-11-22, unmerged branch)
+
+`internal/mockamf` now implements the UE-initiated PDU Session Modification
+control-plane exchange needed by `env-5gc-sim#78` / `env-openamsm#16`: the
+`ues[].modify` scenario input, `ue-modify-request` / `ue-modify-complete` /
+`ue-modify-n2-response`, strict correlation of the real SMF `0xcb` command
+(PSI/PTI/QFI and authorized bitrates) and of the N2 `PDU_RES_MOD_REQ`, and a
+QoS-only N2 modify-request encoder. The 5GSM codecs come from
+`ca-client-tools@a3733f1` (`ca-client-tools#26`), including OpenAMSM-decoder
+golden vectors. This is a test-peer capability only: no real Modify E2E,
+PFCP/QER effect or Scheme C parity is claimed. See
+`docs/design/mock-amf-sbi-peer.md` §21.
+
+## 1.0.b Scheme A UE Modify/Release live acceptance (2026-11-22)
+
+The isolated `ac` stack (profile on 127.0.2.0/24, mandatory SCP, real OpenAMSM SMF/UPF/MAS,
+NW-Agent plan service, `plan_provider=agent`) completed both UE-initiated procedures:
+
+- **`SCHEME_A_UE_MODIFY_NATIVE_E2E` PASS**: real N1 `0xc9` → SMF `0xcb` with the exact
+  authorized bitrates → PFCP 52/53 `Update QER` MBR 500/1000, GBR 200/400 → UE `0xcc` +
+  N2 `PDU_RES_MOD_RSP`; `/pdu-info` active with QFI 1; UPF session 1.
+- **`SCHEME_A_UE_RELEASE_NATIVE_E2E` PASS**: N1 `0xd1` → SMF `0xd3` + N2 release command →
+  `0xd4` + N2 release response → PFCP 54/55 → UPF session 0 and `/pdu-info` empty.
+
+The acceptance build applies four minimal native OpenAMSM fixes (release guard, release
+plan trigger, `async_ok`, finish-clear ordering); the Scheme C-only NW-Agent forwarding patch
+is deliberately excluded. Evidence: `artifacts/acceptance/20261122-scheme-a-ue-modify-release/`.
+Scheme C modify/release, network-requested release and CA Agent E2E remain open.
+
+## 1.0.c Scheme C NW-Agent UE Modify live acceptance (2026-11-22)
+
+`SCHEME_C_NW_AGENT_MODIFY_E2E` **PASS** on the isolated `agent_step` stack: real
+N1 `0xC9` through mandatory SCP → NW-Agent → `SSM.SIGNAL_UE_AN(parse_n1)` →
+`UPN.MODIFY_UP_SESSION(qos_flows_delta)` → PFCP 52/53 Update QER (MBR
+500/1000, GBR 200/400) → N1 `0xCB` + N2 `PDU_RES_MOD_REQ` → UE Complete/N2
+Response → `/pdu-info` shows the exact GBR/MBR. Owner patches 0006–0009;
+evidence `artifacts/acceptance/20261122-scheme-c-ue-modify/`. UE Release,
+network release and CA Agent gates remain open.
+
+## 1.0.d Scheme C relay fail-closed convergence (2026-11-22)
+
+`SCHEME_C_RELAY_FAIL_CLOSED` **PASS**. The residual recorded in §1.0.c (UPN
+claimed `n1n2_dispatched=1` without the relay's Namf Transfer answer) is fixed by
+`env-openamsm#22` / patch `0010-relay-fail-closed.patch` (PR #21 @ `008a75f`):
+the delta stays parked until `200/201` + `N1_N2_TRANSFER_INITIATED`; reject,
+`202`, non-2xx, timeout, correlation mismatch and duplicate/late answers fail
+closed with `PFCP_APPLIED_N1N2_FAILED`; `agent_relay` no longer falls back to NRF
+discovery, and a `namf-comm` SBI client-wait timeout fails the waiting delta.
+
+On the isolated `ac` stack: the positive Scheme C Modify E2E still PASSes
+(`await_namf` → `applied` after the real ack; `/pdu-info` GBR 200/400, MBR
+500/1000; PFCP 52/53). Two negative runs (`200 N1_MSG_NOT_TRANSFERRED`, and a
+10 s timeout with a 15 s late `200`) both produce `n1n2_failed`, no `applied`,
+and a `502 E_SOUTHBOUND` on the UE Modification Request; the PFCP-applied QoS is
+retained by design. Focused C unit cases PASS. Evidence:
+`artifacts/acceptance/20261122-scheme-c-relay-fail-closed/`. P0 is closed; P1
+(Scheme C pure-MAS UE Release), P2 (network-requested release) and P3 (CA Agent)
+are not started.
+
+## 1.0.e Concurrent mock-AMF scenario groups (2026-11-22, unmerged branch)
+
+`internal/mockamf` now has a `parallel` scenario action for true concurrent
+sub-steps (`Step.Steps`, per-sub-step timeouts, fail-fast group cancellation,
+`StepResult.SubSteps` ordered by declaration). This is a test-peer capability
+for concurrent UE/session isolation tests; it changes no SBI wire shape. Design
+and YAML syntax: `docs/design/mock-amf-sbi-peer.md` §22. Focused tests
+`parallel_test.go` cover two-UE parallel Create, an arrival barrier that only a
+truly concurrent runner can pass, validation (empty/nested/out-of-range), YAML
+decoding, and a failing sibling being cancelled and joined. Local
+`go test ./...`, `go test -race ./internal/...` (including
+`./internal/mockamf/...`) and `go vet ./...` PASS. The capability is now
+exercised by the live Scheme C concurrency acceptance in §1.0.f.
+
+## 1.0.f Scheme C release reliability convergence (2026-11-22, unmerged branch)
+
+Final pre-merge reliability pass on `env-openamsm#21` + `env-5gc-sim#79`, same
+final build (owner patch identity
+`d17699bf3fe8198076bafb8c1c491b85b8e7e8dd00176e0912465fd93207502e`, patches
+`0001,0006-0019`). Owner fixes: double-field success-only release finalize
+(`0015`), explicit PFCP deletion outcome and clear/finalize/restoration guards
+(`0017`), exact relay transaction correlation via Frame generation + SBI
+transaction id + param_state and fail-closed relay URL (`0016`), SSM/PA/SC
+release-state observation (`0018`), and Agent restart fail-closed semantics
+(`0019`). Live gates on the final build: normal UE Release, release
+ordering/duplicates, PFCP deletion timeout, real UDM UECM finalize-failure
+injection, relay accept/reject/hang, four Agent kill/restart points, and two
+truly concurrent Release ∥ Modify runs (different SUPI same PSI; same SUPI
+different PSI) all PASS. `CONCURRENT_RELEASE_VS_PFCP_TIMEOUT` is NOT_RUN
+(single-UPF fault removes every session), and explicit reconcile for
+`PFCP_UNKNOWN`/restarted Agent plus `after_build` recovery are BLOCKED and
+tracked in `env-openamsm#23`/`#24`. Evidence:
+`artifacts/acceptance/20261122-scheme-c-release-reliability/`.
+
+## 1.0.g Scheme C PFCP reconcile / restart / targeted concurrency (2026-11-23, unmerged branch)
+
+P3 convergence on `env-openamsm#21` + `env-5gc-sim#79`, same final build
+(owner patch identity
+`1f0b52ba9c9acc8497a06bada5d79cb3e4b228416d95de8a788963df40e50948`, patches
+`0001,0006-0021`). The P2 gaps are closed or explicitly bounded:
+
+- `PFCP_UNKNOWN_EXPLICIT_RECONCILE` **PASS** on the real `ac` stack: real PFCP
+  Session Deletion, target-only response loss, real timeout, explicit Owner
+  reconcile from a read-only UPF `/session-info` observation; exactly one PFCP
+  deletion transaction; no retry/finalize without proof.
+- `PFCP_UNKNOWN_RECONCILE_CONFIRMED_PRESENT` **PASS**: the UPF still holds the
+  session (targeted wrong-SEID rejection + lost answer); reconcile keeps every
+  block, Operator recovery is refused (`409 PFCP_UNRESOLVED`).
+- `CONCURRENT_RELEASE_VS_PFCP_TIMEOUT` **PASS**: Mock AMF `parallel` groups; one
+  normal release and one targeted PFCP timeout in the same run; two distinct
+  transactions; A clears, B stays UNKNOWN, no cross-effect; B is then reconciled
+  and explicitly recovered.
+- Agent restart: four kill points remain fail-closed; terminal/idle lifecycle is
+  bounded (tombstones, TTL, capacity/PSI-reuse guards, UNKNOWN never swept);
+  explicit `release-recovery` resumes only `r-sc` from Owner observation.
+  `after_build`/`before_cleanup` remain BLOCKED and are disclosed, not PASSed.
+- Release/modify regression and the two Release ∥ Modify concurrency gates were
+  re-run on the same build: PASS.
+
+Known limits: Owner does not fetch the UPF observation itself (operator channel,
+digest-bound); `CONFIRMED_PRESENT`/`UNRESOLVED` keep the session; a new deletion
+needs a separate authorization; Network-requested ReleaseSMContext and CA Agent
+E2E remain out of scope. Evidence:
+`artifacts/acceptance/20261123-scheme-c-reconcile/`.
+
+## 1.0.h Scheme C release — TS 23.502 §4.3.4.2 conformance determination (2026-11-23)
+
+On the same final build `93fcace…` (owner PR #21 head `0ce6cf8`, no owner source
+change), the UE-requested release was checked against the actual Rel-19 clause
+text (TS 23.502 V19.9.0 §4.3.4.1/§4.3.4.2). Determined relations: N4 Session
+Release (step 2), N1 Release Command + conditional N2 Resource Release (step 3),
+unordered N1/N2 acknowledgements (step 10 note), wait-then-notify (step 11), PCF
+termination (step 12), UDM SDM/UECM cleanup (steps 14/15) and overall resource
+release (§4.3.4.1). The Scheme C order (`SSM` parse/build → both confirmations →
+`PA → UPN → SE → SC`) differs from the figure's reference sequence (N4 before
+N1/N2; PCF after step 11) but the clause states no relative-order "shall" for
+steps 2/3/12. **No mandatory relation is missing in the exercised configuration**
+(UP active, dynamic PCC, one session); **no code change was made** for the
+formal step order. Disclosed residuals: inactive-UP N2 omission branch not
+implemented; step 11 `SMContextStatusNotify` skipped without an AMF client; SDM
+unsubscribe gated on subscription state rather than the per-(DNN,S-NSSAI)
+last-session predicate; no DN entity; PCF termination precedes N4 (a PCF failure
+can block N4 while failing closed); no "N1 not transferred" completion path.
+Same-build real `ac` E2E re-run: `SCHEME_C_UE_RELEASE_POSITIVE` and
+`SCHEME_C_UE_RELEASE_ORDERING_AND_DUPLICATES` PASS (one real PFCP 54/55,
+`/pdu-info` empty, UPF session 0). Evidence:
+`artifacts/acceptance/20261123-scheme-c-release-conformance/`; traceability and
+final mapping `ca-skills#83` §5.6.
+
 
 ## 1.1 Product positioning
 

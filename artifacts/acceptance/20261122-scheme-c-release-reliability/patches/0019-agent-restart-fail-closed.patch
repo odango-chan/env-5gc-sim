@@ -1,0 +1,203 @@
+--- a/tools/nw-agent/orch_engine.py
++++ b/tools/nw-agent/orch_engine.py
+@@ -25,7 +25,21 @@
+ ASSOC_TTL_SEC = float(os.environ.get("OPENAMSM_ASSOC_TTL_SEC", "600"))
+ PLAN_PROVIDER = os.environ.get("OPENAMSM_PLAN_PROVIDER", "local")
+ AMF_BASE = os.environ.get("OPENAMSM_AMF_BASE", "http://127.0.0.5:7777").rstrip("/")
++# Test-control seam used by the restart acceptance harness: process exits at a
++# deterministic release point instead of relying on wall-clock kills. Empty in
++# normal operation.
++TEST_KILL_AT = os.environ.get("OPENAMSM_AGENT_TEST_KILL_AT", "")
+ 
++
++def _test_kill(point: str) -> None:
++    if TEST_KILL_AT and TEST_KILL_AT == point:
++        os._exit(137)
++
++
++def _unknown_status(status: int) -> bool:
++    """5xx/timeout means the mutation may have been applied: OUTCOME_UNKNOWN."""
++    return status >= 500 or status == 0
++
+ ORCH_INVOKE = f"{SMF_SBI_BASE}/nsmf-mas-orchestration/v1/invoke"
+ ORCH_ACT = f"{SMF_SBI_BASE}/nsmf-mas-orchestration/v1/sm-context-update-sync"
+ 
+@@ -712,6 +726,18 @@
+ def _release_step(
+     entry: AssocEntry, step_id: str, mas: str, op: str, inputs: Dict[str, Any]
+ ) -> Tuple[int, Dict[str, Any]]:
++    # The invocation may not return (process/crash/timeout). Record it as an
++    # explicit unknown outcome first, so an interrupted step is never silently
++    # treated as never-executed.
++    entry.release_ledger[step_id] = {
++        "mas": mas,
++        "op": op,
++        "inputs": dict(inputs),
++        "status": None,
++        "outcome": "UNKNOWN",
++        "outputs": {},
++        "ts": time.time(),
++    }
+     resp = invoke_mas(
+         session_ref=entry.session_ref,
+         sm_context_ref=entry.sm_context_ref,
+@@ -724,11 +750,15 @@
+     status, parsed = resp
+     if not isinstance(parsed, dict):
+         parsed = {}
++    outcome = "UNKNOWN" if _unknown_status(status) else (
++        "OK" if 200 <= status < 300 else "FAILED"
++    )
+     entry.release_ledger[step_id] = {
+         "mas": mas,
+         "op": op,
+         "inputs": dict(inputs),
+         "status": status,
++        "outcome": outcome,
+         "outputs": parsed.get("outputs") or {},
+         "ts": time.time(),
+     }
+@@ -751,16 +781,26 @@
+         ("r-sc", "SC", "RELEASE_SM_CONTEXT",
+          {"release": "1", "finalize": "1", **trigger}),
+     ]
++    completed: list[str] = []
+     for step_id, mas, op, inputs in steps:
++        if step_id == "r-sc":
++            _test_kill("before_sc_finalize")
+         status, parsed = _release_step(entry, step_id, mas, op, inputs)
+         if status < 200 or status >= 300:
++            unknown = _unknown_status(status)
+             return status if status >= 400 else 502, {
+-                "status": "FAILED",
++                "status": "UNKNOWN" if unknown else "FAILED",
++                "outcome": "UNKNOWN" if unknown else "FAILED",
+                 "failedStep": step_id,
++                "completedSteps": completed,
+                 "mas": mas,
+                 "op": op,
+                 "response": parsed,
+             }
++        completed.append(step_id)
++        if step_id == "r-upn":
++            # PFCP deletion was dispatched; the result may already be unknown.
++            _test_kill("during_cleanup_pfcp")
+     return 200, {"status": "OK", "cleanup": "done"}
+ 
+ 
+@@ -783,6 +823,11 @@
+                              f"N1 PSI {psi} != {entry.psi}")
+ 
+     with _lock:
++        if entry.release_phase == "UNKNOWN":
++            return 409, _problem(
++                409, "OUTCOME_UNKNOWN",
++                "a previous release was interrupted with an unknown outcome; "
++                "automatic retry is not safe")
+         if entry.release_phase != "IDLE":
+             return 409, _problem(
+                 409, "RELEASE_IN_PROGRESS",
+@@ -836,6 +881,8 @@
+         entry.release_txn = txn
+         entry.release_generation = generation
+         entry.release_cleaned = False
++    # Point (a2): command built, answer not yet delivered.
++    _test_kill("after_build")
+     return 200, {
+         "status": "OK",
+         "workflow": "scheme-c-ue-release",
+@@ -858,6 +905,11 @@
+     if kind not in ("n1", "n2"):
+         return 400, _problem(400, "INVALID_CONFIRM", "n1 or n2")
+     with _lock:
++        if entry.release_phase == "UNKNOWN":
++            return 409, _problem(
++                409, "OUTCOME_UNKNOWN",
++                "release was interrupted with an unknown outcome; automatic "
++                "retry is not safe")
+         if entry.release_phase != "COMMAND_SENT":
+             return 409, _problem(
+                 409, "RELEASE_NOT_PENDING",
+@@ -886,13 +938,22 @@
+             return 409, _problem(409, "RELEASE_COMPLETED",
+                                  "release already completed")
+         entry.release_phase = "CLEANING"
++    # Point (b)/(before cleanup): both confirmations accepted, destruction
++    # not started yet.
++    _test_kill("before_cleanup")
+     status, cleanup = _release_cleanup(entry)
+     with _lock:
+         if status < 400:
+             entry.release_phase = "COMPLETED"
+             entry.release_cleaned = True
++        elif cleanup.get("outcome") == "UNKNOWN":
++            # Never a retryable failure: the mutation may have been applied.
++            entry.release_phase = "UNKNOWN"
+         else:
+             entry.release_phase = "FAILED"
+     if status >= 400:
+-        return status, cleanup
++        if cleanup.get("outcome") != "UNKNOWN":
++            cleanup = dict(cleanup)
++            cleanup.setdefault("outcome", "FAILED")
++        return (504 if cleanup.get("outcome") == "UNKNOWN" else status), cleanup
+     return 204, {}
+--- a/tools/nw-agent/server.py
++++ b/tools/nw-agent/server.py
+@@ -517,7 +517,47 @@
+ ) -> Tuple[int, Dict[str, str], bytes]:
+     return _resp_json(
+         status, _problem(status, cause, detail), "application/problem+json"
++    )
++
++
++def _lost_assoc_response(sm_ref: str, action: str, headers, raw: bytes):
++    """A release-shaped request after the Agent lost its in-memory assoc.
++
++    A 404 would tell the AMF "no such context" while the Owner still holds a
++    half-released session. Fail closed with OUTCOME_UNKNOWN and no automatic
++    retry: the Owner keeps the authoritative state for explicit reconcile.
++    """
++    n1_type = None
++    n2_type = None
++    try:
++        parsed, _err = _parse_intent(headers, raw)
++        if isinstance(parsed, dict):
++            n1 = parsed.get("_n1_sm_bytes")
++            if isinstance(n1, (bytes, bytearray)) and len(n1) >= 4:
++                n1_type = n1[3]
++            n2_type = parsed.get("n2SmInfoType")
++    except (UnicodeDecodeError, ValueError):
++        pass
++    release_shaped = (
++        action == "release"
++        or n1_type in (0xD1, 0xD4)
++        or n2_type == "PDU_RES_REL_RSP"
+     )
++    if not release_shaped:
++        return _resp_problem(404, "SESSION_ASSOC_NOT_FOUND", sm_ref)
++    body = {
++        "title": "Outcome Unknown",
++        "status": 409,
++        "cause": "OUTCOME_UNKNOWN",
++        "detail": (
++            f"Agent restarted and lost the release association for {sm_ref}; "
++            "the Owner retains the SM context and the outcome is unknown. "
++            "Automatic retry is not safe."
++        ),
++        "retryable": False,
++        "reconcile": "observe the Owner state before any explicit action",
++    }
++    return _resp_json(409, body, "application/problem+json")
+ 
+ 
+ def _resp_raw(
+@@ -721,7 +761,7 @@
+         action = parts[4]
+         entry = get_assoc_by_smctx(sm_ref)
+         if entry is None:
+-            return _resp_problem(404, "SESSION_ASSOC_NOT_FOUND", sm_ref)
++            return _lost_assoc_response(sm_ref, action, headers, raw)
+ 
+         if action == "modify" and b'"PDU_RES_MOD_RSP"' in raw:
+             status, body_out, fwd_headers = forward_to_smf(path, raw, ctype)

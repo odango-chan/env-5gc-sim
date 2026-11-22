@@ -91,3 +91,40 @@ func TestConfigSBITargetAPIRootValidation(t *testing.T) {
 		})
 	}
 }
+
+func TestScenarioModifyInputValidation(t *testing.T) {
+	tests := []struct {
+		name    string
+		modify  ModifyInput
+		wantErr string
+	}{
+		{name: "valid", modify: ModifyInput{QFI: 1, GFBRUplinkKbps: 200, MFBRDownlinkKbps: 1000}},
+		{name: "qfi zero", modify: ModifyInput{MFBRDownlinkKbps: 1}, wantErr: "modify.qfi is required"},
+		{name: "qfi too high", modify: ModifyInput{QFI: 64, MFBRDownlinkKbps: 1}, wantErr: "outside 1..63"},
+		{name: "no bitrate", modify: ModifyInput{QFI: 1}, wantErr: "at least one GFBR/MFBR"},
+		{name: "inexact bitrate", modify: ModifyInput{QFI: 1, GFBRUplinkKbps: 70001}, wantErr: "not exactly representable"},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			sc := baseScenario()
+			sc.UEs[0].Modify = tc.modify
+			err := sc.Validate()
+			if tc.wantErr == "" {
+				if err != nil {
+					t.Fatalf("validate = %v, want acceptance", err)
+				}
+				return
+			}
+			if err == nil || !strings.Contains(err.Error(), tc.wantErr) {
+				t.Fatalf("validate = %v, want error containing %q", err, tc.wantErr)
+			}
+		})
+	}
+	for _, action := range []string{"ue-modify-request", "await-modify-command", "ue-modify-complete", "ue-modify-n2-response"} {
+		sc := baseScenario()
+		sc.Steps = append(sc.Steps, Step{Action: action, UE: 0})
+		if err := sc.Validate(); err != nil {
+			t.Fatalf("scenario action %s rejected: %v", action, err)
+		}
+	}
+}

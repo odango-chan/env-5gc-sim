@@ -1,0 +1,18 @@
+qos-delta-test      :  /-|\-|/-|\-|/-|\-|/-|\-|/-|\-|/-|\-|/-|\-|/[32m11/23 00:22:31.032[0m: [[33msmf[0m] [1;33mERROR[0m: [MAS] QoS delta Namf correlation mismatch [expected:3 received:4] (../source/src/smf/mas/upn/upnode.c:1125)
+-|\-|/-|\-|/-|\-|/[32m11/23 00:22:31.034[0m: [[33msmf[0m] [1;33mERROR[0m: [MAS] QoS delta Namf generation/frame mismatch [xact:12 epoch:1] (../source/src/smf/mas/upn/upnode.c:1118)
+-|\-|[32m11/23 00:22:31.034[0m: [[33msmf[0m] [1;33mERROR[0m: [MAS] QoS delta Namf transfer rejected [state:3] (../source/src/smf/mas/upn/upnode.c:1131)
+/-|\-|/-|\-|/-|\-|/-|[32m11/23 00:22:31.034[0m: [[33msmf[0m] [1;33mERROR[0m: [MAS] QoS delta Namf transfer rejected [state:3] (../source/src/smf/mas/upn/upnode.c:1131)
+\-|/SUCCESS
+release-finalize-test:  /-|\-|/-|\-|/-|\-|/-|\-|/-|\-|/-|\SUCCESS
+pfcp-del-state-test :  /-|\-|/-[32m11/23 00:22:31.034[0m: [[33msmf[0m] [1;33mERROR[0m: [MAS] release finalize blocked: PFCP deletion is in flight or has an unknown outcome (../source/src/smf/mas/upn/upnode.c:393)
+|\-|/-|\-|/-|\-[32m11/23 00:22:31.034[0m: [[33msmf[0m] [1;33mERROR[0m: [0] PFCP deletion outcome UNKNOWN; retain SM context (../source/src/smf/mas/upn/upnode.c:211)
+|/-|[32m11/23 00:22:31.034[0m: [[33msmf[0m] [1;33mERROR[0m: [MAS] release finalize blocked: PFCP deletion is in flight or has an unknown outcome (../source/src/smf/mas/upn/upnode.c:393)
+\-SUCCESS
+pfcp-reconcile-test :  /-[32m11/23 00:22:31.034[0m: [[33msmf[0m] [1;33mERROR[0m: [0] PFCP deletion outcome UNKNOWN; retain SM context (../source/src/smf/mas/upn/upnode.c:211)
+|\-|/-|\-|[32m11/23 00:22:31.034[0m: [[33msmf[0m] [1;33mERROR[0m: [0] PFCP deletion outcome UNKNOWN; retain SM context (../source/src/smf/mas/upn/upnode.c:211)
+/-|\-[32m11/23 00:22:31.034[0m: [[33msmf[0m] [1;33mERROR[0m: [MAS] release finalize blocked: PFCP deletion is in flight or has an unknown outcome (../source/src/smf/mas/upn/upnode.c:393)
+|/[32m11/23 00:22:31.034[0m: [[33msmf[0m] [1;33mERROR[0m: [0] PFCP deletion outcome UNKNOWN; retain SM context (../source/src/smf/mas/upn/upnode.c:211)
+-|\[32m11/23 00:22:31.034[0m: [[33msmf[0m] [1;33mERROR[0m: [MAS] release finalize blocked: PFCP deletion is in flight or has an unknown outcome (../source/src/smf/mas/upn/upnode.c:393)
+-|[32m11/23 00:22:31.034[0m: [[33msmf[0m] [1;33mERROR[0m: [0] PFCP deletion outcome UNKNOWN; retain SM context (../source/src/smf/mas/upn/upnode.c:211)
+/-|\SUCCESS
+All tests passed.

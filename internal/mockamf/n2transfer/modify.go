@@ -191,6 +191,41 @@ func EncodeModifyRequestTransfer(in ModifyRequest) ([]byte, error) {
 	return append([]byte(nil), w.buf...), nil
 }
 
+// EncodeQoSModifyRequestTransfer encodes a QoS-only
+// PDUSessionResourceModifyRequestTransfer whose only IE is a
+// QosFlowAddOrModifyRequestList carrying one QFI. It mirrors the shape the
+// pinned OpenAMSM SMF builds for a UE-requested QoS modification and is the
+// counterpart of the QoS-only branch of DecodeModifyRequestTransfer.
+func EncodeQoSModifyRequestTransfer(qfi uint8) ([]byte, error) {
+	if qfi < 1 || qfi > 63 {
+		return nil, fmt.Errorf("%w: qosFlowId %d outside 1..63", ErrInvalid, qfi)
+	}
+	list := &bitWriter{}
+	list.putBits(0, 6) // one item
+	list.putBit(0)     // qosFlowLevelQosParameters absent
+	list.putBit(0)     // e-RAB-ID absent
+	list.putBit(0)     // iE-Extensions absent
+	list.putBit(0)     // item extension
+	list.putBit(0)     // QosFlowIdentifier root extension
+	list.putBits(uint64(qfi), 6)
+	list.align()
+
+	w := &bitWriter{}
+	w.putBit(0) // root extension
+	w.align()
+	w.putBits(1, 16)
+	w.putBits(ieIDQosFlowAddOrModifyRequestList, 16)
+	w.putBits(criticalityReject, 2)
+	w.align()
+	if len(list.buf) >= 128 {
+		return nil, fmt.Errorf("%w: QoS modify request value too large", ErrInvalid)
+	}
+	w.putBits(uint64(len(list.buf)), 8)
+	w.buf = append(w.buf, list.buf...)
+	w.n = len(w.buf) * 8
+	return append([]byte(nil), w.buf...), nil
+}
+
 // EncodeModifyResponseTransfer encodes the NGAP N2 SM Transfer used in
 // Nsmf UpdateSMContext with n2SmInfoType=PDU_RES_MOD_RSP.
 //

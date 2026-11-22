@@ -1,0 +1,715 @@
+--- a/src/smf/gsm-sm.c
++++ b/src/smf/gsm-sm.c
+@@ -1546,7 +1546,7 @@
+                 if (smf_mas_frame_is(sess, SMF_CATALOG_OP_DELETE_UP_SESSION)) {
+                     smf_mas_southbound_event_t ev;
+ 
+-                    mas_upnode_pfcp_del_complete(sess);
++                    mas_upnode_pfcp_del_complete(sess, true);
+                     memset(&ev, 0, sizeof(ev));
+                     ev.sess = sess;
+                     ev.nf_kind = SMF_MAS_NF_PFCP;
+@@ -1554,7 +1554,7 @@
+                     smf_mas_kvmap_set(&ev.payload, "released", "1");
+                     (void)smf_mas_on_southbound(sess, &ev);
+                 } else {
+-                    mas_upnode_pfcp_del_complete(sess);
++                    mas_upnode_pfcp_del_complete(sess, true);
+                     (void)smf_oes_finish_release(sess);
+                 }
+                 break;
+@@ -2845,7 +2845,8 @@
+                     if (smf_mas_frame_is(sess, SMF_CATALOG_OP_DELETE_UP_SESSION)) {
+                         smf_mas_southbound_event_t ev;
+ 
+-                        mas_upnode_pfcp_del_complete(sess);
++                        mas_upnode_pfcp_del_complete(sess,
++                                status == OGS_SBI_HTTP_STATUS_OK);
+                         memset(&ev, 0, sizeof(ev));
+                         ev.sess = sess;
+                         ev.nf_kind = SMF_MAS_NF_PFCP;
+@@ -2853,7 +2854,8 @@
+                         smf_mas_kvmap_set(&ev.payload, "released", "1");
+                         (void)smf_mas_on_southbound(sess, &ev);
+                     } else {
+-                        mas_upnode_pfcp_del_complete(sess);
++                        mas_upnode_pfcp_del_complete(sess,
++                                status == OGS_SBI_HTTP_STATUS_OK);
+                         (void)smf_oes_finish_release(sess);
+                     }
+                     OGS_FSM_TRAN(s, smf_gsm_state_operational);
+@@ -4624,6 +4626,16 @@
+     case OGS_FSM_ENTRY_SIG:
+         if (smf_oes_owns_release_teardown(sess) ||
+                 mas_policy_adapter_delete_outstanding(sess)) {
++            OGS_FSM_TRAN(s, smf_gsm_state_operational);
++            break;
++        }
++        /*
++         * P2.2: a stray/late deletion response must never clear a session
++         * whose PFCP deletion is still in flight or unknown.
++         */
++        if (mas_upnode_pfcp_del_pending(sess)) {
++            ogs_error("[%d] PFCP deletion unresolved; retain SM context",
++                    sess->psi);
+             OGS_FSM_TRAN(s, smf_gsm_state_operational);
+             break;
+         }
+@@ -4670,6 +4682,12 @@
+             OGS_FSM_TRAN(s, smf_gsm_state_operational);
+             break;
+         }
++        if (mas_upnode_pfcp_del_pending(sess)) {
++            ogs_error("[%d] PFCP deletion unresolved; retain SM context",
++                    sess->psi);
++            OGS_FSM_TRAN(s, smf_gsm_state_operational);
++            break;
++        }
+         (void)smf_oes_compensate_sess(sess, false);
+         SMF_SESS_CLEAR(sess);
+         break;
+--- a/src/smf/mas/common/mas-orchestration-sbi.c
++++ b/src/smf/mas/common/mas-orchestration-sbi.c
+@@ -9,6 +9,7 @@
+ #include "mas/common/mas-trace.h"
+ #include "mas/common/mas-registry.h"
+ #include "mas/sc/session_context.h"
++#include "mas/upn/upnode.h"
+ #include "oes/catalog.h"
+ #include "oes/runtime.h"
+ #include "context.h"
+@@ -313,7 +314,8 @@
+      * Fail closed on a mixed status/error pair too: finalize requires BOTH
+      * fields to be the success value, not merely the absence of two errors.
+      */
+-    finalize_release = smf_mas_release_finalize_allowed(rsp, to_finalize);
++    finalize_release = to_finalize &&
++            mas_upnode_release_finalize_allowed(sess, rsp);
+     if (to_finalize && !finalize_release)
+         ogs_error("[MAS] release finalize fails closed [status:%d error:%d]",
+                 (int)rsp->status, (int)rsp->error_code);
+--- a/src/smf/mas/common/mas-state.h
++++ b/src/smf/mas/common/mas-state.h
+@@ -93,12 +93,28 @@
+     bool written;
+ } smf_iam_state_t;
+ 
++/*
++ * P2.2 explicit PFCP session-deletion outcome. The old single bool could not
++ * distinguish "still in flight" from "no answer" (outcome unknown) or from a
++ * definitive rejection, so a late/unknown result could be retried or could
++ * let the release finalize remove the context.
++ */
++typedef enum smf_upn_pfcp_del_state_e {
++    SMF_UPN_PFCP_DEL_NONE = 0,
++    SMF_UPN_PFCP_DEL_IN_FLIGHT,
++    SMF_UPN_PFCP_DEL_ACCEPTED,
++    SMF_UPN_PFCP_DEL_REJECTED,
++    SMF_UPN_PFCP_DEL_UNKNOWN,
++} smf_upn_pfcp_del_state_e;
++
+ typedef struct smf_upn_state_s {
+     char n4_seid[32];
+     bool est_done;
+     bool n3_synced;
+     int delete_trigger;
+     bool pfcp_del_outstanding;
++    /* P2.2: explicit terminal outcome of the last Session Deletion. */
++    int pfcp_del_state;
+     bool r2_del_sent;
+     bool hr_ul_deactivated;
+     /* Deprecated: Release HTTP stream lives in sc.io.release_stream_id. */
+--- a/src/smf/mas/upn/upn_query_context.c
++++ b/src/smf/mas/upn/upn_query_context.c
+@@ -28,6 +28,30 @@
+     }
+     cJSON_AddBoolToObject(context, "estDone", upn->est_done);
+     cJSON_AddBoolToObject(context, "n3Synced", upn->n3_synced);
++    /*
++     * P2.2: the PFCP deletion outcome must be observable, not only a log
++     * line: an operator can distinguish "in flight" from "unknown outcome"
++     * before deciding whether a reconcile is safe.
++     */
++    switch (upn->pfcp_del_state) {
++    case SMF_UPN_PFCP_DEL_IN_FLIGHT:
++        cJSON_AddStringToObject(context, "pfcpDeleteState", "IN_FLIGHT");
++        break;
++    case SMF_UPN_PFCP_DEL_ACCEPTED:
++        cJSON_AddStringToObject(context, "pfcpDeleteState", "ACCEPTED");
++        break;
++    case SMF_UPN_PFCP_DEL_REJECTED:
++        cJSON_AddStringToObject(context, "pfcpDeleteState", "REJECTED");
++        break;
++    case SMF_UPN_PFCP_DEL_UNKNOWN:
++        cJSON_AddStringToObject(context, "pfcpDeleteState", "UNKNOWN");
++        break;
++    default:
++        cJSON_AddStringToObject(context, "pfcpDeleteState", "NONE");
++        break;
++    }
++    cJSON_AddBoolToObject(context, "pfcpDeleteOutstanding",
++            upn->pfcp_del_outstanding);
+     cJSON_AddStringToObject(context, "dnn", upn->dnn);
+     cJSON_AddNumberToObject(context, "sst", upn->sst);
+     smf_mas_cq_format_sd(sd, sizeof(sd), upn->sd);
+--- a/src/smf/mas/upn/upnode.c
++++ b/src/smf/mas/upn/upnode.c
+@@ -101,8 +101,15 @@
+     ogs_assert(sess);
+     b = smf_mas_bundle_ensure(sess);
+ 
+-    if (b->upn.pfcp_del_outstanding)
+-        return SMF_MAS_E_MAS; /* in flight or timed out: never re-send */
++    /*
++     * P2.2: never re-send the same deletion while it is in flight or its
++     * outcome is unknown. A definitive UPF rejection may be retried by an
++     * explicit, operator-visible call; everything else is blocked.
++     */
++    if (b->upn.pfcp_del_outstanding ||
++            b->upn.pfcp_del_state == SMF_UPN_PFCP_DEL_IN_FLIGHT ||
++            b->upn.pfcp_del_state == SMF_UPN_PFCP_DEL_UNKNOWN)
++        return SMF_MAS_E_MAS;
+ 
+     if (!sess->upf_n4_seid || !sess->pfcp_node)
+         return SMF_MAS_OK;
+@@ -117,6 +124,7 @@
+     mas_rv = rv == OGS_OK ? SMF_MAS_OK : SMF_MAS_E_PFCP;
+     if (mas_rv == SMF_MAS_OK) {
+         b->upn.pfcp_del_outstanding = true;
++        b->upn.pfcp_del_state = SMF_UPN_PFCP_DEL_IN_FLIGHT;
+         b->upn.delete_trigger = trigger;
+         b->sc.trigger = trigger;
+         b->upn.r2_del_sent = true;
+@@ -134,10 +142,20 @@
+     if (!sess)
+         return false;
+     b = smf_mas_bundle_get(sess);
+-    return b && b->upn.pfcp_del_outstanding;
++    if (!b)
++        return false;
++    /*
++     * IN_FLIGHT and UNKNOWN both forbid a retry/finalize. NONE with the
++     * legacy bool still set is treated as in flight for old state paths.
++     */
++    if (b->upn.pfcp_del_state == SMF_UPN_PFCP_DEL_IN_FLIGHT ||
++            b->upn.pfcp_del_state == SMF_UPN_PFCP_DEL_UNKNOWN)
++        return true;
++    return b->upn.pfcp_del_state == SMF_UPN_PFCP_DEL_NONE &&
++            b->upn.pfcp_del_outstanding;
+ }
+ 
+-void mas_upnode_pfcp_del_complete(smf_sess_t *sess)
++void mas_upnode_pfcp_del_complete(smf_sess_t *sess, bool accepted)
+ {
+     smf_mas_bundle_t *b;
+ 
+@@ -145,8 +163,41 @@
+         return;
+     b = smf_mas_bundle_ensure(sess);
+     b->upn.pfcp_del_outstanding = false;
++    b->upn.pfcp_del_state = accepted ?
++            SMF_UPN_PFCP_DEL_ACCEPTED : SMF_UPN_PFCP_DEL_REJECTED;
+ }
+ 
++void mas_upnode_pfcp_del_unknown(smf_sess_t *sess)
++{
++    smf_mas_bundle_t *b;
++
++    if (!sess)
++        return;
++    b = smf_mas_bundle_ensure(sess);
++    b->upn.pfcp_del_outstanding = true;
++    b->upn.pfcp_del_state = SMF_UPN_PFCP_DEL_UNKNOWN;
++    SMF_MAS_TRACE_API(sess, SMF_TRACE_ACTOR_UPN,
++            "RELEASE", (int)SMF_MAS_E_PFCP, "delete_unknown");
++    ogs_error("[%d] PFCP deletion outcome UNKNOWN; retain SM context",
++            sess->psi);
++}
++
++bool mas_upnode_pfcp_del_blocks_retry(smf_sess_t *sess)
++{
++    return mas_upnode_pfcp_del_pending(sess);
++}
++
++bool mas_upnode_release_finalize_allowed(
++        smf_sess_t *sess, const smf_mas_response_t *rsp)
++{
++    if (mas_upnode_pfcp_del_pending(sess)) {
++        ogs_error("[MAS] release finalize blocked: PFCP deletion is "
++                "in flight or has an unknown outcome");
++        return false;
++    }
++    return smf_mas_response_is_success(rsp);
++}
++
+ smf_mas_error_e mas_upnode_modify_one_qos_flow(
+         smf_bearer_t *qos_flow, ogs_sbi_stream_t *stream,
+         uint64_t flags, ogs_time_t duration)
+@@ -1061,6 +1112,20 @@
+     
+ 
+     /*
++     * P2.2: refuse a duplicate/in-flight deletion BEFORE touching the live
++     * Frame. Destroying the first Invoke's Frame here orphaned its Orch
++     * waiter and later turned the real DEL response into a legacy clear.
++     */
++    if (b->upn.pfcp_del_outstanding ||
++            b->upn.pfcp_del_state == SMF_UPN_PFCP_DEL_IN_FLIGHT ||
++            b->upn.pfcp_del_state == SMF_UPN_PFCP_DEL_UNKNOWN) {
++        ogs_error("[%d] duplicate DELETE_UP_SESSION while PFCP deletion "
++                "is in flight/unknown; keep the original Frame", sess->psi);
++        smf_mas_response_from_error(rsp, SMF_MAS_E_MAS, SMF_OES_WAIT_NONE);
++        return SMF_MAS_E_MAS;
++    }
++
++    /*
+      * Establish SIGNAL/MODIFY Frame must not block Release park. Sending
+      * PFCP DEL then failing park_invoke left an unclaimed DEL response
+      * (nf mismatch -> compensate -> FSM newstate assert).
+@@ -1401,12 +1466,24 @@
+     }
+ 
+     if (fr->op == SMF_CATALOG_OP_DELETE_UP_SESSION) {
++        if (ev->result == SMF_MAS_SB_RESULT_TIMEOUT) {
++            /*
++             * P2.2: no answer is OUTCOME_UNKNOWN, not a rejection. Keep the
++             * block so the context is retained, the finalize is refused and
++             * a normal retry can never re-send the deletion.
++             */
++            mas_upnode_pfcp_del_unknown(sess);
++            deliver_upn_final(sess, SMF_MAS_E_PFCP, NULL);
++            return SMF_MAS_SB_DELIVERED;
++        }
+         if (ev->result != 0) {
++            /* Definitive UPF rejection: recorded, not retried implicitly. */
++            mas_upnode_pfcp_del_complete(sess, false);
+             deliver_upn_final(sess, SMF_MAS_E_PFCP, NULL);
+             return SMF_MAS_SB_DELIVERED;
+         }
+ 
+-        mas_upnode_pfcp_del_complete(sess);
++        mas_upnode_pfcp_del_complete(sess, true);
+         if (HOME_ROUTED_ROAMING_IN_VSMF(sess) && !b->upn.hr_ul_deactivated) {
+             b->upn.hr_ul_deactivated = true;
+             /* HR UL deactivate done; may need Del next -- re-enter delete. */
+--- a/src/smf/mas/upn/upnode.h
++++ b/src/smf/mas/upn/upnode.h
+@@ -91,7 +91,28 @@
+         smf_sess_t *sess, ogs_sbi_stream_t *stream, int trigger);
+ 
+ /* Clear PFCP delete outstanding after Deletion Response. */
+-void mas_upnode_pfcp_del_complete(smf_sess_t *sess);
++/*
++ * P2.2: record the definitive PFCP Session Deletion outcome. accepted==false
++ * is a rejection (the UPF did not delete); a timeout/unknown result must go
++ * through mas_upnode_pfcp_del_unknown() instead and can never be re-sent as a
++ * normal retry.
++ */
++void mas_upnode_pfcp_del_complete(smf_sess_t *sess, bool accepted);
++
++/* P2.2: no answer / late answer: outcome UNKNOWN, session must be retained. */
++void mas_upnode_pfcp_del_unknown(smf_sess_t *sess);
++
++/* P2.2: "DELETE_UP_SESSION must not be retried or finalized" predicate. */
++bool mas_upnode_pfcp_del_blocks_retry(smf_sess_t *sess);
++
++/*
++ * P2.2: RELEASE_SM_CONTEXT may finalize/clear the context only when the
++ * invoke response is a success AND no PFCP deletion is in flight/unknown.
++ * An unconfirmed user-plane deletion must never be hidden by a successful
++ * signalling tail.
++ */
++bool mas_upnode_release_finalize_allowed(
++        smf_sess_t *sess, const smf_mas_response_t *rsp);
+ /* True while a PFCP Session Deletion is in flight or timed out unresolved. */
+ bool mas_upnode_pfcp_del_pending(smf_sess_t *sess);
+ 
+--- a/src/smf/pfcp-path.c
++++ b/src/smf/pfcp-path.c
+@@ -343,18 +343,13 @@
+         } else if (trigger == OGS_PFCP_DELETE_TRIGGER_UE_REQUESTED ||
+                 trigger == OGS_PFCP_DELETE_TRIGGER_AMF_UPDATE_SM_CONTEXT ||
+                 trigger == OGS_PFCP_DELETE_TRIGGER_AMF_RELEASE_SM_CONTEXT) {
+-            if (stream) {
+-                ogs_assert(true ==
+-                    ogs_sbi_server_send_error(stream,
+-                        OGS_SBI_HTTP_STATUS_GATEWAY_TIMEOUT, NULL, strerror,
+-                        NULL, NULL));
+-            } else if (smf_mas_frame_is(
++            if (smf_mas_frame_is(
+                         sess, SMF_CATALOG_OP_DELETE_UP_SESSION)) {
+                 /*
+                  * Scheme C: the deletion was invoked through the Orch
+-                 * Catalog (no AMF stream). Fail the parked Invoke closed;
+-                 * the Frame must not stay parked and the session is retained
+-                 * because the UPF state is unknown.
++                 * Catalog. Fail the parked Invoke closed even if an AMF
++                 * stream is attached: the Frame must never hang because the
++                 * UPF state is unknown, and the session is retained.
+                  */
+                 smf_mas_southbound_event_t ev;
+ 
+@@ -363,9 +358,15 @@
+                 ev.nf_kind = SMF_MAS_NF_PFCP;
+                 ev.result = SMF_MAS_SB_RESULT_TIMEOUT;
+                 (void)smf_mas_on_southbound(sess, &ev);
+-            } else {
++            } else if (!stream) {
+                 ogs_error("%s (no stream for release error)", strerror);
+             }
++            if (stream) {
++                ogs_assert(true ==
++                    ogs_sbi_server_send_error(stream,
++                        OGS_SBI_HTTP_STATUS_GATEWAY_TIMEOUT, NULL, strerror,
++                        NULL, NULL));
++            }
+         } else {
+             ogs_fatal("Unknown trigger [%d]", trigger);
+             ogs_assert_if_reached();
+--- a/src/smf/pfcp-sm.c
++++ b/src/smf/pfcp-sm.c
+@@ -412,7 +412,13 @@
+ 
+                 ogs_pfcp_xact_commit(xact);
+ 
+-                mas_upnode_pfcp_del_complete(sess);
++                /*
++                 * P2.2: a rejection must not clear the in-flight guard, or a
++                 * later DELETE_UP_SESSION would send a second PFCP deletion
++                 * for the same SEID. Only an accepted response completes it.
++                 */
++                mas_upnode_pfcp_del_complete(sess,
++                        status == OGS_SBI_HTTP_STATUS_OK);
+ 
+                 memset(&ev, 0, sizeof(ev));
+ 
+@@ -442,6 +448,16 @@
+                         OGS_PFCP_SESSION_REPORT_RESPONSE_TYPE,
+                         OGS_PFCP_CAUSE_SESSION_CONTEXT_NOT_FOUND, 0);
+                     break;
++            }
++            /*
++             * P2.2: a stray or late deletion response with no claimable MAS
++             * Frame must not clear a session whose deletion outcome is still
++             * in flight/unknown (another transaction may still reference it).
++             */
++            if (mas_upnode_pfcp_del_pending(sess)) {
++                ogs_error("[%d] PFCP deletion unresolved; retain SM context",
++                        sess->psi);
++                break;
+             }
+             ogs_fsm_dispatch(&sess->sm, e);
+             break;
+@@ -559,6 +575,16 @@
+             ogs_assert(sess);
+ 
+             if (node == sess->pfcp_node) {
++                /*
++                 * P2.2: never re-establish a session whose deletion outcome
++                 * is in flight/unknown. Recovery must not resurrect a
++                 * resource the Agent is trying to delete.
++                 */
++                if (mas_upnode_pfcp_del_pending(sess)) {
++                    ogs_error("[%s:%d] UPF restoration skipped: PFCP "
++                            "deletion unresolved", smf_ue->supi, sess->psi);
++                    continue;
++                }
+                 if (sess->epc) {
+                     ogs_info("UE IMSI[%s] APN[%s] IPv4[%s] IPv6[%s]",
+                         smf_ue->imsi_bcd, sess->session.name,
+--- a/tests/smf-oes/abts-main.c
++++ b/tests/smf-oes/abts-main.c
+@@ -37,6 +37,7 @@
+ abts_suite *test_oes_clear_skip_log(abts_suite *suite);
+ abts_suite *test_qos_delta(abts_suite *suite);
+ abts_suite *test_oes_release_finalize(abts_suite *suite);
++abts_suite *test_pfcp_del_state(abts_suite *suite);
+ 
+ const struct testlist {
+     abts_suite *(*func)(abts_suite *suite);
+@@ -59,6 +60,7 @@
+     {test_oes_clear_skip_log},
+     {test_qos_delta},
+     {test_oes_release_finalize},
++    {test_pfcp_del_state},
+     {test_oes_plan_provider},
+     {smf_oes_request_msg_suite},
+     {test_uecm_state},
+--- a/tests/smf-oes/meson.build
++++ b/tests/smf-oes/meson.build
+@@ -26,6 +26,7 @@
+     pa-sc-err-test.c
+     qos-delta-test.c
+     release-finalize-test.c
++    pfcp-del-state-test.c
+ '''.split())
+ 
+ smf_oes_plan_dir = join_paths(meson.source_root(),
+--- a/tests/smf-oes/pfcp-del-state-test.c
++++ b/tests/smf-oes/pfcp-del-state-test.c
+@@ -0,0 +1,157 @@
++/*
++ * Copyright (C) 2026 OpenAMSM
++ *
++ * P2.2: explicit PFCP Session Deletion outcome.
++ *
++ * The user plane deletion has five terminal meanings: none, in flight,
++ * accepted, rejected, unknown. Only ACCEPTED/NONE may be followed by a
++ * context finalize; IN_FLIGHT/UNKNOWN must block both a retry and any
++ * successful-looking signalling tail, and an unknown outcome can never be
++ * turned into a normal retry.
++ */
++
++#include "ogs-core.h"
++#include "core/abts.h"
++
++#include "mas/common/mas-facade.h"
++#include "mas/common/mas-state.h"
++#include "mas/upn/upnode.h"
++#include "context.h"
++
++static void del_setup(smf_sess_t *sess)
++{
++    memset(sess, 0, sizeof(*sess));
++    (void)smf_mas_bundle_ensure(sess);
++}
++
++static void test_del_state_defaults(abts_case *tc, void *data)
++{
++    smf_sess_t sess;
++    smf_mas_bundle_t *b;
++
++    (void)data;
++    del_setup(&sess);
++    b = smf_mas_bundle_ensure(&sess);
++
++    ABTS_INT_EQUAL(tc, SMF_UPN_PFCP_DEL_NONE, b->upn.pfcp_del_state);
++    ABTS_TRUE(tc, !mas_upnode_pfcp_del_pending(&sess));
++    ABTS_TRUE(tc, !mas_upnode_pfcp_del_blocks_retry(&sess));
++
++    smf_mas_bundle_destroy(&sess);
++}
++
++static void test_in_flight_blocks_retry_and_finalize(abts_case *tc, void *data)
++{
++    smf_sess_t sess;
++    smf_mas_bundle_t *b;
++    smf_mas_response_t rsp;
++
++    (void)data;
++    del_setup(&sess);
++    b = smf_mas_bundle_ensure(&sess);
++    b->upn.pfcp_del_outstanding = true;
++    b->upn.pfcp_del_state = SMF_UPN_PFCP_DEL_IN_FLIGHT;
++
++    ABTS_TRUE(tc, mas_upnode_pfcp_del_pending(&sess));
++    ABTS_TRUE(tc, mas_upnode_pfcp_del_blocks_retry(&sess));
++
++    smf_mas_response_init(&rsp); /* both fields success */
++    ABTS_TRUE(tc, !mas_upnode_release_finalize_allowed(&sess, &rsp));
++
++    smf_mas_bundle_destroy(&sess);
++}
++
++static void test_accepted_completes_and_allows_finalize(abts_case *tc, void *data)
++{
++    smf_sess_t sess;
++    smf_mas_bundle_t *b;
++    smf_mas_response_t rsp;
++
++    (void)data;
++    del_setup(&sess);
++    b = smf_mas_bundle_ensure(&sess);
++    b->upn.pfcp_del_outstanding = true;
++    b->upn.pfcp_del_state = SMF_UPN_PFCP_DEL_IN_FLIGHT;
++
++    mas_upnode_pfcp_del_complete(&sess, true);
++    ABTS_INT_EQUAL(tc, SMF_UPN_PFCP_DEL_ACCEPTED, b->upn.pfcp_del_state);
++    ABTS_TRUE(tc, !b->upn.pfcp_del_outstanding);
++    ABTS_TRUE(tc, !mas_upnode_pfcp_del_pending(&sess));
++    ABTS_TRUE(tc, !mas_upnode_pfcp_del_blocks_retry(&sess));
++
++    smf_mas_response_init(&rsp);
++    ABTS_TRUE(tc, mas_upnode_release_finalize_allowed(&sess, &rsp));
++
++    /* A failed invoke still never finalizes. */
++    smf_mas_response_from_error(&rsp, SMF_MAS_E_MAS, SMF_OES_WAIT_NONE);
++    ABTS_TRUE(tc, !mas_upnode_release_finalize_allowed(&sess, &rsp));
++
++    smf_mas_bundle_destroy(&sess);
++}
++
++static void test_rejected_is_not_pending(abts_case *tc, void *data)
++{
++    smf_sess_t sess;
++    smf_mas_bundle_t *b;
++    smf_mas_response_t rsp;
++
++    (void)data;
++    del_setup(&sess);
++    b = smf_mas_bundle_ensure(&sess);
++    b->upn.pfcp_del_outstanding = true;
++    b->upn.pfcp_del_state = SMF_UPN_PFCP_DEL_IN_FLIGHT;
++
++    mas_upnode_pfcp_del_complete(&sess, false);
++    ABTS_INT_EQUAL(tc, SMF_UPN_PFCP_DEL_REJECTED, b->upn.pfcp_del_state);
++    ABTS_TRUE(tc, !b->upn.pfcp_del_outstanding);
++    /* A definitive rejection does not block an explicit retry, but it also
++     * must not be read as an accepted deletion. */
++    ABTS_TRUE(tc, !mas_upnode_pfcp_del_pending(&sess));
++    ABTS_TRUE(tc, !mas_upnode_pfcp_del_blocks_retry(&sess));
++
++    smf_mas_response_init(&rsp);
++    ABTS_TRUE(tc, mas_upnode_release_finalize_allowed(&sess, &rsp));
++
++    smf_mas_bundle_destroy(&sess);
++}
++
++static void test_unknown_blocks_everything(abts_case *tc, void *data)
++{
++    smf_sess_t sess;
++    smf_mas_bundle_t *b;
++    smf_mas_response_t rsp;
++
++    (void)data;
++    del_setup(&sess);
++    b = smf_mas_bundle_ensure(&sess);
++    b->upn.pfcp_del_outstanding = true;
++    b->upn.pfcp_del_state = SMF_UPN_PFCP_DEL_IN_FLIGHT;
++
++    mas_upnode_pfcp_del_unknown(&sess);
++    ABTS_INT_EQUAL(tc, SMF_UPN_PFCP_DEL_UNKNOWN, b->upn.pfcp_del_state);
++    ABTS_TRUE(tc, b->upn.pfcp_del_outstanding);
++    ABTS_TRUE(tc, mas_upnode_pfcp_del_pending(&sess));
++    ABTS_TRUE(tc, mas_upnode_pfcp_del_blocks_retry(&sess));
++
++    /* Even a perfectly successful SC response must not clear the context. */
++    smf_mas_response_init(&rsp);
++    ABTS_TRUE(tc, !mas_upnode_release_finalize_allowed(&sess, &rsp));
++
++    /* Unknown never decays into a retryable/rejected state. */
++    ABTS_TRUE(tc, mas_upnode_pfcp_del_blocks_retry(&sess));
++
++    smf_mas_bundle_destroy(&sess);
++}
++
++abts_suite *test_pfcp_del_state(abts_suite *suite)
++{
++    suite = ADD_SUITE(suite);
++
++    abts_run_test(suite, test_del_state_defaults, NULL);
++    abts_run_test(suite, test_in_flight_blocks_retry_and_finalize, NULL);
++    abts_run_test(suite, test_accepted_completes_and_allows_finalize, NULL);
++    abts_run_test(suite, test_rejected_is_not_pending, NULL);
++    abts_run_test(suite, test_unknown_blocks_everything, NULL);
++
++    return suite;
++}
+--- a/tests/smf-oes/release-facade-test.c
++++ b/tests/smf-oes/release-facade-test.c
+@@ -88,57 +88,65 @@
+     b = smf_mas_bundle_ensure(&sess);
+     ABTS_PTR_NOTNULL(tc, b);
+     b->upn.pfcp_del_outstanding = true;
++    b->upn.pfcp_del_state = SMF_UPN_PFCP_DEL_IN_FLIGHT;
+     sess.upf_n4_seid = 1;
+     sess.pfcp_node = (ogs_pfcp_node_t *)(uintptr_t)0x1;
+ 
+-    ABTS_INT_EQUAL(tc, SMF_MAS_OK, mas_upnode_release(&sess, NULL, 5));
++    /* In flight: a second DELETE is refused, never re-sent. */
++    ABTS_INT_EQUAL(tc, SMF_MAS_E_MAS, mas_upnode_release(&sess, NULL, 5));
+     ABTS_TRUE(tc, b->upn.pfcp_del_outstanding);
++    ABTS_TRUE(tc, mas_upnode_pfcp_del_pending(&sess));
+ 
++    /* A definitive rejection may be retried explicitly (no live N4 here). */
++    mas_upnode_pfcp_del_complete(&sess, false);
++    ABTS_TRUE(tc, !mas_upnode_pfcp_del_pending(&sess));
+     sess.pfcp_node = NULL;
+     sess.upf_n4_seid = 0;
++    ABTS_INT_EQUAL(tc, SMF_MAS_OK, mas_upnode_release(&sess, NULL, 5));
++
++    /* No answer is UNKNOWN and blocks both retry and finalize. */
++    mas_upnode_pfcp_del_unknown(&sess);
++    ABTS_TRUE(tc, mas_upnode_pfcp_del_pending(&sess));
++    ABTS_TRUE(tc, mas_upnode_pfcp_del_blocks_retry(&sess));
++    sess.upf_n4_seid = 1;
++    sess.pfcp_node = (ogs_pfcp_node_t *)(uintptr_t)0x1;
++    ABTS_INT_EQUAL(tc, SMF_MAS_E_MAS, mas_upnode_release(&sess, NULL, 5));
++
++    sess.pfcp_node = NULL;
++    sess.upf_n4_seid = 0;
+     smf_mas_bundle_destroy(&sess);
+ }
+ 
+ static void test_release_apply_pfcp_del_onsouthbound(abts_case *tc, void *data)
+ {
+     smf_sess_t sess;
+-    smf_oes_instance_t *inst;
+     smf_mas_bundle_t *b;
++    smf_mas_request_t req;
+     smf_mas_southbound_event_t ev;
+-    int i, apply_idx = -1;
+ 
+     (void)data;
+     memset(&sess, 0, sizeof(sess));
+     smf_mas_config_init(smf_mas_config());
+     smf_mas_config()->trace = false;
+-    smf_mas_config()->facade_strict = true;
+-    smf_mas_config()->facade_enabled = true;
+ 
+-    /* Pre-mark PFCP Del outstanding so DELETE parks without send. */
+-    b = smf_mas_bundle_ensure(&sess);
+-    seed_ca_identity(&sess);
++    /*
++     * P2.2: represent an already-sent deletion with an explicit IN_FLIGHT
++     * state plus the live DELETE Frame that owns the response.
++     */
++    b = smf_mas_bundle_ensure(&sess);
+     b->upn.pfcp_del_outstanding = true;
++    b->upn.pfcp_del_state = SMF_UPN_PFCP_DEL_IN_FLIGHT;
+     b->upn.delete_trigger = OGS_PFCP_DELETE_TRIGGER_SMF_INITIATED;
+     b->sc.trigger = OGS_PFCP_DELETE_TRIGGER_SMF_INITIATED;
+     sess.upf_n4_seid = 1;
+-    sess.pfcp_node = (ogs_pfcp_node_t *)(uintptr_t)0x1;
+ 
++    smf_mas_request_init(&req);
++    req.op = SMF_CATALOG_OP_DELETE_UP_SESSION;
++    req.sess = &sess;
++    req.step_id = "r-upn";
+     ABTS_INT_EQUAL(tc, SMF_MAS_OK,
+-            smf_oes_start_release(
+-                    &sess, OGS_PFCP_DELETE_TRIGGER_SMF_INITIATED, NULL, NULL));
+-    inst = smf_oes_instance(&sess);
+-    ABTS_PTR_NOTNULL(tc, inst);
+-    ABTS_PTR_NOTNULL(tc, inst->wf);
+-    ABTS_STR_EQUAL(tc, "wf-certified-pdu-rel-v4", inst->wf->workflow_id);
+-    ABTS_TRUE(tc, inst->awaiting_mas);
++            smf_mas_frame_register(&req, SMF_MAS_NF_PFCP));
+     ABTS_TRUE(tc, smf_mas_frame_is(&sess, SMF_CATALOG_OP_DELETE_UP_SESSION));
+-    for (i = 0; i < inst->wf->num_steps; i++) {
+-        if (inst->wf->steps[i].op == SMF_CATALOG_OP_DELETE_UP_SESSION) {
+-            apply_idx = i;
+-            break;
+-        }
+-    }
+-    ABTS_INT_EQUAL(tc, apply_idx, inst->cursor);
+ 
+     memset(&ev, 0, sizeof(ev));
+     ev.sess = &sess;
+@@ -146,14 +154,12 @@
+     ev.result = 0;
+     smf_mas_kvmap_set(&ev.payload, "released", "1");
+     ABTS_INT_EQUAL(tc, SMF_MAS_SB_DELIVERED, smf_mas_on_southbound(&sess, &ev));
+-    ABTS_TRUE(tc, inst->cursor > apply_idx);
+     ABTS_TRUE(tc, !b->upn.pfcp_del_outstanding);
++    ABTS_INT_EQUAL(tc, SMF_UPN_PFCP_DEL_ACCEPTED, b->upn.pfcp_del_state);
++    ABTS_TRUE(tc, !mas_upnode_pfcp_del_pending(&sess));
+ 
+     sess.pfcp_node = NULL;
+     sess.upf_n4_seid = 0;
+-    smf_oes_instance_clear(&sess);
+-    if (sess.mas_workflow_id)
+-        ogs_free(sess.mas_workflow_id);
+     smf_mas_bundle_destroy(&sess);
+ }
+ 

@@ -1,0 +1,58 @@
+{
+  "schema": "scheme-c-release-conformance/v1",
+  "recorded_at": "2026-11-23T07:10:00Z",
+  "build_identity": "93fcace589c40fc589bdcca947ab2a9108220dd96a05bf5e74379a7a88f9212b",
+  "same_build_as": "artifacts/acceptance/20261123-scheme-c-reconcile/",
+  "gates": {
+    "SCHEME_C_UE_RELEASE_POSITIVE": {
+      "verdict": "PASS",
+      "evidence": "runs/normal/run-manifest.json"
+    },
+    "SCHEME_C_UE_RELEASE_ORDERING_AND_DUPLICATES": {
+      "verdict": "PASS",
+      "evidence": "runs/negative/checks.json"
+    },
+    "TS23502_4_3_4_2_CONFORMANCE_DETERMINATION": {
+      "verdict": "NO_MUST_FIX",
+      "evidence": "evidence.md"
+    },
+    "PFCP_UNKNOWN_RECONCILE_AND_RESTART": {
+      "verdict": "PASS (reused, same build)",
+      "evidence": "../20261123-scheme-c-reconcile/"
+    },
+    "NETWORK_REQUESTED_RELEASE_SM_CONTEXT": {
+      "verdict": "BLOCKED (out of scope)",
+      "evidence": "env-openamsm#10"
+    },
+    "CA_AGENT_PROVIDER_SKILL_E2E": {
+      "verdict": "NOT_RUN (out of scope)",
+      "evidence": null
+    }
+  },
+  "release_evidence": {
+    "pfcp_session_deletion_transactions": 1,
+    "pfcp_deletion_request_response": true,
+    "mock_amf_status": "PASS",
+    "pdu_info_after": {
+      "items": [],
+      "count": 0
+    },
+    "smf_session_removed": true,
+    "smf_status_notify_skipped": true,
+    "negative": {
+      "early_complete_rejected": true,
+      "duplicate_request_rejected": true,
+      "n2_first_accepted_no_cleanup": true,
+      "duplicate_n2_rejected": true,
+      "single_pfcp_delete": true
+    }
+  },
+  "disclosed_residuals": [
+    "inactive-UP branch: N2 is built unconditionally",
+    "step 11 SMContextStatusNotify skipped without an AMF client",
+    "SDM unsubscribe gated on subscription state, not per-(DNN,S-NSSAI) last session",
+    "no DN entity in the ac topology",
+    "PCF termination precedes the N4 release; a PCF failure can block N4 while failing closed",
+    "no N1-not-transferred completion path"
+  ]
+}

@@ -1,0 +1,22 @@
+[PASS] stopped upf pid=55243
+[PASS] stopped udr pid=55225
+[PASS] stopped udm pid=55222
+[PASS] stopped smf pid=55240
+[PASS] stopped scp pid=55216
+[PASS] stopped pcf pid=55228
+[PASS] stopped nssf pid=55231
+[PASS] stopped nrf pid=55213
+[PASS] stopped bsf pid=55234
+[PASS] stopped ausf pid=55219
+[PASS] stopped amf pid=55237
+[PASS] removed loopback alias 127.0.2.200
+[PASS] removed loopback alias 127.0.2.7
+[PASS] removed loopback alias 127.0.2.5
+[PASS] removed loopback alias 127.0.2.4
+[PASS] removed loopback alias 127.0.2.20
+[PASS] removed loopback alias 127.0.2.15
+[PASS] removed loopback alias 127.0.2.14
+[PASS] removed loopback alias 127.0.2.13
+[PASS] removed loopback alias 127.0.2.12
+[PASS] removed loopback alias 127.0.2.11
+[PASS] removed loopback alias 127.0.2.10

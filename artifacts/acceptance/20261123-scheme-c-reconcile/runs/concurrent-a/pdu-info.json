@@ -1,0 +1,48 @@
+{
+  "items": [
+    {
+      "supi": "imsi-999700000000020",
+      "pdu": [
+        {
+          "psi": 6,
+          "dnn": "internet",
+          "ipv4": "10.47.0.3",
+          "ipv6": "2001:db8:ac:2::3",
+          "snssai": {
+            "sst": 1,
+            "sd": "000001"
+          },
+          "qos_flows": [
+            {
+              "qfi": 1,
+              "5qi": 9,
+              "gbr_ul": 200000,
+              "gbr_dl": 400000,
+              "mbr_ul": 500000,
+              "mbr_dl": 1000000
+            }
+          ],
+          "n3": {
+            "gnb": {
+              "teid": 1002,
+              "addr": "[10.10.0.9]:2152"
+            },
+            "upf": {
+              "teid": 29493,
+              "addr": "[127.0.2.7]:2152",
+              "pdr_id": 2
+            }
+          },
+          "pdu_state": "active",
+          "ue_location_timestamp": 0
+        }
+      ],
+      "ue_activity": "active"
+    }
+  ],
+  "pager": {
+    "page": 0,
+    "page_size": 100,
+    "count": 1
+  }
+}

@@ -3,6 +3,7 @@ package n2transfer
 import (
 	"bytes"
 	"encoding/hex"
+	"errors"
 	"net"
 	"testing"
 )
@@ -227,5 +228,28 @@ func TestDecodeModifyRequestLiveD5Shape(t *testing.T) {
 	}
 	if decoded.ULTeid != 0 || decoded.DLTeid != 0 {
 		t.Fatalf("QoS-only modify unexpectedly projected tunnels: %+v", decoded)
+	}
+}
+
+func TestEncodeQoSModifyRequestTransferRoundTrip(t *testing.T) {
+	raw, err := EncodeQoSModifyRequestTransfer(1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	decoded, err := DecodeModifyRequestTransfer(raw)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(decoded.QosFlowIDs) != 1 || decoded.QosFlowIDs[0] != 1 {
+		t.Fatalf("decoded QFIs = %v, want [1]", decoded.QosFlowIDs)
+	}
+	if decoded.ULTeid != 0 || decoded.DLTeid != 0 {
+		t.Fatalf("QoS-only request unexpectedly projected tunnels: %+v", decoded)
+	}
+	if _, err := EncodeQoSModifyRequestTransfer(0); !errors.Is(err, ErrInvalid) {
+		t.Fatalf("QFI 0 error = %v", err)
+	}
+	if _, err := EncodeQoSModifyRequestTransfer(64); !errors.Is(err, ErrInvalid) {
+		t.Fatalf("QFI 64 error = %v", err)
 	}
 }

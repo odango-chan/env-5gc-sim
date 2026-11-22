@@ -1,0 +1,185 @@
+{
+  "mock_status": "PASS",
+  "mock_steps": [
+    {
+      "action": "parallel",
+      "ue": 0,
+      "status": "PASS",
+      "detail": null,
+      "subSteps": [
+        {
+          "index": 0,
+          "action": "create",
+          "ue": 0,
+          "status": "PASS"
+        },
+        {
+          "index": 1,
+          "action": "create",
+          "ue": 1,
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "action": "parallel",
+      "ue": 0,
+      "status": "PASS",
+      "detail": null,
+      "subSteps": [
+        {
+          "index": 0,
+          "action": "await-n1n2",
+          "ue": 0,
+          "status": "PASS"
+        },
+        {
+          "index": 1,
+          "action": "await-n1n2",
+          "ue": 1,
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "action": "parallel",
+      "ue": 0,
+      "status": "PASS",
+      "detail": null,
+      "subSteps": [
+        {
+          "index": 0,
+          "action": "update-setup-response",
+          "ue": 0,
+          "status": "PASS"
+        },
+        {
+          "index": 1,
+          "action": "update-setup-response",
+          "ue": 1,
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "action": "parallel",
+      "ue": 0,
+      "status": "PASS",
+      "detail": null,
+      "subSteps": [
+        {
+          "index": 0,
+          "action": "ue-release-request",
+          "ue": 0,
+          "status": "PASS"
+        },
+        {
+          "index": 1,
+          "action": "ue-modify-request",
+          "ue": 1,
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "action": "parallel",
+      "ue": 0,
+      "status": "PASS",
+      "detail": null,
+      "subSteps": [
+        {
+          "index": 0,
+          "action": "ue-release-complete",
+          "ue": 0,
+          "status": "PASS"
+        },
+        {
+          "index": 1,
+          "action": "await-modify-command",
+          "ue": 1,
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "action": "parallel",
+      "ue": 0,
+      "status": "PASS",
+      "detail": null,
+      "subSteps": [
+        {
+          "index": 0,
+          "action": "ue-release-n2-response",
+          "ue": 0,
+          "status": "PASS"
+        },
+        {
+          "index": 1,
+          "action": "ue-modify-complete",
+          "ue": 1,
+          "status": "PASS"
+        }
+      ]
+    },
+    {
+      "action": "ue-modify-n2-response",
+      "ue": 1,
+      "status": "PASS",
+      "detail": null,
+      "subSteps": null
+    }
+  ],
+  "mock_all_steps_pass": true,
+  "parallel_groups": 6,
+  "sessions_after": [
+    {
+      "supi": "imsi-999700000000020",
+      "psi": 6,
+      "state": "active"
+    }
+  ],
+  "released_session_gone": true,
+  "survivor_present": true,
+  "survivor_only": true,
+  "smf_session_removed": false,
+  "upf_sessionnbr": 1,
+  "pfcp_sequences": {
+    "modify_request": [
+      5,
+      6,
+      7,
+      9
+    ],
+    "modify_response": [
+      5,
+      6,
+      7,
+      9
+    ],
+    "delete_request": [
+      8
+    ],
+    "delete_response": [
+      8
+    ]
+  },
+  "one_delete": true,
+  "one_delete_response": true,
+  "one_modify": true,
+  "modify_response": true,
+  "mas_trace": "/Users/xiaotuanzi/ConnectionAgent/.agent-tmp/runtime-consumers/ca-5gc-sim/artifacts/acceptance/20261123-scheme-c-reconcile/runs/concurrent-a/mas-trace.ndjson",
+  "trace_release_ops": 3,
+  "trace_modify_ops": 13,
+  "trace_release_cleanup": 4,
+  "trace_discard": 0,
+  "trace_nf_mismatch": 0,
+  "trace_corr_mismatch": 0,
+  "nw_agent_errors": [],
+  "session_refs": [],
+  "expected": {
+    "released_supi": "imsi-999700000000001",
+    "released_psi": 6,
+    "survivor": "imsi-999700000000020/6"
+  },
+  "verdict": "PASS"
+}

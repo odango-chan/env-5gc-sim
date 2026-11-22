@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "recorded_at": "2026-11-23T07:10:00Z",
+  "owner": {
+    "repo": "odango-chan/env-openamsm",
+    "pr": 21,
+    "branch": "feat/owner-qos-delta",
+    "head": "0ce6cf85c5b4d91868a6a4ab6d2d001e1630211e",
+    "patches": [
+      "0001-mas-query-token-lowercase.patch",
+      "0006-owner-qos-delta.patch",
+      "0007-ssm-n1-modify-parse.patch",
+      "0008-nw-agent-scheme-c-modify.patch",
+      "0009-non-gbr-qos-delta.patch",
+      "0010-relay-fail-closed.patch",
+      "0011-ue-release-pure-mas.patch",
+      "0012-nw-agent-scheme-c-release.patch",
+      "0013-ue-release-pfcp-timeout.patch",
+      "0014-release-finalize-success-only.patch",
+      "0015-release-finalize-fail-closed.patch",
+      "0016-relay-transaction-correlation.patch",
+      "0017-pfcp-deletion-outcome.patch",
+      "0018-release-state-observability.patch",
+      "0019-agent-restart-fail-closed.patch",
+      "0020-upf-session-info.patch",
+      "0021-pfcp-unknown-reconcile.patch"
+    ],
+    "build_patch_identity": "93fcace589c40fc589bdcca947ab2a9108220dd96a05bf5e74379a7a88f9212b",
+    "upstream_tree_sha256": "7dfe5a3db4d4bc920bfaa7b844b80336698f90f6c7086b060b93afa4c8556c8d",
+    "rebuild_verdict": "PASS",
+    "note": "upstream_tree_sha256 is the pristine upstream import digest, not a patched-build digest; key on build_patch_identity."
+  },
+  "peer": {
+    "repo": "odango-chan/env-5gc-sim",
+    "pr": 79,
+    "branch": "feat/d5-ue-modify-peer",
+    "mock_amf_sha256": "5cc130259d23394b734429a9736052a53abea7be3a0961b1f5a3cfd658e6370e"
+  },
+  "determination": {
+    "spec": "TS 23.502 V19.9.0 (2026-09)",
+    "clause": "4.3.4.1, 4.3.4.2",
+    "sub_case": "UE-requested release (step 1a), non-roaming/LBO, UP connection active, dynamic PCC",
+    "verdict": "NO_MUST_FIX",
+    "owner_source_changed": false,
+    "traceability": "ca-skills#83 §5.6"
+  }
+}

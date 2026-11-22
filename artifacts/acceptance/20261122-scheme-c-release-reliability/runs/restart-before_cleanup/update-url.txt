@@ -1,0 +1,1 @@
+http://127.0.2.200:7777/nsmf-pdusession/v1/sm-contexts/1/modify

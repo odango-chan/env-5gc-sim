@@ -1,0 +1,138 @@
+{
+  "point": "after_build",
+  "base_mock_status": "PASS",
+  "base_session": [
+    {
+      "supi": "imsi-999700000000001",
+      "psi": 6
+    }
+  ],
+  "trigger_status": 500,
+  "trigger_body": {
+    "title": "response_handler() failed",
+    "status": 500
+  },
+  "agent_exit_code": 137,
+  "agent_died_at_point": true,
+  "agent_restarted": true,
+  "retry_status": 409,
+  "retry_body": {
+    "title": "Outcome Unknown",
+    "status": 409,
+    "cause": "OUTCOME_UNKNOWN",
+    "detail": "Agent restarted and lost the release association for 1; the Owner retains the SM context and the outcome is unknown. Automatic retry is not safe.",
+    "retryable": false,
+    "reconcile": "observe the Owner state before any explicit action"
+  },
+  "retry_cause": "OUTCOME_UNKNOWN",
+  "retry_rejected": true,
+  "retry_outcome_unknown": true,
+  "retry_no_success": true,
+  "retry_no_command": true,
+  "retry_complete_status": 409,
+  "retry_complete_cause": "OUTCOME_UNKNOWN",
+  "retry_complete_rejected": true,
+  "sessions_after_restart": [
+    {
+      "supi": "imsi-999700000000001",
+      "psi": 6
+    }
+  ],
+  "context_retained": true,
+  "session_removed_log": false,
+  "owner_ssm": {
+    "status": 200,
+    "body": {
+      "masId": "SSM",
+      "status": "AVAILABLE",
+      "key": {
+        "supi": "imsi-999700000000001",
+        "pduSessionId": 6
+      },
+      "context": {
+        "fteidReady": true,
+        "anTunnel": "1",
+        "ranTeid": 1001,
+        "anTunnelIp": "10.10.0.8",
+        "lastSignal": "upd_n2",
+        "releaseInProgress": true,
+        "releaseCommandBuilt": true,
+        "releaseN1Complete": false,
+        "releaseN2Complete": false,
+        "releaseCleaned": false,
+        "releaseGeneration": 1,
+        "releaseTxn": "txn-eb7026a02159:rel:1",
+        "n1n2ReleaseOutstanding": true
+      }
+    }
+  },
+  "owner_upn": {
+    "status": 200,
+    "body": {
+      "masId": "UPN",
+      "status": "AVAILABLE",
+      "key": {
+        "supi": "imsi-999700000000001",
+        "pduSessionId": 6
+      },
+      "context": {
+        "n4Seid": "3577",
+        "estDone": true,
+        "n3Synced": true,
+        "pfcpDeleteState": "NONE",
+        "pfcpDeleteOutstanding": false,
+        "pfcpDeleteGeneration": 0,
+        "pfcpDeleteEpoch": 0,
+        "pfcpDeletePsi": 0,
+        "pfcpReconcileState": "NONE",
+        "pfcpReconcileEvidence": "NONE",
+        "dnn": "internet",
+        "sst": 1,
+        "sd": "000001",
+        "pduSessionType": "IPV4"
+      }
+    }
+  },
+  "owner_sc": {
+    "status": 200,
+    "body": {
+      "masId": "SC",
+      "status": "AVAILABLE",
+      "key": {
+        "supi": "imsi-999700000000001",
+        "pduSessionId": 6
+      },
+      "context": {
+        "lifecycle": "OPERATIONAL",
+        "releaseCommitPhase": 0,
+        "dnn": "internet",
+        "sst": 1,
+        "sd": "000001",
+        "amfRef": "1",
+        "subscriptionValidated": true,
+        "secondaryAuthRequired": false,
+        "uecmRegistered": true,
+        "subSummary": "ok"
+      }
+    }
+  },
+  "owner_release_in_progress": true,
+  "owner_pfcp_delete_state": "NONE",
+  "owner_sc_lifecycle": "OPERATIONAL",
+  "owner_sc_commit_phase": 0,
+  "owner_release_n1_complete": false,
+  "owner_release_n2_complete": false,
+  "upf_sessionnbr": 1,
+  "pfcp_delete_sequences": [],
+  "pfcp_delete_count": 0,
+  "mas_trace": "/Users/xiaotuanzi/ConnectionAgent/.agent-tmp/runtime-consumers/ca-5gc-sim/artifacts/acceptance/20261123-scheme-c-reconcile/runs/restart-after_build/mas-trace.ndjson",
+  "release_command_builds": 1,
+  "trace_pfcp_delete": 0,
+  "trace_sc_release": 0,
+  "expected_pfcp_deletes": 0,
+  "expected_upf_sessions": 1,
+  "pfcp_matches_expected": true,
+  "upf_matches_expected": true,
+  "verdict": "PASS",
+  "note": "No automatic replay: the restarted Agent answers OUTCOME_UNKNOWN and the Owner keeps the session. Explicit reconcile is a reported gap."
+}

@@ -1,0 +1,6 @@
+[32m11/22 19:04:52.595[0m: [[33mupf[0m] [1;32mINFO[0m: [Added] Number of UPF-Sessions is now 1 (../openamsm-source/src/upf/context.c:213)
+11/22 19:04:52.595: [upf] INFO: [Added] Number of UPF-Sessions is now 1 (../openamsm-source/src/upf/context.c:213)
+[32m11/22 19:04:52.595[0m: [[33mupf[0m] [1;32mINFO[0m: UE F-SEID[UP:0xf65 CP:0xe05] APN[internet] PDN-Type[1] IPv4[10.47.0.3] IPv6[] (../openamsm-source/src/upf/context.c:503)
+11/22 19:04:52.595: [upf] INFO: UE F-SEID[UP:0xf65 CP:0xe05] APN[internet] PDN-Type[1] IPv4[10.47.0.3] IPv6[] (../openamsm-source/src/upf/context.c:503)
+[32m11/22 19:04:52.597[0m: [[33mgtp[0m] [1;32mINFO[0m: gtp_connect() [10.10.0.8]:2152 (../openamsm-source/lib/gtp/path.c:61)
+11/22 19:04:52.597: [gtp] INFO: gtp_connect() [10.10.0.8]:2152 (../openamsm-source/lib/gtp/path.c:61)

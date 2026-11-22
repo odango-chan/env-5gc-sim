@@ -1,0 +1,23 @@
+--- a/src/smf/nsmf-handler.c
++++ b/src/smf/nsmf-handler.c
+@@ -732,6 +732,7 @@
+         case OpenAPI_n2_sm_info_type_PDU_RES_SETUP_FAIL:
+         case OpenAPI_n2_sm_info_type_PDU_RES_MOD_RSP:
+         case OpenAPI_n2_sm_info_type_PDU_RES_MOD_FAIL:
++        case OpenAPI_n2_sm_info_type_PDU_RES_REL_RSP:
+             skip = true;
+             break;
+         default:
+@@ -751,7 +752,11 @@
+                     (int)sizeof(ogs_nas_5gsm_header_t)) {
+                 gsm_header = (ogs_nas_5gsm_header_t *)n1smbuf->data;
+                 if (gsm_header->message_type ==
+-                        OGS_NAS_5GS_PDU_SESSION_MODIFICATION_COMPLETE) {
++                        OGS_NAS_5GS_PDU_SESSION_MODIFICATION_COMPLETE ||
++                        gsm_header->message_type ==
++                        OGS_NAS_5GS_PDU_SESSION_RELEASE_REQUEST ||
++                        gsm_header->message_type ==
++                        OGS_NAS_5GS_PDU_SESSION_RELEASE_COMPLETE) {
+                     skip = true;
+                 }
+             }

@@ -1,0 +1,95 @@
+{
+  "schema": "scheme-c-ue-release/v1",
+  "recorded_at": "2026-11-22T13:40:00Z",
+  "gates": {
+    "SCHEME_C_UE_RELEASE_NETWORK_EFFECT": "PASS",
+    "SCHEME_C_UE_RELEASE_CONTEXT_CLEANUP": "PASS",
+    "SCHEME_C_UE_RELEASE_PURE_MAS_PARITY": "PASS",
+    "SCHEME_C_RELAY_FAIL_CLOSED": "PASS"
+  },
+  "owner": {
+    "repo": "odango-chan/env-openamsm",
+    "branch": "feat/owner-qos-delta",
+    "pr": 21,
+    "commit": "efb5d17",
+    "parent": "9731475",
+    "issues": [
+      16,
+      11
+    ],
+    "patches": [
+      "0011-ue-release-pure-mas.patch",
+      "0012-nw-agent-scheme-c-release.patch",
+      "0013-ue-release-pfcp-timeout.patch",
+      "0014-release-finalize-success-only.patch"
+    ],
+    "build_patch_identity": "f3eefe7b5945adeb21650366369651a93bff42fc1b7b2df6607d46b02ddfbdf0",
+    "upstream_tree_sha256": "7dfe5a3db4d4bc920bfaa7b844b80336698f90f6c7086b060b93afa4c8556c8d",
+    "unit_tests": "107 tests OK"
+  },
+  "peer": {
+    "repo": "odango-chan/env-5gc-sim",
+    "branch": "feat/d5-ue-modify-peer",
+    "mock_amf_sha256": "0f33676a28209e4394604296717ded8569216b273e8237f6485c6dd5a568a215"
+  },
+  "runs": {
+    "normal": {
+      "run_id": "c-release-20261122-04",
+      "verdict": "PASS",
+      "sequence": [
+        "SSM parse 0xd1",
+        "SSM build 0xd3 + N2 PDU_RES_REL_CMD",
+        "Update 200 carries N1/N2",
+        "SSM confirm n1",
+        "SSM confirm n2",
+        "PA.DELETE_SM_POLICY",
+        "UPN.DELETE_UP_SESSION",
+        "PFCP 54/55",
+        "SE.EMIT_EVENTS",
+        "SC.RELEASE_SM_CONTEXT(finalize)"
+      ],
+      "pfcp_deletion": {
+        "request_frame": 5,
+        "response_frame": 6,
+        "message_types": [
+          54,
+          55
+        ],
+        "seids": [
+          "0xb4d",
+          "0xa31"
+        ]
+      },
+      "after": {
+        "pdu_info_items": 0,
+        "smf_sessions": 0,
+        "upf_sessions": 0
+      }
+    },
+    "negative": {
+      "run_id": "c-release-neg-20261122-07",
+      "verdict": "PASS",
+      "checks": "negative/checks.json"
+    },
+    "timeout": {
+      "run_id": "c-release-timeout-20261122-05",
+      "verdict": "PASS",
+      "completion_status": 502,
+      "failed_step": "r-upn",
+      "pfcp_deletion_requests": 3,
+      "context_retained": true,
+      "retry_status": 409,
+      "checks": "timeout/checks.json"
+    },
+    "regression_modify": {
+      "run_id": "c-modify-p1f2-01",
+      "verdict": "PASS"
+    }
+  },
+  "not_claimed": [
+    "concurrent UE/session isolation run",
+    "network-requested ReleaseSMContext cleanup (#10)",
+    "CA Agent/provider/skill E2E",
+    "CI"
+  ]
+}

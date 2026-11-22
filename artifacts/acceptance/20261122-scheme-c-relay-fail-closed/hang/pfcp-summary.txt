@@ -1,0 +1,14 @@
+    1   0.000000    127.0.2.4 → 127.0.2.7    PFCP 635 PFCP Session Establishment Request 
+    2   0.000666    127.0.2.7 → 127.0.2.4    PFCP 148 PFCP Session Establishment Response 
+    3   0.063918    127.0.2.4 → 127.0.2.7    PFCP 107 PFCP Session Modification Request 
+    4   0.064054    127.0.2.7 → 127.0.2.4    PFCP 53 PFCP Session Modification Response 
+    5   0.096070    127.0.2.4 → 127.0.2.7    PFCP 88 PFCP Session Modification Request 
+    6   0.096179    127.0.2.7 → 127.0.2.4    PFCP 53 PFCP Session Modification Response 
+    7   0.486274    127.0.1.4 → 127.0.1.7    PFCP 48 PFCP Heartbeat Request 
+    8   0.486418    127.0.1.7 → 127.0.1.4    PFCP 48 PFCP Heartbeat Response 
+    9   1.494892    127.0.0.4 → 127.0.0.7    PFCP 48 PFCP Heartbeat Request 
+   10   1.495045    127.0.0.7 → 127.0.0.4    PFCP 48 PFCP Heartbeat Response 
+   11   2.872569    127.0.1.7 → 127.0.1.4    PFCP 48 PFCP Heartbeat Request 
+   12   2.872715    127.0.1.4 → 127.0.1.7    PFCP 48 PFCP Heartbeat Response 
+   13   3.958434    127.0.0.7 → 127.0.0.4    PFCP 48 PFCP Heartbeat Request 
+   14   3.958614    127.0.0.4 → 127.0.0.7    PFCP 48 PFCP Heartbeat Response 

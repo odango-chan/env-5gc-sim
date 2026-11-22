@@ -12,6 +12,7 @@ import (
 	"net/http"
 	"net/url"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/odango-chan/ca-client-tools/protocol/nas5gsm"
@@ -19,12 +20,15 @@ import (
 )
 
 // StepResult is the honest per-step outcome. Only executed steps can be PASS.
+// SubSteps is present only for a `parallel` step and is ordered by declared
+// sub-step index, never by completion order.
 type StepResult struct {
-	Index  int    `json:"index"`
-	Action string `json:"action"`
-	UE     int    `json:"ue"`
-	Status string `json:"status"` // PASS / FAIL
-	Detail string `json:"detail,omitempty"`
+	Index    int          `json:"index"`
+	Action   string       `json:"action"`
+	UE       int          `json:"ue"`
+	Status   string       `json:"status"` // PASS / FAIL
+	Detail   string       `json:"detail,omitempty"`
+	SubSteps []StepResult `json:"subSteps,omitempty"`
 }
 
 // RunResult is the scenario runner's local report. It is not an E2E PASS or
@@ -39,35 +43,121 @@ type RunResult struct {
 	Events   []Event      `json:"events"`
 }
 
-// RunScenario executes the explicit scenario steps sequentially.
+// RunScenario executes the explicit top-level scenario steps sequentially. A
+// `parallel` step runs its sub-steps concurrently; that is the only place where
+// scenario actions overlap in time.
 func (p *Peer) RunScenario(ctx context.Context, s Scenario) (*RunResult, error) {
 	if err := s.Validate(); err != nil {
 		return nil, err
 	}
 	res := &RunResult{Scenario: s.Name, RunID: s.RunID, Status: "FAIL"}
 	for i, step := range s.Steps {
-		timeout := p.cfg.RequestTimeout.Value()
-		if step.Timeout > 0 {
-			timeout = step.Timeout.Value()
-		}
-		stepCtx, cancel := context.WithTimeout(ctx, timeout)
-		err := p.runStep(stepCtx, s, step)
-		cancel()
-		sr := StepResult{Index: i, Action: step.Action, UE: step.UE, Status: "PASS"}
+		sr, err := p.executeStep(ctx, s, step, i)
+		res.Steps = append(res.Steps, sr)
 		if err != nil {
-			sr.Status = "FAIL"
-			sr.Detail = err.Error()
-			res.Steps = append(res.Steps, sr)
 			res.Sessions = p.Sessions()
 			res.Events = p.Events()
 			return res, fmt.Errorf("step %d (%s): %w", i, step.Action, err)
 		}
-		res.Steps = append(res.Steps, sr)
 	}
 	res.Status = "PASS"
 	res.Sessions = p.Sessions()
 	res.Events = p.Events()
 	return res, nil
+}
+
+func (p *Peer) stepTimeout(step Step) time.Duration {
+	if step.Timeout > 0 {
+		return step.Timeout.Value()
+	}
+	return p.cfg.RequestTimeout.Value()
+}
+
+// executeStep runs one step under its own context deadline and returns an
+// honest StepResult. A parallel step applies its own timeout to the whole
+// group; each sub-step additionally applies its own timeout inside it.
+func (p *Peer) executeStep(ctx context.Context, s Scenario, step Step, index int) (StepResult, error) {
+	sr := StepResult{Index: index, Action: step.Action, UE: step.UE, Status: "PASS"}
+	stepCtx, cancel := context.WithTimeout(ctx, p.stepTimeout(step))
+	defer cancel()
+
+	var err error
+	if step.Action == ParallelAction {
+		sr.SubSteps, err = p.runParallel(stepCtx, s, step)
+	} else {
+		err = p.runStep(stepCtx, s, step)
+	}
+	if err != nil {
+		sr.Status = "FAIL"
+		sr.Detail = err.Error()
+	}
+	return sr, err
+}
+
+// runParallel runs the declared sub-steps truly concurrently. Every sub-step is
+// started before any is awaited and all are joined with a WaitGroup, so the
+// group never leaks a goroutine.
+//
+// A failing sub-step cancels the group's derived context (fail fast) but the
+// group still waits for every sub-step to return. A parent cancellation is
+// inherited by the derived context, so all sub-steps stop. Results are written
+// to their declared index slot and the returned slice is ordered by declaration,
+// never by completion order.
+func (p *Peer) runParallel(ctx context.Context, s Scenario, step Step) ([]StepResult, error) {
+	if len(step.Steps) == 0 {
+		return nil, fmt.Errorf("%w: parallel step has no sub-steps", ErrInvalidInput)
+	}
+	groupCtx, cancelGroup := context.WithCancel(ctx)
+	defer cancelGroup()
+
+	results := make([]StepResult, len(step.Steps))
+	errs := make([]error, len(step.Steps))
+	var wg sync.WaitGroup
+	var cancelOnce sync.Once
+	for i := range step.Steps {
+		sub := step.Steps[i]
+		wg.Add(1)
+		go func(i int, sub Step) {
+			defer wg.Done()
+			subCtx, cancel := context.WithTimeout(groupCtx, p.stepTimeout(sub))
+			err := p.runStep(subCtx, s, sub)
+			cancel()
+			sr := StepResult{Index: i, Action: sub.Action, UE: sub.UE, Status: "PASS"}
+			if err != nil {
+				sr.Status = "FAIL"
+				sr.Detail = err.Error()
+				errs[i] = err
+				cancelOnce.Do(cancelGroup)
+			}
+			results[i] = sr
+		}(i, sub)
+	}
+	wg.Wait()
+
+	// Prefer a real sub-step failure over a cancellation it caused, then fall
+	// back to the first declared failure. Both scans are index-ordered, so the
+	// group error is deterministic.
+	failIndex := -1
+	for i, err := range errs {
+		if err == nil || errors.Is(err, context.Canceled) {
+			continue
+		}
+		failIndex = i
+		break
+	}
+	if failIndex < 0 {
+		for i, err := range errs {
+			if err != nil {
+				failIndex = i
+				break
+			}
+		}
+	}
+	if failIndex < 0 {
+		return results, nil
+	}
+	return results, fmt.Errorf("parallel sub-step %d (%s): %w",
+		failIndex, step.Steps[failIndex].Action, errs[failIndex])
 }
 
 func (p *Peer) runStep(ctx context.Context, s Scenario, step Step) error {
@@ -107,6 +197,14 @@ func (p *Peer) runStep(ctx context.Context, s Scenario, step Step) error {
 		return p.ueReleaseComplete(ctx, ue)
 	case "ue-release-n2-response":
 		return p.ueReleaseN2Response(ctx, ue)
+	case "ue-modify-request":
+		return p.ueModifyRequest(ctx, ue)
+	case "ue-modify-complete":
+		return p.ueModifyComplete(ctx, ue)
+	case "ue-modify-n2-response":
+		return p.ueModifyN2Response(ctx, ue)
+	case "await-modify-command":
+		return p.awaitModifyCommand(ctx, ue)
 	case "await-control":
 		return p.AwaitControl(ctx)
 	case "notify-failure":
@@ -281,7 +379,81 @@ func (p *Peer) createSMContext(ctx context.Context, s Scenario, ue UEScenario) e
 	}); err != nil {
 		return err
 	}
+	if err := p.attachCreateBodyN1N2(header.Get("Content-Type"), respBody, ue); err != nil {
+		return err
+	}
 	return nil
+}
+
+// attachCreateBodyN1N2 consumes the N1/N2 information a native SMF returns in
+// the CreateSMContext response body. A NW-Agent facade in Scheme C returns a
+// Location and delivers N1/N2 through Namf instead, so a body without N1/N2 is
+// left to the existing transfer path.
+func (p *Peer) attachCreateBodyN1N2(contentType string, body []byte, ue UEScenario) error {
+	if len(body) == 0 {
+		return nil
+	}
+	mt, _, err := mediaType(contentType)
+	if err != nil || mt != multipartMixed {
+		return nil
+	}
+	parts, err := ParseMultipartRelated(contentType, body, p.cfg.MaxBodyBytes)
+	if err != nil {
+		return fmt.Errorf("%w: Create response multipart: %v", ErrCorrelation, err)
+	}
+	var root map[string]any
+	byID := map[string][]byte{}
+	for _, part := range parts {
+		if isJSONMediaType(part.ContentType) {
+			if err := json.Unmarshal(part.Data, &root); err != nil {
+				return fmt.Errorf("%w: Create response JSON: %v", ErrCorrelation, err)
+			}
+		}
+		if part.ContentID != "" {
+			byID[part.ContentID] = part.Data
+		}
+	}
+	if root == nil {
+		return nil
+	}
+	n1Ref, _ := root["n1SmMsg"].(map[string]any)
+	n1ID, _ := n1Ref["contentId"].(string)
+	n2Type, _ := root["n2SmInfoType"].(string)
+	n2Ref, _ := root["n2SmInfo"].(map[string]any)
+	n2ID, _ := n2Ref["contentId"].(string)
+	if n1ID == "" || n2ID == "" || n2Type == "" {
+		return nil
+	}
+	n1, n2 := byID[n1ID], byID[n2ID]
+	if len(n1) == 0 || len(n2) == 0 {
+		return fmt.Errorf("%w: Create response references missing parts n1=%q n2=%q", ErrCorrelation, n1ID, n2ID)
+	}
+	if n2Type != ngapIeTypeSetupRequest {
+		return fmt.Errorf("%w: Create response n2SmInfoType %q, want %s", ErrCorrelation, n2Type, ngapIeTypeSetupRequest)
+	}
+	decoded, err := n2transfer.DecodeSetupRequestTransfer(n2)
+	if err != nil {
+		return fmt.Errorf("%w: Create response N2 setup request: %v", ErrCorrelation, err)
+	}
+	if !sameQFISet(decoded.QosFlowIDs, ue.RAN.QosFlowIDs) {
+		return fmt.Errorf("%w: Create N2 QFIs %v do not match scenario %v",
+			ErrCorrelation, decoded.QosFlowIDs, ue.RAN.QosFlowIDs)
+	}
+	return p.AttachCreateN1N2(ue.SUPI, ue.PDUSessionID, N1N2Event{
+		ReceivedAt: p.now(),
+		NGAPIEType: n2Type,
+		ContentID:  n2ID,
+		N1Digest:   sha256Hex(n1),
+		N2Digest:   sha256Hex(n2),
+		UPFAddress: decoded.UPFAddress.String(),
+		UPFTeid:    decoded.UPFTeid,
+		QosFlowIDs: decoded.QosFlowIDs,
+	}, map[string]any{
+		"source":            "create_response",
+		"n1Bytes":           len(n1),
+		"n2Bytes":           len(n2),
+		"createContentType": contentType,
+	})
 }
 
 func (p *Peer) effectiveURL(logical string) (string, error) {

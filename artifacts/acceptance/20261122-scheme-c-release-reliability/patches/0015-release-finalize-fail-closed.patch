@@ -1,0 +1,324 @@
+--- a/src/smf/mas/common/mas-facade.c
++++ b/src/smf/mas/common/mas-facade.c
+@@ -71,6 +71,37 @@
+     }
+ }
+ 
++bool smf_mas_response_is_success(const smf_mas_response_t *rsp)
++{
++    if (!rsp)
++        return false;
++    return rsp->status == SMF_MAS_STATUS_OK &&
++            rsp->error_code == SMF_MAS_OK;
++}
++
++smf_mas_error_e smf_mas_response_error(const smf_mas_response_t *rsp)
++{
++    if (!rsp)
++        return SMF_MAS_E_MAS;
++    if (smf_mas_response_is_success(rsp))
++        return SMF_MAS_OK;
++    if (rsp->error_code != SMF_MAS_OK)
++        return rsp->error_code;
++    /*
++     * STATUS_ERROR with error_code SMF_MAS_OK is internally inconsistent.
++     * Do not map it to HTTP 200: report a generic MAS failure instead.
++     */
++    return SMF_MAS_E_MAS;
++}
++
++bool smf_mas_release_finalize_allowed(
++        const smf_mas_response_t *rsp, bool finalize_requested)
++{
++    if (!finalize_requested)
++        return false;
++    return smf_mas_response_is_success(rsp);
++}
++
+ smf_mas_error_e smf_mas_require_inputs(
+         const smf_mas_kvmap_t *inputs, const char *const *keys, int nkeys)
+ {
+--- a/src/smf/mas/common/mas-facade.h
++++ b/src/smf/mas/common/mas-facade.h
+@@ -71,6 +71,25 @@
+         smf_mas_response_t *rsp, smf_mas_error_e err,
+         smf_oes_suspend_reason_e wait_reason);
+ 
++/*
++ * A response is successful only when BOTH fields are the success value.
++ * The status enum and the error code are written by different layers; a
++ * mixed pair is treated as a failure (fail closed), never as a partial
++ * success.
++ */
++bool smf_mas_response_is_success(const smf_mas_response_t *rsp);
++
++/* Effective error for a response; SMF_MAS_E_MAS for a mixed/failed pair. */
++smf_mas_error_e smf_mas_response_error(const smf_mas_response_t *rsp);
++
++/*
++ * RELEASE_SM_CONTEXT may remove the SMF context only when finalize was
++ * requested by the Owner plan AND the invoke succeeded on both fields.
++ * Everything else keeps the real context for inspection/reconcile.
++ */
++bool smf_mas_release_finalize_allowed(
++        const smf_mas_response_t *rsp, bool finalize_requested);
++
+ /* Require keys; returns SMF_MAS_E_VALIDATE when missing. */
+ smf_mas_error_e smf_mas_require_inputs(
+         const smf_mas_kvmap_t *inputs, const char *const *keys, int nkeys);
+--- a/src/smf/mas/common/mas-orchestration-sbi.c
++++ b/src/smf/mas/common/mas-orchestration-sbi.c
+@@ -287,6 +287,8 @@
+     char step_buf[48];
+     char idem_buf[128];
+     bool finalize_release = false;
++    bool to_finalize = false;
++    smf_mas_error_e rsp_err;
+ 
+     fr = smf_mas_frame_get(sess);
+     if (!fr || !fr->orch_waiter || !rsp)
+@@ -301,18 +303,20 @@
+     ogs_cpystrn(idem_buf, fr->orch_idempotency_key, sizeof(idem_buf));
+     fr->orch_waiter = false;
+ 
+-    finalize_release = fr->op == SMF_CATALOG_OP_RELEASE_SM_CONTEXT &&
++    to_finalize = fr->op == SMF_CATALOG_OP_RELEASE_SM_CONTEXT &&
+             smf_mas_kvmap_get(&fr->request_snapshot, "finalize") &&
+             smf_mas_kvmap_get(&fr->request_snapshot, "finalize")[0] == '1';
+     /*
+      * Never remove the context on a failed RELEASE_SM_CONTEXT (e.g. UDM
+      * deregistration error). The Agent sees the failure; the Owner keeps the
+      * real state for inspection/reconcile instead of a half-released session.
++     * Fail closed on a mixed status/error pair too: finalize requires BOTH
++     * fields to be the success value, not merely the absence of two errors.
+      */
+-    if (finalize_release &&
+-            rsp->status != SMF_MAS_STATUS_OK &&
+-            rsp->error_code != SMF_MAS_OK)
+-        finalize_release = false;
++    finalize_release = smf_mas_release_finalize_allowed(rsp, to_finalize);
++    if (to_finalize && !finalize_release)
++        ogs_error("[MAS] release finalize fails closed [status:%d error:%d]",
++                (int)rsp->status, (int)rsp->error_code);
+ 
+     if (!stream) {
+         smf_mas_frame_destroy(sess);
+@@ -321,7 +325,7 @@
+         return true;
+     }
+ 
+-    if (rsp->status == SMF_MAS_STATUS_OK || rsp->error_code == SMF_MAS_OK) {
++    if (smf_mas_response_is_success(rsp)) {
+         root = cJSON_CreateObject();
+         ogs_assert(root);
+         cJSON_AddItemToObject(root, "outputs", outputs_to_json(&rsp->outputs));
+@@ -340,10 +344,11 @@
+         if (printed)
+             cJSON_free(printed);
+     } else {
+-        status = http_status_for_error(rsp->error_code);
++        rsp_err = smf_mas_response_error(rsp);
++        status = http_status_for_error(rsp_err);
+         send_problem(stream, status, "MasOrchestration failed",
+                 "Catalog Invoke business failure",
+-                cause_for_error(rsp->error_code));
++                cause_for_error(rsp_err));
+         idem_store(idem_buf, status, NULL);
+     }
+ 
+@@ -628,12 +633,12 @@
+         return;
+     }
+ 
+-    if (rv != SMF_MAS_OK || rsp.status != SMF_MAS_STATUS_OK) {
+-        int status = http_status_for_error(
+-                rv != SMF_MAS_OK ? rv : rsp.error_code);
++    if (rv != SMF_MAS_OK || !smf_mas_response_is_success(&rsp)) {
++        smf_mas_error_e err = rv != SMF_MAS_OK ? rv :
++                smf_mas_response_error(&rsp);
++        int status = http_status_for_error(err);
+         send_problem(stream, status, "MasOrchestration failed",
+-                "Catalog Invoke failed",
+-                cause_for_error(rv != SMF_MAS_OK ? rv : rsp.error_code));
++                "Catalog Invoke failed", cause_for_error(err));
+         idem_store(idem, status, NULL);
+         cJSON_Delete(root);
+         return;
+--- a/tests/smf-oes/abts-main.c
++++ b/tests/smf-oes/abts-main.c
+@@ -36,6 +36,7 @@
+ abts_suite *test_oes_force_remove(abts_suite *suite);
+ abts_suite *test_oes_clear_skip_log(abts_suite *suite);
+ abts_suite *test_qos_delta(abts_suite *suite);
++abts_suite *test_oes_release_finalize(abts_suite *suite);
+ 
+ const struct testlist {
+     abts_suite *(*func)(abts_suite *suite);
+@@ -57,6 +58,7 @@
+     {test_oes_force_remove},
+     {test_oes_clear_skip_log},
+     {test_qos_delta},
++    {test_oes_release_finalize},
+     {test_oes_plan_provider},
+     {smf_oes_request_msg_suite},
+     {test_uecm_state},
+--- a/tests/smf-oes/meson.build
++++ b/tests/smf-oes/meson.build
+@@ -25,6 +25,7 @@
+     rel-mod-state-test.c
+     pa-sc-err-test.c
+     qos-delta-test.c
++    release-finalize-test.c
+ '''.split())
+ 
+ smf_oes_plan_dir = join_paths(meson.source_root(),
+--- a/tests/smf-oes/release-finalize-test.c
++++ b/tests/smf-oes/release-finalize-test.c
+@@ -0,0 +1,147 @@
++/*
++ * Copyright (C) 2026 OpenAMSM
++ *
++ * RELEASE_SM_CONTEXT finalize is success-only and fail closed.
++ *
++ * The MAS response carries two independent completion fields written by
++ * different layers: the status enum and the error code. Removing the SMF
++ * context requires BOTH to be the success value. A mixed pair (one field
++ * says success, the other says failure) must never be read as a released
++ * session, because the Agent already saw a failure and the Owner has to keep
++ * the real context for inspection/reconcile.
++ */
++
++#include "ogs-core.h"
++#include "core/abts.h"
++
++#include "mas/common/mas-facade.h"
++
++static void test_both_success_allows_finalize(abts_case *tc, void *data)
++{
++    smf_mas_response_t rsp;
++
++    (void)data;
++    smf_mas_response_init(&rsp);
++    ABTS_TRUE(tc, smf_mas_response_is_success(&rsp));
++    ABTS_INT_EQUAL(tc, SMF_MAS_OK, smf_mas_response_error(&rsp));
++    ABTS_TRUE(tc, smf_mas_release_finalize_allowed(&rsp, true));
++}
++
++/* status failed, error_code still OK: the old OR-decision cleared here. */
++static void test_status_failure_blocks_finalize(abts_case *tc, void *data)
++{
++    smf_mas_response_t rsp;
++
++    (void)data;
++    smf_mas_response_init(&rsp);
++    rsp.status = SMF_MAS_STATUS_ERROR;
++    ABTS_TRUE(tc, !smf_mas_response_is_success(&rsp));
++    ABTS_TRUE(tc, !smf_mas_release_finalize_allowed(&rsp, true));
++    /* Inconsistent pair must not surface as HTTP 200. */
++    ABTS_INT_EQUAL(tc, SMF_MAS_E_MAS, smf_mas_response_error(&rsp));
++}
++
++/* status OK, error_code failed: also a failure, never a partial success. */
++static void test_error_failure_blocks_finalize(abts_case *tc, void *data)
++{
++    smf_mas_response_t rsp;
++
++    (void)data;
++    smf_mas_response_init(&rsp);
++    rsp.error_code = SMF_MAS_E_PFCP;
++    ABTS_TRUE(tc, !smf_mas_response_is_success(&rsp));
++    ABTS_TRUE(tc, !smf_mas_release_finalize_allowed(&rsp, true));
++    ABTS_INT_EQUAL(tc, SMF_MAS_E_PFCP, smf_mas_response_error(&rsp));
++}
++
++static void test_both_failure_blocks_finalize(abts_case *tc, void *data)
++{
++    smf_mas_response_t rsp;
++
++    (void)data;
++    smf_mas_response_init(&rsp);
++    rsp.status = SMF_MAS_STATUS_ERROR;
++    rsp.error_code = SMF_MAS_E_MAS;
++    ABTS_TRUE(tc, !smf_mas_release_finalize_allowed(&rsp, true));
++    ABTS_INT_EQUAL(tc, SMF_MAS_E_MAS, smf_mas_response_error(&rsp));
++}
++
++/* A late/duplicate notification arrives as WAIT and can never finalize. */
++static void test_wait_never_finalizes(abts_case *tc, void *data)
++{
++    smf_mas_response_t rsp;
++
++    (void)data;
++    smf_mas_response_init(&rsp);
++    smf_mas_response_from_error(&rsp, SMF_MAS_E_WAIT, SMF_OES_WAIT_NONE);
++    ABTS_TRUE(tc, !smf_mas_response_is_success(&rsp));
++    ABTS_TRUE(tc, !smf_mas_release_finalize_allowed(&rsp, true));
++}
++
++/* Runtime-internal E_PENDING keeps status OK; it is still not success. */
++static void test_pending_pair_never_finalizes(abts_case *tc, void *data)
++{
++    smf_mas_response_t rsp;
++
++    (void)data;
++    smf_mas_response_init(&rsp);
++    smf_mas_response_from_error(&rsp, SMF_MAS_E_PENDING, SMF_OES_WAIT_NONE);
++    ABTS_INT_EQUAL(tc, SMF_MAS_STATUS_OK, rsp.status);
++    ABTS_TRUE(tc, !smf_mas_response_is_success(&rsp));
++    ABTS_TRUE(tc, !smf_mas_release_finalize_allowed(&rsp, true));
++}
++
++static void test_finalize_not_requested_never_clears(abts_case *tc, void *data)
++{
++    smf_mas_response_t rsp;
++
++    (void)data;
++    smf_mas_response_init(&rsp);
++    ABTS_TRUE(tc, smf_mas_response_is_success(&rsp));
++    ABTS_TRUE(tc, !smf_mas_release_finalize_allowed(&rsp, false));
++}
++
++/*
++ * UDM UECM deregistration failure: SC commits phase 2 by delivering
++ * SMF_MAS_E_MAS. The session must survive, and a duplicate completion attempt
++ * must stay failed (no late promotion to success).
++ */
++static void test_uecm_dereg_failure_keeps_context(abts_case *tc, void *data)
++{
++    smf_mas_response_t rsp;
++
++    (void)data;
++    smf_mas_response_init(&rsp);
++    smf_mas_response_from_error(&rsp, SMF_MAS_E_MAS, SMF_OES_WAIT_NONE);
++    ABTS_TRUE(tc, !smf_mas_release_finalize_allowed(&rsp, true));
++
++    /* Duplicate finalize after the failure: still no context removal. */
++    ABTS_TRUE(tc, !smf_mas_release_finalize_allowed(&rsp, true));
++    ABTS_TRUE(tc, !smf_mas_release_finalize_allowed(&rsp, false));
++}
++
++/* NULL/absent response must never clear the session. */
++static void test_missing_response_blocks_finalize(abts_case *tc, void *data)
++{
++    (void)data;
++    ABTS_TRUE(tc, !smf_mas_response_is_success(NULL));
++    ABTS_TRUE(tc, !smf_mas_release_finalize_allowed(NULL, true));
++    ABTS_INT_EQUAL(tc, SMF_MAS_E_MAS, smf_mas_response_error(NULL));
++}
++
++abts_suite *test_oes_release_finalize(abts_suite *suite)
++{
++    suite = ADD_SUITE(suite);
++
++    abts_run_test(suite, test_both_success_allows_finalize, NULL);
++    abts_run_test(suite, test_status_failure_blocks_finalize, NULL);
++    abts_run_test(suite, test_error_failure_blocks_finalize, NULL);
++    abts_run_test(suite, test_both_failure_blocks_finalize, NULL);
++    abts_run_test(suite, test_wait_never_finalizes, NULL);
++    abts_run_test(suite, test_pending_pair_never_finalizes, NULL);
++    abts_run_test(suite, test_finalize_not_requested_never_clears, NULL);
++    abts_run_test(suite, test_uecm_dereg_failure_keeps_context, NULL);
++    abts_run_test(suite, test_missing_response_blocks_finalize, NULL);
++
++    return suite;
++}

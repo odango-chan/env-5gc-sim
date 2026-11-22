@@ -1,0 +1,131 @@
+--- a/tools/nw-agent/orch_engine.py
++++ b/tools/nw-agent/orch_engine.py
+@@ -653,3 +653,49 @@
+         # modify/release success mapped to 200
+         return 200, body if isinstance(body, dict) else {"status": "OK"}
+     return status, body if isinstance(body, dict) else _problem(status, "ORCH_FAILED", "failed")
++
++def run_c_modify(entry: AssocEntry, n1: bytes) -> Tuple[int, Dict[str, Any]]:
++    """Scheme C UE Modify: N1 parse -> UPN QoS delta.
++
++    The Owner parses the original 0xC9 (SSM), applies the QoS/PFCP delta and
++    dispatches N1/N2 (UPN). The Agent never parses NAS or computes QER values.
++    """
++    if len(n1) < 4 or n1[0] != 0x2E or n1[3] != 0xC9:
++        return 400, _problem(400, "INVALID_N1", "expected 5GSM 0xC9")
++    psi = n1[1] & 0x0F
++    if psi != entry.psi:
++        return 409, _problem(409, "SESSION_CONFLICT", f"N1 PSI {psi} != {entry.psi}")
++
++    def step(step_id: str, mas: str, op: str, inputs: Dict[str, Any]):
++        return invoke_mas(
++            session_ref=entry.session_ref,
++            sm_context_ref=entry.sm_context_ref,
++            step_id=step_id,
++            mas=mas,
++            op=op,
++            inputs=inputs,
++            idempotency_key=f"{entry.agent_txn_id}:{step_id}",
++        )
++
++    status, parsed = step("m-parse", "SSM", "SIGNAL_UE_AN",
++                          {"parse_n1": "1", "n1_sm": n1.hex()})
++    if status >= 400:
++        return status, parsed
++    outputs = parsed.get("outputs") if isinstance(parsed, dict) else None
++    if not isinstance(outputs, dict) or "qfi" not in outputs:
++        return 502, _problem(502, "OWNER_PROTOCOL_INVALID",
++                             "SSM parse returned no qfi")
++    delta = {"qos_flows_delta": "1", "qfi": str(outputs["qfi"])}
++    for key in ("five_qi", "gfbr_ul", "gfbr_dl", "mfbr_ul", "mfbr_dl"):
++        if key in outputs:
++            delta[key] = str(outputs[key])
++
++    status, applied = step("m-qos", "UPN", "MODIFY_UP_SESSION", delta)
++    if status >= 400:
++        return status, applied
++    return 200, {
++        "status": "OK",
++        "workflow": "scheme-c-ue-modify",
++        "parse": outputs,
++        "apply": applied if isinstance(applied, dict) else {},
++    }
+--- a/tools/nw-agent/server.py
++++ b/tools/nw-agent/server.py
+@@ -49,6 +49,7 @@
+         has_signal_outstanding,
+         is_agent_step,
+         pdu_session_type_from_n1,
++        run_c_modify,
+         run_modify_or_release,
+         run_plan,
+         terminate_assoc,
+@@ -65,6 +66,7 @@
+         has_signal_outstanding,
+         is_agent_step,
+         pdu_session_type_from_n1,
++        run_c_modify,
+         run_modify_or_release,
+         run_plan,
+         terminate_assoc,
+@@ -673,6 +675,48 @@
+         if entry is None:
+             return _resp_problem(404, "SESSION_ASSOC_NOT_FOUND", sm_ref)
+ 
++        if action == "modify" and b'"PDU_RES_MOD_RSP"' in raw:
++            status, body_out, fwd_headers = forward_to_smf(path, raw, ctype)
++            loc = fwd_headers.get("Location") or fwd_headers.get("location")
++            extra = {"Location": loc} if loc else None
++            return _resp_raw(
++                status,
++                _coerce_body(body_out),
++                fwd_headers.get("Content-Type")
++                or fwd_headers.get("content-type")
++                or "application/json",
++                extra,
++            )
++        try:
++            parsed_update, _perr = _parse_intent(headers, raw)
++        except (UnicodeDecodeError, ValueError):
++            parsed_update, _perr = None, (400, "INVALID_REQUEST", "unparseable update")
++        n1_bytes = parsed_update.get("_n1_sm_bytes") if isinstance(parsed_update, dict) else None
++        if action == "modify" and isinstance(n1_bytes, (bytes, bytearray)) and len(n1_bytes) >= 4:
++            n1_type = n1_bytes[3]
++            if n1_type == 0xC9:
++                status, resp = run_c_modify(entry, bytes(n1_bytes))
++                return _resp_json(
++                    status,
++                    resp if isinstance(resp, dict) else {},
++                    "application/json" if status < 400 else "application/problem+json",
++                )
++            if n1_type in (0xCC, 0xCD) or (
++                isinstance(parsed_update, dict)
++                and parsed_update.get("n2SmInfoType") == "PDU_RES_MOD_RSP"
++            ):
++                status, body_out, fwd_headers = forward_to_smf(path, raw, ctype)
++                loc = fwd_headers.get("Location") or fwd_headers.get("location")
++                extra = {"Location": loc} if loc else None
++                return _resp_raw(
++                    status,
++                    _coerce_body(body_out),
++                    fwd_headers.get("Content-Type")
++                    or fwd_headers.get("content-type")
++                    or "application/json",
++                    extra,
++                )
++
+         if action == "modify" and has_signal_outstanding(entry.session_ref):
+             status, body_out, fwd_headers = forward_to_smf(path, raw, ctype)
+             loc = fwd_headers.get("Location") or fwd_headers.get("location")
+@@ -752,6 +796,11 @@
+             or fwd_headers.get("content-type")
+             or "application/json",
+         )
++    if "n1-n2-messages" in path:
++        try:
++            open("/tmp/namf-last.bin", "wb").write(raw)
++        except OSError:
++            pass
+     status, body_out, fwd_headers = forward_to_amf(path, raw, ctype)
+     return _resp_raw(
+         status,

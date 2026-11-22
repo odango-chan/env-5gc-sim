@@ -1,0 +1,15 @@
+--- a/src/smf/oes/runtime.c
++++ b/src/smf/oes/runtime.c
+@@ -1160,6 +1160,12 @@
+         return false;
+     }
+ 
++    /*
++     * The OES release workflow owns the session up to this point. Release
++     * the instance before clearing; smf_sess_clear() refuses to remove a
++     * session while smf_oes_owns_release_teardown() is still true.
++     */
++    smf_oes_release_instance(sess, 0);
+     SMF_SESS_CLEAR(sess);
+     return true;
+ }

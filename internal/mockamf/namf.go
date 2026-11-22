@@ -115,6 +115,7 @@ func (p *Peer) handleNamfN1N2(w http.ResponseWriter, r *http.Request) {
 	}
 	if req.N1 != nil {
 		ev.N1Digest = req.N1.digest()
+		ev.n1 = append([]byte(nil), req.N1.Data...)
 	}
 	disposition, status, cause, acceptErr := p.acceptN1N2(ueContextID, req.PSI, ev)
 	if acceptErr != nil {
@@ -143,6 +144,15 @@ func (p *Peer) handleNamfN1N2(w http.ResponseWriter, r *http.Request) {
 	p.record(Event{Type: "namf.n1n2.accepted", SUPI: ueContextID, PSI: req.PSI, Detail: map[string]any{
 		"status": status, "cause": cause, "disposition": disposition, "transactionId": ev.TransactionID,
 	}})
+	if disposition == dispositionConsumed && ev.NGAPIEType == ngapIeTypeModifyRequest && len(ev.n1) > 0 {
+		if evErr := p.recordNamfModifyCommand(ueContextID, req.PSI, *ev); evErr != nil {
+			p.record(Event{Type: "namf.ue_modify.command_rejected", SUPI: ueContextID, PSI: req.PSI,
+				Detail: map[string]any{"error": evErr.Error()}})
+			p.rejectNamf(w, ueContextID, req.PSI, rejectf(http.StatusConflict,
+				"MODIFY_COMMAND_CORRELATION_FAILED", "%v", evErr))
+			return
+		}
+	}
 	writeN1N2Response(w, status, cause, ev.MsgDataURI)
 	// The response must be on the wire before a caller (for example the
 	// failure-notification step) can observe the accepted transfer.
@@ -463,15 +473,26 @@ func (r *resolvedN1N2) auditDetail() map[string]any {
 	detail := map[string]any{
 		"pduSessionId": r.PSI,
 		"partCount":    len(r.Parts),
-		"ngapIeType":   ngapIeTypeSetupRequest,
+		"ngapIeType":   r.NGAPIEType,
 		"n2ContentId":  r.N2.ContentID,
 		"n2Bytes":      len(r.N2.Data),
 		"n2Digest":     r.N2.digest(),
-		"upfAddress":   r.N2Transfer.UPFAddress.String(),
-		"upfTeid":      r.N2Transfer.UPFTeid,
-		"qosFlowIds":   r.N2Transfer.QosFlowIDs,
 		"skipInd":      r.SkipInd,
 		"lastMsg":      r.LastMsgIndication,
+	}
+	/*
+	 * A modify transfer must be projected from N2Modify, not the setup
+	 * decoder; otherwise the ledger reports PDU_RES_SETUP_REQ and an empty
+	 * QFI list for a valid PDU_RES_MOD_REQ.
+	 */
+	if r.N2Modify != nil {
+		detail["upfAddress"] = r.N2Modify.ULAddress.String()
+		detail["upfTeid"] = r.N2Modify.ULTeid
+		detail["qosFlowIds"] = r.N2Modify.QosFlowIDs
+	} else {
+		detail["upfAddress"] = r.N2Transfer.UPFAddress.String()
+		detail["upfTeid"] = r.N2Transfer.UPFTeid
+		detail["qosFlowIds"] = r.N2Transfer.QosFlowIDs
 	}
 	if r.N1 != nil {
 		detail["n1ContentId"] = r.N1.ContentID

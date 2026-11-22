@@ -1,0 +1,64 @@
+version: mock-amf/v1alpha1
+listen: 127.0.0.1:18094
+amfApiRoot: http://127.0.0.1:18094
+nsmfApiRoot: http://127.0.2.200:7777
+sbiTargetApiRoot: http://127.0.0.1:18091
+routing: openamsm_agent_step_override
+userAgent: AMF-mock-amf
+requestTimeout: 60s
+scenarioTimeout: 300s
+maxBodyBytes: 1048576
+maxEvents: 4000
+allowedCallbackHosts:
+  - 127.0.0.1
+  - 127.0.2.4
+scenario:
+  version: mock-amf/v1alpha1
+  name: scheme-c-concurrent-release-vs-pfcp-timeout
+  runId: c-rel-timeout-01
+  ues:
+    - supi: imsi-999700000000001
+      pduSessionId: 6
+      dnn: internet
+      sNssai: {sst: 1, sd: '000001'}
+      nas: {pti: 1, pduSessionType: IPV4, sscMode: 1}
+      ran: {n3Address: 10.10.0.8, n3Teid: 1001, qosFlowIds: [1]}
+      n1n2: {disposition: accept}
+    - supi: imsi-999700000000020
+      pduSessionId: 6
+      dnn: internet
+      sNssai: {sst: 1, sd: '000001'}
+      nas: {pti: 2, pduSessionType: IPV4, sscMode: 1}
+      ran: {n3Address: 10.10.0.9, n3Teid: 1002, qosFlowIds: [1]}
+      n1n2: {disposition: accept}
+  steps:
+    - action: parallel
+      timeout: 120s
+      steps:
+        - {action: create, ue: 0, timeout: 90s}
+        - {action: create, ue: 1, timeout: 90s}
+    - action: parallel
+      timeout: 120s
+      steps:
+        - {action: await-n1n2, ue: 0, timeout: 90s}
+        - {action: await-n1n2, ue: 1, timeout: 90s}
+    - action: parallel
+      timeout: 120s
+      steps:
+        - {action: update-setup-response, ue: 0, timeout: 90s}
+        - {action: update-setup-response, ue: 1, timeout: 90s}
+    - action: parallel
+      timeout: 120s
+      steps:
+        - {action: ue-release-request, ue: 0, timeout: 90s}
+        - {action: ue-release-request, ue: 1, timeout: 90s}
+    - action: parallel
+      timeout: 120s
+      steps:
+        - {action: ue-release-n2-response, ue: 0, timeout: 90s}
+        - {action: ue-release-n2-response, ue: 1, timeout: 90s}
+    - action: parallel
+      timeout: 180s
+      steps:
+        - {action: ue-release-complete, ue: 0, timeout: 150s}
+        - {action: ue-release-complete, ue: 1, timeout: 150s}

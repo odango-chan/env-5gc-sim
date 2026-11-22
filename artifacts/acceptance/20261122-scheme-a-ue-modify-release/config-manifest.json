@@ -1,0 +1,141 @@
+{
+  "schema_version": 1,
+  "profile": "ac",
+  "ready": true,
+  "rendered_at": "2026-11-22T10:38:49.924771+00:00",
+  "host": {
+    "os": "darwin",
+    "cpu": "arm64",
+    "environment": "macos",
+    "platform": "macOS-27.2.1-arm64-arm-64bit",
+    "address_override": false
+  },
+  "openamsm": {
+    "version": "2.8.0",
+    "commit": "c27e1761ae09957a474cc2b0208d227cde64aabf",
+    "tree_sha256": "7dfe5a3db4d4bc920bfaa7b844b80336698f90f6c7086b060b93afa4c8556c8d"
+  },
+  "input_sha256": "070d5c2230dc6152a72095a31857911972812f1fea9b08d942eb06008acc9514",
+  "paths": {
+    "config_root": "/Users/xiaotuanzi/ConnectionAgent/env-openamsm-ac/.runtime/config/openamsm/ac",
+    "log_root": "/Users/xiaotuanzi/ConnectionAgent/env-openamsm-ac/.runtime/state/log"
+  },
+  "sbi": {
+    "mode": "indirect",
+    "nrf_uri": "http://127.0.2.10:7777",
+    "scp_uri": "http://127.0.2.200:7777",
+    "interception_uri": null,
+    "port": 7777,
+    "scp_required": true
+  },
+  "addresses": {
+    "owner_api": "127.0.2.1",
+    "nrf": "127.0.2.10",
+    "ausf": "127.0.2.11",
+    "udm": "127.0.2.12",
+    "pcf": "127.0.2.13",
+    "nssf": "127.0.2.14",
+    "bsf": "127.0.2.15",
+    "udr": "127.0.2.20",
+    "smf": "127.0.2.4",
+    "amf": "127.0.2.5",
+    "upf": "127.0.2.7",
+    "scp": "127.0.2.200"
+  },
+  "radio": {
+    "plmn": {
+      "mcc": "999",
+      "mnc": "70"
+    },
+    "tac": 1,
+    "s_nssai": [
+      {
+        "sst": 1,
+        "sd": "000001"
+      }
+    ]
+  },
+  "upf": {
+    "gateway": "10.47.0.1",
+    "subnets": [
+      {
+        "subnet": "10.47.0.0/16",
+        "gateway": "10.47.0.1"
+      },
+      {
+        "subnet": "2001:db8:ac::/48",
+        "gateway": "2001:db8:ac::1"
+      }
+    ]
+  },
+  "db_uri": "mongodb://127.0.0.1/open5gs_ac",
+  "components": [
+    {
+      "name": "nrf",
+      "nf": "nrf",
+      "config": "nrf.yaml",
+      "log": "nrf.log"
+    },
+    {
+      "name": "scp",
+      "nf": "scp",
+      "config": "scp.yaml",
+      "log": "scp.log"
+    },
+    {
+      "name": "amf",
+      "nf": "amf",
+      "config": "amf.yaml",
+      "log": "amf.log"
+    },
+    {
+      "name": "smf",
+      "nf": "smf",
+      "config": "smf.yaml",
+      "log": "smf.log"
+    },
+    {
+      "name": "upf",
+      "nf": "upf",
+      "config": "upf.yaml",
+      "log": "upf.log"
+    },
+    {
+      "name": "ausf",
+      "nf": "ausf",
+      "config": "ausf.yaml",
+      "log": "ausf.log"
+    },
+    {
+      "name": "udm",
+      "nf": "udm",
+      "config": "udm.yaml",
+      "log": "udm.log"
+    },
+    {
+      "name": "udr",
+      "nf": "udr",
+      "config": "udr.yaml",
+      "log": "udr.log"
+    },
+    {
+      "name": "pcf",
+      "nf": "pcf",
+      "config": "pcf.yaml",
+      "log": "pcf.log"
+    },
+    {
+      "name": "nssf",
+      "nf": "nssf",
+      "config": "nssf.yaml",
+      "log": "nssf.log"
+    },
+    {
+      "name": "bsf",
+      "nf": "bsf",
+      "config": "bsf.yaml",
+      "log": "bsf.log"
+    }
+  ],
+  "missing": []
+}

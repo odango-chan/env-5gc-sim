@@ -1,0 +1,18 @@
+--- a/src/smf/mas/common/mas-orchestration-sbi.c
++++ b/src/smf/mas/common/mas-orchestration-sbi.c
+@@ -304,6 +304,15 @@
+     finalize_release = fr->op == SMF_CATALOG_OP_RELEASE_SM_CONTEXT &&
+             smf_mas_kvmap_get(&fr->request_snapshot, "finalize") &&
+             smf_mas_kvmap_get(&fr->request_snapshot, "finalize")[0] == '1';
++    /*
++     * Never remove the context on a failed RELEASE_SM_CONTEXT (e.g. UDM
++     * deregistration error). The Agent sees the failure; the Owner keeps the
++     * real state for inspection/reconcile instead of a half-released session.
++     */
++    if (finalize_release &&
++            rsp->status != SMF_MAS_STATUS_OK &&
++            rsp->error_code != SMF_MAS_OK)
++        finalize_release = false;
+ 
+     if (!stream) {
+         smf_mas_frame_destroy(sess);

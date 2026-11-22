@@ -1,0 +1,381 @@
+{
+  "mode": "reject",
+  "runId": "p0-reject-02",
+  "steps": {},
+  "stack_start_rc": 0,
+  "amf_register_status": 201,
+  "mock_rc": 1,
+  "pdu_info": {
+    "items": [
+      {
+        "supi": "imsi-999700000000001",
+        "pdu": [
+          {
+            "psi": 6,
+            "dnn": "internet",
+            "ipv4": "10.47.0.2",
+            "ipv6": "2001:db8:ac:1::2",
+            "snssai": {
+              "sst": 1,
+              "sd": "000001"
+            },
+            "qos_flows": [
+              {
+                "qfi": 1,
+                "5qi": 9,
+                "gbr_ul": 200000,
+                "gbr_dl": 400000,
+                "mbr_ul": 500000,
+                "mbr_dl": 1000000
+              }
+            ],
+            "n3": {
+              "gnb": {
+                "teid": 1001,
+                "addr": "[10.10.0.8]:2152"
+              },
+              "upf": {
+                "teid": 20868,
+                "addr": "[127.0.2.7]:2152",
+                "pdr_id": 2
+              }
+            },
+            "pdu_state": "active",
+            "ue_location_timestamp": 0
+          }
+        ],
+        "ue_activity": "active"
+      }
+    ],
+    "pager": {
+      "page": 0,
+      "page_size": 100,
+      "count": 1
+    }
+  },
+  "mock_result": {
+    "scenario": "scheme-a-ue-modify",
+    "runId": "p0-reject-02",
+    "status": "FAIL",
+    "steps": [
+      {
+        "index": 0,
+        "action": "create",
+        "ue": 0,
+        "status": "PASS"
+      },
+      {
+        "index": 1,
+        "action": "await-n1n2",
+        "ue": 0,
+        "status": "PASS"
+      },
+      {
+        "index": 2,
+        "action": "update-setup-response",
+        "ue": 0,
+        "status": "PASS"
+      },
+      {
+        "index": 3,
+        "action": "ue-modify-request",
+        "ue": 0,
+        "status": "FAIL",
+        "detail": "mockamf: transport failure: UE modification request returned 502: E_SOUTHBOUND: Catalog Invoke business failure"
+      }
+    ],
+    "sessions": [
+      {
+        "key": "imsi-999700000000001/6",
+        "runId": "p0-reject-02",
+        "generation": 1,
+        "transactionId": "tx-1-1",
+        "supi": "imsi-999700000000001",
+        "pduSessionId": 6,
+        "state": "UPDATE_ACKNOWLEDGED",
+        "logicalSmContextUri": "http://127.0.2.4:7777/nsmf-pdusession/v1/sm-contexts/1",
+        "effectiveRequestUri": "http://127.0.2.200:7777/nsmf-pdusession/v1/sm-contexts/1/modify",
+        "createStatus": 201,
+        "n1n2": {
+          "receivedAt": "2026-11-22T12:28:42.835184Z",
+          "transactionId": "tx-1-1",
+          "ngapIeType": "PDU_RES_SETUP_REQ",
+          "contentId": "ngap-sm",
+          "n2Digest": "sha256:c602cf05c12f4625b0c660847e0e4f072f7dc1603b20ad84167f9f0dbd4c73fd",
+          "n1Digest": "sha256:f0347cb85f1ecda0076490cc840e75d0cc583551a087ce2856b9c3c93689c242",
+          "upfAddress": "127.0.2.7",
+          "upfTeid": 20868,
+          "qosFlowIds": "AQ==",
+          "responseStatus": 200,
+          "responseCause": "N1_N2_TRANSFER_INITIATED",
+          "disposition": "CONSUMED"
+        },
+        "setupN1N2": {
+          "receivedAt": "2026-11-22T12:28:42.835184Z",
+          "transactionId": "tx-1-1",
+          "ngapIeType": "PDU_RES_SETUP_REQ",
+          "contentId": "ngap-sm",
+          "n2Digest": "sha256:c602cf05c12f4625b0c660847e0e4f072f7dc1603b20ad84167f9f0dbd4c73fd",
+          "n1Digest": "sha256:f0347cb85f1ecda0076490cc840e75d0cc583551a087ce2856b9c3c93689c242",
+          "upfAddress": "127.0.2.7",
+          "upfTeid": 20868,
+          "qosFlowIds": "AQ==",
+          "responseStatus": 200,
+          "responseCause": "N1_N2_TRANSFER_INITIATED",
+          "disposition": "CONSUMED"
+        },
+        "n1n2Delivered": true,
+        "n1n2Duplicates": 0,
+        "n1n2Ambiguous": 0,
+        "smContextStatusDuplicates": 0,
+        "updateStatus": 204
+      }
+    ],
+    "events": [
+      {
+        "seq": 0,
+        "at": "2026-11-22T12:28:42.635061Z",
+        "runId": "p0-reject-02",
+        "type": "nsmf.create.pending",
+        "supi": "imsi-999700000000001",
+        "pduSessionId": 6,
+        "detail": {
+          "key": "imsi-999700000000001/6"
+        }
+      },
+      {
+        "seq": 1,
+        "at": "2026-11-22T12:28:42.805749Z",
+        "runId": "p0-reject-02",
+        "type": "nsmf.create.bound",
+        "supi": "imsi-999700000000001",
+        "pduSessionId": 6,
+        "detail": {
+          "createContentType": "multipart/related; type=\"application/json\"; boundary=\"db1ae9b78111ef9cb9d1ed7b1a1ced8b6f915e36fd7cdf8eba09e0a0ef6d\"",
+          "createN1Bytes": 8,
+          "createN1Digest": "sha256:95d8896d755881f771f82245fd40bc0f9cb100daa181b16acba2d5bb08d125d9",
+          "createRequestBytes": 925,
+          "createRequestDigest": "sha256:ab45b887208fb4640df5728855016a87ce743250ff08eb2ff9274b90500e90c6",
+          "createRequestHex": "2d2d6462316165396237383131316566396362396431656437623161316365643862366639313565333666643763646638656261303965306130656636640d0a436f6e74656e742d49643a20726f6f740d0a436f6e74656e742d547970653a206170706c69636174696f6e2f6a736f6e0d0a0d0a7b22616e54797065223a22334750505f414343455353222c22646e6e223a22696e7465726e6574222c226775616d69223a7b22616d664964223a22303130323033222c22706c6d6e4964223a7b226d6363223a22393939222c226d6e63223a223730227d7d2c226e31536d4d7367223a7b22636f6e74656e744964223a2235676e61732d736d227d2c2270647553657373696f6e4964223a362c2272617454797065223a224e52222c227265717565737454797065223a22494e495449414c5f52455155455354222c22734e73736169223a7b227364223a22303030303031222c22737374223a317d2c2273657276696e674e6574776f726b223a7b226d6363223a22393939222c226d6e63223a223730227d2c2273657276696e674e664964223a226d6f636b2d616d662d70302d72656a6563742d3032222c22736d436f6e74657874537461747573557269223a22687474703a2f2f3132372e302e302e313a31383039342f6e616d662d63616c6c6261636b2f76312f696d73692d3939393730303030303030303030312f736d2d636f6e746578742d7374617475732f36222c2273757069223a22696d73692d393939373030303030303030303031222c2275654c6f636174696f6e223a7b226e724c6f636174696f6e223a7b226e636769223a7b226e7243656c6c4964223a22303030303030303031222c22706c6d6e4964223a7b226d6363223a22393939222c226d6e63223a223730227d7d2c22746169223a7b22706c6d6e4964223a7b226d6363223a22393939222c226d6e63223a223730227d2c22746163223a22303030303031227d7d7d7d0d0a2d2d6462316165396237383131316566396362396431656437623161316365643862366639313565333666643763646638656261303965306130656636640d0a436f6e74656e742d49643a2035676e61732d736d0d0a436f6e74656e742d547970653a206170706c69636174696f6e2f766e642e336770702e35676e61730d0a0d0a2e0601c1ffff91a10d0a2d2d6462316165396237383131316566396362396431656437623161316365643862366639313565333666643763646638656261303965306130656636642d2d0d0a",
+          "createRoutingProfile": "openamsm_agent_step_override",
+          "createTargetUri": "http://127.0.2.200:7777/nsmf-pdusession/v1/sm-contexts",
+          "generation": 1,
+          "location": "http://127.0.2.4:7777/nsmf-pdusession/v1/sm-contexts/1",
+          "status": 201,
+          "transactionId": "tx-1-1"
+        }
+      },
+      {
+        "seq": 2,
+        "at": "2026-11-22T12:28:42.834864Z",
+        "runId": "p0-reject-02",
+        "type": "namf.n1n2.request_received",
+        "supi": "imsi-999700000000001",
+        "detail": {
+          "bodyBytes": 670,
+          "bodySha256": "sha256:ce34c3892f23265deda86b7bf3edb331e8726fd10389564f3020106228830fd9",
+          "contentType": "multipart/related; boundary=\"=-sog4t92VeC+WdgBs2undbQ==\"",
+          "httpProto": "HTTP/2.0",
+          "method": "POST",
+          "path": "/namf-comm/v1/ue-contexts/{id}/n1-n2-messages",
+          "route": "POST /namf-comm/v1/ue-contexts/{ueContextId}/n1-n2-messages",
+          "ueContextIdHash": "sha256:0291e1753376"
+        }
+      },
+      {
+        "seq": 3,
+        "at": "2026-11-22T12:28:42.835156Z",
+        "runId": "p0-reject-02",
+        "type": "namf.n1n2.parsed",
+        "supi": "imsi-999700000000001",
+        "pduSessionId": 6,
+        "detail": {
+          "lastMsg": false,
+          "n1Bytes": 64,
+          "n1ContentId": "5gnas-sm",
+          "n1Digest": "sha256:f0347cb85f1ecda0076490cc840e75d0cc583551a087ce2856b9c3c93689c242",
+          "n2Bytes": 47,
+          "n2ContentId": "ngap-sm",
+          "n2Digest": "sha256:c602cf05c12f4625b0c660847e0e4f072f7dc1603b20ad84167f9f0dbd4c73fd",
+          "ngapIeType": "PDU_RES_SETUP_REQ",
+          "partCount": 3,
+          "pduSessionId": 6,
+          "qosFlowIds": "AQ==",
+          "skipInd": false,
+          "upfAddress": "127.0.2.7",
+          "upfTeid": 20868
+        }
+      },
+      {
+        "seq": 4,
+        "at": "2026-11-22T12:28:42.835193Z",
+        "runId": "p0-reject-02",
+        "type": "namf.n1n2.received",
+        "supi": "imsi-999700000000001",
+        "pduSessionId": 6,
+        "detail": {
+          "contentId": "ngap-sm",
+          "n1Digest": "sha256:f0347cb85f1ecda0076490cc840e75d0cc583551a087ce2856b9c3c93689c242",
+          "n2Digest": "sha256:c602cf05c12f4625b0c660847e0e4f072f7dc1603b20ad84167f9f0dbd4c73fd",
+          "ngapIeType": "PDU_RES_SETUP_REQ",
+          "qosFlowIds": "AQ==",
+          "transactionId": "tx-1-1",
+          "upfTeid": 20868
+        }
+      },
+      {
+        "seq": 5,
+        "at": "2026-11-22T12:28:42.835193Z",
+        "runId": "p0-reject-02",
+        "type": "namf.n1n2.accepted",
+        "supi": "imsi-999700000000001",
+        "pduSessionId": 6,
+        "detail": {
+          "cause": "N1_N2_TRANSFER_INITIATED",
+          "disposition": "CONSUMED",
+          "status": 200,
+          "transactionId": "tx-1-1"
+        }
+      },
+      {
+        "seq": 6,
+        "at": "2026-11-22T12:28:42.835303Z",
+        "runId": "p0-reject-02",
+        "type": "nsmf.routing.bound",
+        "supi": "imsi-999700000000001",
+        "pduSessionId": 6,
+        "detail": {
+          "effectiveRequestUri": "http://127.0.2.200:7777/nsmf-pdusession/v1/sm-contexts/1/modify",
+          "indirectCommunication": true,
+          "logicalSmContextUri": "http://127.0.2.4:7777/nsmf-pdusession/v1/sm-contexts/1",
+          "routingProfile": "openamsm_agent_step_override",
+          "sbiTargetApiRoot": "http://127.0.0.1:18091",
+          "userAgent": "AMF-mock-amf"
+        }
+      },
+      {
+        "seq": 7,
+        "at": "2026-11-22T12:28:42.85311Z",
+        "runId": "p0-reject-02",
+        "type": "nsmf.update",
+        "supi": "imsi-999700000000001",
+        "pduSessionId": 6,
+        "detail": {
+          "n2SetupResponseBytes": 13,
+          "n2SetupResponseDigest": "sha256:b3016cf15696960d92259f61a5c88fb46dbf5963040968ef62c55977f3abc196",
+          "n2SetupResponseHex": "0003e00a0a0008000003e90001",
+          "qosFlowIds": "AQ==",
+          "ranN3Address": "10.10.0.8",
+          "ranN3Teid": 1001,
+          "status": 204,
+          "transactionId": "tx-1-1",
+          "updateBodyDigest": "sha256:9064e5207ae6e1806318f057234e3bc60f089c0cc2dfa116a48e834efdc7aa4d",
+          "updateContentType": "multipart/related; type=\"application/json\"; boundary=\"36980666b57bc9786d3421a55ef5ed66656135ff4fb457fb03dac878d682\"",
+          "updateSmContextRequest": "PDU_RES_SETUP_RSP"
+        }
+      },
+      {
+        "seq": 8,
+        "at": "2026-11-22T12:28:42.85313Z",
+        "runId": "p0-reject-02",
+        "type": "nsmf.routing.bound",
+        "supi": "imsi-999700000000001",
+        "pduSessionId": 6,
+        "detail": {
+          "effectiveRequestUri": "http://127.0.2.200:7777/nsmf-pdusession/v1/sm-contexts/1/modify",
+          "indirectCommunication": true,
+          "logicalSmContextUri": "http://127.0.2.4:7777/nsmf-pdusession/v1/sm-contexts/1",
+          "routingProfile": "openamsm_agent_step_override",
+          "sbiTargetApiRoot": "http://127.0.0.1:18091",
+          "userAgent": "AMF-mock-amf"
+        }
+      },
+      {
+        "seq": 9,
+        "at": "2026-11-22T12:28:42.899122Z",
+        "runId": "p0-reject-02",
+        "type": "nsmf.ue_modify.rejected",
+        "supi": "imsi-999700000000001",
+        "pduSessionId": 6,
+        "detail": {
+          "effectiveRequestUri": "http://127.0.2.200:7777/nsmf-pdusession/v1/sm-contexts/1/modify",
+          "problem": "E_SOUTHBOUND: Catalog Invoke business failure",
+          "status": 502
+        }
+      }
+    ]
+  },
+  "checks": {
+    "mock_status": "FAIL",
+    "mock_failed_step": "ue-modify-request",
+    "mock_failed_detail": "mockamf: transport failure: UE modification request returned 502: E_SOUTHBOUND: Catalog Invoke business failure",
+    "trace_await_namf": true,
+    "trace_applied": false,
+    "trace_n1n2_failed": true,
+    "smf_namf_rejected": true,
+    "smf_namf_timeout": false,
+    "smf_correlation_mismatch": false,
+    "smf_late_sbi_removed": false,
+    "nw_agent_errors": [],
+    "mas_trace": "runs/reject-02/mas-trace.ndjson",
+    "pdu_info": {
+      "items": [
+        {
+          "supi": "imsi-999700000000001",
+          "pdu": [
+            {
+              "psi": 6,
+              "dnn": "internet",
+              "ipv4": "10.47.0.2",
+              "ipv6": "2001:db8:ac:1::2",
+              "snssai": {
+                "sst": 1,
+                "sd": "000001"
+              },
+              "qos_flows": [
+                {
+                  "qfi": 1,
+                  "5qi": 9,
+                  "gbr_ul": 200000,
+                  "gbr_dl": 400000,
+                  "mbr_ul": 500000,
+                  "mbr_dl": 1000000
+                }
+              ],
+              "n3": {
+                "gnb": {
+                  "teid": 1001,
+                  "addr": "[10.10.0.8]:2152"
+                },
+                "upf": {
+                  "teid": 20868,
+                  "addr": "[127.0.2.7]:2152",
+                  "pdr_id": 2
+                }
+              },
+              "pdu_state": "active",
+              "ue_location_timestamp": 0
+            }
+          ],
+          "ue_activity": "active"
+        }
+      ],
+      "pager": {
+        "page": 0,
+        "page_size": 100,
+        "count": 1
+      }
+    }
+  },
+  "flows": [
+    {
+      "qfi": 1,
+      "5qi": 9,
+      "gbr_ul": 200000,
+      "gbr_dl": 400000,
+      "mbr_ul": 500000,
+      "mbr_dl": 1000000
+    }
+  ],
+  "expected": "ue-modify-request FAILS with a 502; PFCP delta stays applied; no success output"
+}

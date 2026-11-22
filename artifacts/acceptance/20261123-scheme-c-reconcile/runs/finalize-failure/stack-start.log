@@ -1,0 +1,81 @@
+[INFO] host: os=darwin cpu=arm64 environment=macos description=macos/arm64
+[INFO] kernel: Darwin release 27.2.0
+[PASS] environment: macOS 27.2.1
+[PASS] architecture: arm64
+[PASS] repository filesystem: Darwin mount type /
+[PASS] Xcode command line tools: /Applications/Xcode.app/Contents/Developer
+[PASS] command: git
+[PASS] command: curl
+[PASS] command: tar
+[PASS] command: shasum
+[PASS] command: cc
+[PASS] command: c++
+[PASS] command: pkg-config
+[PASS] command: python3
+[PASS] command: meson
+[PASS] command: ninja
+[PASS] command: patch
+[PASS] Homebrew: /opt/homebrew
+[PASS] bison: bison (GNU Bison) 3.8.2
+[PASS] Python YAML parser: available (6.0.3)
+[PASS] elevation: running as root
+[PASS] pkg-config: yaml-0.1 0.2.5
+[PASS] pkg-config: talloc 2.5.0
+[PASS] pkg-config: libnghttp2 1.70.0
+[PASS] pkg-config: libmicrohttpd 1.0.10
+[PASS] pkg-config: gnutls 3.8.13
+[PASS] pkg-config: libssl 3.6.5
+[PASS] pkg-config: libcrypto 3.6.5
+[PASS] pkg-config: libcurl 8.7.1
+[PASS] pkg-config: usrsctp 0.9.5.0
+[PASS] pkg-config: libtins 4.6
+[PASS] pkg-config: mongoc2 2.5.5 (mongo-c-driver 2.x)
+[PASS] user-plane tunnel: creatable (UPF can open the native tun/utun device)
+[PASS] loopback: 127.0.0.1 bindable
+[PASS] loopback: 127.0.0.10 bindable
+[PASS] loopback: 127.0.0.200 bindable
+[PASS] IPv4 forwarding: enabled
+[PASS] SCTP: userspace usrsctp 0.9.5.0 (N2/NGAP uses libusrsctp on macOS)
+[NOT_APPLICABLE] systemd: not a macOS service manager
+[PASS] pf: reachable (Status: Disabled                              Debug: Urgent)
+[PASS] MongoDB: binary installed (/opt/homebrew/bin/mongod) and localhost:27017 reachable
+[PASS] upstream: OpenAMSM 2.8.0 (c27e1761ae09957a474cc2b0208d227cde64aabf)
+[PASS] archive SHA256 recorded: 6b61b330c15e01464039fed3b916507f94f760303fb8aeedf9b9a8bfa380547f
+[PASS] normalized tree SHA256: 7dfe5a3db4d4bc920bfaa7b844b80336698f90f6c7086b060b93afa4c8556c8d
+[INFO] host network provisioning plan:
+[INFO]   ifconfig lo0 alias 127.0.2.10 up
+[INFO]   ifconfig lo0 alias 127.0.2.11 up
+[INFO]   ifconfig lo0 alias 127.0.2.12 up
+[INFO]   ifconfig lo0 alias 127.0.2.13 up
+[INFO]   ifconfig lo0 alias 127.0.2.14 up
+[INFO]   ifconfig lo0 alias 127.0.2.15 up
+[INFO]   ifconfig lo0 alias 127.0.2.20 up
+[INFO]   ifconfig lo0 alias 127.0.2.4 up
+[INFO]   ifconfig lo0 alias 127.0.2.5 up
+[INFO]   ifconfig lo0 alias 127.0.2.7 up
+[INFO]   ifconfig lo0 alias 127.0.2.200 up
+[INFO] applying: ifconfig lo0 alias 127.0.2.10 up
+[INFO] applying: ifconfig lo0 alias 127.0.2.11 up
+[INFO] applying: ifconfig lo0 alias 127.0.2.12 up
+[INFO] applying: ifconfig lo0 alias 127.0.2.13 up
+[INFO] applying: ifconfig lo0 alias 127.0.2.14 up
+[INFO] applying: ifconfig lo0 alias 127.0.2.15 up
+[INFO] applying: ifconfig lo0 alias 127.0.2.20 up
+[INFO] applying: ifconfig lo0 alias 127.0.2.4 up
+[INFO] applying: ifconfig lo0 alias 127.0.2.5 up
+[INFO] applying: ifconfig lo0 alias 127.0.2.7 up
+[INFO] applying: ifconfig lo0 alias 127.0.2.200 up
+[PASS] host network applied and journaled for rollback: 127.0.2.10, 127.0.2.11, 127.0.2.12, 127.0.2.13, 127.0.2.14, 127.0.2.15, 127.0.2.20, 127.0.2.4, 127.0.2.5, 127.0.2.7, 127.0.2.200
+[PASS] started nrf pid=97737
+[PASS] started scp pid=97740
+[PASS] started ausf pid=97743
+[PASS] started udm pid=97746
+[PASS] started udr pid=97749
+[PASS] started pcf pid=97752
+[PASS] started nssf pid=97755
+[PASS] started bsf pid=97758
+[PASS] started amf pid=97761
+[PASS] started smf pid=97764
+[PASS] started upf pid=97767
+[PASS] UPF native tunnel: utun6 10.47.0.1, fe80::9c0a:da6a:bcf0:d555%utun6, 2001:db8:ac::1
+[PASS] full-5gc processes started for profile ac; SCP is required

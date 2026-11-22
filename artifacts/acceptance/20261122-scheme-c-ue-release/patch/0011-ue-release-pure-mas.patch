@@ -1,0 +1,408 @@
+--- a/src/smf/mas/common/mas-state.h
++++ b/src/smf/mas/common/mas-state.h
+@@ -152,6 +152,21 @@
+     bool await_fteid;
+     int param_state;
+     int last_namf_http_status;
++    /*
++     * Scheme C UE-requested release (N1 0xd1). The Owner owns the N1/N2
++     * procedure state; the Agent only binds the original Invocation to it.
++     * n1/n2 completion flags are per session generation, so a late answer
++     * from an older transaction can never complete a newer release.
++     */
++    bool release_in_progress;
++    bool release_command_built;
++    bool release_n1_complete;
++    bool release_n2_complete;
++    bool release_cleaned;
++    uint32_t release_generation;
++    int release_pti;
++    int release_cause;
++    char release_txn[64];
+     /* SBI QueryContext: true after Catalog SIGNAL_* write (not RAN F-TEID). */
+     bool written;
+ } smf_ssm_state_t;
+--- a/src/smf/mas/ssm/ssm_ran.c
++++ b/src/smf/mas/ssm/ssm_ran.c
+@@ -280,10 +280,162 @@
+         }
+     }
+     smf_mas_kvmap_set(&rsp->outputs, "requested_kind", "qos_flow_descriptions");
++    ogs_pkbuf_free(pkbuf);
++    return SMF_MAS_OK;
++}
++
++static int ssm_n1_hex_decode(
++        const char *hex, uint8_t *raw, size_t cap, size_t *out_len)
++{
++    size_t len, i;
++
++    if (!hex || !hex[0] || strlen(hex) % 2 != 0)
++        return -1;
++    len = strlen(hex) / 2;
++    if (len > cap)
++        return -1;
++    for (i = 0; i < len; i++) {
++        int hi = hex_nibble(hex[i * 2]);
++        int lo = hex_nibble(hex[i * 2 + 1]);
++
++        if (hi < 0 || lo < 0)
++            return -1;
++        raw[i] = (uint8_t)((hi << 4) | lo);
++    }
++    *out_len = len;
++    return 0;
++}
++
++/*
++ * Read-only parse of the original 5GSM PDU Session Release Request (0xd1).
++ * Mirrors the modify parse branch: the Owner validates the raw N1 and emits a
++ * normalized, typed release intent. It never mutates release state, never
++ * deletes PFCP and never sends N1/N2; the Agent binds the outputs into the
++ * release procedure and the later SSM build/confirm steps.
++ */
++static smf_mas_error_e ssm_parse_n1_release(
++        const smf_mas_request_t *req, smf_mas_response_t *rsp)
++{
++    const char *hex;
++    uint8_t raw[512];
++    size_t len;
++    ogs_pkbuf_t *pkbuf;
++    ogs_nas_5gs_message_t nas;
++    ogs_nas_5gs_pdu_session_release_request_t *rel;
++    char buf[32];
++    int type;
++
++    if (!req || !rsp)
++        return SMF_MAS_E_VALIDATE;
++    hex = smf_mas_kvmap_get(&req->inputs, "n1_sm");
++    if (ssm_n1_hex_decode(hex, raw, sizeof(raw), &len) != 0)
++        return SMF_MAS_E_VALIDATE;
++    if (len < 4 || raw[0] != OGS_NAS_EXTENDED_PROTOCOL_DISCRIMINATOR_5GSM)
++        return SMF_MAS_E_VALIDATE;
++    if (raw[3] != OGS_NAS_5GS_PDU_SESSION_RELEASE_REQUEST)
++        return SMF_MAS_E_VALIDATE;
++    if ((raw[1] & 0x0F) < 1 || (raw[1] & 0x0F) > 15)
++        return SMF_MAS_E_VALIDATE;
++    if (req->sess && (raw[1] & 0x0F) != req->sess->psi)
++        return SMF_MAS_E_VALIDATE;
++
++    type = raw[2];
++    if (type == 0)
++        return SMF_MAS_E_VALIDATE;
++
++    pkbuf = ogs_pkbuf_alloc(NULL, (unsigned int)len);
++    if (!pkbuf)
++        return SMF_MAS_E_MAS;
++    ogs_pkbuf_put_data(pkbuf, raw, (unsigned int)len);
++    memset(&nas, 0, sizeof(nas));
++    if (ogs_nas_5gsm_decode(&nas, pkbuf) != OGS_OK) {
++        ogs_pkbuf_free(pkbuf);
++        return SMF_MAS_E_VALIDATE;
++    }
++    if (nas.gsm.h.message_type != OGS_NAS_5GS_PDU_SESSION_RELEASE_REQUEST) {
++        ogs_pkbuf_free(pkbuf);
++        return SMF_MAS_E_VALIDATE;
++    }
++    rel = &nas.gsm.pdu_session_release_request;
++
++    /* The Release Command echoes the request PSI/PTI (TS 24.501 §8.3.11). */
++    if (req->sess) {
++        req->sess->pti = type;
++    }
++    ogs_snprintf(buf, sizeof(buf), "%u", (unsigned)(raw[1] & 0x0F));
++    smf_mas_kvmap_set(&rsp->outputs, "psi", buf);
++    ogs_snprintf(buf, sizeof(buf), "%d", type);
++    smf_mas_kvmap_set(&rsp->outputs, "pti", buf);
++    ogs_snprintf(buf, sizeof(buf), "%u",
++            (unsigned)((rel->presencemask &
++             OGS_NAS_5GS_PDU_SESSION_RELEASE_REQUEST_5GSM_CAUSE_PRESENT) ?
++             rel->gsm_cause : 0));
++    smf_mas_kvmap_set(&rsp->outputs, "cause", buf);
++    smf_mas_kvmap_set(&rsp->outputs, "release_intent", "ue_requested");
+     ogs_pkbuf_free(pkbuf);
+     return SMF_MAS_OK;
+ }
+ 
++/*
++ * Completion of the UE-requested release procedure: N1 Release Complete
++ * (0xd4) and the N2 PDU Session Resource Release Response are independent
++ * and order-free. Each confirmation is bound to the exact release generation
++ * and Agent transaction that built the command; duplicates, out-of-order
++ * answers and answers from a previous generation fail closed.
++ */
++static smf_mas_error_e ssm_release_confirm(
++        const smf_mas_request_t *req, smf_mas_response_t *rsp)
++{
++    smf_sess_t *sess;
++    smf_mas_bundle_t *b;
++    const char *kind;
++    const char *txn;
++    const char *gen_s;
++
++    if (!req || !rsp || !req->sess)
++        return SMF_MAS_E_VALIDATE;
++    sess = req->sess;
++    b = smf_mas_bundle_ensure(sess);
++    kind = smf_mas_kvmap_get(&req->inputs, "release_confirm");
++    txn = smf_mas_kvmap_get(&req->inputs, "release_txn");
++    gen_s = smf_mas_kvmap_get(&req->inputs, "release_generation");
++
++    if (!kind || (strcmp(kind, "n1") != 0 && strcmp(kind, "n2") != 0))
++        return SMF_MAS_E_VALIDATE;
++    if (!txn || !txn[0] || strcmp(txn, b->ssm.release_txn) != 0)
++        return SMF_MAS_E_VALIDATE;
++    if (!gen_s || !gen_s[0] ||
++            (uint32_t)strtoul(gen_s, NULL, 10) != b->ssm.release_generation)
++        return SMF_MAS_E_VALIDATE;
++    if (!b->ssm.release_in_progress || !b->ssm.release_command_built ||
++            b->ssm.release_cleaned)
++        return SMF_MAS_E_VALIDATE;
++
++    if (strcmp(kind, "n1") == 0) {
++        if (b->ssm.release_n1_complete)
++            return SMF_MAS_E_VALIDATE;
++        b->ssm.release_n1_complete = true;
++        sess->n1_released = true;
++    } else {
++        if (b->ssm.release_n2_complete)
++            return SMF_MAS_E_VALIDATE;
++        b->ssm.release_n2_complete = true;
++        sess->n2_released = true;
++    }
++
++    smf_mas_kvmap_set(&rsp->outputs, "release_ready",
++            (b->ssm.release_n1_complete &&
++             b->ssm.release_n2_complete) ? "1" : "0");
++    smf_mas_kvmap_set(&rsp->outputs, "n1_released",
++            b->ssm.release_n1_complete ? "1" : "0");
++    smf_mas_kvmap_set(&rsp->outputs, "n2_released",
++            b->ssm.release_n2_complete ? "1" : "0");
++    SMF_MAS_TRACE_API(sess, SMF_TRACE_ACTOR_SSM,
++            "SIGNAL_UE_AN", 0, strcmp(kind, "n1") == 0 ?
++            "release_n1_complete" : "release_n2_complete");
++    return SMF_MAS_OK;
++}
++
+ smf_mas_error_e mas_ssm_signal_invoke(
+         const smf_mas_request_t *req, smf_mas_response_t *rsp)
+ {
+@@ -296,9 +448,21 @@
+ 
+     sess = req->sess;
+     smf_mas_response_init(rsp);
++
++    if (smf_mas_kvmap_get(&req->inputs, "release_confirm"))
++        return ssm_release_confirm(req, rsp);
+     if (smf_mas_kvmap_get(&req->inputs, "parse_n1") &&
+-            !strcmp(smf_mas_kvmap_get(&req->inputs, "parse_n1"), "1"))
++            !strcmp(smf_mas_kvmap_get(&req->inputs, "parse_n1"), "1")) {
++        const char *hex = smf_mas_kvmap_get(&req->inputs, "n1_sm");
++        uint8_t raw[512];
++        size_t len;
++
++        if (ssm_n1_hex_decode(hex, raw, sizeof(raw), &len) == 0 &&
++                len >= 4 &&
++                raw[3] == OGS_NAS_5GS_PDU_SESSION_RELEASE_REQUEST)
++            return ssm_parse_n1_release(req, rsp);
+         return ssm_parse_n1_modify(req, rsp);
++    }
+     rsp->ctx_handle = req->ctx_handle;
+ 
+     if (mas_ssm_fteid_ready(sess) && sess->establishment_accept_sent) {
+--- a/src/smf/mas/ssm/ssm_ue.c
++++ b/src/smf/mas/ssm/ssm_ue.c
+@@ -180,6 +180,102 @@
+     (void)mas_ssm_n1n2_transfer(sess, stream, &param);
+     SMF_MAS_TRACE_API(sess, SMF_TRACE_ACTOR_SSM,
+             "SIGNAL_UE_AN", 0, "n1n2_release");
++    return SMF_MAS_OK;
++}
++
++static void ssm_hex_encode(const ogs_pkbuf_t *buf, char *out, size_t cap)
++{
++    static const char digits[] = "0123456789abcdef";
++    size_t i, n;
++
++    if (!out || cap == 0)
++        return;
++    out[0] = '\0';
++    if (!buf || !buf->data)
++        return;
++    n = buf->len;
++    if (n * 2 + 1 > cap)
++        return;
++    for (i = 0; i < n; i++) {
++        out[i * 2] = digits[(buf->data[i] >> 4) & 0x0f];
++        out[i * 2 + 1] = digits[buf->data[i] & 0x0f];
++    }
++    out[n * 2] = '\0';
++}
++
++/*
++ * Scheme C release: build the N1 Release Command + N2 PDU Session Resource
++ * Release Command for the Agent to return in the AMF Update response. The
++ * Owner still owns the NAS/NGAP construction and the procedure state; it does
++ * not send a Namf Transfer and does not close the release here. The Agent must
++ * come back with both confirmations before any destructive cleanup.
++ */
++static smf_mas_error_e ssm_release_build_command(
++        const smf_mas_request_t *req, smf_mas_response_t *rsp)
++{
++    smf_sess_t *sess;
++    smf_mas_bundle_t *b;
++    ogs_pkbuf_t *n1buf;
++    ogs_pkbuf_t *n2buf;
++    const char *txn;
++    char buf[32];
++    int ngap_state = SMF_NGAP_STATE_DELETE_TRIGGER_UE_REQUESTED;
++    char n1_hex[1024];
++    char n2_hex[4096];
++
++    sess = req->sess;
++    b = smf_mas_bundle_ensure(sess);
++    txn = smf_mas_kvmap_get(&req->inputs, "release_txn");
++    if (!txn || !txn[0] || strlen(txn) >= sizeof(b->ssm.release_txn))
++        return SMF_MAS_E_VALIDATE;
++    /* Exactly one command per release generation; duplicate 0xd1 fails. */
++    if (b->ssm.release_in_progress || b->ssm.release_command_built)
++        return SMF_MAS_E_VALIDATE;
++    if (!sess->smf_ue_id || sess->smf_ue_id == OGS_INVALID_POOL_ID)
++        return SMF_MAS_E_VALIDATE;
++
++    n1buf = gsm_build_pdu_session_release_command(
++            sess, OGS_5GSM_CAUSE_REGULAR_DEACTIVATION);
++    if (!n1buf)
++        return SMF_MAS_E_MAS;
++    n2buf = ngap_build_pdu_session_resource_release_command_transfer(
++            sess, ngap_state, NGAP_Cause_PR_nas, NGAP_CauseNas_normal_release);
++    if (!n2buf) {
++        ogs_pkbuf_free(n1buf);
++        return SMF_MAS_E_MAS;
++    }
++    ssm_hex_encode(n1buf, n1_hex, sizeof(n1_hex));
++    ssm_hex_encode(n2buf, n2_hex, sizeof(n2_hex));
++    ogs_pkbuf_free(n1buf);
++    ogs_pkbuf_free(n2buf);
++    if (!n1_hex[0] || !n2_hex[0])
++        return SMF_MAS_E_MAS;
++
++    b->ssm.release_generation++;
++    if (b->ssm.release_generation == 0)
++        b->ssm.release_generation = 1;
++    ogs_cpystrn(b->ssm.release_txn, txn, sizeof(b->ssm.release_txn));
++    b->ssm.release_pti = sess->pti;
++    b->ssm.release_in_progress = true;
++    b->ssm.release_command_built = true;
++    b->ssm.release_n1_complete = false;
++    b->ssm.release_n2_complete = false;
++    b->ssm.release_cleaned = false;
++    b->ssm.n1n2_release_outstanding = true;
++    sess->ngap_state.pdu_session_resource_release = ngap_state;
++    b->upn.delete_trigger = OGS_PFCP_DELETE_TRIGGER_UE_REQUESTED;
++    b->sc.trigger = OGS_PFCP_DELETE_TRIGGER_UE_REQUESTED;
++
++    smf_mas_kvmap_set(&rsp->outputs, "n1_sm_hex", n1_hex);
++    smf_mas_kvmap_set(&rsp->outputs, "n2_sm_hex", n2_hex);
++    smf_mas_kvmap_set(&rsp->outputs, "n2_sm_info_type", "PDU_RES_REL_CMD");
++    ogs_snprintf(buf, sizeof(buf), "%u",
++            (unsigned)b->ssm.release_generation);
++    smf_mas_kvmap_set(&rsp->outputs, "release_generation", buf);
++    smf_mas_kvmap_set(&rsp->outputs, "release_txn", txn);
++    smf_mas_kvmap_set(&rsp->outputs, "release_phase", "command_built");
++    SMF_MAS_TRACE_API(sess, SMF_TRACE_ACTOR_SSM,
++            "SIGNAL_UE_AN", 0, "release_command_built");
+     return SMF_MAS_OK;
+ }
+ 
+@@ -191,6 +287,7 @@
+     ogs_sbi_stream_t *stream;
+     int trigger;
+     smf_mas_error_e rv;
++    const char *mode;
+ 
+     if (!req || !rsp || !req->sess)
+         return SMF_MAS_E_VALIDATE;
+@@ -206,6 +303,9 @@
+         if (trig_s && trig_s[0])
+             trigger = (int)strtol(trig_s, NULL, 10);
+     }
++    mode = smf_mas_kvmap_get(&req->inputs, "mode");
++    if (mode && !strcmp(mode, "build"))
++        return ssm_release_build_command(req, rsp);
+     if (!trigger)
+         trigger = OGS_PFCP_DELETE_TRIGGER_SMF_INITIATED;
+     b->upn.delete_trigger = trigger;
+--- a/src/smf/sbi-path.c
++++ b/src/smf/sbi-path.c
+@@ -1013,7 +1013,19 @@
+ 
+     ogs_assert(sess);
+     client = sess->namf.client;
+-    ogs_assert(client);
++    if (!client) {
++        /*
++         * Scheme C: the SMF never owns a direct AMF SBI client (the Agent
++         * holds the AMF association), so a status notification cannot be
++         * delivered. Skip it instead of aborting the Owner during release.
++         */
++        ogs_warn("[%s:%d] No AMF client for SM Context Status Notify; skipped",
++                sess->smf_ue_id != OGS_INVALID_POOL_ID &&
++                smf_ue_find_by_id(sess->smf_ue_id) ?
++                smf_ue_find_by_id(sess->smf_ue_id)->supi : "unknown",
++                sess->psi);
++        return true;
++    }
+ 
+     request = smf_namf_callback_build_sm_context_status(sess, NULL);
+     if (!request) {
+--- a/src/smf/mas/common/mas-orchestration-sbi.c
++++ b/src/smf/mas/common/mas-orchestration-sbi.c
+@@ -11,6 +11,7 @@
+ #include "mas/sc/session_context.h"
+ #include "oes/catalog.h"
+ #include "oes/runtime.h"
++#include "context.h"
+ 
+ #include "ogs-sbi.h"
+ 
+@@ -285,6 +286,7 @@
+     char op_buf[64];
+     char step_buf[48];
+     char idem_buf[128];
++    bool finalize_release = false;
+ 
+     fr = smf_mas_frame_get(sess);
+     if (!fr || !fr->orch_waiter || !rsp)
+@@ -299,8 +301,14 @@
+     ogs_cpystrn(idem_buf, fr->orch_idempotency_key, sizeof(idem_buf));
+     fr->orch_waiter = false;
+ 
++    finalize_release = fr->op == SMF_CATALOG_OP_RELEASE_SM_CONTEXT &&
++            smf_mas_kvmap_get(&fr->request_snapshot, "finalize") &&
++            smf_mas_kvmap_get(&fr->request_snapshot, "finalize")[0] == '1';
++
+     if (!stream) {
+         smf_mas_frame_destroy(sess);
++        if (finalize_release)
++            SMF_SESS_CLEAR(sess);
+         return true;
+     }
+ 
+@@ -331,6 +339,16 @@
+     }
+ 
+     smf_mas_frame_destroy(sess);
++    if (finalize_release) {
++        /*
++         * Scheme C RELEASE_SM_CONTEXT is the last authoritative step: the
++         * ACK/status notification and the Orch response have already been
++         * sent, so the Owner context can now be removed. Without this the
++         * pure-MAS release would leave the SMF session behind (only the
++         * native OES finish path cleared it).
++         */
++        SMF_SESS_CLEAR(sess);
++    }
+     /*
+      * Do not emit smf_mas_trace_rr_final here. That helper paints
+      * mas_actor→OES; calling it with NWA produced phantom NW-Agent→OES

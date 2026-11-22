@@ -24,6 +24,15 @@ const (
 	stateReleaseCommandReceived = "RELEASE_COMMAND_RECEIVED"
 	stateN1ReleaseCompleteSent  = "N1_RELEASE_COMPLETE_SENT"
 	stateN2ReleaseSent          = "N2_RELEASE_SENT"
+	// UE-requested modify progress (N1 Modification Request -> SMF
+	// Modification Command -> N1 Modification Complete / RAN N2 Modify
+	// Response). MODIFY_COMPLETED returns to an active-session state that
+	// permits a subsequent independent modify.
+	stateModifyRequestSent     = "MODIFY_REQUEST_SENT"
+	stateModifyCommandReceived = "MODIFY_COMMAND_RECEIVED"
+	stateN1ModifyCompleteSent  = "N1_MODIFY_COMPLETE_SENT"
+	stateN2ModifySent          = "N2_MODIFY_SENT"
+	stateModifyCompleted       = "MODIFY_COMPLETED"
 )
 
 // N1N2 dispositions recorded on a consumed or rejected transfer.
@@ -64,14 +73,36 @@ type N1N2Event struct {
 	ContentID      string    `json:"contentId"`
 	N2Digest       string    `json:"n2Digest,omitempty"`
 	N1Digest       string    `json:"n1Digest,omitempty"`
-	UPFAddress     string    `json:"upfAddress,omitempty"`
-	UPFTeid        uint32    `json:"upfTeid,omitempty"`
-	QosFlowIDs     []uint8   `json:"qosFlowIds,omitempty"`
-	FailureURI     string    `json:"n1n2FailureTxfNotifUri,omitempty"`
-	MsgDataURI     string    `json:"n1n2MsgDataUri,omitempty"`
-	ResponseStatus int       `json:"responseStatus"`
-	ResponseCause  string    `json:"responseCause"`
-	Disposition    string    `json:"disposition"`
+	n1             []byte
+	UPFAddress     string  `json:"upfAddress,omitempty"`
+	UPFTeid        uint32  `json:"upfTeid,omitempty"`
+	QosFlowIDs     []uint8 `json:"qosFlowIds,omitempty"`
+	FailureURI     string  `json:"n1n2FailureTxfNotifUri,omitempty"`
+	MsgDataURI     string  `json:"n1n2MsgDataUri,omitempty"`
+	ResponseStatus int     `json:"responseStatus"`
+	ResponseCause  string  `json:"responseCause"`
+	Disposition    string  `json:"disposition"`
+}
+
+// UEModifyRecord is the peer-observed evidence for one UE-requested
+// modification: the exact N1 bytes sent, the real SMF Modification Command
+// that answered it, and the authorized values decoded from that command. It is
+// protocol handshake evidence, not an SMF/PFCP state assertion.
+type UEModifyRecord struct {
+	RequestDigest             string `json:"requestDigest"`
+	RequestBytes              int    `json:"requestBytes"`
+	CommandStatus             int    `json:"commandStatus"`
+	CommandPTI                uint8  `json:"commandPti"`
+	CommandDigest             string `json:"commandDigest"`
+	CommandBytes              int    `json:"commandBytes"`
+	N2CommandBytes            int    `json:"n2CommandBytes"`
+	N2CommandDigest           string `json:"n2CommandDigest"`
+	QFI                       uint8  `json:"qfi"`
+	AuthorizedFiveQI          uint8  `json:"authorizedFiveQI,omitempty"`
+	AuthorizedGFBRUplinkBps   uint64 `json:"authorizedGfbrUplinkBps"`
+	AuthorizedGFBRDownlinkBps uint64 `json:"authorizedGfbrDownlinkBps"`
+	AuthorizedMFBRUplinkBps   uint64 `json:"authorizedMfbrUplinkBps"`
+	AuthorizedMFBRDownlinkBps uint64 `json:"authorizedMfbrDownlinkBps"`
 }
 
 // SMContextStatusRecord is one validated SmContextStatusNotification.
@@ -118,6 +149,9 @@ type Session struct {
 	SMContextStatusDuplicates int                        `json:"smContextStatusDuplicates"`
 	UpdateStatus              int                        `json:"updateStatus,omitempty"`
 	ReleaseStatus             int                        `json:"releaseStatus,omitempty"`
+	Modify                    *UEModifyRecord            `json:"ueModify,omitempty"`
+	ModifyCompleteStatus      int                        `json:"modifyCompleteStatus,omitempty"`
+	N2ModifyResponseStatus    int                        `json:"n2ModifyResponseStatus,omitempty"`
 	// UE-requested release projection. ReleaseMode distinguishes the two
 	// TS 23.502 procedures for the same session.
 	ReleaseMode             string `json:"releaseMode,omitempty"`
@@ -305,7 +339,9 @@ func (p *Peer) acceptN1N2(supi string, psi uint8, ev *N1N2Event) (string, int, s
 	// session. It replaces the consumed establishment transfer instead of being
 	// rejected as a duplicate.
 	modify := ev.NGAPIEType == ngapIeTypeModifyRequest
-	if s.N1N2 != nil && !(modify && s.State == stateUpdateAcknowledged) {
+	modifyReady := modify && (s.State == stateUpdateAcknowledged ||
+		s.State == stateModifyRequestSent)
+	if s.N1N2 != nil && !modifyReady {
 		s.N1N2Duplicates++
 		p.event(Event{Type: "namf.n1n2.duplicate", SUPI: supi, PSI: psi, Detail: map[string]any{
 			"duplicates": s.N1N2Duplicates, "transactionId": s.TransactionID,
@@ -321,16 +357,16 @@ func (p *Peer) acceptN1N2(supi string, psi uint8, ev *N1N2Event) (string, int, s
 		return "", http.StatusNotFound, "", fmt.Errorf(
 			"%w: SM Context for %s is %s", ErrCorrelation, key, s.State)
 	}
-	if s.State != stateSMContextBound &&
-		!(modify && s.State == stateUpdateAcknowledged) {
+	if s.State != stateSMContextBound && !modifyReady {
 		p.event(Event{Type: "namf.n1n2.wrong_state", SUPI: supi, PSI: psi, Detail: map[string]any{"state": s.State}})
 		return "", http.StatusConflict, "", fmt.Errorf("%w: %s is in state %s", ErrConflict, key, s.State)
 	}
-	if modify && s.State == stateUpdateAcknowledged {
+	if modifyReady {
+		prior := s.State
 		s.N1N2 = nil
 		s.N1N2Delivered = false
 		p.event(Event{Type: "namf.n1n2.modify_transaction", SUPI: supi, PSI: psi,
-			Detail: map[string]any{"priorState": stateUpdateAcknowledged}})
+			Detail: map[string]any{"priorState": prior}})
 	}
 
 	ev.TransactionID = s.TransactionID
@@ -601,6 +637,132 @@ func (p *Peer) MarkUEReleaseN2(supi string, psi uint8, status int) {
 		s.State = stateN2ReleaseSent
 	}
 	p.event(Event{Type: "nsmf.ue_release.n2_response", SUPI: supi, PSI: psi, Detail: map[string]any{
+		"status": status, "transactionId": s.TransactionID,
+	}})
+}
+
+// AttachCreateN1N2 binds the N1/N2 information a native SMF returns in the
+// CreateSMContext response body (SmContextCreatedData) instead of sending a
+// separate Namf N1N2MessageTransfer. The event is consumed exactly like an
+// accepted Namf transfer so the existing scenario steps work unchanged.
+func (p *Peer) AttachCreateN1N2(supi string, psi uint8, ev N1N2Event, detail map[string]any) error {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	s, ok := p.sessions[sessionKey(supi, psi)]
+	if !ok {
+		return fmt.Errorf("%w: session not bound", ErrNotFound)
+	}
+	if s.N1N2 != nil {
+		return fmt.Errorf("%w: an N1N2 transfer is already attached to %s", ErrConflict, s.Key)
+	}
+	ev.TransactionID = s.TransactionID
+	ev.Disposition = dispositionConsumed
+	ev.ResponseStatus = s.CreateStatus
+	if ev.ResponseCause == "" {
+		ev.ResponseCause = causeTransferInitiated
+	}
+	s.N1N2 = &ev
+	s.SetupN1N2 = &ev
+	s.State = stateN1N2Received
+	d := map[string]any{
+		"transactionId": s.TransactionID,
+		"status":        s.CreateStatus,
+		"ngapIeType":    ev.NGAPIEType,
+		"n1Digest":      ev.N1Digest,
+		"n2Digest":      ev.N2Digest,
+		"upfAddress":    ev.UPFAddress,
+		"upfTeid":       ev.UPFTeid,
+		"qosFlowIds":    ev.QosFlowIDs,
+		"contentId":     ev.ContentID,
+	}
+	for k, v := range detail {
+		d[k] = v
+	}
+	p.event(Event{Type: "nsmf.create.n1n2", SUPI: supi, PSI: psi, Detail: d})
+	p.signalLocked(sessionKey(supi, psi))
+	return nil
+}
+
+// MarkUEModifyRequestSent records a UE Modification Request that was accepted
+// by the Agent/SMF without an inline N1 command; the real command is expected
+// through the Namf relay (Scheme C).
+func (p *Peer) MarkUEModifyRequestSent(supi string, psi uint8, detail map[string]any) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	s, ok := p.sessions[sessionKey(supi, psi)]
+	if !ok {
+		return
+	}
+	// A Namf-delivered command may have arrived before the facade response;
+	// never overwrite the observed-command state.
+	if s.State != stateModifyCommandReceived {
+		s.State = stateModifyRequestSent
+	}
+	d := map[string]any{"transactionId": s.TransactionID}
+	for k, v := range detail {
+		d[k] = v
+	}
+	p.event(Event{Type: "nsmf.ue_modify.request_sent", SUPI: supi, PSI: psi, Detail: d})
+}
+
+// MarkUEModifyCommand records the SMF's real N1 Modification Command answer to
+// the UE Modification Request together with the decoded authorized values.
+func (p *Peer) MarkUEModifyCommand(supi string, psi uint8, status int, record UEModifyRecord) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	s, ok := p.sessions[sessionKey(supi, psi)]
+	if !ok {
+		return
+	}
+	s.Modify = &record
+	s.State = stateModifyCommandReceived
+	p.event(Event{Type: "nsmf.ue_modify.command", SUPI: supi, PSI: psi, Detail: map[string]any{
+		"status":         status,
+		"transactionId":  s.TransactionID,
+		"qfi":            record.QFI,
+		"fiveQI":         record.AuthorizedFiveQI,
+		"requestDigest":  record.RequestDigest,
+		"commandDigest":  record.CommandDigest,
+		"n2CommandBytes": record.N2CommandBytes,
+	}})
+}
+
+// MarkUEModifyComplete records the UE's N1 Modification Complete. The session
+// reaches MODIFY_COMPLETED once the RAN's N2 Modify Response has also been
+// sent (order independent).
+func (p *Peer) MarkUEModifyComplete(supi string, psi uint8, status int) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	s, ok := p.sessions[sessionKey(supi, psi)]
+	if !ok {
+		return
+	}
+	s.ModifyCompleteStatus = status
+	if s.State == stateN2ModifySent {
+		s.State = stateModifyCompleted
+	} else {
+		s.State = stateN1ModifyCompleteSent
+	}
+	p.event(Event{Type: "nsmf.ue_modify.complete", SUPI: supi, PSI: psi, Detail: map[string]any{
+		"status": status, "transactionId": s.TransactionID,
+	}})
+}
+
+// MarkUEModifyN2 records the RAN's N2 PDU Session Resource Modify Response.
+func (p *Peer) MarkUEModifyN2(supi string, psi uint8, status int) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	s, ok := p.sessions[sessionKey(supi, psi)]
+	if !ok {
+		return
+	}
+	s.N2ModifyResponseStatus = status
+	if s.State == stateN1ModifyCompleteSent {
+		s.State = stateModifyCompleted
+	} else {
+		s.State = stateN2ModifySent
+	}
+	p.event(Event{Type: "nsmf.ue_modify.n2_response", SUPI: supi, PSI: psi, Detail: map[string]any{
 		"status": status, "transactionId": s.TransactionID,
 	}})
 }
