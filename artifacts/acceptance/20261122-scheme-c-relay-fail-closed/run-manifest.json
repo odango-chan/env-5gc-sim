@@ -1,0 +1,116 @@
+{
+  "schema": "scheme-c-relay-fail-closed/v1",
+  "recorded_at": "2026-11-22T12:30:00Z",
+  "gate": "SCHEME_C_RELAY_FAIL_CLOSED",
+  "verdict": "PASS",
+  "topology": "Mock AMF -> mandatory SCP -> NW-Agent facade -> OpenAMSM SMF/UPF (agent_step); SMF -> NW-Agent Namf relay -> [stub] -> Mock AMF",
+  "owner": {
+    "repo": "odango-chan/env-openamsm",
+    "branch": "feat/owner-qos-delta",
+    "commit": "008a75f",
+    "patch": "0010-relay-fail-closed.patch",
+    "patches": [
+      "0001",
+      "0006",
+      "0007",
+      "0008",
+      "0009",
+      "0010"
+    ],
+    "build_patch_identity": "cf6ee0bd9ac896900d48c0bce2ec19966dc201b2471d82de28beef383e34cef0",
+    "issue": 22,
+    "pr": 21
+  },
+  "peer": {
+    "repo": "odango-chan/env-5gc-sim",
+    "branch": "feat/d5-ue-modify-peer",
+    "commit": "801d72f",
+    "mock_amf_sha256": "0f33676a28209e4394604296717ded8569216b273e8237f6485c6dd5a568a215",
+    "codec": "ca-client-tools@a3733f1"
+  },
+  "runs": {
+    "accept": {
+      "verdict": "PASS",
+      "mock_status": "PASS",
+      "mock_failed_step": null,
+      "mock_failed_detail": null,
+      "trace_await_namf": true,
+      "trace_applied": true,
+      "trace_n1n2_failed": false,
+      "smf_namf_rejected": false,
+      "smf_namf_timeout": false,
+      "qos_flows": [
+        {
+          "qfi": 1,
+          "5qi": 9,
+          "gbr_ul": 200000,
+          "gbr_dl": 400000,
+          "mbr_ul": 500000,
+          "mbr_dl": 1000000
+        }
+      ],
+      "amf_register_status": 201
+    },
+    "reject": {
+      "verdict": "EXPECTED_FAILURE",
+      "mock_status": "FAIL",
+      "mock_failed_step": "ue-modify-request",
+      "mock_failed_detail": "mockamf: transport failure: UE modification request returned 502: E_SOUTHBOUND: Catalog Invoke business failure",
+      "trace_await_namf": true,
+      "trace_applied": false,
+      "trace_n1n2_failed": true,
+      "smf_namf_rejected": true,
+      "smf_namf_timeout": false,
+      "qos_flows": [
+        {
+          "qfi": 1,
+          "5qi": 9,
+          "gbr_ul": 200000,
+          "gbr_dl": 400000,
+          "mbr_ul": 500000,
+          "mbr_dl": 1000000
+        }
+      ],
+      "amf_register_status": 201
+    },
+    "hang": {
+      "verdict": "EXPECTED_FAILURE",
+      "mock_status": "FAIL",
+      "mock_failed_step": "ue-modify-request",
+      "mock_failed_detail": "mockamf: transport failure: UE modification request returned 502: E_SOUTHBOUND: Catalog Invoke business failure",
+      "trace_await_namf": true,
+      "trace_applied": false,
+      "trace_n1n2_failed": true,
+      "smf_namf_rejected": true,
+      "smf_namf_timeout": true,
+      "qos_flows": [
+        {
+          "qfi": 1,
+          "5qi": 9,
+          "gbr_ul": 200000,
+          "gbr_dl": 400000,
+          "mbr_ul": 500000,
+          "mbr_dl": 1000000
+        }
+      ],
+      "amf_register_status": 201
+    }
+  },
+  "unit_tests": {
+    "suite": "tests/smf-oes/smf-oes-catalog::qos-delta-test",
+    "result": "PASS",
+    "new_cases": [
+      "test_qos_delta_namf_response_requires_handoff",
+      "test_qos_delta_namf_correlation_error_fails_closed",
+      "test_qos_delta_namf_reject_fails_closed",
+      "test_qos_delta_namf_accept_completes_once"
+    ],
+    "note": "built from the patched staged source with tests/smf-oes enabled; the standard runtime build still excludes the tests subdir"
+  },
+  "not_claimed": [
+    "Scheme C UE Release",
+    "network-requested ReleaseSMContext cleanup",
+    "CA Agent/provider/skill E2E",
+    "CI"
+  ]
+}

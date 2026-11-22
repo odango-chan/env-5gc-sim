@@ -1,0 +1,559 @@
+diff --git a/src/smf/mas/common/mas-state.h b/src/smf/mas/common/mas-state.h
+index d707505..4d58394 100644
+--- a/src/smf/mas/common/mas-state.h
++++ b/src/smf/mas/common/mas-state.h
+@@ -118,6 +118,10 @@ typedef struct smf_upn_state_s {
+     bool qos_delta_outstanding;
+     /* D5: PFCP+N1/N2 applied; the later N2 response is a native continuation. */
+     bool qos_delta_n2_pending;
++    /* P0 relay: PFCP applied, N1/N2 handed to the relay; the Namf Transfer
++     * response is the only proof of dispatch. */
++    bool qos_delta_await_namf;
++    int qos_delta_namf_state;
+     /* D5: rollback material for a delta that has been staged into state. */
+     bool qos_delta_rollback_valid;
+     uint8_t qos_delta_qfi;
+diff --git a/src/smf/mas/ssm/ssm_ue.c b/src/smf/mas/ssm/ssm_ue.c
+index e59acac..c5152f0 100644
+--- a/src/smf/mas/ssm/ssm_ue.c
++++ b/src/smf/mas/ssm/ssm_ue.c
+@@ -42,8 +42,15 @@ smf_mas_error_e mas_ssm_n1n2_transfer(
+     if (param->n2smbuf)
+         (void)mas_ssm_signal_an(sess);
+ 
+-    /* T9: downlink still via AMF Namf �?no SRF. */
+-    smf_namf_comm_send_n1_n2_message_transfer(sess, stream, param);
++    /*
++     * T9: downlink still via AMF Namf / Agent relay - no SRF.
++     * Fail closed: a transfer that never left the Owner is not a dispatch.
++     */
++    if (!smf_namf_comm_send_n1_n2_message_transfer(sess, stream, param)) {
++        SMF_MAS_TRACE_API(sess, SMF_TRACE_ACTOR_SSM,
++                "N1N2_TRANSFER", (int)SMF_MAS_E_MAS, "send_failed");
++        return SMF_MAS_E_MAS;
++    }
+     return SMF_MAS_OK;
+ }
+ 
+diff --git a/src/smf/mas/upn/upnode.c b/src/smf/mas/upn/upnode.c
+index 887340c..25985aa 100644
+--- a/src/smf/mas/upn/upnode.c
++++ b/src/smf/mas/upn/upnode.c
+@@ -755,6 +755,64 @@ static smf_mas_error_e modify_qos_delta_invoke(
+     return SMF_MAS_E_PENDING;
+ }
+ 
++bool mas_upnode_qos_delta_namf_waiting(smf_sess_t *sess)
++{
++    smf_mas_bundle_t *b;
++
++    if (!sess)
++        return false;
++
++    b = smf_mas_bundle_get(sess);
++    return b && b->upn.qos_delta_await_namf;
++}
++
++smf_mas_error_e mas_upnode_qos_delta_await_namf(
++        smf_sess_t *sess, int param_state)
++{
++    smf_mas_bundle_t *b;
++
++    if (!sess || !param_state)
++        return SMF_MAS_E_VALIDATE;
++
++    b = smf_mas_bundle_get(sess);
++    if (!b || !b->upn.qos_delta_outstanding)
++        return SMF_MAS_OK; /* not a QoS delta: nothing to gate */
++
++    b->upn.qos_delta_await_namf = true;
++    b->upn.qos_delta_namf_state = param_state;
++    SMF_MAS_TRACE_API(sess, SMF_TRACE_ACTOR_UPN,
++            "QOS_DELTA", 0, "await_namf");
++    return SMF_MAS_OK;
++}
++
++smf_mas_error_e mas_upnode_qos_delta_namf_result(
++        smf_sess_t *sess, int param_state, bool transfer_ok)
++{
++    smf_mas_bundle_t *b;
++
++    if (!sess || !param_state)
++        return SMF_MAS_E_VALIDATE;
++
++    b = smf_mas_bundle_get(sess);
++    if (!b || !b->upn.qos_delta_await_namf)
++        return SMF_MAS_E_WAIT; /* late/duplicate: never success */
++
++    if (param_state != b->upn.qos_delta_namf_state) {
++        ogs_error("[MAS] QoS delta Namf correlation mismatch "
++                "[expected:%d received:%d]",
++                b->upn.qos_delta_namf_state, param_state);
++        return mas_upnode_qos_delta_dispatch_failed(sess);
++    }
++
++    if (!transfer_ok) {
++        ogs_error("[MAS] QoS delta Namf transfer rejected [state:%d]",
++                param_state);
++        return mas_upnode_qos_delta_dispatch_failed(sess);
++    }
++
++    return mas_upnode_qos_delta_dispatched(sess);
++}
++
+ smf_mas_error_e mas_upnode_qos_delta_dispatched(smf_sess_t *sess)
+ {
+     smf_mas_bundle_t *b;
+@@ -778,6 +836,8 @@ smf_mas_error_e mas_upnode_qos_delta_dispatched(smf_sess_t *sess)
+ 
+     b->upn.qos_delta_outstanding = false;
+     b->upn.qos_delta_rollback_valid = false;
++    b->upn.qos_delta_await_namf = false;
++    b->upn.qos_delta_namf_state = 0;
+     b->upn.qos_delta_n2_pending = true;
+     /* N1/N2 builders already consumed the list; do not leak the node. */
+     ogs_list_remove(&sess->qos_flow_to_modify_list, &flow->to_modify_node);
+@@ -811,6 +871,8 @@ smf_mas_error_e mas_upnode_qos_delta_failed(smf_sess_t *sess, int cause)
+ 
+     qos_delta_restore(sess, &b->upn);
+     b->upn.qos_delta_outstanding = false;
++    b->upn.qos_delta_await_namf = false;
++    b->upn.qos_delta_namf_state = 0;
+     deliver_upn_final(sess, SMF_MAS_E_PFCP, NULL);
+     SMF_MAS_TRACE_API(sess, SMF_TRACE_ACTOR_UPN,
+             "QOS_DELTA", cause, "pfcp_rejected");
+@@ -834,6 +896,8 @@ smf_mas_error_e mas_upnode_qos_delta_dispatch_failed(smf_sess_t *sess)
+     b->upn.qos_delta_outstanding = false;
+     /* PFCP already accepted: do not roll back; never report success. */
+     b->upn.qos_delta_rollback_valid = false;
++    b->upn.qos_delta_await_namf = false;
++    b->upn.qos_delta_namf_state = 0;
+     b->upn.qos_delta_n2_pending = false;
+     if (flow)
+         ogs_list_remove(&sess->qos_flow_to_modify_list,
+diff --git a/src/smf/mas/upn/upnode.h b/src/smf/mas/upn/upnode.h
+index 223167e..4b237fc 100644
+--- a/src/smf/mas/upn/upnode.h
++++ b/src/smf/mas/upn/upnode.h
+@@ -24,9 +24,29 @@ struct smf_mas_context_query_out_s;
+ smf_mas_error_e mas_upnode_apply_establish(
+         smf_sess_t *sess, ogs_sbi_stream_t *stream, uint64_t flags);
+ 
++/*
++ * P0 relay: the PFCP QoS response was accepted and N1/N2 was handed to the
++ * configured peer. Keep the delta invoke parked until the Namf Transfer
++ * response proves the dispatch; a handoff alone is not success.
++ */
++smf_mas_error_e mas_upnode_qos_delta_await_namf(
++        smf_sess_t *sess, int param_state);
++
++/* True while the QoS delta is waiting for that Namf Transfer response. */
++bool mas_upnode_qos_delta_namf_waiting(smf_sess_t *sess);
++
++/*
++ * P0 relay: correlate the Namf Transfer response with the waiting delta.
++ * Success completes the invoke; rejection, timeout, or a wrong param_state
++ * fails it closed. A late/duplicate response is ignored (E_WAIT) and can
++ * never complete an already-finished transaction.
++ */
++smf_mas_error_e mas_upnode_qos_delta_namf_result(
++        smf_sess_t *sess, int param_state, bool transfer_ok);
++
+ /*
+  * D5: complete the MAS-native QoS delta once the PFCP QoS response has been
+- * accepted and the N1/N2 Modify message has been handed to the existing relay.
++ * accepted and the peer confirmed the N1/N2 dispatch.
+  * Returns SMF_MAS_OK only when one delta invoke was outstanding.
+  */
+ smf_mas_error_e mas_upnode_qos_delta_dispatched(smf_sess_t *sess);
+diff --git a/src/smf/n4-handler.c b/src/smf/n4-handler.c
+index 17014e5..ad53a5f 100644
+--- a/src/smf/n4-handler.c
++++ b/src/smf/n4-handler.c
+@@ -1117,14 +1117,16 @@ void smf_5gc_n4_handle_session_modification_response(
+                         mas_ssm_n1n2_transfer(sess, NULL, &param);
+ 
+                 /*
+-                 * D5: the PFCP QoS response has been accepted. Complete the
+-                 * exact MAS delta invoke only if the native N1/N2 Modify was
+-                 * actually handed to the relay; the N2 Modify Response remains
+-                 * a separate native continuation and is not claimed as this
+-                 * Operation's completion proof.
++                 * P0 relay: the PFCP QoS response has been accepted. A
++                 * successful local handoff is NOT dispatch proof: keep the
++                 * exact MAS delta invoke parked until the Namf Transfer
++                 * response (or its timeout) decides. A failed handoff fails
++                 * the invoke immediately. The N2 Modify Response remains a
++                 * separate native continuation and is not claimed as this
++                 * Operation's completion.
+                  */
+                 if (n1n2_rv == SMF_MAS_OK)
+-                    (void)mas_upnode_qos_delta_dispatched(sess);
++                    (void)mas_upnode_qos_delta_await_namf(sess, param.state);
+                 else
+                     (void)mas_upnode_qos_delta_dispatch_failed(sess);
+             }
+diff --git a/src/smf/namf-handler.c b/src/smf/namf-handler.c
+index 1e3362a..e958e4a 100644
+--- a/src/smf/namf-handler.c
++++ b/src/smf/namf-handler.c
+@@ -22,6 +22,7 @@
+ #include "binding.h"
+ #include "namf-handler.h"
+ #include "mas/ssm/ssm.h"
++#include "mas/upn/upnode.h"
+ 
+ #include "mas/common/mas-frame.h"
+ 
+@@ -243,6 +244,31 @@ static void dispatch_transfer_to_ssm(
+ }
+ 
+ 
++/*
++ * P0 relay: N1N2MessageTransfer is only dispatched when the peer explicitly
++ * accepted it. 200/201 + N1_N2_TRANSFER_INITIATED is the sole success shape;
++ * 202 (ATTEMPTING_TO_REACH_UE), N1_MSG_NOT_TRANSFERRED, missing rsp data and
++ * every non-2xx status are not dispatch proof.
++ */
++static bool namf_transfer_dispatched(const ogs_sbi_message_t *recvmsg)
++{
++    const OpenAPI_n1_n2_message_transfer_rsp_data_t *rsp = NULL;
++
++    if (!recvmsg)
++        return false;
++
++    rsp = recvmsg->N1N2MessageTransferRspData;
++    if (!rsp)
++        return false;
++
++    if (recvmsg->res_status != OGS_SBI_HTTP_STATUS_OK &&
++            recvmsg->res_status != OGS_SBI_HTTP_STATUS_CREATED)
++        return false;
++
++    return rsp->cause ==
++        OpenAPI_n1_n2_message_transfer_cause_N1_N2_TRANSFER_INITIATED;
++}
++
+ bool smf_namf_comm_handle_n1_n2_message_transfer(
+         smf_sess_t *sess, ogs_sbi_stream_t *stream,
+         int state, ogs_sbi_message_t *recvmsg)
+@@ -257,7 +283,17 @@ bool smf_namf_comm_handle_n1_n2_message_transfer(
+ 
+     apply_transfer_side_effects(sess, stream, state, recvmsg);
+ 
+-
++    /*
++     * P0 relay: a UPN QoS delta is parked waiting for exactly this Transfer
++     * response. Claim it before any SIGNAL routing so a reject, a wrong
++     * param_state, or a late/duplicate response can never be reported as a
++     * successful Modify.
++     */
++    if (mas_upnode_qos_delta_namf_waiting(sess)) {
++        (void)mas_upnode_qos_delta_namf_result(
++                sess, state, namf_transfer_dispatched(recvmsg));
++        return true;
++    }
+ 
+     if (smf_mas_frame_is_signal(sess)) {
+ 
+diff --git a/src/smf/sbi-path.c b/src/smf/sbi-path.c
+index d7b4f8a..d19f008 100644
+--- a/src/smf/sbi-path.c
++++ b/src/smf/sbi-path.c
+@@ -296,7 +296,7 @@ ogs_sbi_xact_t *smf_namf_comm_create_n1_n2_message_xact(
+     return xact;
+ }
+ 
+-void smf_namf_comm_send_n1_n2_message_transfer(
++bool smf_namf_comm_send_n1_n2_message_transfer(
+         smf_sess_t *sess, ogs_sbi_stream_t *stream,
+         smf_n1_n2_message_transfer_param_t *param)
+ {
+@@ -311,11 +311,11 @@ void smf_namf_comm_send_n1_n2_message_transfer(
+     xact = smf_namf_comm_create_n1_n2_message_xact(sess, stream, param);
+     if (!xact) {
+         ogs_error("smf_namf_comm_create_n1_n2_message_xact() failed");
+-        return;
++        return false;
+     }
+ 
+     /*
+-     * Scheme C: namf_peer=agent_relay — send N1N2Transfer to Agent Relay
++     * Scheme C: namf_peer=agent_relay - send N1N2Transfer to Agent Relay
+      * URL instead of NRF-discovered AMF (message body unchanged).
+      */
+     if (smf_mas_plan_provider_is_agent_step() &&
+@@ -341,28 +341,37 @@ void smf_namf_comm_send_n1_n2_message_transfer(
+             ogs_freeaddrinfo(addr);
+             ogs_freeaddrinfo(addr6);
+         }
+-        if (relay_client && xact->request) {
+-            /* Direct to Agent; do not go via SCP (Agent not in NRF). */
+-            
+-            rc = ogs_sbi_client_send_request(
+-                    relay_client, ogs_sbi_client_handler,
+-                    xact->request, OGS_UINT_TO_POINTER(xact->id));
+-            if (rc != true) {
+-                ogs_error("agent_relay N1N2 send failed");
+-                ogs_sbi_xact_remove(xact);
+-            }
+-            return;
++        /*
++         * agent_relay was explicitly selected: never fall back to NRF here.
++         * A fallback would make the transfer look dispatched while the Agent
++         * (the only Scheme C signaling peer) never received it.
++         */
++        if (!relay_client || !xact->request) {
++            ogs_error("[MAS] agent_relay unavailable (client=%p request=%p)",
++                    relay_client, xact ? xact->request : NULL);
++            ogs_sbi_xact_remove(xact);
++            return false;
+         }
+-        
+-        ogs_warn("[MAS] agent_relay_url parse/send failed; fall back to NRF");
++
++        /* Direct to Agent; do not go via SCP (Agent not in NRF). */
++        rc = ogs_sbi_client_send_request(
++                relay_client, ogs_sbi_client_handler,
++                xact->request, OGS_UINT_TO_POINTER(xact->id));
++        if (rc != true) {
++            ogs_error("agent_relay N1N2 send failed");
++            ogs_sbi_xact_remove(xact);
++            return false;
++        }
++        return true;
+     }
+ 
+     r = ogs_sbi_discover_and_send(xact);
+     if (r != OGS_OK) {
+         ogs_error("smf_namf_comm_send_n1_n2_message_transfer() failed");
+         ogs_sbi_xact_remove(xact);
+-        ogs_assert(r != OGS_ERROR);
++        return false;
+     }
++    return true;
+ }
+ 
+ void smf_namf_comm_send_n1_n2_pdu_establishment_reject(
+diff --git a/src/smf/sbi-path.h b/src/smf/sbi-path.h
+index c07034a..69040cd 100644
+--- a/src/smf/sbi-path.h
++++ b/src/smf/sbi-path.h
+@@ -163,7 +163,12 @@ static inline bool smf_uecm_anchor_in_vplmn(int state)
+ ogs_sbi_xact_t *smf_namf_comm_create_n1_n2_message_xact(
+         smf_sess_t *sess, ogs_sbi_stream_t *stream,
+         smf_n1_n2_message_transfer_param_t *param);
+-void smf_namf_comm_send_n1_n2_message_transfer(
++/*
++ * Send N1/N2 through the configured peer (direct AMF or the Scheme C Agent
++ * relay). Returns false when the transfer was not handed to any peer: the
++ * caller must fail closed instead of treating a silent drop as dispatch.
++ */
++bool smf_namf_comm_send_n1_n2_message_transfer(
+         smf_sess_t *sess, ogs_sbi_stream_t *stream,
+         smf_n1_n2_message_transfer_param_t *param);
+ void smf_namf_comm_send_n1_n2_pdu_establishment_reject(
+diff --git a/src/smf/smf-sm.c b/src/smf/smf-sm.c
+index bd18cb6..e1c6b02 100644
+--- a/src/smf/smf-sm.c
++++ b/src/smf/smf-sm.c
+@@ -39,6 +39,7 @@
+ #include "mas/common/mas-frame.h"
+ #include "mas/common/mas-context-query-sbi.h"
+ #include "mas/common/mas-orchestration-sbi.h"
++#include "mas/upn/upnode.h"
+ #include "smf-sm.h"
+ 
+ static bool smf_uecm_oes_release_handoff(smf_sess_t *sess)
+@@ -1477,6 +1478,7 @@ void smf_state_operational(ogs_fsm_t *s, smf_event_t *e)
+ 
+             {
+                 OpenAPI_service_name_e svc_name = sbi_xact->service_name;
++                int xfer_state = sbi_xact->state;
+ 
+             if (sbi_xact->assoc_stream_id >= OGS_MIN_POOL_ID &&
+                 sbi_xact->assoc_stream_id <= OGS_MAX_POOL_ID)
+@@ -1503,6 +1505,18 @@ void smf_state_operational(ogs_fsm_t *s, smf_event_t *e)
+ 
+             ogs_error("[%s:%d] Cannot receive SBI message",
+                     smf_ue->supi, sess->psi);
++            /*
++             * P0 relay: the Agent/AMF never answered the N1N2 Transfer.
++             * A waiting QoS delta must fail closed instead of staying parked.
++             */
++            if (svc_name == OpenAPI_service_name_namf_comm &&
++                    mas_upnode_qos_delta_namf_waiting(sess)) {
++                ogs_error("[%s:%d] N1N2 transfer timeout; QoS delta fails closed",
++                        smf_ue->supi, sess->psi);
++                (void)mas_upnode_qos_delta_namf_result(
++                        sess, xfer_state, false);
++                break;
++            }
+             /*
+              * D17 / I-SC-REL-ERR: PCF timeout is OES/MAS southbound failure.
+              * Do not 504 AMF from assoc_stream (PA always uses stream=NULL).
+diff --git a/tests/smf-oes/qos-delta-test.c b/tests/smf-oes/qos-delta-test.c
+index 26948e5..d4bcaaf 100644
+--- a/tests/smf-oes/qos-delta-test.c
++++ b/tests/smf-oes/qos-delta-test.c
+@@ -10,6 +10,7 @@
+ #include "mas/common/mas-types.h"
+ #include "mas/common/mas-state.h"
+ #include "mas/upn/upnode.h"
++#include "namf-build.h"
+ #include "context.h"
+ 
+ static void qd_setup(smf_sess_t *sess, smf_bearer_t *flow,
+@@ -235,6 +236,142 @@ static void test_qos_delta_dispatch_without_frame_is_rejected(
+     qd_teardown(&sess);
+ }
+ 
++/*
++ * P0 relay: a Namf Transfer response may only complete the QoS delta when the
++ * Owner handed N1/N2 to the peer, the param_state correlates, and the peer
++ * accepted the transfer. Late/duplicate/wrong responses never become success.
++ */
++static void test_qos_delta_namf_response_requires_handoff(
++        abts_case *tc, void *data)
++{
++    smf_sess_t sess;
++    smf_bearer_t flow;
++    ogs_pfcp_qer_t qer;
++    smf_mas_bundle_t *b;
++
++    (void)data;
++    qd_setup(&sess, &flow, &qer, 2, 1);
++    b = smf_mas_bundle_ensure(&sess);
++    b->upn.qos_delta_outstanding = true;
++    b->upn.qos_delta_qfi = 2;
++
++    /* PFCP accepted but N1/N2 was never handed over: not claimable. */
++    ABTS_TRUE(tc, !(mas_upnode_qos_delta_namf_waiting(&sess)));
++    ABTS_INT_EQUAL(tc, SMF_MAS_E_WAIT,
++            mas_upnode_qos_delta_namf_result(&sess,
++                SMF_NETWORK_REQUESTED_QOS_FLOW_MODIFICATION, true));
++    ABTS_TRUE(tc, b->upn.qos_delta_outstanding == true);
++    ABTS_TRUE(tc, !(b->upn.qos_delta_n2_pending));
++
++    qd_teardown(&sess);
++}
++
++static void test_qos_delta_namf_correlation_error_fails_closed(
++        abts_case *tc, void *data)
++{
++    smf_sess_t sess;
++    smf_bearer_t flow;
++    ogs_pfcp_qer_t qer;
++    smf_mas_bundle_t *b;
++
++    (void)data;
++    qd_setup(&sess, &flow, &qer, 2, 1);
++    b = smf_mas_bundle_ensure(&sess);
++    b->upn.qos_delta_outstanding = true;
++    b->upn.qos_delta_qfi = 2;
++    ogs_list_add(&sess.qos_flow_to_modify_list, &flow.to_modify_node);
++
++    ABTS_INT_EQUAL(tc, SMF_MAS_OK,
++            mas_upnode_qos_delta_await_namf(&sess,
++                SMF_NETWORK_REQUESTED_QOS_FLOW_MODIFICATION));
++    ABTS_TRUE(tc, mas_upnode_qos_delta_namf_waiting(&sess));
++
++    /* A response for another procedure can never complete this delta. */
++    ABTS_INT_EQUAL(tc, SMF_MAS_E_MAS,
++            mas_upnode_qos_delta_namf_result(&sess,
++                SMF_UE_OR_NETWORK_REQUESTED_PDU_SESSION_RELEASE, true));
++    ABTS_TRUE(tc, b->upn.qos_delta_outstanding == false);
++    ABTS_TRUE(tc, !(b->upn.qos_delta_await_namf));
++    ABTS_TRUE(tc, !(b->upn.qos_delta_n2_pending));
++
++    /* The late, now-correct response is ignored, not replayed as success. */
++    ABTS_INT_EQUAL(tc, SMF_MAS_E_WAIT,
++            mas_upnode_qos_delta_namf_result(&sess,
++                SMF_NETWORK_REQUESTED_QOS_FLOW_MODIFICATION, true));
++    ABTS_TRUE(tc, !(b->upn.qos_delta_n2_pending));
++
++    qd_teardown(&sess);
++}
++
++static void test_qos_delta_namf_reject_fails_closed(
++        abts_case *tc, void *data)
++{
++    smf_sess_t sess;
++    smf_bearer_t flow;
++    ogs_pfcp_qer_t qer;
++    smf_mas_bundle_t *b;
++
++    (void)data;
++    qd_setup(&sess, &flow, &qer, 2, 1);
++    b = smf_mas_bundle_ensure(&sess);
++    b->upn.qos_delta_outstanding = true;
++    b->upn.qos_delta_qfi = 2;
++    ogs_list_add(&sess.qos_flow_to_modify_list, &flow.to_modify_node);
++
++    ABTS_INT_EQUAL(tc, SMF_MAS_OK,
++            mas_upnode_qos_delta_await_namf(&sess,
++                SMF_NETWORK_REQUESTED_QOS_FLOW_MODIFICATION));
++    /* 200 + N1_MSG_NOT_TRANSFERRED / 202 / timeout all land here. */
++    ABTS_INT_EQUAL(tc, SMF_MAS_E_MAS,
++            mas_upnode_qos_delta_namf_result(&sess,
++                SMF_NETWORK_REQUESTED_QOS_FLOW_MODIFICATION, false));
++    ABTS_TRUE(tc, b->upn.qos_delta_outstanding == false);
++    ABTS_TRUE(tc, !(b->upn.qos_delta_await_namf));
++    ABTS_TRUE(tc, !(b->upn.qos_delta_n2_pending));
++
++    /* A duplicate success after the failure is not a success. */
++    ABTS_INT_EQUAL(tc, SMF_MAS_E_WAIT,
++            mas_upnode_qos_delta_namf_result(&sess,
++                SMF_NETWORK_REQUESTED_QOS_FLOW_MODIFICATION, true));
++    ABTS_TRUE(tc, !(b->upn.qos_delta_n2_pending));
++
++    qd_teardown(&sess);
++}
++
++static void test_qos_delta_namf_accept_completes_once(
++        abts_case *tc, void *data)
++{
++    smf_sess_t sess;
++    smf_bearer_t flow;
++    ogs_pfcp_qer_t qer;
++    smf_mas_bundle_t *b;
++
++    (void)data;
++    qd_setup(&sess, &flow, &qer, 2, 1);
++    b = smf_mas_bundle_ensure(&sess);
++    b->upn.qos_delta_outstanding = true;
++    b->upn.qos_delta_qfi = 2;
++    ogs_list_add(&sess.qos_flow_to_modify_list, &flow.to_modify_node);
++
++    ABTS_INT_EQUAL(tc, SMF_MAS_OK,
++            mas_upnode_qos_delta_await_namf(&sess,
++                SMF_NETWORK_REQUESTED_QOS_FLOW_MODIFICATION));
++    ABTS_INT_EQUAL(tc, SMF_MAS_OK,
++            mas_upnode_qos_delta_namf_result(&sess,
++                SMF_NETWORK_REQUESTED_QOS_FLOW_MODIFICATION, true));
++    ABTS_TRUE(tc, b->upn.qos_delta_outstanding == false);
++    ABTS_TRUE(tc, !(b->upn.qos_delta_await_namf));
++    ABTS_TRUE(tc, b->upn.qos_delta_n2_pending == true);
++
++    /* Duplicate response: no second completion, no state flip. */
++    ABTS_INT_EQUAL(tc, SMF_MAS_E_WAIT,
++            mas_upnode_qos_delta_namf_result(&sess,
++                SMF_NETWORK_REQUESTED_QOS_FLOW_MODIFICATION, true));
++    ABTS_TRUE(tc, b->upn.qos_delta_n2_pending == true);
++
++    qd_teardown(&sess);
++}
++
+ abts_suite *test_qos_delta(abts_suite *suite)
+ {
+     suite = ADD_SUITE(suite);
+@@ -243,5 +380,9 @@ abts_suite *test_qos_delta(abts_suite *suite)
+     abts_run_test(suite, test_qos_delta_rejects_non_gbr_flow, NULL);
+     abts_run_test(suite, test_qos_delta_rollback_on_pfcp_reject, NULL);
+     abts_run_test(suite, test_qos_delta_dispatch_without_frame_is_rejected, NULL);
++    abts_run_test(suite, test_qos_delta_namf_response_requires_handoff, NULL);
++    abts_run_test(suite, test_qos_delta_namf_correlation_error_fails_closed, NULL);
++    abts_run_test(suite, test_qos_delta_namf_reject_fails_closed, NULL);
++    abts_run_test(suite, test_qos_delta_namf_accept_completes_once, NULL);
+     return suite;
+ }

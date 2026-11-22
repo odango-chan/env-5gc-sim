@@ -1,6 +1,6 @@
 # env-5gc-sim 当前工作状态
 
-Updated: 2026-11-21
+Updated: 2026-11-22
 
 ## 1. Overall
 
@@ -55,6 +55,26 @@ N1 `0xC9` through mandatory SCP → NW-Agent → `SSM.SIGNAL_UE_AN(parse_n1)` �
 Response → `/pdu-info` shows the exact GBR/MBR. Owner patches 0006–0009;
 evidence `artifacts/acceptance/20261122-scheme-c-ue-modify/`. UE Release,
 network release and CA Agent gates remain open.
+
+## 1.0.d Scheme C relay fail-closed convergence (2026-11-22)
+
+`SCHEME_C_RELAY_FAIL_CLOSED` **PASS**. The residual recorded in §1.0.c (UPN
+claimed `n1n2_dispatched=1` without the relay's Namf Transfer answer) is fixed by
+`env-openamsm#22` / patch `0010-relay-fail-closed.patch` (PR #21 @ `008a75f`):
+the delta stays parked until `200/201` + `N1_N2_TRANSFER_INITIATED`; reject,
+`202`, non-2xx, timeout, correlation mismatch and duplicate/late answers fail
+closed with `PFCP_APPLIED_N1N2_FAILED`; `agent_relay` no longer falls back to NRF
+discovery, and a `namf-comm` SBI client-wait timeout fails the waiting delta.
+
+On the isolated `ac` stack: the positive Scheme C Modify E2E still PASSes
+(`await_namf` → `applied` after the real ack; `/pdu-info` GBR 200/400, MBR
+500/1000; PFCP 52/53). Two negative runs (`200 N1_MSG_NOT_TRANSFERRED`, and a
+10 s timeout with a 15 s late `200`) both produce `n1n2_failed`, no `applied`,
+and a `502 E_SOUTHBOUND` on the UE Modification Request; the PFCP-applied QoS is
+retained by design. Focused C unit cases PASS. Evidence:
+`artifacts/acceptance/20261122-scheme-c-relay-fail-closed/`. P0 is closed; P1
+(Scheme C pure-MAS UE Release), P2 (network-requested release) and P3 (CA Agent)
+are not started.
 
 ## 1.1 Product positioning
 
