@@ -105,7 +105,8 @@
       "test_qos_delta_namf_reject_fails_closed",
       "test_qos_delta_namf_accept_completes_once"
     ],
-    "note": "built from the patched staged source with tests/smf-oes enabled; the standard runtime build still excludes the tests subdir"
+    "note": "built from the patched staged source with the tests subdir re-enabled and the abts list filtered to qos-delta-test (unrelated suites fail/segfault on this macOS host before reaching it); the standard runtime build still excludes the tests subdir",
+    "log": "harness/qos-delta-test.log"
   },
   "not_claimed": [
     "Scheme C UE Release",

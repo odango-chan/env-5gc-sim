@@ -39,9 +39,10 @@ fail-closed gate. Negative runs never contain an `applied` event.
   `test_qos_delta_namf_response_requires_handoff`,
   `test_qos_delta_namf_correlation_error_fails_closed`,
   `test_qos_delta_namf_reject_fails_closed`,
-  `test_qos_delta_namf_accept_completes_once`. The standard runtime build still
-  excludes the `tests` subdir; the suite was built from the patched staged
-  source with tests enabled.
+  `test_qos_delta_namf_accept_completes_once` (log: `harness/qos-delta-test.log`).
+  The standard runtime build still excludes the `tests` subdir; the suite was
+  built from the patched staged source with tests enabled and the abts list
+  filtered to this suite (unrelated suites fail/segfault on this host).
 
 ## Not claimed
 

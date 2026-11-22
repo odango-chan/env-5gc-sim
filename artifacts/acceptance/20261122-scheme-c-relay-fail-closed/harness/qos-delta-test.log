@@ -1,0 +1,7 @@
+[33/34] Compiling C object tests/smf-oes/smf-oes-catalog.p/qos-delta-test.c.o
+[34/34] Linking target tests/smf-oes/smf-oes-catalog
+ld: warning: ignoring duplicate libraries: '-lcurl', '-lgcrypt', '-lgnutls', '-lidn'
+qos-delta-test      :  ^H/^H-^H|^H\^H-^H|^H/^H-^H|^H\^H-^H|^H/^H-^H|^H\^H-^H|^H/^H-^H|^H\^H-^H|^H/^H-^H|^H\^H-^H|^H/^H-^H|^H\^H-^H|^H/^[[32m11/22 20:33:08.816^[[0m: [^[[33msmf^[[0m] ^[[1;33mERROR^[[0m: [MAS] QoS delta Namf correlation mismatch [expected:3 received:4] (../openamsm-source/src/smf/mas/upn/upnode.c:803)
+^H-^H|^H\^H-^H|^H/^H-^H|^[[32m11/22 20:33:08.817^[[0m: [^[[33msmf^[[0m] ^[[1;33mERROR^[[0m: [MAS] QoS delta Namf transfer rejected [state:3] (../openamsm-source/src/smf/mas/upn/upnode.c:809)
+^H\^H-^H|^H/^H-^H|^H\^H-^H|^H/^H-^H|^H\^H-^HSUCCESS
+All tests passed.
