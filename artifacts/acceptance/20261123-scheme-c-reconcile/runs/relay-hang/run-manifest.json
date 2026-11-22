@@ -1,6 +1,6 @@
 {
   "mode": "hang",
-  "runId": "relay-hang-01",
+  "runId": "relay-hang-02",
   "steps": {},
   "stack_start_rc": 0,
   "amf_register_status": 201,
@@ -35,7 +35,7 @@
                 "addr": "[10.10.0.8]:2152"
               },
               "upf": {
-                "teid": 41648,
+                "teid": 55054,
                 "addr": "[127.0.2.7]:2152",
                 "pdr_id": 2
               }
@@ -55,7 +55,7 @@
   },
   "mock_result": {
     "scenario": "scheme-a-ue-modify",
-    "runId": "relay-hang-01",
+    "runId": "relay-hang-02",
     "status": "FAIL",
     "steps": [
       {
@@ -87,7 +87,7 @@
     "sessions": [
       {
         "key": "imsi-999700000000001/6",
-        "runId": "relay-hang-01",
+        "runId": "relay-hang-02",
         "generation": 1,
         "transactionId": "tx-1-1",
         "supi": "imsi-999700000000001",
@@ -97,28 +97,28 @@
         "effectiveRequestUri": "http://127.0.2.200:7777/nsmf-pdusession/v1/sm-contexts/1/modify",
         "createStatus": 201,
         "n1n2": {
-          "receivedAt": "2026-11-22T16:07:13.944865Z",
+          "receivedAt": "2026-11-22T16:18:00.228614Z",
           "transactionId": "tx-1-1",
           "ngapIeType": "PDU_RES_SETUP_REQ",
           "contentId": "ngap-sm",
-          "n2Digest": "sha256:f6d7547c1a21af0a9ce31a23341ecc47ad7d5c37acfbeb2ef73323ae2958fee3",
+          "n2Digest": "sha256:1ba1ca4f08b2b70cfdd2f9c3afb31b5f4721cb66c92f4397aba27f39cda57f16",
           "n1Digest": "sha256:f0347cb85f1ecda0076490cc840e75d0cc583551a087ce2856b9c3c93689c242",
           "upfAddress": "127.0.2.7",
-          "upfTeid": 41648,
+          "upfTeid": 55054,
           "qosFlowIds": "AQ==",
           "responseStatus": 200,
           "responseCause": "N1_N2_TRANSFER_INITIATED",
           "disposition": "CONSUMED"
         },
         "setupN1N2": {
-          "receivedAt": "2026-11-22T16:07:13.944865Z",
+          "receivedAt": "2026-11-22T16:18:00.228614Z",
           "transactionId": "tx-1-1",
           "ngapIeType": "PDU_RES_SETUP_REQ",
           "contentId": "ngap-sm",
-          "n2Digest": "sha256:f6d7547c1a21af0a9ce31a23341ecc47ad7d5c37acfbeb2ef73323ae2958fee3",
+          "n2Digest": "sha256:1ba1ca4f08b2b70cfdd2f9c3afb31b5f4721cb66c92f4397aba27f39cda57f16",
           "n1Digest": "sha256:f0347cb85f1ecda0076490cc840e75d0cc583551a087ce2856b9c3c93689c242",
           "upfAddress": "127.0.2.7",
-          "upfTeid": 41648,
+          "upfTeid": 55054,
           "qosFlowIds": "AQ==",
           "responseStatus": 200,
           "responseCause": "N1_N2_TRANSFER_INITIATED",
@@ -134,8 +134,8 @@
     "events": [
       {
         "seq": 0,
-        "at": "2026-11-22T16:07:13.718223Z",
-        "runId": "relay-hang-01",
+        "at": "2026-11-22T16:18:00.05531Z",
+        "runId": "relay-hang-02",
         "type": "nsmf.create.pending",
         "supi": "imsi-999700000000001",
         "pduSessionId": 6,
@@ -145,18 +145,18 @@
       },
       {
         "seq": 1,
-        "at": "2026-11-22T16:07:13.913612Z",
-        "runId": "relay-hang-01",
+        "at": "2026-11-22T16:18:00.204222Z",
+        "runId": "relay-hang-02",
         "type": "nsmf.create.bound",
         "supi": "imsi-999700000000001",
         "pduSessionId": 6,
         "detail": {
-          "createContentType": "multipart/related; type=\"application/json\"; boundary=\"1661947137e23004ce98c2ba0b994d4c3b435b8ebfbd408b591438435a5e\"",
+          "createContentType": "multipart/related; type=\"application/json\"; boundary=\"5ee7ce5dae9f629e7145970f0c3972a99b4d41c62bafc122356eee6ad942\"",
           "createN1Bytes": 8,
           "createN1Digest": "sha256:95d8896d755881f771f82245fd40bc0f9cb100daa181b16acba2d5bb08d125d9",
           "createRequestBytes": 926,
-          "createRequestDigest": "sha256:e7b30cf897a65acf3eb850f5833bc0616a1d3b00c8174888bf665db8debd3575",
-          "createRequestHex": "2d2d3136363139343731333765323330303463653938633262613062393934643463336234333562386562666264343038623539313433383433356135650d0a436f6e74656e742d49643a20726f6f740d0a436f6e74656e742d547970653a206170706c69636174696f6e2f6a736f6e0d0a0d0a7b22616e54797065223a22334750505f414343455353222c22646e6e223a22696e7465726e6574222c226775616d69223a7b22616d664964223a22303130323033222c22706c6d6e4964223a7b226d6363223a22393939222c226d6e63223a223730227d7d2c226e31536d4d7367223a7b22636f6e74656e744964223a2235676e61732d736d227d2c2270647553657373696f6e4964223a362c2272617454797065223a224e52222c227265717565737454797065223a22494e495449414c5f52455155455354222c22734e73736169223a7b227364223a22303030303031222c22737374223a317d2c2273657276696e674e6574776f726b223a7b226d6363223a22393939222c226d6e63223a223730227d2c2273657276696e674e664964223a226d6f636b2d616d662d72656c61792d68616e672d3031222c22736d436f6e74657874537461747573557269223a22687474703a2f2f3132372e302e302e313a31383039342f6e616d662d63616c6c6261636b2f76312f696d73692d3939393730303030303030303030312f736d2d636f6e746578742d7374617475732f36222c2273757069223a22696d73692d393939373030303030303030303031222c2275654c6f636174696f6e223a7b226e724c6f636174696f6e223a7b226e636769223a7b226e7243656c6c4964223a22303030303030303031222c22706c6d6e4964223a7b226d6363223a22393939222c226d6e63223a223730227d7d2c22746169223a7b22706c6d6e4964223a7b226d6363223a22393939222c226d6e63223a223730227d2c22746163223a22303030303031227d7d7d7d0d0a2d2d3136363139343731333765323330303463653938633262613062393934643463336234333562386562666264343038623539313433383433356135650d0a436f6e74656e742d49643a2035676e61732d736d0d0a436f6e74656e742d547970653a206170706c69636174696f6e2f766e642e336770702e35676e61730d0a0d0a2e0601c1ffff91a10d0a2d2d3136363139343731333765323330303463653938633262613062393934643463336234333562386562666264343038623539313433383433356135652d2d0d0a",
+          "createRequestDigest": "sha256:5644423034ea67da00e4e1ab5bc5641cdef4ee167cf83af186fe6c70e7b3440e",
+          "createRequestHex": "2d2d3565653763653564616539663632396537313435393730663063333937326139396234643431633632626166633132323335366565653661643934320d0a436f6e74656e742d49643a20726f6f740d0a436f6e74656e742d547970653a206170706c69636174696f6e2f6a736f6e0d0a0d0a7b22616e54797065223a22334750505f414343455353222c22646e6e223a22696e7465726e6574222c226775616d69223a7b22616d664964223a22303130323033222c22706c6d6e4964223a7b226d6363223a22393939222c226d6e63223a223730227d7d2c226e31536d4d7367223a7b22636f6e74656e744964223a2235676e61732d736d227d2c2270647553657373696f6e4964223a362c2272617454797065223a224e52222c227265717565737454797065223a22494e495449414c5f52455155455354222c22734e73736169223a7b227364223a22303030303031222c22737374223a317d2c2273657276696e674e6574776f726b223a7b226d6363223a22393939222c226d6e63223a223730227d2c2273657276696e674e664964223a226d6f636b2d616d662d72656c61792d68616e672d3032222c22736d436f6e74657874537461747573557269223a22687474703a2f2f3132372e302e302e313a31383039342f6e616d662d63616c6c6261636b2f76312f696d73692d3939393730303030303030303030312f736d2d636f6e746578742d7374617475732f36222c2273757069223a22696d73692d393939373030303030303030303031222c2275654c6f636174696f6e223a7b226e724c6f636174696f6e223a7b226e636769223a7b226e7243656c6c4964223a22303030303030303031222c22706c6d6e4964223a7b226d6363223a22393939222c226d6e63223a223730227d7d2c22746169223a7b22706c6d6e4964223a7b226d6363223a22393939222c226d6e63223a223730227d2c22746163223a22303030303031227d7d7d7d0d0a2d2d3565653763653564616539663632396537313435393730663063333937326139396234643431633632626166633132323335366565653661643934320d0a436f6e74656e742d49643a2035676e61732d736d0d0a436f6e74656e742d547970653a206170706c69636174696f6e2f766e642e336770702e35676e61730d0a0d0a2e0601c1ffff91a10d0a2d2d3565653763653564616539663632396537313435393730663063333937326139396234643431633632626166633132323335366565653661643934322d2d0d0a",
           "createRoutingProfile": "openamsm_agent_step_override",
           "createTargetUri": "http://127.0.2.200:7777/nsmf-pdusession/v1/sm-contexts",
           "generation": 1,
@@ -167,14 +167,14 @@
       },
       {
         "seq": 2,
-        "at": "2026-11-22T16:07:13.944643Z",
-        "runId": "relay-hang-01",
+        "at": "2026-11-22T16:18:00.228407Z",
+        "runId": "relay-hang-02",
         "type": "namf.n1n2.request_received",
         "supi": "imsi-999700000000001",
         "detail": {
           "bodyBytes": 670,
-          "bodySha256": "sha256:4aa792f361edbf808f2db1d707644570f3502f3a6f04f5194134e86119412cf0",
-          "contentType": "multipart/related; boundary=\"=-S098kCjGhCF4On0wbQ2wzg==\"",
+          "bodySha256": "sha256:1f44fcdd42a028d8d93b59e2ef0ff0bf0decf73c43e4b61eef38497ad64830e2",
+          "contentType": "multipart/related; boundary=\"=-sw27Xms+Vy0kBtZOyqbhjA==\"",
           "httpProto": "HTTP/2.0",
           "method": "POST",
           "path": "/namf-comm/v1/ue-contexts/{id}/n1-n2-messages",
@@ -184,8 +184,8 @@
       },
       {
         "seq": 3,
-        "at": "2026-11-22T16:07:13.944851Z",
-        "runId": "relay-hang-01",
+        "at": "2026-11-22T16:18:00.228601Z",
+        "runId": "relay-hang-02",
         "type": "namf.n1n2.parsed",
         "supi": "imsi-999700000000001",
         "pduSessionId": 6,
@@ -196,37 +196,37 @@
           "n1Digest": "sha256:f0347cb85f1ecda0076490cc840e75d0cc583551a087ce2856b9c3c93689c242",
           "n2Bytes": 47,
           "n2ContentId": "ngap-sm",
-          "n2Digest": "sha256:f6d7547c1a21af0a9ce31a23341ecc47ad7d5c37acfbeb2ef73323ae2958fee3",
+          "n2Digest": "sha256:1ba1ca4f08b2b70cfdd2f9c3afb31b5f4721cb66c92f4397aba27f39cda57f16",
           "ngapIeType": "PDU_RES_SETUP_REQ",
           "partCount": 3,
           "pduSessionId": 6,
           "qosFlowIds": "AQ==",
           "skipInd": false,
           "upfAddress": "127.0.2.7",
-          "upfTeid": 41648
+          "upfTeid": 55054
         }
       },
       {
         "seq": 4,
-        "at": "2026-11-22T16:07:13.944867Z",
-        "runId": "relay-hang-01",
+        "at": "2026-11-22T16:18:00.228618Z",
+        "runId": "relay-hang-02",
         "type": "namf.n1n2.received",
         "supi": "imsi-999700000000001",
         "pduSessionId": 6,
         "detail": {
           "contentId": "ngap-sm",
           "n1Digest": "sha256:f0347cb85f1ecda0076490cc840e75d0cc583551a087ce2856b9c3c93689c242",
-          "n2Digest": "sha256:f6d7547c1a21af0a9ce31a23341ecc47ad7d5c37acfbeb2ef73323ae2958fee3",
+          "n2Digest": "sha256:1ba1ca4f08b2b70cfdd2f9c3afb31b5f4721cb66c92f4397aba27f39cda57f16",
           "ngapIeType": "PDU_RES_SETUP_REQ",
           "qosFlowIds": "AQ==",
           "transactionId": "tx-1-1",
-          "upfTeid": 41648
+          "upfTeid": 55054
         }
       },
       {
         "seq": 5,
-        "at": "2026-11-22T16:07:13.944868Z",
-        "runId": "relay-hang-01",
+        "at": "2026-11-22T16:18:00.228619Z",
+        "runId": "relay-hang-02",
         "type": "namf.n1n2.accepted",
         "supi": "imsi-999700000000001",
         "pduSessionId": 6,
@@ -239,8 +239,8 @@
       },
       {
         "seq": 6,
-        "at": "2026-11-22T16:07:13.944976Z",
-        "runId": "relay-hang-01",
+        "at": "2026-11-22T16:18:00.2287Z",
+        "runId": "relay-hang-02",
         "type": "nsmf.routing.bound",
         "supi": "imsi-999700000000001",
         "pduSessionId": 6,
@@ -255,8 +255,8 @@
       },
       {
         "seq": 7,
-        "at": "2026-11-22T16:07:13.963755Z",
-        "runId": "relay-hang-01",
+        "at": "2026-11-22T16:18:00.244789Z",
+        "runId": "relay-hang-02",
         "type": "nsmf.update",
         "supi": "imsi-999700000000001",
         "pduSessionId": 6,
@@ -269,15 +269,15 @@
           "ranN3Teid": 1001,
           "status": 204,
           "transactionId": "tx-1-1",
-          "updateBodyDigest": "sha256:283493571dffdfbb6b00536dfd2590b0fd6a07289794b148554cbf4fd0f83136",
-          "updateContentType": "multipart/related; type=\"application/json\"; boundary=\"71782d0517ef51b6d1616de36bfe377076f5573772eac82043115165d09b\"",
+          "updateBodyDigest": "sha256:626dc6178ebfdd486e6053a33cfda78528dc5181e600c935b165cdb9484a2d4f",
+          "updateContentType": "multipart/related; type=\"application/json\"; boundary=\"2d43740700fa03e722e4af5a5d19d113627d3ce7d243f2f57e3c1aeb209b\"",
           "updateSmContextRequest": "PDU_RES_SETUP_RSP"
         }
       },
       {
         "seq": 8,
-        "at": "2026-11-22T16:07:13.96377Z",
-        "runId": "relay-hang-01",
+        "at": "2026-11-22T16:18:00.244805Z",
+        "runId": "relay-hang-02",
         "type": "nsmf.routing.bound",
         "supi": "imsi-999700000000001",
         "pduSessionId": 6,
@@ -292,8 +292,8 @@
       },
       {
         "seq": 9,
-        "at": "2026-11-22T16:07:23.998993Z",
-        "runId": "relay-hang-01",
+        "at": "2026-11-22T16:18:10.279626Z",
+        "runId": "relay-hang-02",
         "type": "nsmf.ue_modify.rejected",
         "supi": "imsi-999700000000001",
         "pduSessionId": 6,
@@ -348,7 +348,7 @@
                   "addr": "[10.10.0.8]:2152"
                 },
                 "upf": {
-                  "teid": 41648,
+                  "teid": 55054,
                   "addr": "[127.0.2.7]:2152",
                   "pdr_id": 2
                 }

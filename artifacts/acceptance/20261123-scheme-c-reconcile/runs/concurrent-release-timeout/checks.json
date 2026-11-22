@@ -57,7 +57,7 @@
                 "addr": "[10.10.0.9]:2152"
               },
               "upf": {
-                "teid": 4353,
+                "teid": 27573,
                 "addr": "[127.0.2.7]:2152",
                 "pdr_id": 2
               }
@@ -90,21 +90,21 @@
     "releaseN2Complete": true,
     "releaseCleaned": false,
     "releaseGeneration": 1,
-    "releaseTxn": "txn-7c1cdb1214c5:rel:1",
+    "releaseTxn": "txn-5f1ce0994a86:rel:1",
     "n1n2ReleaseOutstanding": true
   },
   "upn_status_A": 404,
   "upn_status_B": 200,
   "upn_A": {},
   "upn_B": {
-    "n4Seid": "494",
+    "n4Seid": "4004",
     "estDone": true,
     "n3Synced": true,
     "pfcpDeleteState": "UNKNOWN",
     "pfcpDeleteOutstanding": true,
     "pfcpDeleteGeneration": 1,
     "pfcpDeleteStepId": "r-upn",
-    "pfcpDeleteCorrId": "txn-7c1cdb1214c5:r-upn",
+    "pfcpDeleteCorrId": "txn-5f1ce0994a86:r-upn",
     "pfcpDeleteEpoch": 1,
     "pfcpDeleteUpfId": "ipv4:127.0.2.7",
     "pfcpDeleteSupi": "imsi-999700000000020",
@@ -126,24 +126,24 @@
     "tombstoneCount": 2,
     "tombstones": [
       {
-        "sessionRef": "asr-bbfc62a9018041a3",
+        "sessionRef": "asr-b8a472d7272748f8",
         "smContextRef": "1",
         "supi": "imsi-999700000000001",
         "psi": 6,
         "releasePhase": "COMPLETED",
         "releaseGeneration": 1,
         "outcome": "COMPLETED",
-        "ageSec": 1.067
+        "ageSec": 1.074
       },
       {
-        "sessionRef": "asr-bbfc62a9018041a3",
+        "sessionRef": "asr-b8a472d7272748f8",
         "smContextRef": "1",
         "supi": "imsi-999700000000001",
         "psi": 6,
         "releasePhase": "COMPLETED",
         "releaseGeneration": 1,
         "outcome": "COMPLETED",
-        "ageSec": 1.067
+        "ageSec": 1.074
       }
     ],
     "maxActive": 4096,
@@ -156,35 +156,35 @@
     },
     "assocs": [
       {
-        "sessionRef": "asr-30803c888da74583",
+        "sessionRef": "asr-af6be86eec78442b",
         "smContextRef": "2",
         "supi": "imsi-999700000000020",
         "psi": 6,
         "state": "ACTIVE",
         "releasePhase": "UNKNOWN",
         "releaseGeneration": 1,
-        "releaseTxn": "txn-7c1cdb1214c5:rel:1",
-        "ageSec": 1.462
+        "releaseTxn": "txn-5f1ce0994a86:rel:1",
+        "ageSec": 1.394
       }
     ]
   },
   "B_agent_unknown": true,
   "A_agent_tombstoned": true,
-  "targetSeid_B": "494",
+  "targetSeid_B": "4004",
   "targetPresent_B": false,
   "reconcile_status": 200,
   "reconcile_body": {
-    "reconcileId": "rec-9e601afdfeee",
+    "reconcileId": "rec-e757e7ba452d",
     "outcome": "CONFIRMED_DELETED",
     "evidenceSource": "UPF_OBSERVATION",
     "pfcpDeleteState": "UNKNOWN",
     "sessionGeneration": 1,
-    "n4Seid": "494",
+    "n4Seid": "4004",
     "upfId": "ipv4:127.0.2.7",
     "finalizeUnblocked": true,
     "autoDelete": false,
     "observationDigest": "1a3c7f8e2d0ec31d061237ab92a1442574eb3b5ca9c939fe0e723f45269d227d",
-    "recordedAt": "2026-11-22T15:57:33Z"
+    "recordedAt": "2026-11-22T16:20:26Z"
   },
   "A_reconcile_state_after": null,
   "A_still_gone": true,
@@ -192,7 +192,7 @@
   "recovery_body": {
     "status": "COMPLETED",
     "recoveredPhase": "SC_FINALIZE",
-    "recoveryTxn": "recover-45c4fb7f4d3f",
+    "recoveryTxn": "recover-f6fc49b517da",
     "operator": "acceptance-harness",
     "reason": "P3.3 B-only explicit recovery",
     "finalizeStatus": 200,
@@ -221,28 +221,28 @@
         "releaseN2Complete": true,
         "releaseCleaned": false,
         "releaseGeneration": 1,
-        "releaseTxn": "txn-7c1cdb1214c5:rel:1",
+        "releaseTxn": "txn-5f1ce0994a86:rel:1",
         "n1n2ReleaseOutstanding": true
       },
       "upnStatus": 200,
       "upn": {
-        "n4Seid": "494",
+        "n4Seid": "4004",
         "estDone": true,
         "n3Synced": true,
         "pfcpDeleteState": "UNKNOWN",
         "pfcpDeleteOutstanding": true,
         "pfcpDeleteGeneration": 1,
         "pfcpDeleteStepId": "r-upn",
-        "pfcpDeleteCorrId": "txn-7c1cdb1214c5:r-upn",
+        "pfcpDeleteCorrId": "txn-5f1ce0994a86:r-upn",
         "pfcpDeleteEpoch": 1,
         "pfcpDeleteUpfId": "ipv4:127.0.2.7",
         "pfcpDeleteSupi": "imsi-999700000000020",
         "pfcpDeletePsi": 6,
         "pfcpReconcileState": "CONFIRMED_DELETED",
         "pfcpReconcileEvidence": "UPF_OBSERVATION",
-        "pfcpReconcileId": "rec-9e601afdfeee",
+        "pfcpReconcileId": "rec-e757e7ba452d",
         "pfcpReconcileDigest": "1a3c7f8e2d0ec31d061237ab92a1442574eb3b5ca9c939fe0e723f45269d227d",
-        "pfcpReconcileAt": "2026-11-22T15:57:33Z",
+        "pfcpReconcileAt": "2026-11-22T16:20:26Z",
         "dnn": "internet",
         "sst": 1,
         "sd": "000001",
@@ -279,7 +279,7 @@
   },
   "all_cleared": true,
   "B_unknown_logged": true,
-  "pcap_sha256": "3da816c01f2d761c9aea1b170faf2cb8cb3eb3b7a636b1fc7bc257f2a5b8a218",
+  "pcap_sha256": "2af54d2bb4b6b53049456a2847f3957c1e26e5f857aa6b404277b0b5cd75916d",
   "pfcp_delete_distinct_transactions": 2,
   "verdict": "PASS"
 }

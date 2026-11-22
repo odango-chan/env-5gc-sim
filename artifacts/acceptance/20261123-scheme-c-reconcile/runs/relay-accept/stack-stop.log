@@ -1,14 +1,14 @@
-[PASS] stopped upf pid=84965
-[PASS] stopped udr pid=84925
-[PASS] stopped udm pid=84922
-[PASS] stopped smf pid=84940
-[PASS] stopped scp pid=84916
-[PASS] stopped pcf pid=84928
-[PASS] stopped nssf pid=84931
-[PASS] stopped nrf pid=84913
-[PASS] stopped bsf pid=84934
-[PASS] stopped ausf pid=84919
-[PASS] stopped amf pid=84937
+[PASS] stopped upf pid=95604
+[PASS] stopped udr pid=95585
+[PASS] stopped udm pid=95582
+[PASS] stopped smf pid=95600
+[PASS] stopped scp pid=95576
+[PASS] stopped pcf pid=95588
+[PASS] stopped nssf pid=95591
+[PASS] stopped nrf pid=95573
+[PASS] stopped bsf pid=95594
+[PASS] stopped ausf pid=95579
+[PASS] stopped amf pid=95597
 [PASS] removed loopback alias 127.0.2.200
 [PASS] removed loopback alias 127.0.2.7
 [PASS] removed loopback alias 127.0.2.5

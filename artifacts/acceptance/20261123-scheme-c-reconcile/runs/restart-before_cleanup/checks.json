@@ -60,7 +60,7 @@
         "releaseN2Complete": true,
         "releaseCleaned": false,
         "releaseGeneration": 1,
-        "releaseTxn": "txn-5cdd22c50a92:rel:1",
+        "releaseTxn": "txn-4647d87f823c:rel:1",
         "n1n2ReleaseOutstanding": true
       }
     }
@@ -75,7 +75,7 @@
         "pduSessionId": 6
       },
       "context": {
-        "n4Seid": "1065",
+        "n4Seid": "112",
         "estDone": true,
         "n3Synced": true,
         "pfcpDeleteState": "NONE",

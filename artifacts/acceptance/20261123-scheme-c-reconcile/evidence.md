@@ -8,7 +8,7 @@ acceptance), continuing `20261122-scheme-c-release-reliability/`.
 - owner `odango-chan/env-openamsm`, PR #21, branch `feat/owner-qos-delta`,
   base `c4f2fb2`; new patches `0020-upf-session-info`, `0021-pfcp-unknown-reconcile`
   (plus `0001`, `0006`–`0019`).
-- **`build_patch_identity`: `1f0b52ba9c9acc8497a06bada5d79cb3e4b228416d95de8a788963df40e50948`**
+- **`build_patch_identity`: `93fcace589c40fc589bdcca947ab2a9108220dd96a05bf5e74379a7a88f9212b`**
 - upstream import tree: `7dfe5a3db4d4bc920bfaa7b844b80336698f90f6c7086b060b93afa4c8556c8d`
   (`source.tree_sha256` is the *pristine import* digest; the patch identity above
   is the authoritative build identity — see `build-identity.json.note`).
@@ -58,7 +58,9 @@ New operation: `POST /nsmf-upn-context/v1/reconcile` (Owner-only, query token +
   `n4Seid` and the target UPF node id (`ipv4:127.0.2.7`), all captured before the
   Session Deletion was sent;
 - accepts `UPF_OBSERVATION` (raw read-only `GET /session-info?page=0&page_size=20`
-  from the real UPF, SHA-256 checked by the Owner, ≤300 s old) or an explicit
+  from the real UPF, SHA-256 checked by the Owner, ≤300 s old, **complete page
+  only**: `pager.next`/`truncated` or a short `pager.count` is
+  `400 INCOMPLETE_OBSERVATION`, never "absent") or an explicit
   `OPERATOR_ASSERTED` decision; the two are never conflated;
 - outcomes: `CONFIRMED_DELETED` (releases the finalize gate only),
   `CONFIRMED_PRESENT` (keeps every block), `UNRESOLVED` (keeps every block);

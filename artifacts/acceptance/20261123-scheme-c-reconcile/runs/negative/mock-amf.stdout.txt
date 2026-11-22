@@ -1,7 +1,7 @@
 MOCK_AMF_READY listen=http://127.0.0.1:18094 amfApiRoot=http://127.0.0.1:18094 nsmfApiRoot=http://127.0.2.200:7777 routing=openamsm_agent_step_override
 {
   "scenario": "scheme-c-release-negative-base",
-  "runId": "reg-neg-01",
+  "runId": "reg-neg-03",
   "status": "PASS",
   "steps": [
     {
@@ -26,7 +26,7 @@ MOCK_AMF_READY listen=http://127.0.0.1:18094 amfApiRoot=http://127.0.0.1:18094 n
   "sessions": [
     {
       "key": "imsi-999700000000001/6",
-      "runId": "reg-neg-01",
+      "runId": "reg-neg-03",
       "generation": 1,
       "transactionId": "tx-1-1",
       "supi": "imsi-999700000000001",
@@ -36,28 +36,28 @@ MOCK_AMF_READY listen=http://127.0.0.1:18094 amfApiRoot=http://127.0.0.1:18094 n
       "effectiveRequestUri": "http://127.0.2.200:7777/nsmf-pdusession/v1/sm-contexts/1/modify",
       "createStatus": 201,
       "n1n2": {
-        "receivedAt": "2026-11-22T16:04:51.753763Z",
+        "receivedAt": "2026-11-22T16:18:26.223234Z",
         "transactionId": "tx-1-1",
         "ngapIeType": "PDU_RES_SETUP_REQ",
         "contentId": "ngap-sm",
-        "n2Digest": "sha256:60e408243054c272df196c653ea9102ce47ae71130c8478d97e17a1fac69b774",
+        "n2Digest": "sha256:c2c1f2db1c7d67767efb3dbb72c7b16cfcda05cd0242963d4bed3a4abb4cd146",
         "n1Digest": "sha256:f0347cb85f1ecda0076490cc840e75d0cc583551a087ce2856b9c3c93689c242",
         "upfAddress": "127.0.2.7",
-        "upfTeid": 30313,
+        "upfTeid": 36463,
         "qosFlowIds": "AQ==",
         "responseStatus": 200,
         "responseCause": "N1_N2_TRANSFER_INITIATED",
         "disposition": "CONSUMED"
       },
       "setupN1N2": {
-        "receivedAt": "2026-11-22T16:04:51.753763Z",
+        "receivedAt": "2026-11-22T16:18:26.223234Z",
         "transactionId": "tx-1-1",
         "ngapIeType": "PDU_RES_SETUP_REQ",
         "contentId": "ngap-sm",
-        "n2Digest": "sha256:60e408243054c272df196c653ea9102ce47ae71130c8478d97e17a1fac69b774",
+        "n2Digest": "sha256:c2c1f2db1c7d67767efb3dbb72c7b16cfcda05cd0242963d4bed3a4abb4cd146",
         "n1Digest": "sha256:f0347cb85f1ecda0076490cc840e75d0cc583551a087ce2856b9c3c93689c242",
         "upfAddress": "127.0.2.7",
-        "upfTeid": 30313,
+        "upfTeid": 36463,
         "qosFlowIds": "AQ==",
         "responseStatus": 200,
         "responseCause": "N1_N2_TRANSFER_INITIATED",
@@ -73,8 +73,8 @@ MOCK_AMF_READY listen=http://127.0.0.1:18094 amfApiRoot=http://127.0.0.1:18094 n
   "events": [
     {
       "seq": 0,
-      "at": "2026-11-22T16:04:51.543127Z",
-      "runId": "reg-neg-01",
+      "at": "2026-11-22T16:18:26.051555Z",
+      "runId": "reg-neg-03",
       "type": "nsmf.create.pending",
       "supi": "imsi-999700000000001",
       "pduSessionId": 6,
@@ -84,18 +84,18 @@ MOCK_AMF_READY listen=http://127.0.0.1:18094 amfApiRoot=http://127.0.0.1:18094 n
     },
     {
       "seq": 1,
-      "at": "2026-11-22T16:04:51.724071Z",
-      "runId": "reg-neg-01",
+      "at": "2026-11-22T16:18:26.20128Z",
+      "runId": "reg-neg-03",
       "type": "nsmf.create.bound",
       "supi": "imsi-999700000000001",
       "pduSessionId": 6,
       "detail": {
-        "createContentType": "multipart/related; type=\"application/json\"; boundary=\"ea098d220d1bb9b44cee8a87782f292d65b0afd746196fd4e971c859d020\"",
+        "createContentType": "multipart/related; type=\"application/json\"; boundary=\"e89f828898a48ac2342a8adabe9aae7762227fbde8b3fb4caa727c036e98\"",
         "createN1Bytes": 8,
         "createN1Digest": "sha256:95d8896d755881f771f82245fd40bc0f9cb100daa181b16acba2d5bb08d125d9",
         "createRequestBytes": 923,
-        "createRequestDigest": "sha256:1f10c451f492259976c25752edf4c6eea610bc80495ae7eb6091382bd3e0eb74",
-        "createRequestHex": "2d2d6561303938643232306431626239623434636565386138373738326632393264363562306166643734363139366664346539373163383539643032300d0a436f6e74656e742d49643a20726f6f740d0a436f6e74656e742d547970653a206170706c69636174696f6e2f6a736f6e0d0a0d0a7b22616e54797065223a22334750505f414343455353222c22646e6e223a22696e7465726e6574222c226775616d69223a7b22616d664964223a22303130323033222c22706c6d6e4964223a7b226d6363223a22393939222c226d6e63223a223730227d7d2c226e31536d4d7367223a7b22636f6e74656e744964223a2235676e61732d736d227d2c2270647553657373696f6e4964223a362c2272617454797065223a224e52222c227265717565737454797065223a22494e495449414c5f52455155455354222c22734e73736169223a7b227364223a22303030303031222c22737374223a317d2c2273657276696e674e6574776f726b223a7b226d6363223a22393939222c226d6e63223a223730227d2c2273657276696e674e664964223a226d6f636b2d616d662d7265672d6e65672d3031222c22736d436f6e74657874537461747573557269223a22687474703a2f2f3132372e302e302e313a31383039342f6e616d662d63616c6c6261636b2f76312f696d73692d3939393730303030303030303030312f736d2d636f6e746578742d7374617475732f36222c2273757069223a22696d73692d393939373030303030303030303031222c2275654c6f636174696f6e223a7b226e724c6f636174696f6e223a7b226e636769223a7b226e7243656c6c4964223a22303030303030303031222c22706c6d6e4964223a7b226d6363223a22393939222c226d6e63223a223730227d7d2c22746169223a7b22706c6d6e4964223a7b226d6363223a22393939222c226d6e63223a223730227d2c22746163223a22303030303031227d7d7d7d0d0a2d2d6561303938643232306431626239623434636565386138373738326632393264363562306166643734363139366664346539373163383539643032300d0a436f6e74656e742d49643a2035676e61732d736d0d0a436f6e74656e742d547970653a206170706c69636174696f6e2f766e642e336770702e35676e61730d0a0d0a2e0601c1ffff91a10d0a2d2d6561303938643232306431626239623434636565386138373738326632393264363562306166643734363139366664346539373163383539643032302d2d0d0a",
+        "createRequestDigest": "sha256:1b80c376faaa33515242d32da47629a1d8d199d8f1bf3b160e0377b63f339e9e",
+        "createRequestHex": "2d2d6538396638323838393861343861633233343261386164616265396161653737363232323766626465386233666234636161373237633033366539380d0a436f6e74656e742d49643a20726f6f740d0a436f6e74656e742d547970653a206170706c69636174696f6e2f6a736f6e0d0a0d0a7b22616e54797065223a22334750505f414343455353222c22646e6e223a22696e7465726e6574222c226775616d69223a7b22616d664964223a22303130323033222c22706c6d6e4964223a7b226d6363223a22393939222c226d6e63223a223730227d7d2c226e31536d4d7367223a7b22636f6e74656e744964223a2235676e61732d736d227d2c2270647553657373696f6e4964223a362c2272617454797065223a224e52222c227265717565737454797065223a22494e495449414c5f52455155455354222c22734e73736169223a7b227364223a22303030303031222c22737374223a317d2c2273657276696e674e6574776f726b223a7b226d6363223a22393939222c226d6e63223a223730227d2c2273657276696e674e664964223a226d6f636b2d616d662d7265672d6e65672d3033222c22736d436f6e74657874537461747573557269223a22687474703a2f2f3132372e302e302e313a31383039342f6e616d662d63616c6c6261636b2f76312f696d73692d3939393730303030303030303030312f736d2d636f6e746578742d7374617475732f36222c2273757069223a22696d73692d393939373030303030303030303031222c2275654c6f636174696f6e223a7b226e724c6f636174696f6e223a7b226e636769223a7b226e7243656c6c4964223a22303030303030303031222c22706c6d6e4964223a7b226d6363223a22393939222c226d6e63223a223730227d7d2c22746169223a7b22706c6d6e4964223a7b226d6363223a22393939222c226d6e63223a223730227d2c22746163223a22303030303031227d7d7d7d0d0a2d2d6538396638323838393861343861633233343261386164616265396161653737363232323766626465386233666234636161373237633033366539380d0a436f6e74656e742d49643a2035676e61732d736d0d0a436f6e74656e742d547970653a206170706c69636174696f6e2f766e642e336770702e35676e61730d0a0d0a2e0601c1ffff91a10d0a2d2d6538396638323838393861343861633233343261386164616265396161653737363232323766626465386233666234636161373237633033366539382d2d0d0a",
         "createRoutingProfile": "openamsm_agent_step_override",
         "createTargetUri": "http://127.0.2.200:7777/nsmf-pdusession/v1/sm-contexts",
         "generation": 1,
@@ -106,14 +106,14 @@ MOCK_AMF_READY listen=http://127.0.0.1:18094 amfApiRoot=http://127.0.0.1:18094 n
     },
     {
       "seq": 2,
-      "at": "2026-11-22T16:04:51.753509Z",
-      "runId": "reg-neg-01",
+      "at": "2026-11-22T16:18:26.222997Z",
+      "runId": "reg-neg-03",
       "type": "namf.n1n2.request_received",
       "supi": "imsi-999700000000001",
       "detail": {
         "bodyBytes": 670,
-        "bodySha256": "sha256:7f01d1e0f3aa6fa687644a32afbc4eb809a80003e7186583655c3c4e10eb1cb3",
-        "contentType": "multipart/related; boundary=\"=-9+l3gtiDvAU4IiPUofCxgQ==\"",
+        "bodySha256": "sha256:18930cac82fa486e4dbd5f2573e8462817334dbf68d302ad67ce0cc8df9e68ac",
+        "contentType": "multipart/related; boundary=\"=-nxyLsIFRcDjul/ioK8szFg==\"",
         "httpProto": "HTTP/2.0",
         "method": "POST",
         "path": "/namf-comm/v1/ue-contexts/{id}/n1-n2-messages",
@@ -123,8 +123,8 @@ MOCK_AMF_READY listen=http://127.0.0.1:18094 amfApiRoot=http://127.0.0.1:18094 n
     },
     {
       "seq": 3,
-      "at": "2026-11-22T16:04:51.753746Z",
-      "runId": "reg-neg-01",
+      "at": "2026-11-22T16:18:26.223221Z",
+      "runId": "reg-neg-03",
       "type": "namf.n1n2.parsed",
       "supi": "imsi-999700000000001",
       "pduSessionId": 6,
@@ -135,37 +135,37 @@ MOCK_AMF_READY listen=http://127.0.0.1:18094 amfApiRoot=http://127.0.0.1:18094 n
         "n1Digest": "sha256:f0347cb85f1ecda0076490cc840e75d0cc583551a087ce2856b9c3c93689c242",
         "n2Bytes": 47,
         "n2ContentId": "ngap-sm",
-        "n2Digest": "sha256:60e408243054c272df196c653ea9102ce47ae71130c8478d97e17a1fac69b774",
+        "n2Digest": "sha256:c2c1f2db1c7d67767efb3dbb72c7b16cfcda05cd0242963d4bed3a4abb4cd146",
         "ngapIeType": "PDU_RES_SETUP_REQ",
         "partCount": 3,
         "pduSessionId": 6,
         "qosFlowIds": "AQ==",
         "skipInd": false,
         "upfAddress": "127.0.2.7",
-        "upfTeid": 30313
+        "upfTeid": 36463
       }
     },
     {
       "seq": 4,
-      "at": "2026-11-22T16:04:51.753767Z",
-      "runId": "reg-neg-01",
+      "at": "2026-11-22T16:18:26.223238Z",
+      "runId": "reg-neg-03",
       "type": "namf.n1n2.received",
       "supi": "imsi-999700000000001",
       "pduSessionId": 6,
       "detail": {
         "contentId": "ngap-sm",
         "n1Digest": "sha256:f0347cb85f1ecda0076490cc840e75d0cc583551a087ce2856b9c3c93689c242",
-        "n2Digest": "sha256:60e408243054c272df196c653ea9102ce47ae71130c8478d97e17a1fac69b774",
+        "n2Digest": "sha256:c2c1f2db1c7d67767efb3dbb72c7b16cfcda05cd0242963d4bed3a4abb4cd146",
         "ngapIeType": "PDU_RES_SETUP_REQ",
         "qosFlowIds": "AQ==",
         "transactionId": "tx-1-1",
-        "upfTeid": 30313
+        "upfTeid": 36463
       }
     },
     {
       "seq": 5,
-      "at": "2026-11-22T16:04:51.753767Z",
-      "runId": "reg-neg-01",
+      "at": "2026-11-22T16:18:26.223238Z",
+      "runId": "reg-neg-03",
       "type": "namf.n1n2.accepted",
       "supi": "imsi-999700000000001",
       "pduSessionId": 6,
@@ -178,8 +178,8 @@ MOCK_AMF_READY listen=http://127.0.0.1:18094 amfApiRoot=http://127.0.0.1:18094 n
     },
     {
       "seq": 6,
-      "at": "2026-11-22T16:04:51.753886Z",
-      "runId": "reg-neg-01",
+      "at": "2026-11-22T16:18:26.22333Z",
+      "runId": "reg-neg-03",
       "type": "nsmf.routing.bound",
       "supi": "imsi-999700000000001",
       "pduSessionId": 6,
@@ -194,8 +194,8 @@ MOCK_AMF_READY listen=http://127.0.0.1:18094 amfApiRoot=http://127.0.0.1:18094 n
     },
     {
       "seq": 7,
-      "at": "2026-11-22T16:04:51.772577Z",
-      "runId": "reg-neg-01",
+      "at": "2026-11-22T16:18:26.238609Z",
+      "runId": "reg-neg-03",
       "type": "nsmf.update",
       "supi": "imsi-999700000000001",
       "pduSessionId": 6,
@@ -208,8 +208,8 @@ MOCK_AMF_READY listen=http://127.0.0.1:18094 amfApiRoot=http://127.0.0.1:18094 n
         "ranN3Teid": 1001,
         "status": 204,
         "transactionId": "tx-1-1",
-        "updateBodyDigest": "sha256:a4a5e60aa943665616abc2c1ffecee3608bc8958dc76bbcd992915f5e203ed1c",
-        "updateContentType": "multipart/related; type=\"application/json\"; boundary=\"81ab811cbfd470a1105bc258f70d9e9448f3327285ffdd73ddc0ea6edfa8\"",
+        "updateBodyDigest": "sha256:9acabe6762ab44f5de5615703e0c7db10d1c3d5f6cb5e20af3323116e9304121",
+        "updateContentType": "multipart/related; type=\"application/json\"; boundary=\"8a6ccb0cce6565b70dcf9d9585a3708b4f21a1344961dc6ea89fc6db3e3d\"",
         "updateSmContextRequest": "PDU_RES_SETUP_RSP"
       }
     }

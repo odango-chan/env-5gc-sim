@@ -15,7 +15,7 @@ allowedCallbackHosts:
 scenario:
   version: mock-amf/v1alpha1
   name: scheme-c-release-negative-base
-  runId: restart-after_build-01
+  runId: restart-after_build-02
   ues:
     - supi: imsi-999700000000001
       pduSessionId: 6

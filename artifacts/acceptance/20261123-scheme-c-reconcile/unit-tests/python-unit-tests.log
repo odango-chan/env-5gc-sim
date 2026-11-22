@@ -4,16 +4,16 @@
 .fake: {}
 .fake: {}
 .fake: {}
-.[FAIL] host network rollback incomplete: loopback:127.0.0.10; recovery record kept at /var/folders/bd/8flhggmd45n4lf4thtqpvvnw0000gn/T/tmp1vreocmi/network.json
-....[FAIL] host network rollback incomplete: forwarding:net.inet.ip.forwarding; recovery record kept at /var/folders/bd/8flhggmd45n4lf4thtqpvvnw0000gn/T/tmpppw3ptoz/network.json
-....[FAIL] host network rollback incomplete: loopback:10.30.20.10; recovery record kept at /var/folders/bd/8flhggmd45n4lf4thtqpvvnw0000gn/T/tmp4pnit8z_/network.json
-..[FAIL] host network rollback incomplete: loopback:127.0.0.11; recovery record kept at /var/folders/bd/8flhggmd45n4lf4thtqpvvnw0000gn/T/tmpyly44hcx/network.json
+.[FAIL] host network rollback incomplete: loopback:127.0.0.10; recovery record kept at /var/folders/bd/8flhggmd45n4lf4thtqpvvnw0000gn/T/tmp_4h2b1ys/network.json
+....[FAIL] host network rollback incomplete: forwarding:net.inet.ip.forwarding; recovery record kept at /var/folders/bd/8flhggmd45n4lf4thtqpvvnw0000gn/T/tmpgdwv4kqs/network.json
+....[FAIL] host network rollback incomplete: loopback:10.30.20.10; recovery record kept at /var/folders/bd/8flhggmd45n4lf4thtqpvvnw0000gn/T/tmp9w2ut_zl/network.json
+..[FAIL] host network rollback incomplete: loopback:127.0.0.11; recovery record kept at /var/folders/bd/8flhggmd45n4lf4thtqpvvnw0000gn/T/tmpinzrmld8/network.json
 ...................................................[FAIL] managed component already running: nrf pid=1234
-.[FAIL] required runtime binary missing: /var/folders/bd/8flhggmd45n4lf4thtqpvvnw0000gn/T/tmpbwnqprsy/install/bin/open5gs-amfd
+.[FAIL] required runtime binary missing: /var/folders/bd/8flhggmd45n4lf4thtqpvvnw0000gn/T/tmp0shq74jj/install/bin/open5gs-amfd
 .[FAIL] refusing to start profile without mandatory SCP routing
 .....
 ----------------------------------------------------------------------
-Ran 107 tests in 8.721s
+Ran 107 tests in 8.491s
 
 OK
 [INFO] PFCP capture: 4 messages types=['50', '51', '52', '53']; modification=PASS

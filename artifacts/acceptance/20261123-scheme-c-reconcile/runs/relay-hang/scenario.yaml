@@ -15,7 +15,7 @@ allowedCallbackHosts:
 scenario:
   version: mock-amf/v1alpha1
   name: scheme-a-ue-modify
-  runId: relay-hang-01
+  runId: relay-hang-02
   ues:
     - supi: imsi-999700000000001
       pduSessionId: 6

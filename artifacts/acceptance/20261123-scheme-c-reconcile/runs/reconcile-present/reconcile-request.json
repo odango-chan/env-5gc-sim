@@ -1,20 +1,20 @@
 {
-  "reconcileId": "rec-948433dd0126",
+  "reconcileId": "rec-0e6e218c604a",
   "supi": "imsi-999700000000001",
   "pduSessionId": 6,
   "sessionGeneration": 1,
   "masStepId": "r-upn",
-  "masCorrId": "txn-78efe43a3ef0:r-upn",
+  "masCorrId": "txn-9af958f71dfc:r-upn",
   "masEpoch": 1,
-  "n4Seid": "905",
+  "n4Seid": "3701",
   "upfId": "ipv4:127.0.2.7",
   "expectedDeleteState": "UNKNOWN",
   "operator": "acceptance-harness",
   "reason": "P3.1 real UNKNOWN reconcile",
   "evidence": {
     "source": "UPF_OBSERVATION",
-    "observedAtUnix": 1795363130,
-    "raw": "{\"items\":[{\"upf_n4_seid\":\"905\",\"smf_n4_f_seid\":{\"seid\":\"2485\",\"ipv4\":\"127.0.2.4\"},\"ue_ip\":{\"ipv4\":\"10.47.0.2\",\"ipv6\":\"2001:db8:ac:1::2\"},\"dnn\":\"internet\",\"pdrs\":[{\"id\":3,\"source_interface\":\"cp-function\",\"qfi\":0,\"far_id\":1,\"f_teid\":{\"choose\":false,\"teid\":23039,\"ipv4\":\"127.0.2.7\"}},{\"id\":4,\"source_interface\":\"access\",\"qfi\":0,\"dnn\":\"internet\",\"far_id\":3,\"f_teid\":{\"choose\":false,\"teid\":41064,\"ipv4\":\"127.0.2.7\"}},{\"id\":1,\"source_interface\":\"core\",\"qfi\":0,\"dnn\":\"internet\",\"far_id\":1,\"qer_id\":1,\"urr_ids\":[1]},{\"id\":2,\"source_interface\":\"access\",\"qfi\":1,\"dnn\":\"internet\",\"far_id\":2,\"qer_id\":1,\"f_teid\":{\"choose\":false,\"teid\":41064,\"ipv4\":\"127.0.2.7\"}}],\"fars\":[{\"id\":1,\"destination_interface\":\"access\"},{\"id\":2,\"destination_interface\":\"core\"},{\"id\":3,\"destination_interface\":\"cp-function\"}],\"qers\":[{\"id\":1,\"qfi\":1}],\"urrs\":[{\"id\":1,\"usage\":{\"total_octets\":\"0\",\"uplink_octets\":\"0\",\"downlink_octets\":\"0\",\"total_packets\":\"0\",\"uplink_packets\":\"0\",\"downlink_packets\":\"0\"}}]}],\"pager\":{\"page\":0,\"page_size\":20,\"count\":1}}",
-    "sha256": "319909f5f72f4a4e01ca4fa484219eb0892270bd117158d65370369979c0887d"
+    "observedAtUnix": 1795364416,
+    "raw": "{\"items\":[{\"upf_n4_seid\":\"3701\",\"smf_n4_f_seid\":{\"seid\":\"2648\",\"ipv4\":\"127.0.2.4\"},\"ue_ip\":{\"ipv4\":\"10.47.0.2\",\"ipv6\":\"2001:db8:ac:1::2\"},\"dnn\":\"internet\",\"pdrs\":[{\"id\":3,\"source_interface\":\"cp-function\",\"qfi\":0,\"far_id\":1,\"f_teid\":{\"choose\":false,\"teid\":32179,\"ipv4\":\"127.0.2.7\"}},{\"id\":4,\"source_interface\":\"access\",\"qfi\":0,\"dnn\":\"internet\",\"far_id\":3,\"f_teid\":{\"choose\":false,\"teid\":43447,\"ipv4\":\"127.0.2.7\"}},{\"id\":1,\"source_interface\":\"core\",\"qfi\":0,\"dnn\":\"internet\",\"far_id\":1,\"qer_id\":1,\"urr_ids\":[1]},{\"id\":2,\"source_interface\":\"access\",\"qfi\":1,\"dnn\":\"internet\",\"far_id\":2,\"qer_id\":1,\"f_teid\":{\"choose\":false,\"teid\":43447,\"ipv4\":\"127.0.2.7\"}}],\"fars\":[{\"id\":1,\"destination_interface\":\"access\"},{\"id\":2,\"destination_interface\":\"core\"},{\"id\":3,\"destination_interface\":\"cp-function\"}],\"qers\":[{\"id\":1,\"qfi\":1}],\"urrs\":[{\"id\":1,\"usage\":{\"total_octets\":\"0\",\"uplink_octets\":\"0\",\"downlink_octets\":\"0\",\"total_packets\":\"0\",\"uplink_packets\":\"0\",\"downlink_packets\":\"0\"}}]}],\"pager\":{\"page\":0,\"page_size\":20,\"count\":1}}",
+    "sha256": "3eb512795348301897d41ebb5bb459ba07726290d27656949320a910cbd661b6"
   }
 }

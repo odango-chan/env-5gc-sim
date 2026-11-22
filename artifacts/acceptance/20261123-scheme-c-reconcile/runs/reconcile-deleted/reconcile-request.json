@@ -1,19 +1,19 @@
 {
-  "reconcileId": "rec-1f07d998fc97",
+  "reconcileId": "rec-60a25cc4a93a",
   "supi": "imsi-999700000000001",
   "pduSessionId": 6,
   "sessionGeneration": 1,
   "masStepId": "r-upn",
-  "masCorrId": "txn-a3b89fdb0995:r-upn",
+  "masCorrId": "txn-90ef8fe60ab4:r-upn",
   "masEpoch": 1,
-  "n4Seid": "1138",
+  "n4Seid": "188",
   "upfId": "ipv4:127.0.2.7",
   "expectedDeleteState": "UNKNOWN",
   "operator": "acceptance-harness",
   "reason": "P3.1 real UNKNOWN reconcile",
   "evidence": {
     "source": "UPF_OBSERVATION",
-    "observedAtUnix": 1795363121,
+    "observedAtUnix": 1795364408,
     "raw": "{\"items\":[],\"pager\":{\"page\":0,\"page_size\":20,\"count\":0}}",
     "sha256": "1a3c7f8e2d0ec31d061237ab92a1442574eb3b5ca9c939fe0e723f45269d227d"
   }

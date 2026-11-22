@@ -66,16 +66,16 @@
 [INFO] applying: ifconfig lo0 alias 127.0.2.7 up
 [INFO] applying: ifconfig lo0 alias 127.0.2.200 up
 [PASS] host network applied and journaled for rollback: 127.0.2.10, 127.0.2.11, 127.0.2.12, 127.0.2.13, 127.0.2.14, 127.0.2.15, 127.0.2.20, 127.0.2.4, 127.0.2.5, 127.0.2.7, 127.0.2.200
-[PASS] started nrf pid=81987
-[PASS] started scp pid=81990
-[PASS] started ausf pid=81993
-[PASS] started udm pid=81996
-[PASS] started udr pid=81999
-[PASS] started pcf pid=82002
-[PASS] started nssf pid=82005
-[PASS] started bsf pid=82008
-[PASS] started amf pid=82011
-[PASS] started smf pid=82014
-[PASS] started upf pid=82017
+[PASS] started nrf pid=97366
+[PASS] started scp pid=97369
+[PASS] started ausf pid=97372
+[PASS] started udm pid=97375
+[PASS] started udr pid=97378
+[PASS] started pcf pid=97381
+[PASS] started nssf pid=97384
+[PASS] started bsf pid=97387
+[PASS] started amf pid=97390
+[PASS] started smf pid=97393
+[PASS] started upf pid=97396
 [PASS] UPF native tunnel: utun6 10.47.0.1, fe80::9c0a:da6a:bcf0:d555%utun6, 2001:db8:ac::1
 [PASS] full-5gc processes started for profile ac; SCP is required

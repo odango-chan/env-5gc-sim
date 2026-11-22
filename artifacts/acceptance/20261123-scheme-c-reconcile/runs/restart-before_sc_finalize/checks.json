@@ -60,7 +60,7 @@
         "releaseN2Complete": true,
         "releaseCleaned": false,
         "releaseGeneration": 1,
-        "releaseTxn": "txn-95902b4c0535:rel:1",
+        "releaseTxn": "txn-6df62bc1bd7f:rel:1",
         "n1n2ReleaseOutstanding": true
       }
     }
@@ -75,14 +75,14 @@
         "pduSessionId": 6
       },
       "context": {
-        "n4Seid": "3709",
+        "n4Seid": "1566",
         "estDone": false,
         "n3Synced": false,
         "pfcpDeleteState": "ACCEPTED",
         "pfcpDeleteOutstanding": false,
         "pfcpDeleteGeneration": 1,
         "pfcpDeleteStepId": "r-upn",
-        "pfcpDeleteCorrId": "txn-95902b4c0535:r-upn",
+        "pfcpDeleteCorrId": "txn-6df62bc1bd7f:r-upn",
         "pfcpDeleteEpoch": 0,
         "pfcpDeleteUpfId": "ipv4:127.0.2.7",
         "pfcpDeleteSupi": "imsi-999700000000001",

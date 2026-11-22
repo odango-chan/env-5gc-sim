@@ -15,7 +15,7 @@ allowedCallbackHosts:
 scenario:
   version: mock-amf/v1alpha1
   name: scheme-c-concurrent-release-vs-pfcp-timeout
-  runId: conc-rel-03
+  runId: conc-rel-04
   ues:
     - supi: imsi-999700000000001
       pduSessionId: 6
