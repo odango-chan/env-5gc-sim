@@ -73,6 +73,8 @@ One real session, then Updates injected through the SCP:
 | duplicate N2 `PDU_RES_REL_RSP` | HTTP 409; no duplicate cleanup |
 
 PFCP capture contains exactly one 54/55 pair. `/pdu-info` is empty afterwards.
+Neither run contains `OnSouthbound discard` or `southbound_timeout`, i.e. no
+Release Frame or callback is left unclaimed after the terminal state.
 
 ## Regression
 
