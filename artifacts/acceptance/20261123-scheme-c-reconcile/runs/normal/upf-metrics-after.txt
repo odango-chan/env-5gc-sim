@@ -1,0 +1,41 @@
+# HELP fivegs_ep_n3_gtp_indatapktn3upf Number of incoming GTP data packets on the N3 interface
+# TYPE fivegs_ep_n3_gtp_indatapktn3upf counter
+fivegs_ep_n3_gtp_indatapktn3upf 0
+
+# HELP fivegs_ep_n3_gtp_outdatapktn3upf Number of outgoing GTP data packets on the N3 interface
+# TYPE fivegs_ep_n3_gtp_outdatapktn3upf counter
+fivegs_ep_n3_gtp_outdatapktn3upf 0
+
+# HELP fivegs_upffunction_sm_n4sessionestabreq Number of requested N4 session establishments
+# TYPE fivegs_upffunction_sm_n4sessionestabreq counter
+fivegs_upffunction_sm_n4sessionestabreq 1
+
+# HELP fivegs_upffunction_sm_n4sessionreport Number of requested N4 session reports
+# TYPE fivegs_upffunction_sm_n4sessionreport counter
+fivegs_upffunction_sm_n4sessionreport 0
+
+# HELP fivegs_upffunction_sm_n4sessionreportsucc Number of successful N4 session reports
+# TYPE fivegs_upffunction_sm_n4sessionreportsucc counter
+fivegs_upffunction_sm_n4sessionreportsucc 0
+
+# HELP fivegs_upffunction_upf_sessionnbr Active Sessions
+# TYPE fivegs_upffunction_upf_sessionnbr gauge
+fivegs_upffunction_upf_sessionnbr 0
+
+# HELP pfcp_peers_active Active PFCP peers
+# TYPE pfcp_peers_active gauge
+pfcp_peers_active 1
+
+# HELP fivegs_ep_n3_gtp_indatavolumeqosleveln3upf Data volume of incoming GTP data packets per QoS level on the N3 interface
+# TYPE fivegs_ep_n3_gtp_indatavolumeqosleveln3upf counter
+
+# HELP fivegs_ep_n3_gtp_outdatavolumeqosleveln3upf Data volume of outgoing GTP data packets per QoS level on the N3 interface
+# TYPE fivegs_ep_n3_gtp_outdatavolumeqosleveln3upf counter
+
+# HELP fivegs_upffunction_sm_n4sessionestabfail Number of failed N4 session establishments
+# TYPE fivegs_upffunction_sm_n4sessionestabfail counter
+
+# HELP fivegs_upffunction_upf_qosflows Number of QoS flows of UPF
+# TYPE fivegs_upffunction_upf_qosflows gauge
+fivegs_upffunction_upf_qosflows{dnn="internet"} 0
+

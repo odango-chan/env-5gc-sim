@@ -1,0 +1,77 @@
+{
+  "base_mock_status": "PASS",
+  "base_session": [
+    {
+      "supi": "imsi-999700000000001",
+      "psi": 6
+    }
+  ],
+  "release_request_status": 200,
+  "release_request_ok": true,
+  "release_request_body_keys": [],
+  "n1_complete_status": 204,
+  "n1_complete_ok": true,
+  "release_command_built": true,
+  "udm_kill_rc": 0,
+  "udm_alive_after_injection": false,
+  "finalize_status": 504,
+  "finalize_body": {
+    "status": "UNKNOWN",
+    "outcome": "UNKNOWN",
+    "failedStep": "r-sc",
+    "completedSteps": [
+      "r-pa",
+      "r-upn",
+      "r-se"
+    ],
+    "mas": "SC",
+    "op": "RELEASE_SM_CONTEXT",
+    "response": {
+      "title": "MasOrchestration failed",
+      "status": 502,
+      "detail": "Catalog Invoke business failure",
+      "cause": "E_SOUTHBOUND"
+    }
+  },
+  "finalize_command_built": false,
+  "no_false_success": true,
+  "sessions_after_failure": [
+    {
+      "supi": "imsi-999700000000001",
+      "psi": 6
+    }
+  ],
+  "context_retained": true,
+  "session_removed_log": false,
+  "unresolved_or_retained_log": true,
+  "upf_sessionnbr": "fivegs_upffunction_upf_sessionnbr 0",
+  "retry_status": 409,
+  "retry_body": {
+    "title": "OUTCOME_UNKNOWN",
+    "status": 409,
+    "detail": "release was interrupted with an unknown outcome; automatic retry is not safe",
+    "cause": "OUTCOME_UNKNOWN"
+  },
+  "retry_rejected": true,
+  "retry_no_success": true,
+  "udm_restarted": true,
+  "sessions_after_udm_restart": [
+    {
+      "supi": "imsi-999700000000001",
+      "psi": 6
+    }
+  ],
+  "no_auto_recovery": true,
+  "pfcp_delete_sequences": [
+    5
+  ],
+  "pfcp_delete_once": true,
+  "mas_trace": "/Users/xiaotuanzi/ConnectionAgent/.agent-tmp/runtime-consumers/ca-5gc-sim/artifacts/acceptance/20261123-scheme-c-reconcile/runs/finalize-failure/mas-trace.ndjson",
+  "trace_command_built": true,
+  "trace_release_command_build": false,
+  "trace_sc_release": true,
+  "trace_pfcp_delete": true,
+  "nw_agent_errors": [],
+  "verdict": "PASS",
+  "note": "UDM recovery does not auto-complete the unknown finalize; the context stays for explicit reconcile (reported as a product gap)."
+}

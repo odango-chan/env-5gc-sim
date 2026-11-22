@@ -1,0 +1,115 @@
+{
+  "schema": "scheme-c-pfcp-reconcile/v1",
+  "recorded_at": "2026-11-22T16:20:00Z",
+  "owner": {
+    "repo": "odango-chan/env-openamsm",
+    "pr": 21,
+    "branch": "feat/owner-qos-delta",
+    "base_commit": "c4f2fb2",
+    "patches": [
+      "0020-upf-session-info.patch",
+      "0021-pfcp-unknown-reconcile.patch"
+    ],
+    "build_patch_identity": "1f0b52ba9c9acc8497a06bada5d79cb3e4b228416d95de8a788963df40e50948",
+    "upstream_tree_sha256": "7dfe5a3db4d4bc920bfaa7b844b80336698f90f6c7086b060b93afa4c8556c8d",
+    "build_verdict": "PASS"
+  },
+  "peer": {
+    "repo": "odango-chan/env-5gc-sim",
+    "pr": 79,
+    "branch": "feat/d5-ue-modify-peer",
+    "mock_amf_sha256": "5cc130259d23394b734429a9736052a53abea7be3a0961b1f5a3cfd658e6370e"
+  },
+  "gates": {
+    "UE_ESTABLISH_BASELINE": {
+      "verdict": "PASS",
+      "evidence": "runs/normal/run-manifest.json",
+      "exists": true
+    },
+    "SCHEME_C_UE_MODIFY_POSITIVE": {
+      "verdict": "PASS",
+      "evidence": "runs/relay-accept/run-manifest.json",
+      "exists": true
+    },
+    "SCHEME_C_RELAY_FAIL_CLOSED": {
+      "verdict": "PASS",
+      "evidence": "runs/relay-reject/run-manifest.json",
+      "exists": true
+    },
+    "SCHEME_C_UE_RELEASE_POSITIVE": {
+      "verdict": "PASS",
+      "evidence": "runs/normal/run-manifest.json",
+      "exists": true
+    },
+    "SCHEME_C_UE_RELEASE_ORDERING_AND_DUPLICATES": {
+      "verdict": "PASS",
+      "evidence": "runs/negative/checks.json",
+      "exists": true
+    },
+    "SCHEME_C_RELEASE_FINALIZE_FAILURE_INJECTION": {
+      "verdict": "PASS",
+      "evidence": "runs/finalize-failure/checks.json",
+      "exists": true
+    },
+    "SCHEME_C_PFCP_DELETION_TIMEOUT": {
+      "verdict": "PASS",
+      "evidence": "runs/timeout/checks.json",
+      "exists": true
+    },
+    "CONCURRENT_ISOLATION_DIFFERENT_SUPI_SAME_PSI": {
+      "verdict": "PASS",
+      "evidence": "runs/concurrent-a/checks.json",
+      "exists": true
+    },
+    "CONCURRENT_ISOLATION_SAME_SUPI_DIFFERENT_PSI": {
+      "verdict": "PASS",
+      "evidence": "runs/concurrent-b/checks.json",
+      "exists": true
+    },
+    "AGENT_RESTART_AFTER_BUILD": {
+      "verdict": "PASS",
+      "evidence": "runs/restart-after_build/checks.json",
+      "exists": true
+    },
+    "AGENT_RESTART_BEFORE_CLEANUP": {
+      "verdict": "PASS",
+      "evidence": "runs/restart-before_cleanup/checks.json",
+      "exists": true
+    },
+    "AGENT_RESTART_DURING_PFCP_DELETE": {
+      "verdict": "PASS",
+      "evidence": "runs/restart-during_cleanup_pfcp/checks.json",
+      "exists": true
+    },
+    "AGENT_RESTART_BEFORE_SC_FINALIZE": {
+      "verdict": "PASS",
+      "evidence": "runs/restart-before_sc_finalize/checks.json",
+      "exists": true
+    },
+    "PFCP_UNKNOWN_EXPLICIT_RECONCILE": {
+      "verdict": "PASS",
+      "evidence": "runs/reconcile-deleted/checks.json",
+      "exists": true
+    },
+    "PFCP_UNKNOWN_RECONCILE_CONFIRMED_PRESENT": {
+      "verdict": "PASS",
+      "evidence": "runs/reconcile-present/checks.json",
+      "exists": true
+    },
+    "AGENT_RESTART_EXPLICIT_RECOVERY": {
+      "verdict": "PASS",
+      "evidence": "runs/reconcile-deleted/checks.json",
+      "exists": true
+    },
+    "CONCURRENT_RELEASE_VS_PFCP_TIMEOUT": {
+      "verdict": "PASS",
+      "evidence": "runs/concurrent-release-timeout/checks.json",
+      "exists": true
+    }
+  },
+  "notes": [
+    "source.tree_sha256 in build-identity.json is the pristine import digest; build_patch_identity is authoritative.",
+    "The SMF test seams OPENAMSM_TEST_PFCP_DROP_DEL_RESP and OPENAMSM_TEST_PFCP_DEL_SEID_OVERRIDE are lab-only fault injection; inert by default.",
+    "Scheme A gates are reused from 20261122-scheme-a-ue-modify-release and are not fresh runs on this build."
+  ]
+}

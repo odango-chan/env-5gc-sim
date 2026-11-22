@@ -1,0 +1,2 @@
+[restart] Agent died at after_build rc=137
+PASS agent restart after_build

@@ -1,0 +1,268 @@
+{
+  "base_mock_status": "PASS",
+  "release_request_status": 200,
+  "n2_status": 204,
+  "complete_status": 504,
+  "complete_body": {
+    "status": "UNKNOWN",
+    "outcome": "UNKNOWN",
+    "failedStep": "r-upn",
+    "completedSteps": [
+      "r-pa"
+    ],
+    "mas": "UPN",
+    "op": "DELETE_UP_SESSION",
+    "response": {
+      "title": "MasOrchestration failed",
+      "status": 502,
+      "detail": "Catalog Invoke business failure",
+      "cause": "E_SOUTHBOUND"
+    }
+  },
+  "upn_query_status": 200,
+  "ssm_query_status": 200,
+  "upn": {
+    "n4Seid": "905",
+    "estDone": true,
+    "n3Synced": true,
+    "pfcpDeleteState": "UNKNOWN",
+    "pfcpDeleteOutstanding": true,
+    "pfcpDeleteGeneration": 1,
+    "pfcpDeleteStepId": "r-upn",
+    "pfcpDeleteCorrId": "txn-78efe43a3ef0:r-upn",
+    "pfcpDeleteEpoch": 1,
+    "pfcpDeleteUpfId": "ipv4:127.0.2.7",
+    "pfcpDeleteSupi": "imsi-999700000000001",
+    "pfcpDeletePsi": 6,
+    "pfcpReconcileState": "NONE",
+    "pfcpReconcileEvidence": "NONE",
+    "dnn": "internet",
+    "sst": 1,
+    "sd": "000001",
+    "pduSessionType": "IPV4"
+  },
+  "ssm": {
+    "fteidReady": true,
+    "anTunnel": "1",
+    "ranTeid": 1001,
+    "anTunnelIp": "10.10.0.8",
+    "lastSignal": "upd_n2",
+    "releaseInProgress": true,
+    "releaseCommandBuilt": true,
+    "releaseN1Complete": true,
+    "releaseN2Complete": true,
+    "releaseCleaned": false,
+    "releaseGeneration": 1,
+    "releaseTxn": "txn-78efe43a3ef0:rel:1",
+    "n1n2ReleaseOutstanding": true
+  },
+  "targetSeid": "905",
+  "targetPresentAtUpf": true,
+  "reconcile_status": 200,
+  "reconcile_body": {
+    "reconcileId": "rec-948433dd0126",
+    "outcome": "CONFIRMED_PRESENT",
+    "evidenceSource": "UPF_OBSERVATION",
+    "pfcpDeleteState": "UNKNOWN",
+    "sessionGeneration": 1,
+    "n4Seid": "905",
+    "upfId": "ipv4:127.0.2.7",
+    "finalizeUnblocked": false,
+    "autoDelete": false,
+    "observationDigest": "319909f5f72f4a4e01ca4fa484219eb0892270bd117158d65370369979c0887d",
+    "recordedAt": "2026-11-22T15:58:50Z"
+  },
+  "wrong_generation_status": 409,
+  "wrong_generation_cause": "BINDING_MISMATCH",
+  "duplicate_reconcile_status": 200,
+  "duplicate_outcome": "CONFIRMED_PRESENT",
+  "wrong_seid_status": 409,
+  "wrong_seid_cause": "BINDING_MISMATCH",
+  "cross_session_status": 404,
+  "stale_observation_status": 400,
+  "stale_observation_cause": "STALE_OBSERVATION",
+  "bad_digest_status": 400,
+  "bad_digest_cause": "OBSERVATION_DIGEST_MISMATCH",
+  "no_operator_status": 400,
+  "no_operator_cause": "OPERATOR_AUTHORIZATION_REQUIRED",
+  "reconcile_state_after": "CONFIRMED_PRESENT",
+  "pfcp_state_after": "UNKNOWN",
+  "pfcp_outstanding_after": true,
+  "pdu_info_before_recovery": {
+    "items": [
+      {
+        "supi": "imsi-999700000000001",
+        "pdu": [
+          {
+            "psi": 6,
+            "dnn": "internet",
+            "ipv4": "10.47.0.2",
+            "ipv6": "2001:db8:ac:1::2",
+            "snssai": {
+              "sst": 1,
+              "sd": "000001"
+            },
+            "qos_flows": [
+              {
+                "qfi": 1,
+                "5qi": 9
+              }
+            ],
+            "n3": {
+              "gnb": {
+                "teid": 1001,
+                "addr": "[10.10.0.8]:2152"
+              },
+              "upf": {
+                "teid": 41064,
+                "addr": "[127.0.2.7]:2152",
+                "pdr_id": 2
+              }
+            },
+            "pdu_state": "inactive",
+            "ue_location_timestamp": 0
+          }
+        ],
+        "ue_activity": "idle"
+      }
+    ],
+    "pager": {
+      "page": 0,
+      "page_size": 100,
+      "count": 1
+    }
+  },
+  "agent_restarted": true,
+  "recovery_status": 409,
+  "recovery_body": {
+    "title": "Recovery Blocked",
+    "status": 409,
+    "cause": "PFCP_UNRESOLVED",
+    "detail": "PFCP reconcile is CONFIRMED_PRESENT; the target session may still exist and no destructive retry is authorized",
+    "retryable": false,
+    "autoRetry": false,
+    "owner": {
+      "ssmStatus": 200,
+      "ssm": {
+        "fteidReady": true,
+        "anTunnel": "1",
+        "ranTeid": 1001,
+        "anTunnelIp": "10.10.0.8",
+        "lastSignal": "upd_n2",
+        "releaseInProgress": true,
+        "releaseCommandBuilt": true,
+        "releaseN1Complete": true,
+        "releaseN2Complete": true,
+        "releaseCleaned": false,
+        "releaseGeneration": 1,
+        "releaseTxn": "txn-78efe43a3ef0:rel:1",
+        "n1n2ReleaseOutstanding": true
+      },
+      "upnStatus": 200,
+      "upn": {
+        "n4Seid": "905",
+        "estDone": true,
+        "n3Synced": true,
+        "pfcpDeleteState": "UNKNOWN",
+        "pfcpDeleteOutstanding": true,
+        "pfcpDeleteGeneration": 1,
+        "pfcpDeleteStepId": "r-upn",
+        "pfcpDeleteCorrId": "txn-78efe43a3ef0:r-upn",
+        "pfcpDeleteEpoch": 1,
+        "pfcpDeleteUpfId": "ipv4:127.0.2.7",
+        "pfcpDeleteSupi": "imsi-999700000000001",
+        "pfcpDeletePsi": 6,
+        "pfcpReconcileState": "CONFIRMED_PRESENT",
+        "pfcpReconcileEvidence": "UPF_OBSERVATION",
+        "pfcpReconcileId": "rec-948433dd0126",
+        "pfcpReconcileDigest": "319909f5f72f4a4e01ca4fa484219eb0892270bd117158d65370369979c0887d",
+        "pfcpReconcileAt": "2026-11-22T15:58:50Z",
+        "dnn": "internet",
+        "sst": 1,
+        "sd": "000001",
+        "pduSessionType": "IPV4"
+      },
+      "scStatus": 200,
+      "sc": {
+        "lifecycle": "OPERATIONAL",
+        "releaseCommitPhase": 0,
+        "dnn": "internet",
+        "sst": 1,
+        "sd": "000001",
+        "amfRef": "1",
+        "subscriptionValidated": true,
+        "secondaryAuthRequired": false,
+        "uecmRegistered": true,
+        "subSummary": "ok"
+      }
+    }
+  },
+  "pdu_info_after": {
+    "items": [
+      {
+        "supi": "imsi-999700000000001",
+        "pdu": [
+          {
+            "psi": 6,
+            "dnn": "internet",
+            "ipv4": "10.47.0.2",
+            "ipv6": "2001:db8:ac:1::2",
+            "snssai": {
+              "sst": 1,
+              "sd": "000001"
+            },
+            "qos_flows": [
+              {
+                "qfi": 1,
+                "5qi": 9
+              }
+            ],
+            "n3": {
+              "gnb": {
+                "teid": 1001,
+                "addr": "[10.10.0.8]:2152"
+              },
+              "upf": {
+                "teid": 41064,
+                "addr": "[127.0.2.7]:2152",
+                "pdr_id": 2
+              }
+            },
+            "pdu_state": "inactive",
+            "ue_location_timestamp": 0
+          }
+        ],
+        "ue_activity": "idle"
+      }
+    ],
+    "pager": {
+      "page": 0,
+      "page_size": 100,
+      "count": 1
+    }
+  },
+  "agent_statez_status": 200,
+  "agent_statez": {
+    "active": 0,
+    "smctxIndex": 0,
+    "supiPsiIndex": 0,
+    "tombstoneCount": 0,
+    "tombstones": [],
+    "maxActive": 4096,
+    "caps": {
+      "swept_terminal": 0,
+      "swept_idle": 0,
+      "tombstone_evicted": 0,
+      "assoc_capacity_rejected": 0,
+      "psi_reuse_rejected": 0
+    },
+    "assocs": []
+  },
+  "pfcp_unknown_logged": true,
+  "no_second_deletion": true,
+  "session_removed_after_recovery": false,
+  "pcap_sha256": "789a0c438eacfd501883fe9944f5af98d2cc559f4168ee02b676b9f74935c7d5",
+  "pfcp_delete_requests": 1,
+  "pfcp_delete_distinct_transactions": 1,
+  "verdict": "PASS"
+}

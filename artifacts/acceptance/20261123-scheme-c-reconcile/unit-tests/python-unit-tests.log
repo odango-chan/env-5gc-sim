@@ -1,0 +1,94 @@
+........................fake: {}
+..........fake: {}
+.fake: {}
+.fake: {}
+.fake: {}
+.fake: {}
+.[FAIL] host network rollback incomplete: loopback:127.0.0.10; recovery record kept at /var/folders/bd/8flhggmd45n4lf4thtqpvvnw0000gn/T/tmp1vreocmi/network.json
+....[FAIL] host network rollback incomplete: forwarding:net.inet.ip.forwarding; recovery record kept at /var/folders/bd/8flhggmd45n4lf4thtqpvvnw0000gn/T/tmpppw3ptoz/network.json
+....[FAIL] host network rollback incomplete: loopback:10.30.20.10; recovery record kept at /var/folders/bd/8flhggmd45n4lf4thtqpvvnw0000gn/T/tmp4pnit8z_/network.json
+..[FAIL] host network rollback incomplete: loopback:127.0.0.11; recovery record kept at /var/folders/bd/8flhggmd45n4lf4thtqpvvnw0000gn/T/tmpyly44hcx/network.json
+...................................................[FAIL] managed component already running: nrf pid=1234
+.[FAIL] required runtime binary missing: /var/folders/bd/8flhggmd45n4lf4thtqpvvnw0000gn/T/tmpbwnqprsy/install/bin/open5gs-amfd
+.[FAIL] refusing to start profile without mandatory SCP routing
+.....
+----------------------------------------------------------------------
+Ran 107 tests in 8.721s
+
+OK
+[INFO] PFCP capture: 4 messages types=['50', '51', '52', '53']; modification=PASS
+[INFO] applying: ifconfig lo0 alias 127.0.0.10 up
+[INFO] applying: ifconfig lo0 alias 127.0.0.11 up
+[INFO] applying: sysctl -w net.inet.ip.forwarding=1
+[PASS] restored net.inet.ip.forwarding=0
+[PASS] removed loopback alias 127.0.0.11
+[PASS] removed loopback alias 127.0.0.10
+[INFO] applying: ifconfig lo0 alias 127.0.0.10 up
+[PASS] removed loopback alias 127.0.0.10
+[INFO] applying: ifconfig lo0 alias 127.0.0.10 up
+[INFO] applying: ifconfig lo0 alias 127.0.0.11 up
+[INFO] applying: sysctl -w net.inet.ip.forwarding=1
+[INFO] applying: ifconfig lo0 alias 127.0.0.10 up
+[INFO] applying: sysctl -w net.inet.ip.forwarding=1
+[PASS] net.inet.ip.forwarding already restored to 0
+[PASS] removed loopback alias 127.0.0.10
+[INFO] applying: ifconfig lo0 alias 127.0.0.10 up
+[INFO] applying: sysctl -w net.inet.ip.forwarding=1
+[PASS] removed loopback alias 127.0.0.10
+[PASS] restored net.inet.ip.forwarding=0
+[PASS] removed loopback alias 127.0.0.10
+[PASS] loopback alias 127.0.0.11 already absent
+[PASS] removed loopback alias 127.0.0.10
+[PASS] restored net.inet.ip.forwarding=0
+[INFO] applying: ip addr add 10.30.20.10/32 dev lo
+[INFO] applying: sysctl -w net.ipv4.ip_forward=1
+[PASS] restored net.ipv4.ip_forward=0
+[INFO] applying: ip addr add 10.30.20.10/32 dev lo
+[INFO] applying: sysctl -w net.ipv4.ip_forward=1
+[PASS] restored net.ipv4.ip_forward=0
+[PASS] removed loopback alias 10.30.20.10
+[INFO] applying: ifconfig lo0 alias 127.0.0.10 up
+[INFO] applying: ifconfig lo0 alias 127.0.0.11 up
+[INFO] applying: ifconfig lo0 alias 127.0.0.12 up
+[INFO] applying: sysctl -w net.inet.ip.forwarding=1
+[PASS] restored net.inet.ip.forwarding=0
+[PASS] removed loopback alias 127.0.0.12
+[PASS] removed loopback alias 127.0.0.10
+[PASS] removed loopback alias 127.0.0.11
+[INFO] applying: ifconfig lo0 alias 127.0.0.11 up
+[INFO] applying: sysctl -w net.inet.ip.forwarding=1
+[PASS] restored net.inet.ip.forwarding=0
+[PASS] removed loopback alias 127.0.0.11
+[INFO] applying: ifconfig lo0 alias 127.0.0.10 up
+[INFO] applying: sysctl -w net.inet.ip.forwarding=1
+[PASS] restored net.inet.ip.forwarding=0
+[PASS] removed loopback alias 127.0.0.10
+[INFO] applying: ifconfig lo0 alias 127.0.0.10 up
+[INFO] applying: sysctl -w net.inet.ip.forwarding=1
+[PASS] restored net.inet.ip.forwarding=0
+[PASS] removed loopback alias 127.0.0.10
+[INFO] applying: ifconfig lo0 alias 127.0.0.10 up
+[INFO] applying: sysctl -w net.inet.ip.forwarding=1
+[PASS] restored net.inet.ip.forwarding=0
+[PASS] removed loopback alias 127.0.0.10
+[INFO] applying: ifconfig lo0 alias 127.0.0.10 up
+[INFO] applying: ifconfig lo0 alias 127.0.0.11 up
+[PASS] net.inet.ip.forwarding already restored to 0
+[PASS] loopback alias 127.0.0.11 already absent
+[PASS] removed loopback alias 127.0.0.10
+[INFO] release SBI=PASS pfcp_delete=True upf_removed=True smf_clean=False evidence_available=True pdu_states=[None, None, None, None, None, None, None, None]
+[INFO] release SBI=PASS pfcp_delete=True upf_removed=True smf_clean=False evidence_available=True pdu_states=['active', 'active', 'active', 'active', 'active', 'active', 'active', 'active']
+[INFO] release SBI=PASS pfcp_delete=False upf_removed=True smf_clean=True evidence_available=True pdu_states=[None, None, None, None, None, None, None, None]
+[INFO] release SBI=FAIL pfcp_delete=True upf_removed=True smf_clean=False evidence_available=True pdu_states=['active', 'active', 'active', 'active', 'active', 'active', 'active', 'active']
+[INFO] release SBI=PASS pfcp_delete=True upf_removed=True smf_clean=False evidence_available=False pdu_states=[None, None, None, None, None, None, None, None]
+[INFO] release SBI=PASS pfcp_delete=False upf_removed=True smf_clean=True evidence_available=True pdu_states=[None, None, None, None, None, None, None, None]
+[INFO] release SBI=PASS pfcp_delete=True upf_removed=True smf_clean=False evidence_available=False pdu_states=[None, None, None, None, None, None, None, None]
+[INFO] release SBI=PASS pfcp_delete=True upf_removed=True smf_clean=False evidence_available=False pdu_states=[None, None, None, None, None, None, None, None]
+[INFO] release SBI=PASS pfcp_delete=True upf_removed=True smf_clean=False evidence_available=False pdu_states=[None, None, None, None, None, None, None, None]
+[INFO] release SBI=PASS pfcp_delete=True upf_removed=True smf_clean=False evidence_available=False pdu_states=['UNKNOWN', 'UNKNOWN', 'UNKNOWN', 'UNKNOWN', 'UNKNOWN', 'UNKNOWN', 'UNKNOWN', 'UNKNOWN']
+[INFO] release SBI=PASS pfcp_delete=True upf_removed=True smf_clean=False evidence_available=False pdu_states=['READ_FAILED', 'READ_FAILED', 'READ_FAILED', 'READ_FAILED', 'READ_FAILED', 'READ_FAILED', 'READ_FAILED', 'READ_FAILED']
+[INFO] release SBI=PASS pfcp_delete=True upf_removed=True smf_clean=True evidence_available=True pdu_states=[None, None, None, None, None, None, None, None]
+[INFO] release SBI=PASS pfcp_delete=True upf_removed=True smf_clean=False evidence_available=True pdu_states=['active', 'active', 'active', 'active', 'active', 'active', 'active', 'active']
+[INFO] release SBI=PASS pfcp_delete=False upf_removed=True smf_clean=False evidence_available=True pdu_states=['active', 'active', 'active', 'active', 'active', 'active', 'active', 'active']
+[INFO] release SBI=PASS pfcp_delete=True upf_removed=True smf_clean=False evidence_available=True pdu_states=[None, None, 'active', None, 'active', None, 'active', None]
+[INFO] release SBI=PASS pfcp_delete=True upf_removed=False smf_clean=True evidence_available=True pdu_states=[None, None, None, None, None, None, None, None]

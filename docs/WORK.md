@@ -110,6 +110,37 @@ different PSI) all PASS. `CONCURRENT_RELEASE_VS_PFCP_TIMEOUT` is NOT_RUN
 tracked in `env-openamsm#23`/`#24`. Evidence:
 `artifacts/acceptance/20261122-scheme-c-release-reliability/`.
 
+## 1.0.g Scheme C PFCP reconcile / restart / targeted concurrency (2026-11-23, unmerged branch)
+
+P3 convergence on `env-openamsm#21` + `env-5gc-sim#79`, same final build
+(owner patch identity
+`1f0b52ba9c9acc8497a06bada5d79cb3e4b228416d95de8a788963df40e50948`, patches
+`0001,0006-0021`). The P2 gaps are closed or explicitly bounded:
+
+- `PFCP_UNKNOWN_EXPLICIT_RECONCILE` **PASS** on the real `ac` stack: real PFCP
+  Session Deletion, target-only response loss, real timeout, explicit Owner
+  reconcile from a read-only UPF `/session-info` observation; exactly one PFCP
+  deletion transaction; no retry/finalize without proof.
+- `PFCP_UNKNOWN_RECONCILE_CONFIRMED_PRESENT` **PASS**: the UPF still holds the
+  session (targeted wrong-SEID rejection + lost answer); reconcile keeps every
+  block, Operator recovery is refused (`409 PFCP_UNRESOLVED`).
+- `CONCURRENT_RELEASE_VS_PFCP_TIMEOUT` **PASS**: Mock AMF `parallel` groups; one
+  normal release and one targeted PFCP timeout in the same run; two distinct
+  transactions; A clears, B stays UNKNOWN, no cross-effect; B is then reconciled
+  and explicitly recovered.
+- Agent restart: four kill points remain fail-closed; terminal/idle lifecycle is
+  bounded (tombstones, TTL, capacity/PSI-reuse guards, UNKNOWN never swept);
+  explicit `release-recovery` resumes only `r-sc` from Owner observation.
+  `after_build`/`before_cleanup` remain BLOCKED and are disclosed, not PASSed.
+- Release/modify regression and the two Release ∥ Modify concurrency gates were
+  re-run on the same build: PASS.
+
+Known limits: Owner does not fetch the UPF observation itself (operator channel,
+digest-bound); `CONFIRMED_PRESENT`/`UNRESOLVED` keep the session; a new deletion
+needs a separate authorization; Network-requested ReleaseSMContext and CA Agent
+E2E remain out of scope. Evidence:
+`artifacts/acceptance/20261123-scheme-c-reconcile/`.
+
 ## 1.1 Product positioning
 
 `env-5gc-sim` is the stable deterministic reference backend and is in maintenance mode. The primary real 5GC validation path is `env-open5gs` + `env-5gc-real`. New simulator work is limited to deterministic Runtime regression, fault reproduction, or an explicitly accepted simulator-owned contract. Existing simulator behavior and historical acceptance evidence remain supported.

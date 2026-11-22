@@ -1,0 +1,285 @@
+{
+  "mock_status": "FAIL",
+  "parallel_groups": 6,
+  "urls": {
+    "imsi-999700000000020": "http://127.0.2.200:7777/nsmf-pdusession/v1/sm-contexts/2/modify",
+    "imsi-999700000000001": "http://127.0.2.200:7777/nsmf-pdusession/v1/sm-contexts/1/modify"
+  },
+  "release_steps": [
+    {
+      "ue": 0,
+      "status": "PASS"
+    },
+    {
+      "ue": 0,
+      "status": "PASS"
+    },
+    {
+      "ue": 0,
+      "status": "PASS"
+    },
+    {
+      "ue": 0,
+      "status": "PASS"
+    },
+    {
+      "ue": 0,
+      "status": "PASS"
+    },
+    {
+      "ue": 0,
+      "status": "FAIL"
+    }
+  ],
+  "pdu_info_after_parallel": {
+    "items": [
+      {
+        "supi": "imsi-999700000000020",
+        "pdu": [
+          {
+            "psi": 6,
+            "dnn": "internet",
+            "ipv4": "10.47.0.2",
+            "ipv6": "2001:db8:ac:1::2",
+            "snssai": {
+              "sst": 1,
+              "sd": "000001"
+            },
+            "qos_flows": [
+              {
+                "qfi": 1,
+                "5qi": 9
+              }
+            ],
+            "n3": {
+              "gnb": {
+                "teid": 1002,
+                "addr": "[10.10.0.9]:2152"
+              },
+              "upf": {
+                "teid": 4353,
+                "addr": "[127.0.2.7]:2152",
+                "pdr_id": 2
+              }
+            },
+            "pdu_state": "inactive",
+            "ue_location_timestamp": 0
+          }
+        ],
+        "ue_activity": "idle"
+      }
+    ],
+    "pager": {
+      "page": 0,
+      "page_size": 100,
+      "count": 1
+    }
+  },
+  "sessionA_cleared": true,
+  "sessionB_retained": true,
+  "ssm_A": {},
+  "ssm_B": {
+    "fteidReady": true,
+    "anTunnel": "1",
+    "ranTeid": 1002,
+    "anTunnelIp": "10.10.0.9",
+    "lastSignal": "upd_n2",
+    "releaseInProgress": true,
+    "releaseCommandBuilt": true,
+    "releaseN1Complete": true,
+    "releaseN2Complete": true,
+    "releaseCleaned": false,
+    "releaseGeneration": 1,
+    "releaseTxn": "txn-7c1cdb1214c5:rel:1",
+    "n1n2ReleaseOutstanding": true
+  },
+  "upn_status_A": 404,
+  "upn_status_B": 200,
+  "upn_A": {},
+  "upn_B": {
+    "n4Seid": "494",
+    "estDone": true,
+    "n3Synced": true,
+    "pfcpDeleteState": "UNKNOWN",
+    "pfcpDeleteOutstanding": true,
+    "pfcpDeleteGeneration": 1,
+    "pfcpDeleteStepId": "r-upn",
+    "pfcpDeleteCorrId": "txn-7c1cdb1214c5:r-upn",
+    "pfcpDeleteEpoch": 1,
+    "pfcpDeleteUpfId": "ipv4:127.0.2.7",
+    "pfcpDeleteSupi": "imsi-999700000000020",
+    "pfcpDeletePsi": 6,
+    "pfcpReconcileState": "NONE",
+    "pfcpReconcileEvidence": "NONE",
+    "dnn": "internet",
+    "sst": 1,
+    "sd": "000001",
+    "pduSessionType": "IPV4"
+  },
+  "B_unknown": true,
+  "B_generation": 1,
+  "A_reconcile_state": null,
+  "agent_statez": {
+    "active": 1,
+    "smctxIndex": 1,
+    "supiPsiIndex": 1,
+    "tombstoneCount": 2,
+    "tombstones": [
+      {
+        "sessionRef": "asr-bbfc62a9018041a3",
+        "smContextRef": "1",
+        "supi": "imsi-999700000000001",
+        "psi": 6,
+        "releasePhase": "COMPLETED",
+        "releaseGeneration": 1,
+        "outcome": "COMPLETED",
+        "ageSec": 1.067
+      },
+      {
+        "sessionRef": "asr-bbfc62a9018041a3",
+        "smContextRef": "1",
+        "supi": "imsi-999700000000001",
+        "psi": 6,
+        "releasePhase": "COMPLETED",
+        "releaseGeneration": 1,
+        "outcome": "COMPLETED",
+        "ageSec": 1.067
+      }
+    ],
+    "maxActive": 4096,
+    "caps": {
+      "swept_terminal": 0,
+      "swept_idle": 0,
+      "tombstone_evicted": 0,
+      "assoc_capacity_rejected": 0,
+      "psi_reuse_rejected": 0
+    },
+    "assocs": [
+      {
+        "sessionRef": "asr-30803c888da74583",
+        "smContextRef": "2",
+        "supi": "imsi-999700000000020",
+        "psi": 6,
+        "state": "ACTIVE",
+        "releasePhase": "UNKNOWN",
+        "releaseGeneration": 1,
+        "releaseTxn": "txn-7c1cdb1214c5:rel:1",
+        "ageSec": 1.462
+      }
+    ]
+  },
+  "B_agent_unknown": true,
+  "A_agent_tombstoned": true,
+  "targetSeid_B": "494",
+  "targetPresent_B": false,
+  "reconcile_status": 200,
+  "reconcile_body": {
+    "reconcileId": "rec-9e601afdfeee",
+    "outcome": "CONFIRMED_DELETED",
+    "evidenceSource": "UPF_OBSERVATION",
+    "pfcpDeleteState": "UNKNOWN",
+    "sessionGeneration": 1,
+    "n4Seid": "494",
+    "upfId": "ipv4:127.0.2.7",
+    "finalizeUnblocked": true,
+    "autoDelete": false,
+    "observationDigest": "1a3c7f8e2d0ec31d061237ab92a1442574eb3b5ca9c939fe0e723f45269d227d",
+    "recordedAt": "2026-11-22T15:57:33Z"
+  },
+  "A_reconcile_state_after": null,
+  "A_still_gone": true,
+  "recovery_status": 200,
+  "recovery_body": {
+    "status": "COMPLETED",
+    "recoveredPhase": "SC_FINALIZE",
+    "recoveryTxn": "recover-45c4fb7f4d3f",
+    "operator": "acceptance-harness",
+    "reason": "P3.3 B-only explicit recovery",
+    "finalizeStatus": 200,
+    "finalizeResponse": {
+      "outputs": {
+        "lifecycle": "RELEASING",
+        "sm_context_ref": "2",
+        "user_plane_ready": "0"
+      },
+      "mas": "SC",
+      "op": "RELEASE_SM_CONTEXT",
+      "stepId": "recover-r-sc",
+      "status": "OK"
+    },
+    "ownerBefore": {
+      "ssmStatus": 200,
+      "ssm": {
+        "fteidReady": true,
+        "anTunnel": "1",
+        "ranTeid": 1002,
+        "anTunnelIp": "10.10.0.9",
+        "lastSignal": "upd_n2",
+        "releaseInProgress": true,
+        "releaseCommandBuilt": true,
+        "releaseN1Complete": true,
+        "releaseN2Complete": true,
+        "releaseCleaned": false,
+        "releaseGeneration": 1,
+        "releaseTxn": "txn-7c1cdb1214c5:rel:1",
+        "n1n2ReleaseOutstanding": true
+      },
+      "upnStatus": 200,
+      "upn": {
+        "n4Seid": "494",
+        "estDone": true,
+        "n3Synced": true,
+        "pfcpDeleteState": "UNKNOWN",
+        "pfcpDeleteOutstanding": true,
+        "pfcpDeleteGeneration": 1,
+        "pfcpDeleteStepId": "r-upn",
+        "pfcpDeleteCorrId": "txn-7c1cdb1214c5:r-upn",
+        "pfcpDeleteEpoch": 1,
+        "pfcpDeleteUpfId": "ipv4:127.0.2.7",
+        "pfcpDeleteSupi": "imsi-999700000000020",
+        "pfcpDeletePsi": 6,
+        "pfcpReconcileState": "CONFIRMED_DELETED",
+        "pfcpReconcileEvidence": "UPF_OBSERVATION",
+        "pfcpReconcileId": "rec-9e601afdfeee",
+        "pfcpReconcileDigest": "1a3c7f8e2d0ec31d061237ab92a1442574eb3b5ca9c939fe0e723f45269d227d",
+        "pfcpReconcileAt": "2026-11-22T15:57:33Z",
+        "dnn": "internet",
+        "sst": 1,
+        "sd": "000001",
+        "pduSessionType": "IPV4"
+      },
+      "scStatus": 200,
+      "sc": {
+        "lifecycle": "OPERATIONAL",
+        "releaseCommitPhase": 0,
+        "dnn": "internet",
+        "sst": 1,
+        "sd": "000001",
+        "amfRef": "2",
+        "subscriptionValidated": true,
+        "secondaryAuthRequired": false,
+        "uecmRegistered": true,
+        "subSummary": "ok"
+      }
+    },
+    "ownerAfter": {
+      "scStatus": 404,
+      "sc": {}
+    },
+    "autoRetry": false,
+    "proof": "OWNER_SESSION_ABSENT_AFTER_FINALIZE"
+  },
+  "pdu_info_final": {
+    "items": [],
+    "pager": {
+      "page": 0,
+      "page_size": 100,
+      "count": 0
+    }
+  },
+  "all_cleared": true,
+  "B_unknown_logged": true,
+  "pcap_sha256": "3da816c01f2d761c9aea1b170faf2cb8cb3eb3b7a636b1fc7bc257f2a5b8a218",
+  "pfcp_delete_distinct_transactions": 2,
+  "verdict": "PASS"
+}
