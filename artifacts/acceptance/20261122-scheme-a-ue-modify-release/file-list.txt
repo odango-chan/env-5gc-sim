@@ -1,6 +1,4 @@
-a-modify/amf-profile.json
 a-modify/dumpcap.log
-a-modify/dumpcap.pid
 a-modify/log-offsets-before.txt
 a-modify/mock-amf.log
 a-modify/mock-amf.sha256
@@ -8,14 +6,12 @@ a-modify/pfcp-messages.tsv
 a-modify/pfcp-qer.tsv
 a-modify/pfcp.pcap
 a-modify/result.json
-a-modify/scenario-a-modify.yaml
 a-modify/smf-pdu-info-after.json
 a-modify/smf-pdu-info-before.json
 a-modify/smf-window.log
 a-modify/upf-metrics-after.txt
 a-modify/upf-metrics-before.txt
 a-modify/upf-window.log
-a-release/amf-profile.json
 a-release/dumpcap.log
 a-release/log-offsets-before.txt
 a-release/mock-amf.log
@@ -23,7 +19,6 @@ a-release/mock-amf.sha256
 a-release/pfcp-messages.tsv
 a-release/pfcp.pcap
 a-release/result.json
-a-release/scenario-a-release.yaml
 a-release/smf-pdu-info-after.json
 a-release/smf-pdu-info-before.json
 a-release/smf-window.log
