@@ -31,9 +31,12 @@ func (p *Peer) ueReleaseRequest(ctx context.Context, ue UEScenario) error {
 	if !ok {
 		return fmt.Errorf("%w: session not bound", ErrNotFound)
 	}
-	if sess.State != stateUpdateAcknowledged {
-		return fmt.Errorf("%w: a UE release needs %s, session %s is %s",
-			ErrConflict, stateUpdateAcknowledged, sess.Key, sess.State)
+	// A UE may release an active session after an earlier modification; the
+	// modify completion leaves the peer session in stateModifyCompleted.
+	if sess.State != stateUpdateAcknowledged && sess.State != stateModifyCompleted {
+		return fmt.Errorf("%w: a UE release needs %s or %s, session %s is %s",
+			ErrConflict, stateUpdateAcknowledged, stateModifyCompleted,
+			sess.Key, sess.State)
 	}
 	n1, err := nas5gsm.EncodeReleaseRequest(nas5gsm.ReleaseRequest{
 		PduSessionID: ue.PDUSessionID,
