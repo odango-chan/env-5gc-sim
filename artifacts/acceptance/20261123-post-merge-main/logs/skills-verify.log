@@ -1,0 +1,34 @@
+python3 -B scripts/verify.py
+PACKAGE_LAYOUT_OK (9 Skill directories)
+CURRENT_5GC_SOURCE_OK (2 official packages)
+V1ALPHA5_EXAMPLE_SOURCE_OK (4 packages)
+SCRIPT_CONTRACT_SHAPE_OK
+IMPORTED_TOOL_CATALOG_OK (12 Operations)
+SEMANTIC_TOKEN_REGISTRY_OK (v0.2.0)
+SOURCE_HYGIENE_PASS
+Note: this gate does not run Compiler, Runtime, Qualification or live 5GC.
+python3 -B scripts/verify_docs.py
+DOC_STRUCTURE_PASS (v1alpha4 baseline + v1alpha5 release / H.1 / tables / manifest routing)
+Note: document structure checks are not Compiler, Studio, Host or Owner qualification.
+python3 -B scripts/validate_wait_conformance_manifest.py
+Wait conformance manifest integrity: PASS (36 Wait obligations; 10 Ingress identities indexed; execution NOT_RUN)
+python3 -B scripts/validate_ingress_diagnostic_registry.py
+Ingress diagnostic registry integrity: PASS (10 identities; product execution NOT_RUN)
+python3 -B -m unittest discover -s tests -p 'test_verify_docs.py'
+.......
+----------------------------------------------------------------------
+Ran 7 tests in 0.155s
+
+OK
+python3 -B -m unittest discover -s tests -p 'test_mas_initial_ingress_contract.py'
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.002s
+
+OK
+python3 -B -m unittest discover -s tests -p 'test_mas_lifecycle_procedures.py'
+..................
+----------------------------------------------------------------------
+Ran 18 tests in 0.007s
+
+OK

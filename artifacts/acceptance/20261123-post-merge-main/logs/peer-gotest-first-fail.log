@@ -1,0 +1,37 @@
+ok  	github.com/odango-chan/env-5gc-sim/cmd/env-5gc-sim	1.528s
+--- FAIL: TestProcessRunFailureNotificationScenario (0.95s)
+    process_test.go:520: exit = 1
+        stdout=MOCK_AMF_READY listen=http://127.0.0.1:63298 amfApiRoot=http://127.0.0.1:63298 nsmfApiRoot=http://127.0.0.1:63297 routing=location_follow
+        SCENARIO process-reject-async status=FAIL
+        STEP 0 create                   ue=0 PASS
+        STEP 1 await-n1n2               ue=0 PASS
+        STEP 2 notify-failure           ue=0 FAIL detail="mockamf: invalid input: imsi-999700000000001/1 has N1N2 disposition CONSUMED, not PENDING_ASYNC"
+        
+        stderr=mock-amf 2026/11/23 00:23:40 event=namf.n1n2.request_received supi=sha256:0291e1753376 psi=0 detail={bodyBytes=839 contentType=multipart/related httpProto=HTTP/2.0 method=POST path=/namf-comm/v1/ue-contexts/{id}/n1-n2-messages route=POST /namf-comm/v1/ue-contexts/{ueContextId}/n1-n2-messages}
+        mock-amf 2026/11/23 00:23:40 event=namf.n1n2.parsed supi=sha256:0291e1753376 psi=1 detail={lastMsg=false ngapIeType=PDU_RES_SETUP_REQ partCount=3 pduSessionId=1 qosFlowIds=[1] skipInd=false upfTeid=2001}
+        mock-amf 2026/11/23 00:23:40 event=namf.n1n2.accepted supi=sha256:0291e1753376 psi=1 detail={cause=N1_N2_TRANSFER_INITIATED disposition=BUFFERED status=200 transactionId=}
+        scenario failed: step 2 (notify-failure): mockamf: invalid input: imsi-999700000000001/1 has N1N2 disposition CONSUMED, not PENDING_ASYNC
+FAIL
+FAIL	github.com/odango-chan/env-5gc-sim/cmd/mock-amf	6.135s
+ok  	github.com/odango-chan/env-5gc-sim/internal/app	0.959s
+ok  	github.com/odango-chan/env-5gc-sim/internal/binding	1.524s
+ok  	github.com/odango-chan/env-5gc-sim/internal/config	0.875s
+?   	github.com/odango-chan/env-5gc-sim/internal/contract	[no test files]
+?   	github.com/odango-chan/env-5gc-sim/internal/contractcodec	[no test files]
+?   	github.com/odango-chan/env-5gc-sim/internal/contractschema	[no test files]
+ok  	github.com/odango-chan/env-5gc-sim/internal/contracttest	1.847s
+ok  	github.com/odango-chan/env-5gc-sim/internal/endpoint	0.860s
+ok  	github.com/odango-chan/env-5gc-sim/internal/fact	0.733s
+?   	github.com/odango-chan/env-5gc-sim/internal/fixture	[no test files]
+ok  	github.com/odango-chan/env-5gc-sim/internal/httpapi	0.397s
+ok  	github.com/odango-chan/env-5gc-sim/internal/mockamf	0.982s
+ok  	github.com/odango-chan/env-5gc-sim/internal/mockamf/n2transfer	0.375s
+ok  	github.com/odango-chan/env-5gc-sim/internal/observability	0.352s
+ok  	github.com/odango-chan/env-5gc-sim/internal/operation	0.353s
+ok  	github.com/odango-chan/env-5gc-sim/internal/pfcp	0.363s
+ok  	github.com/odango-chan/env-5gc-sim/internal/scheduler	0.354s
+?   	github.com/odango-chan/env-5gc-sim/internal/smf	[no test files]
+ok  	github.com/odango-chan/env-5gc-sim/internal/testkit	0.357s
+?   	github.com/odango-chan/env-5gc-sim/internal/upf	[no test files]
+ok  	github.com/odango-chan/env-5gc-sim/internal/world	0.361s
+FAIL

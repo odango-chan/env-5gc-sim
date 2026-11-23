@@ -1,0 +1,15 @@
+--- FAIL: TestProcessRunFailureNotificationScenario (0.93s)
+    process_test.go:520: exit = 1
+        stdout=MOCK_AMF_READY listen=http://127.0.0.1:64569 amfApiRoot=http://127.0.0.1:64569 nsmfApiRoot=http://127.0.0.1:64568 routing=location_follow
+        SCENARIO process-reject-async status=FAIL
+        STEP 0 create                   ue=0 PASS
+        STEP 1 await-n1n2               ue=0 PASS
+        STEP 2 notify-failure           ue=0 FAIL detail="mockamf: invalid input: imsi-999700000000001/1 has N1N2 disposition CONSUMED, not PENDING_ASYNC"
+        
+        stderr=mock-amf 2026/11/23 00:24:30 event=namf.n1n2.request_received supi=sha256:0291e1753376 psi=0 detail={bodyBytes=839 contentType=multipart/related httpProto=HTTP/2.0 method=POST path=/namf-comm/v1/ue-contexts/{id}/n1-n2-messages route=POST /namf-comm/v1/ue-contexts/{ueContextId}/n1-n2-messages}
+        mock-amf 2026/11/23 00:24:30 event=namf.n1n2.parsed supi=sha256:0291e1753376 psi=1 detail={lastMsg=false ngapIeType=PDU_RES_SETUP_REQ partCount=3 pduSessionId=1 qosFlowIds=[1] skipInd=false upfTeid=2001}
+        mock-amf 2026/11/23 00:24:30 event=namf.n1n2.accepted supi=sha256:0291e1753376 psi=1 detail={cause=N1_N2_TRANSFER_INITIATED disposition=BUFFERED status=200 transactionId=}
+        scenario failed: step 2 (notify-failure): mockamf: invalid input: imsi-999700000000001/1 has N1N2 disposition CONSUMED, not PENDING_ASYNC
+FAIL
+FAIL	github.com/odango-chan/env-5gc-sim/cmd/mock-amf	1.182s
+FAIL
