@@ -1,0 +1,72 @@
+{
+  "schema": "mock-amf-codec-phase-c1/v1",
+  "recorded_at": "2026-11-24T09:20:00Z",
+  "owner": {
+    "repo": "odango-chan/env-5gc-sim",
+    "branch": "feat/mock-amf-codec-phase-c1-20261124",
+    "base_commit": "6ba1dc47049013e19d93222fb308ffead7eb4c0e",
+    "phase": "C1",
+    "verdict": "PHASE_C1_PASS"
+  },
+  "codec": {
+    "repo": "odango-chan/ca-client-tools",
+    "module_version": "v1.1.1-0.20261124081133-42738d021ab6",
+    "code_commit": "42738d0",
+    "pull_request": 39,
+    "pull_request_head": "eb1169fe1d0e2e691d101908aad08ee8801da754",
+    "replace": null,
+    "free5gc_nas": "v1.3.1",
+    "free5gc_ngap": "v1.2.0",
+    "n2_qualified_roots": 7,
+    "n2_known_roots": 38
+  },
+  "build": {
+    "go": "go1.26.6",
+    "os": "windows",
+    "arch": "amd64",
+    "cgo_disabled_build": "PASS",
+    "mock_amf_binary_sha256": "4c4beb7772558df2d707ecce4c94a3fc9d24c5c2c2379e6061d0fc8936995555"
+  },
+  "gates": {
+    "GO_TEST_ALL": {"verdict": "PASS", "evidence": "gate-logs/go-test.log", "exists": true},
+    "GO_VET": {"verdict": "PASS", "evidence": "gate-logs/go-vet.log", "exists": true},
+    "GO_BUILD_CGO0": {"verdict": "PASS", "evidence": "gate-logs/go-build-cgo0.log", "exists": true},
+    "GO_TEST_RACE_INTERNAL": {"verdict": "PASS", "evidence": "gate-logs/go-test-race-internal.log", "exists": true},
+    "MOCKAMF_UNIT_VERBOSE": {"verdict": "PASS", "evidence": "gate-logs/mockamf-verbose-tests.log", "exists": true},
+    "MOCKAMF_PROCESS_VERBOSE": {"verdict": "PASS", "evidence": "gate-logs/mockamf-process-verbose-tests.log", "exists": true},
+    "GOFMT": {"verdict": "PASS", "evidence": "gate-logs/gofmt.log", "exists": true},
+    "GO_MOD_TIDY": {"verdict": "PASS", "evidence": "gate-logs/go-mod-tidy-diff.log", "exists": true},
+    "GIT_DIFF_CHECK": {"verdict": "PASS", "evidence": "git-diff-check.txt", "exists": true},
+    "N2_SETUP_REQUEST_VECTORS": {"verdict": "PASS", "evidence": "internal/mockamf/n2transfer/n2transfer_test.go", "exists": true},
+    "N2_SETUP_RESPONSE_VECTORS": {"verdict": "PASS", "evidence": "internal/mockamf/n2transfer/n2transfer_test.go", "exists": true},
+    "N2_MODIFY_REQUEST_RESPONSE": {"verdict": "PASS", "evidence": "internal/mockamf/n2transfer/modify_test.go", "exists": true},
+    "N2_RELEASE_RESPONSE": {"verdict": "PASS", "evidence": "internal/mockamf/n2transfer/release_test.go", "exists": true},
+    "N2_QUALIFIED_ROOT_SCOPE": {"verdict": "PASS", "evidence": "n2transfer_test.go::TestQualifiedRootScope + codec-capabilities.json", "exists": true},
+    "NAS_5GSM_FACADE": {"verdict": "PASS", "evidence": "internal/mockamf/nasmsg/*_test.go", "exists": true},
+    "MULTI_QFI_BOUNDARIES": {"verdict": "PASS", "evidence": "n2transfer_test.go::TestSetupResponseMultiQFIBoundaries + TestDecodeSetupRequestTransferProjectsEveryQoSFlow", "exists": true},
+    "MALFORMED_DUPLICATE_TRUNCATED_IE": {"verdict": "PASS", "evidence": "malformed-subtest tables in n2transfer/nasmsg tests", "exists": true},
+    "EXT1_NOT_QUALIFIED": {"verdict": "PASS", "evidence": "n2transfer_test.go::TestDecodeSetupRequestTransferKnownUninterpretedIEs/root_extension_bit_is_not_qualified", "exists": true},
+    "REAL_OPENAMSM_SCP_E2E": {"verdict": "NOT_RUN", "evidence": null, "exists": false, "reason": "no OpenAMSM stack started in this environment; vector and mock gates do not substitute"}
+  },
+  "residuals": [
+    {
+      "id": "N1_0XC1_EPCO",
+      "severity": "P1",
+      "summary": "ePCO establishment request body stays on protocol/nas5gsm; facade ePCO encode/decode unsupported",
+      "owner_issues": ["odango-chan/ca-client-tools#42", "odango-chan/ca-client-tools#38"]
+    },
+    {
+      "id": "EARLY_ASYNC_DISPOSITION",
+      "severity": "P1",
+      "summary": "pre-existing early N1N2 callback/bind race downgrades N1N2RejectAsync to CONSUMED",
+      "owner_issues": ["odango-chan/env-5gc-sim#84"]
+    }
+  ],
+  "files": [
+    "environment.txt",
+    "gate-exit-codes.txt",
+    "mock-amf.sha256",
+    "codec-capabilities.json",
+    "evidence.md"
+  ]
+}

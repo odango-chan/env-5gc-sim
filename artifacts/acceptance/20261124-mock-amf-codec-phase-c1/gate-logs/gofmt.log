@@ -1,0 +1,3 @@
+gofmt -l over LF-normalized cmd/** and internal/**.go files (115 files, deleted paths excluded):
+no files need formatting
+EXIT=0

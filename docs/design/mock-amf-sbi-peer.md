@@ -11,6 +11,13 @@ claimed scope (§16). **D3 is PASS** on Linux/WSL2 (§17) and was reproduced
 natively on macOS/arm64 (§20). D4 (CA Agent parity) remains **BLOCKED**
 (§15.5). No `FULL_INTERFACE_PARITY_PASS` is claimed by this document.
 
+Codec status (2026-11-24, §23): the peer's N2 NGAP SM Transfer codec and its
+N1 5GSM codec are the CA unified codec facade
+(`ca-client-tools/protocol/codec`) over the pinned Free5GC NAS/NGAP types. The
+handwritten APER reader/writer and the duplicated 5GSM encode/decode path have
+been removed. The single residual non-facade path is the N1 0xC1 ePCO body,
+reported in §23.6 and tracked by `ca-client-tools#38` / `#42`.
+
 ## 1. Purpose and status
 
 This document defines a reusable AMF-side **SBI test peer** for 5GC PDU Session lifecycle integration tests. Its first consumers are the existing OpenAMSM NW-Agent (baseline) and the CA Agent Host (replacement candidate), both driving the **same real OpenAMSM SMF/MAS**. The peer lives in `env-5gc-sim` to share deterministic network-simulation engineering, fixtures, and maintenance ownership; it must not become a second SMF, orchestration engine, Runtime, or E2E Harness.
@@ -131,7 +138,8 @@ internal/mockamf/
   scenario/                    # deterministic event scripts and clocks
   ledger/                      # peer events; no Runtime/Evidence authority
   fixtures/                    # protocol reference vectors/oracles, never universal payloads
-  n2transfer/                  # test-only ASN.1 N2 request validation / response encoding
+  n2transfer/                  # N2 SM Transfer business projection over the CA codec facade
+  nasmsg/                      # N1 5GSM business projection over the CA codec facade
 tests/mock-amf/                # component / process / live E2E checks
 docs/design/mock-amf-sbi-peer.md
 ```
@@ -165,21 +173,19 @@ Nsmf request/response must preserve 3GPP content shape. Where N1/N2 is binary, r
 
 The Namf service's actual configured apiRoot is supplied explicitly. NW-Agent's existing `namf-comm` relay may be pointed at it; this peer **does not require** source-code modifications to the real OpenAMSM AMF or SMF.
 
-### 5.1 Protocol generation ownership: NAS in Client Tools, N2 Transfer in Mock AMF
+### 5.1 Protocol generation ownership: unified codec facade in Client Tools
 
 A **golden binary is a regression vector, not the universal test request**. Tests freeze semantic inputs, the supported protocol revision, codec revision, expected normalized semantics and reference vectors; they generate the actual bytes from the current scenario/transaction.
 
 | Content | Production path | Mock AMF test path | Owner |
 | --- | --- | --- | --- |
-| N1 5GSM NAS | Host retains the **exact original N1 bytes** from the inbound SBI multipart, uses a typed decoder when needed, and passes original bytes to the authoritative OpenAMSM handling boundary | Generate the N1 5GSM request from constrained scenario data (PSI, PTI, PDU Session Type, SSC Mode, supported optional IEs such as ePCO), encode afresh and verify decode round-trip | Reusable 5GSM codec in `ca-client-tools`; Host owns original-byte artifact lifecycle |
-| N2 NGAP SM Transfer | Host/Client Tools validate SBI multipart references and forward N2 bytes **opaqely**; real OpenAMSM AMF/SMF parses and handles the network-side semantics | For successful establishment, build the narrow **PDU Session Resource Setup Response Transfer** with current RAN address, GTP-TEID and applicable QoS Flow IDs; encode APER with a verified fixture/template builder | `env-5gc-sim` Mock AMF test peer, not production `ca-client-tools` |
+| N1 5GSM NAS | Host retains the **exact original N1 bytes** from the inbound SBI multipart, uses a typed decoder when needed, and passes original bytes to the authoritative OpenAMSM handling boundary | Generate the N1 5GSM request from constrained scenario data (PSI, PTI, PDU Session Type, SSC Mode, and - for 0xC1 only - an ePCO option body), encode afresh and verify decode round-trip | `ca-client-tools/protocol/codec` facade over the pinned Free5GC NAS types; the ePCO 0xC1 body is the scoped residual (§23.6) |
+| N2 NGAP SM Transfer | Host/Client Tools validate SBI multipart references and forward N2 bytes **opaquely**; real OpenAMSM AMF/SMF parses and handles the network-side semantics | Build the **PDU Session Resource Setup/Modify Response Transfer**, decode the incoming Setup/Modify Request Transfer and encode the empty Release Response Transfer from the pinned Free5GC `ngap/ie` types through the unified facade | `ca-client-tools/protocol/codec` facade; `env-5gc-sim` keeps only the business projection |
 | SBI HTTP/2 JSON + binary/multipart | Current `ca-client-tools` trusted outbound transport/Payload Engine and Host artifact channel | Independent h2c server/client and standard multipart assembly from the same pinned 3GPP wire shape; cannot import `ca-client-tools/internal/*` | Production Provider owns its own implementation; Mock AMF owns test peer transport, not a second wire contract |
 
-**N1 scope:** The first-slice codec is for **5GSM session management**, not a complete 5GMM NAS registration/security stack. `supi`, `dnn` and `sNssai` in the Nsmf Create JSON are not automatically re-encoded as mandatory fields of the 5GSM PDU Session Establishment Request. Follow the exact TS 24.501 IE conditions and the pinned OpenAMSM 5GSM handler. Invalid or unsupported optional IEs must fail closed. For reproducibility a test may fix input parameters, PTI and any deterministic seed, without hardcoding a universal N1 byte array.
+**N1 scope:** The codec is for **5GSM session management**, not a complete 5GMM NAS registration/security stack. `supi`, `dnn` and `sNssai` in the Nsmf Create JSON are not automatically re-encoded as mandatory fields of the 5GSM PDU Session Establishment Request. Follow the exact TS 24.501 IE conditions and the pinned OpenAMSM 5GSM handler. Invalid or unsupported optional IEs must fail closed. For reproducibility a test may fix input parameters, PTI and any deterministic seed, without hardcoding a universal N1 byte array.
 
-**Existing dependency:** [ca-client-tools#18](https://github.com/odango-chan/ca-client-tools/issues/18) already tracks scoped N1 5GSM **decode**, preservation of the original N1 artifact and private Owner ingestion. Deterministic **encode** for simulator-created requests is a proposed extension to that protocol scope, not a claim that a codec or callable has shipped. Mock AMF cannot import `ca-client-tools/internal/*`; the implementation decision is to use a narrowly exported protocol-only **Go package** from `ca-client-tools`, proposed import path `github.com/odango-chan/ca-client-tools/protocol/nas5gsm`. It must be independently importable and must not depend on Provider, Catalog, Runtime, Host, network endpoints, credentials, or Artifact Store. The repository currently has no such public package; its creation and compatibility tests are `ca-client-tools#18` work. If API publication is blocked, stop the dynamic-NAS E2E gate rather than copy a second decoder. Encoding is **not** automatically an Agent-callable Tool or a Production mutation capability.
-
-**N2 scope:** Do **not** introduce a complete NGAP codec or NGAP/SCTP stack into `ca-client-tools` for this use case. The production Host needs Content-ID/media/length/digest validation, **not** deep N2 parsing to perform the AMF–SMF SBI handoff. For the positive simulator test, a single frozen APER binary is valid only when every relevant RAN address, TEID, QFI and transfer IE is identical. The test peer needs a **narrow reader** for the incoming `PDUSessionResourceSetupRequestTransfer` (at least enough to validate supported QoS Flow IDs) plus a **narrow encoder** for `PDUSessionResourceSetupResponseTransfer`; neither requires a full NGAP message stack. Multi-UE, multi-session or changed transport addresses require binding those values into an ASN.1 structure and re-encoding; never patch arbitrary APER byte offsets or claim dynamic coverage from one hardcoded sample.
+**N2 scope:** The peer is not an NGAP stack. It decodes the standalone SM Transfer roots the AMF↔SMF SBI actually carries, and encodes the response transfers it must send; there is no outer NGAP PDU, SCTP, RAN or UE state. The unified codec facade performs the APER work over the pinned Free5GC `ngap/ie` types (§23).
 
 OpenAMSM includes reference builders at `upstream/openamsm/tests/common/ngap-build.c::testngap_build_pdu_session_resource_setup_response_trasfer` and the consuming parser at `src/smf/ngap-handler.c::ngap_handle_pdu_session_resource_setup_response_transfer`. Use the pinned source/fixtures as differential acceptance oracles. It is acceptable to implement only this **N2 Transfer** IE and not any complete outer NGAP message; the SBI payload has an N2 SM Transfer, not an NGAP/SCTP network connection.
 
@@ -1254,3 +1260,117 @@ both Creates overlap (so a sequential runner would fail); empty/nested/out-of-
 range/unsupported validation; YAML decoding; and a failing sub-step that makes
 the group FAIL while its blocked sibling is cancelled and joined. Tests use
 context deadlines, not sleeps, as authority.
+
+## 23. Codec facade migration — Phase C1 (env-5gc-sim#85, 2026-11-24)
+
+### 23.1 Scope
+
+Phase C1 replaces the Mock AMF's handwritten NGAP APER and duplicated 5GSM
+codecs with the CA unified codec facade
+`github.com/odango-chan/ca-client-tools/protocol/codec`, pinned to the Phase B
+code commit `42738d0` (module `v1.1.1-0.20261124081133-42738d021ab6`). It changes
+no SBI wire shape, scenario schema, session state machine, QoS Flow business
+rule or Namf behaviour. `ca-agent-demo` is untouched; Phase C2 is not started.
+
+### 23.2 Trust model for codec results
+
+Both projection packages apply the same rules, and neither collapses the
+facade's statuses into one "error" class:
+
+- **Action gate.** N2: `SUCCESS` + `StructuralParse` + `ProjectionValid` +
+  `ReencodeVerified` (byte-identical re-encode of the exact input). NAS:
+  `SUCCESS` (the upstream decoder parsed every IE, no `IEToDo`). Anything else
+  is rejected with the facade status preserved.
+- **Rejections.** `NOT_QUALIFIED` (for example a set root extension bit),
+  `PARTIAL`, `INVALID`, `UNSUPPORTED_MESSAGE`, `UNSUPPORTED_IE` and
+  `DUPLICATE_IE` never drive a state change. `n2transfer.Cause` maps them to the
+  Namf causes `NOT_QUALIFIED_N2_TRANSFER`, `UNSUPPORTED_N2_TRANSFER` and
+  `INVALID_N2_TRANSFER`; an unknown N2 protocol IE or a duplicate is therefore
+  no longer "silently skipped".
+- **`reencodeVerified` is not `qualified`.** The facade reports them
+  separately, and the peer records both in its event ledger
+  (`n2Codec` / `n1Codec` in the sanitized detail). A byte-identical re-encode of
+  an input outside the CA evidence scope is recorded as `qualified=false`.
+- **Qualification is input-scoped.** The seven N2 roots with independent CA
+  evidence are qualified only for their evidenced inputs: a container root only
+  when every present protocol IE ID is inside the evidence set, a non-container
+  root only for the exact evidenced vector. `TestQualifiedRootScope` in
+  `internal/mockamf/n2transfer` pins that scope (including `ext=1` not
+  qualifying), so a regression in the pinned codec's evidence table is visible
+  in this repository.
+- **Field-level dependency.** A setup request that additionally carries
+  PDUSessionAggregateMaximumBitRate, SecurityIndication or NetworkInstance is a
+  legal D3/D5 input (the real OpenAMSM SMF sends them). It decodes
+  byte-identically and the peer acts on it, while the ledger records
+  `qualified=false` for that IE combination. The fields the peer depends on
+  (UL-NGU-UP-TNLInformation, PDUSessionType, QosFlowSetupRequestList) come from
+  IEs inside the evidence set. A message that cannot be fully understood
+  (unknown/duplicate IE, truncation, extension bit) never reaches the
+  projection.
+- **Raw bytes.** The original N1/N2 binary is retained unchanged and is what
+  the peer forwards. A re-encoded payload is never substituted for it.
+
+### 23.3 Replaced entry points
+
+| Business need | Before | After |
+| --- | --- | --- |
+| Decode Setup Request (139/134/136) | `n2transfer` handwritten APER reader | `codec.DecodeN2Transfer("PDUSessionResourceSetupRequestTransfer")` + typed projection |
+| Encode Setup Response | `n2transfer` handwritten APER writer | `codec.EncodeN2Transfer` over `ie.PDUSessionResourceSetupResponseTransfer` |
+| Decode Modify Request (140/135) | handwritten APER reader | `codec.DecodeN2Transfer("PDUSessionResourceModifyRequestTransfer")` + projection |
+| Encode Modify Request / QoS-only test vector | handwritten APER writer | `codec.EncodeN2Transfer` over `ie` types |
+| Encode Modify Response | handwritten APER writer | `codec.EncodeN2Transfer` over `ie` types |
+| Encode Release Response | `[]byte{0x00}` constant | `codec.EncodeN2Transfer` over `ie.PDUSessionResourceReleaseResponseTransfer` |
+| N1 0xC9 request / 0xCB command / 0xCC complete | `protocol/nas5gsm` scoped codec | `codec.DecodeNAS` / `codec.EncodeNAS` over the pinned Free5GC `nas/message` types |
+| N1 0xD1 / 0xD3 / 0xD4 | `protocol/nas5gsm` scoped codec | same facade path |
+| N1 0xC1 establishment request | `protocol/nas5gsm` scoped codec | facade for the ePCO-free body; scoped codec only for the ePCO body (§23.6) |
+| N1 header/PSI correlation | `parseNAS5GSMHeader` (4-octet read) | `nasmsg.DecodeHeader` over `codec.DecodeNAS` (`SUCCESS`/`PARTIAL`/`NOT_QUALIFIED` accepted; the caller keeps the raw bytes) |
+
+Standalone N2 Transfer roots are always named explicitly; the facade never
+infers a root from the bytes.
+
+### 23.4 Deleted implementations
+
+- `internal/mockamf/n2transfer/aper.go` (handwritten bit reader/writer) and
+  every handwritten APER decode/encode path (`request.go`, `response.go`,
+  `modify.go`, `release.go` bodies).
+- The hand-built N2 test vectors built with that bit writer; the golden asn1c
+  vectors, the live D5 SMF capture and the multi-QFI/max-TEID boundary vectors
+  are kept and now exercise the facade.
+- The duplicated 5GSM encode/decode calls in `ue_modify.go`, `ue_release.go`,
+  `runner.go`, `config.go`, `namf.go` and the test fake SMF. The fake SMF no
+  longer patches a 0xC9 message type into 0xCB: it encodes a real 0xCB command
+  through the facade, and its release command is a real 0xD3 message instead of
+  a hand-assembled octet string.
+
+### 23.5 Retained business projections
+
+`n2transfer.SetupRequest` / `ModifyRequest` / `SetupResponse` / `ModifyResponse`
+and `nasmsg.ModificationRequest` / `ModificationCommand` / `ModificationComplete`
+/ `ReleaseCommand` plus the QoS flow description/bitrate projection remain. They
+are the peer's business view, not a second wire model: every field is populated
+from a pinned Free5GC typed value, and no ASN.1 or TS 24.501 framing logic
+remains in them. IPv4/IPv6, multi-QFI (1..63), max TEID, multi-QoS-flow, N2
+Cause, UPF tunnel information and the Create/Modify/Release transitions are
+unchanged. Multi-QFI Setup Requests are now projected as a list instead of being
+refused: the "exactly one item" limit was a limitation of the old narrow
+decoder, not a business rule.
+
+### 23.6 Residual: N1 0xC1 ePCO body
+
+The Phase B facade refuses to encode any message whose ePCO is present
+(`NOT_QUALIFIED`, `NAS_EPCO_REENCODE_LOSSY`) because the pinned Free5GC ePCO
+projection is structured and lossy, and it reports the opaque ePCO body the
+scenario carries as `INVALID` (the octet layout of that body is tracked by
+`ca-client-tools#38`; facade ePCO support by `ca-client-tools#42`). A scenario
+that configures `nas.epco` is therefore still encoded and verified by the scoped
+`protocol/nas5gsm` encoder in `runner.go`, in one clearly marked branch. This is
+the only non-facade codec path left; it is reported as a P1 residual, not as a
+silent fallback, and it disappears when #42 lands.
+
+### 23.7 Evidence
+
+`artifacts/acceptance/20261124-mock-amf-codec-phase-c1/evidence.md` records the
+gate results, the pinned dependency commit, the independent vectors
+(asn1c/OpenAMSM, live D5 capture, `ca-client-tools` evidence IDs) and the
+`NOT_RUN` items (real OpenAMSM/SCP Create/Modify/Release E2E in this
+environment).

@@ -74,6 +74,17 @@ Issue-specific qualifications may add stable IDs without changing the frozen S0-
 |---|---|---|---|
 |PROCESS-V3-RESET-REBIND|OWNER_LOCAL|以 canonical ProcessConfig v3 materialize 并启动真实 ProcessScheduler + PFCP/UDP；读取注册 fact，C6 建立 PDU session 并读回；Reset 到新 generation 后重复 C6/fact/readiness 检查|Establish 与 Reset/Rebind 使用同一最小 generation-scoped binding context；context 不含 legacy owner HTTP/Fabric 字段；g1/g2 的 C6 和 fact 均正确；配置、world generation fence、legacy external-adapter 路径和行为保持不变|
 
+## Mock AMF codec facade migration (Phase C1) qualification
+
+|编号|最低层级|场景与操作|必须观察到|
+|---|---|---|---|
+|C1-CODEC-N2-FACADE|OWNER_LOCAL|解码 Setup/Modify Request Transfer、编码 Setup/Modify/Release Response Transfer，全部经 `codec.DecodeN2Transfer`/`EncodeN2Transfer` 与 pinned Free5GC `ngap/ie` 类型；输入为 asn1c 金标向量、live D5 SMF 抓包和多 QFI/max TEID 边界向量|SUCCESS 且 reencodeVerified 的输入按原字段投影；报文级 `qualified` 与实际 IE 组合一致并被单独记录；`ext=1` 为 NOT_QUALIFIED 并拒绝；未知/重复 protocol IE、截断、尾随非法 bit 均 fail closed；`7` 个有独立证据的根类型只在证据范围内 qualified|
+|C1-CODEC-NAS-FACADE|OWNER_LOCAL|0xC9/0xCB/0xCC/0xD1/0xD3/0xD4 经 `codec.DecodeNAS`/`EncodeNAS` 编解码；0xC1 无 ePCO 走 facade；输入含 OpenAMSM evidence 向量、独立 TS 24.501 编码器字节与多参数 QoS flow description|SUCCESS 投影 PSI/PTI/QFI/bitrate 与向量语义一致；PARTIAL/重复 IEI/未知消息类型/非 5GSM EPD 均 fail closed；0xC1 无 ePCO 字节与迁移前一致；ePCO 分支必须显式记录为 residual 并关联 owner issue，不得静默沿用旧 Codec|
+|C1-CODEC-BEHAVIOR-PARITY|OWNER_LOCAL|现有 Mock AMF 全量测试：Create/Modify/Release、IPv4/IPv6、多 QFI、Namf N1N2、failure notification、SCP routing、并发场景|迁移前已 PASS 的场景在迁移后仍 PASS；多 QFI Setup Request 由“拒绝”变为投影为列表，属已记录的能力扩展；0xC9 编码语义（bps）不变|
+|C1-CODEC-REAL-E2E|SYSTEM_E2E|真实 OpenAMSM + 强制 SCP 的 Create/Modify/Release|本环境未启动真实 owner stack，必须标记 `NOT_RUN`，不得以 mock/向量结果冒充|
+
+证据目录与 manifest 见 [acceptance-evidence.md](acceptance-evidence.md)。
+
 ## 4. Issue #26 N4/Fabric qualification
 
 |编号|最低层级|场景与操作|必须观察到|

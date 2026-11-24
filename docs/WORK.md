@@ -1,6 +1,6 @@
 # env-5gc-sim 当前工作状态
 
-Updated: 2026-11-22
+Updated: 2026-11-24
 
 ## 1. Overall
 
@@ -166,6 +166,43 @@ Same-build real `ac` E2E re-run: `SCHEME_C_UE_RELEASE_POSITIVE` and
 final mapping `ca-skills#83` §5.6.
 
 
+## 1.0.i Mock AMF codec facade migration — Phase C1 (#85, 2026-11-24, unmerged branch)
+
+`internal/mockamf` now uses the CA unified codec facade
+(`ca-client-tools/protocol/codec`, pinned to
+`v1.1.1-0.20261124081133-42738d021ab6` = PR #39 code commit `42738d0`, no
+`replace`) for every NGAP/N2 SM Transfer and for all 5GSM messages except the
+N1 0xC1 ePCO body. The handwritten APER reader/writer
+(`internal/mockamf/n2transfer/aper.go`), the duplicated 5GSM encode/decode
+paths and the 4-octet N1 header reader are deleted; `n2transfer` and the new
+`nasmsg` package keep only business projections over the pinned Free5GC typed
+values.
+
+Actionable codec statuses are preserved (`SUCCESS` / `PARTIAL` / `INVALID` /
+`UNSUPPORTED_MESSAGE` / `UNSUPPORTED_IE` / `DUPLICATE_IE` / `NOT_QUALIFIED`);
+N2 state changes require `SUCCESS` + `StructuralParse` + `ProjectionValid` +
+`ReencodeVerified`, `ext=1` roots are `NOT_QUALIFIED` and rejected, and
+`reencodeVerified` is recorded separately from `qualified` in the event ledger.
+The seven evidenced N2 roots are qualified only for their evidenced inputs
+(`TestQualifiedRootScope`). Multi-QFI Setup Requests are now projected as a
+list; the old "exactly one item" refusal was a decoder limitation.
+
+Gates on this branch (Windows/amd64, Go 1.26.6): `go test ./... -count=1`,
+`go vet ./...`, `CGO_ENABLED=0 go build ./...`, `go test -race ./internal/...`,
+the verbose mock-AMF and process suites, LF-normalized `gofmt -l`,
+`go mod tidy -diff` and `git diff --check` all PASS. Verdict
+**`PHASE_C1_PASS`** (owner-local); a real OpenAMSM/SCP Create/Modify/Release E2E
+is **NOT_RUN** here.
+
+Residuals: N1 0xC1 ePCO encoding/verification stays on `protocol/nas5gsm`
+(facade has no lossless ePCO path) — `ca-client-tools#42` / `#38`, reported as
+P1, not a silent fallback. One pre-existing, non-codec test race
+(`TestAsyncRejectionSendsStandardFailureNotification`, early N1N2 callback vs
+SM Context bind) was observed once in a full-suite run and is tracked as
+`env-5gc-sim#84`. Evidence:
+`artifacts/acceptance/20261124-mock-amf-codec-phase-c1/evidence.md`, design
+`docs/design/mock-amf-sbi-peer.md` §23.
+
 ## 1.1 Product positioning
 
 `env-5gc-sim` is the stable deterministic reference backend and is in maintenance mode. The primary real 5GC validation path is `env-open5gs` + `env-5gc-real`. New simulator work is limited to deterministic Runtime regression, fault reproduction, or an explicitly accepted simulator-owned contract. Existing simulator behavior and historical acceptance evidence remain supported.
@@ -212,6 +249,7 @@ Active integration documentation uses `env-5gc-real` for the accepted adapter id
 | Owner-local 5GC transfer / virtual-group / QoS resources | IMPLEMENTED | PASS (owner-local) | #12 / #17 · `internal/operation/transfer.go` operations (participant resolve, edge cache ensure/reconcile, VG create/reconcile-create, assign/reconcile-members, release/reconcile-release, QoS boost/reconcile), `internal/world` EdgeCaches/VirtualGroups state + reset clearing, `internal/fact/reader.go` `TRANSFER_PARTICIPANTS`/`VIRTUAL_GROUP`/`TRANSFER_QOS` facts, and the extended transfer schemas. `docs/design/observations.md §3.12.2` now freezes the already-implemented `VIRTUAL_GROUP` owner value shape consumed as `virtual_group.snapshot`; Runtime/Lab normalization remains consumer-owned. `transferId` stays gateway-owned: it is read from the request subject and never re-allocated or aliased; reconcile reads never mutate; `NOT_COMMITTED` is returned only when owner state proves absence/mismatch |
 | N11 / N2 / N3 / broader QoS expansion | NOT_STARTED | NOT_RUN | outside #18 / #19 owner-local scope |
 | #66 reusable Mock AMF HTTP/2 SBI test peer | IMPLEMENTED for D0/D1/D2/D3 plus release hardening: independent `mock-amf` process, h2c SBI, pinned TS 29.518/29.502 request validation and response DTOs, standard failure notification, SM Context Status correlation, per-transaction state machine (fail-closed on ambiguity, terminal duplicate Release), narrow N2 Transfer APER codec, redacted ingress diagnostics, TS 29.500 indirect communication (SCP first hop), real-SMF multipart/IE interop, release request/response byte ledger, the explicit `await-control` scenario barrier, and the UE-requested release procedure (`ue-release-request` / `ue-release-complete` / `ue-release-n2-response`, N1 0xd1/d4 + N2 `PDU_RES_REL_RSP`). D4 BLOCKED (`ca-agent-demo#220/#215/#216`, original-N1 Owner binding) | OWNER-LOCAL PASS for D0–D2 plus **D3_REAL_OPENAMSM_ESTABLISHMENT_PASS** (run `d3-20261120-07`, Create `201`, Namf `200`, Update `204`, real SMF decoded N2, committed `10.10.0.8`/`1001`, PFCP modification, `/pdu-info` `active`, no PFCP DELETE). Release lifecycle run `rel-20261120-01`: `MOCK_AMF_CREATE_PASS`, `MOCK_AMF_UPDATE_PASS`, `MOCK_AMF_RELEASE_SBI_PASS` (SCP-routed release, conformant body, `200`), `REAL_PFCP_DELETION_PASS` (54/55 with the establishment SEIDs `0x6f0`/`0x37b`), `REAL_UPF_CLEANUP_PASS` (UPF session 0) all PASS; independent read proved `pdu_state=active` before the Release. **`REAL_OPENAMSM_RELEASE_PASS` FAIL** and **`CREATE_UPDATE_RELEASE_LIFECYCLE_PASS` FAIL**: the real SMF executed the RELEASE plan but kept the SM Context (`/pdu-info` `active` for 60 s, `pfcp_sessions_active 1`, no SMF session removal) — owner `env-openamsm#10`. `MOCK_AMF_V1_LIFECYCLE_ACCEPTED` is therefore **NOT_CLAIMED**. Separately, the **UE-requested** procedure (run `ue-rel-20261120-01`, same UE/PSI) is **`UE_REQUESTED_RELEASE_LIFECYCLE_PASS` on the six-patch build only** (the unpatched baseline is BLOCKED by `env-openamsm#12`): `UpdateSMContext` with the 5GSM Release Request (0xd1) → SMF N1 Release Command (0xd3) + N2 `PDU_RES_REL_CMD` → N2 `PDU_RES_REL_RSP` 204 and N1 Release Complete (0xd4) 204 → local release plan `wf-certified-pdu-rel-v4` (trigger 2) → PFCP 54/55, UPF session 0, UDM/PCF cleanup and **SM context removed** (`/pdu-info` empty, `[Removed] Number of SMF-Sessions is now 0`, `pfcp_sessions_active 0`). That path required six OpenAMSM patches delivered as files (guard, plan trigger, Agent forwarding, status-notify crash, OES async_ok, OES finish clear); the OpenAMSM source tree was not committed. AMF-01/03/05/06/07/08/09/13/14/15 COMPONENT+PROCESS PASS; AMF-02 now COMPONENT+PROCESS+LIVE SBI PASS with the real-SMF cleanup state FAIL; AMF-04/11/12 NOT_RUN; AMF-10 BLOCKED. The 2026-11-21 macOS/arm64 native re-run with the same peer reproduced D3 PASS (twice), network-release SBI PASS with PFCP 54/55 and UPF cleanup but the `env-openamsm#10` SM Context retention, and the UE-requested lifecycle PASS only on the six-patch `env-openamsm#12` build (unpatched baseline BLOCKED): `MOCK_AMF_MACOS_NATIVE_PASS` is claimed for the peer, not for the OpenAMSM release state. CI `Owner Verify`/`windows-process-smoke` cannot start (#73), so only `LOCAL_ACCEPTANCE_PASS` is recorded | [Mock AMF design v0.7](design/mock-amf-sbi-peer.md) §15/§16/§17/§18/§19; `cmd/mock-amf`; `internal/mockamf/{namf,namf_wire,session,status,failure,peer,runner,sbi,config,n2transfer}`; `ca-client-tools@d4a88b0` (5GSM release codec); D3 evidence `artifacts/acceptance/20261120-d3-real-openamsm-establishment/run-manifest.json`; network-release evidence `artifacts/acceptance/20261120-mock-amf-release-lifecycle/run-manifest.json`; UE-release evidence `artifacts/acceptance/20261120-mock-amf-ue-release/run-manifest.json` and its `openamsm-patches/`; conformance evidence `artifacts/acceptance/20261120-mock-amf-conformance/run-manifest.json`; historical D3 attempt `artifacts/acceptance/20261119-mock-amf-d1-d3/run-manifest.json`; release blocker `env-openamsm#10`. macOS/arm64 native evidence `artifacts/acceptance/20261121-macos-native-e2e/run-manifest.json` (design §20); existing `serve`/WorldStore/C2/C6 unchanged. Docs UTF-8 repair tracked by #72 |
+| Mock AMF codec facade migration (Phase C1) | IMPLEMENTED: N2 SM Transfer and N1 5GSM encode/decode run through `ca-client-tools/protocol/codec` over pinned Free5GC `nas`/`ngap` types; handwritten APER codec and duplicated 5GSM paths deleted; ePCO 0xC1 residual | `PHASE_C1_PASS` (owner-local); real OpenAMSM/SCP E2E NOT_RUN | `docs/design/mock-amf-sbi-peer.md` §23; `artifacts/acceptance/20261124-mock-amf-codec-phase-c1/run-manifest.json`; residuals `ca-client-tools#42`/`#38`, `env-5gc-sim#84` |
 | #28 authoritative `EDGE_CACHE` C2 readiness fact | NOT_IMPLEMENTED | NOT_RUN | FUTURE_CAPABILITY; intentionally outside v0.1 baseline; keep open |
 
 ## 3. Current workstream / blockers
@@ -238,6 +276,7 @@ Active integration documentation uses `env-5gc-real` for the accepted adapter id
 - Implementation plan: `docs/migration/implementation-plan.md`
 - Acceptance matrix: `docs/migration/phase-acceptance.md`
 - Mock AMF conformance + AMF matrix: `docs/design/mock-amf-sbi-peer.md` §16, evidence `artifacts/acceptance/20261120-mock-amf-conformance/run-manifest.json`
+- Mock AMF codec facade migration (Phase C1): `docs/design/mock-amf-sbi-peer.md` §23, evidence `artifacts/acceptance/20261124-mock-amf-codec-phase-c1/run-manifest.json`
 - D3 real-establishment acceptance record: `docs/design/mock-amf-sbi-peer.md` §17, evidence `artifacts/acceptance/20261120-d3-real-openamsm-establishment/run-manifest.json`
 - S7 current-head evidence: `artifacts/acceptance/20260922-s7-current-head-final-postremoval-v7/run-manifest.json`
 - #4 identity-anchor owner-local evidence: `artifacts/acceptance/20260929-identity-anchor-owner-local/run-manifest.json`

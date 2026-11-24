@@ -1,0 +1,6 @@
+commit=6ba1dc47049013e19d93222fb308ffead7eb4c0e
+go=go version go1.26.6 windows/amd64
+ca-client-tools=v1.1.1-0.20261124081133-42738d021ab6
+ca-client-tools-replace=<nil>
+free5gc-nas=v1.3.1
+free5gc-ngap=v1.2.0

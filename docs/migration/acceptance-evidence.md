@@ -382,3 +382,47 @@ scripts/acceptance/finalize-run
 - recorded contract refs 与运行依赖存在。
 
 工具只帮助记录/校验证据，不自行把领域行为判成 PASS，除非对应 case 已有明确 executable assertions。
+
+## 17. Mock AMF codec facade migration (Phase C1) evidence
+
+Phase C1 replaces the Mock AMF's handwritten NGAP APER codec and duplicated
+5GSM codec with `ca-client-tools/protocol/codec`. It is an owner-local
+qualification of a consumer migration plus one explicitly bounded residual; the
+real-NF gate stays separate.
+
+Run directory: `artifacts/acceptance/20261124-mock-amf-codec-phase-c1/`.
+
+```text
+environment.txt          commit, Go version, pinned codec module version, upstream pins, no replace
+run-manifest.json        schema mock-amf-codec-phase-c1/v1: codec identity, gates, residuals
+gate-exit-codes.txt      every gate's exit code
+gate-logs/go-test.log    go test ./... -count=1
+gate-logs/go-vet.log     go vet ./...
+gate-logs/go-build-cgo0.log
+gate-logs/go-test-race-internal.log
+gate-logs/mockamf-verbose-tests.log
+gate-logs/mockamf-process-verbose-tests.log
+gate-logs/gofmt.log      gofmt -l over LF-normalized cmd/** and internal/**
+gate-logs/go-mod-tidy-diff.log
+git-diff-check.txt
+codec-capabilities.json  codec.Capabilities() snapshot (7/38 N2 roots qualified)
+mock-amf.sha256          CGO-disabled mock-amf binary identity
+evidence.md              verdict, vectors, replaced entry points, P0/P1
+```
+
+Rules specific to this case:
+
+- The codec dependency must be an immutable module version of a code commit.
+  A branch, a floating version or a local `replace` is not acceptable evidence.
+- Golden vectors keep their independent provenance (asn1c APER oracle, live D5
+  SMF capture, CA evidence IDs). A facade-only round trip is not an
+  independent vector.
+- `reencodeVerified` and `qualified` are recorded separately; a PASS must state
+  which inputs were outside the CA evidence scope.
+- `ext=1`, duplicate/unknown protocol IE and truncation need explicit negative
+  evidence, not just "no failure observed".
+- The 0xC1 ePCO residual must name its owner issues and the exact branch that
+  still uses the scoped codec.
+- `C1-CODEC-REAL-E2E` stays `NOT_RUN` unless a real OpenAMSM + mandatory-SCP
+  Create/Modify/Release run is captured; mock and vector results never satisfy
+  it.

@@ -1,0 +1,11 @@
+go-build-cgo0=0
+go-vet=0
+go-test-all=0
+go-test-race-internal=0
+mockamf-verbose=0
+mockamf-process-verbose=0
+go-mod-tidy-diff=0
+git-diff-check=0
+capabilities exit=0
+sha256 exit=0
+contract-gate=0
