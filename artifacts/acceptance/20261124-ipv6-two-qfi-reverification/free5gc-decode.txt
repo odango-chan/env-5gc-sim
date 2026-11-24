@@ -1,0 +1,14 @@
+# Free5GC v1.2.0 decode of the stored vectors
+
+$ go run . <vectors>
+free5gc/ngap module: v1.2.0
+type: ie.PDUSessionResourceSetupResponseTransfer
+
+0003e00a0a0008000003e90001                                 OK addr=10.10.0.8/32 teid=0x000003e9 qfis=[1] consumed=104/104 bits reencode-identical=true
+0003e0c0a80a010102030404010080                             OK addr=192.168.10.1/32 teid=0x01020304 qfis=[1 2] consumed=114/120 bits reencode-identical=true
+000fe020010db8000000000000000000000001000003eb0001         OK addr=2001:db8::1/128 teid=0x000003eb qfis=[1] consumed=200/200 bits reencode-identical=true
+0003e00a141e28123456780801014090                           OK addr=10.20.30.40/32 teid=0x12345678 qfis=[1 5 9] consumed=124/128 bits reencode-identical=true
+000fe020010db80000000000000000000000021020304004070fc0     OK addr=2001:db8::2/128 teid=0x10203040 qfis=[7 63] consumed=210/216 bits reencode-identical=true
+000fe020010db800000000000000000000001020304004070fc0       REJECTED: decode DLQosFlowPerTNLInformation error: decode AssociatedQosFlowList error: seqof unmarshal failed: Transfer Syntax Error: asn.1 decode enumerated error: read enumerated failed: read whole number failed: read length failed: git bit value failed: getBits error: outside the valid range
+000fe020010db8000000000000000000000002102030400407         REJECTED: decode DLQosFlowPerTNLInformation error: decode AssociatedQosFlowList error: seqof unmarshal failed: Transfer Syntax Error: asn.1 decode sequence error: ReadSequencePreambleBitMap(): ReadExtensible(): getSingleBit(): pd.byteOffset>len(pd.bytes)-1 (25 > 24)
+0003e0c0a80a010102030404010080ff                           REJECTED: trailing data: consumed 114 of 128 bits

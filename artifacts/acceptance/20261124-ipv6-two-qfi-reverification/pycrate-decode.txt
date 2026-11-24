@@ -1,0 +1,20 @@
+pycrate version: 0.8.1
+
+== decode stored goldens ==
+ipv4 one                           OK addr=10.10.0.8/32 teid=0x000003e9 qfis=[1]
+ipv4 two                           OK addr=192.168.10.1/32 teid=0x01020304 qfis=[1, 2]
+ipv6 one                           OK addr=2001:db8:0:0:0:0:0:1/128 teid=0x000003eb qfis=[1]
+ipv4 three                         OK addr=10.20.30.40/32 teid=0x12345678 qfis=[1, 5, 9]
+ipv6 two (audit claim)             OK addr=2001:db8:0:0:0:0:0:2/128 teid=0x10203040 qfis=[7, 63]
+ipv6 max teid                      OK addr=2001:db8:0:0:0:0:0:1/128 teid=0xffffffff qfis=[1, 2]
+ipv4 max address qfi 63            OK addr=255.255.255.255/32 teid=0x00000001 qfis=[63]
+
+== malformed variants ==
+address short by one octet         REJECTED: CharpyErr: bitlen overflow: 1, max 0
+truncated last octet               REJECTED: CharpyErr: bitlen overflow: 1, max 0
+extra trailing octet               OK addr=192.168.10.1/32 teid=0x01020304 qfis=[1, 2]
+
+== independent encode from the same parameters ==
+pycrate encode ipv6 two : 000fe020010db80000000000000000000000021020304004070fc0
+stored golden           : 000fe020010db80000000000000000000000021020304004070fc0
+byte-identical          : True
