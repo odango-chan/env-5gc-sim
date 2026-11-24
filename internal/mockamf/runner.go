@@ -1,6 +1,7 @@
 package mockamf
 
 import (
+	"bytes"
 	"context"
 	"crypto/sha256"
 	"encoding/binary"
@@ -17,6 +18,7 @@ import (
 
 	"github.com/odango-chan/ca-client-tools/protocol/nas5gsm"
 	"github.com/odango-chan/env-5gc-sim/internal/mockamf/n2transfer"
+	"github.com/odango-chan/env-5gc-sim/internal/mockamf/nasmsg"
 )
 
 // StepResult is the honest per-step outcome. Only executed steps can be PASS.
@@ -240,22 +242,44 @@ func remainingTimeout(ctx context.Context) time.Duration {
 	return time.Millisecond
 }
 
-func (p *Peer) buildN1(ue UEScenario) ([]byte, error) {
+func (p *Peer) buildN1(ue UEScenario) ([]byte, []byte, error) {
 	pst, err := ParsePDUSessionType(ue.NAS.PDUSessionType)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	epco, err := nas5gsmEPCO(ue.NAS.EPCO)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
-	return nas5gsm.EncodeEstablishmentRequest(nas5gsm.EstablishmentRequest{
+	if len(epco) > 0 {
+		// Scoped exception: the Phase B facade refuses to encode a 5GSM message
+		// whose ePCO is present, and the pinned Free5GC ePCO projection cannot
+		// reproduce the opaque option body this scenario carries. This single
+		// path stays on the scoped protocol/nas5gsm encoder (ca-client-tools#38
+		// tracks the ePCO octet layout, #42 the facade encode/decode support); every
+		// other N1 message in this peer goes through the unified facade.
+		n1, err := nas5gsm.EncodeEstablishmentRequest(nas5gsm.EstablishmentRequest{
+			PduSessionID:   ue.PDUSessionID,
+			PTI:            ue.NAS.PTI,
+			PduSessionType: nas5gsm.PduSessionType(pst),
+			SSCMode:        nas5gsm.SSCMode(ue.NAS.SSCMode),
+			EPCO:           epco,
+		})
+		if err != nil {
+			return nil, nil, err
+		}
+		return n1, epco, nil
+	}
+	n1, err := nasmsg.EncodeEstablishmentRequest(nasmsg.EstablishmentRequest{
 		PduSessionID:   ue.PDUSessionID,
 		PTI:            ue.NAS.PTI,
 		PduSessionType: pst,
-		SSCMode:        nas5gsm.SSCMode(ue.NAS.SSCMode),
-		EPCO:           epco,
+		SSCMode:        nasmsg.SSCMode(ue.NAS.SSCMode),
 	})
+	if err != nil {
+		return nil, nil, err
+	}
+	return n1, nil, nil
 }
 
 func (p *Peer) createJSON(s Scenario, ue UEScenario) map[string]any {
@@ -305,15 +329,33 @@ func ranTeid(runID string, ue UEScenario) uint32 {
 }
 
 func (p *Peer) createSMContext(ctx context.Context, s Scenario, ue UEScenario) error {
-	n1, err := p.buildN1(ue)
+	n1, epco, err := p.buildN1(ue)
 	if err != nil {
 		return err
 	}
 	// Verify the encoded request decodes back to the scenario semantics before
 	// spending it on a real SMF.
-	decoded, err := nas5gsm.DecodeEstablishmentRequest(n1)
-	if err != nil {
-		return fmt.Errorf("%w: generated N1 does not decode: %v", ErrInvalidInput, err)
+	var (
+		decoded    nasmsg.EstablishmentRequest
+		n1Evidence nasmsg.Evidence
+	)
+	if len(epco) > 0 {
+		// The ePCO body is opaque to the facade; verify it with the same scoped
+		// codec that produced it.
+		legacy, legacyErr := nas5gsm.DecodeEstablishmentRequest(n1)
+		if legacyErr != nil {
+			return fmt.Errorf("%w: generated N1 ePCO does not decode: %v", ErrInvalidInput, legacyErr)
+		}
+		decoded.PduSessionID, decoded.PTI = legacy.PduSessionID, legacy.PTI
+		if !bytes.Equal(legacy.EPCO, epco) {
+			return fmt.Errorf("%w: generated N1 ePCO does not round-trip", ErrInvalidInput)
+		}
+	} else {
+		var decodeErr error
+		decoded, n1Evidence, decodeErr = nasmsg.DecodeEstablishmentRequest(n1)
+		if decodeErr != nil {
+			return fmt.Errorf("%w: generated N1 does not decode: %v", ErrInvalidInput, decodeErr)
+		}
 	}
 	if decoded.PduSessionID != ue.PDUSessionID || decoded.PTI != ue.NAS.PTI {
 		return fmt.Errorf("%w: generated N1 PSI/PTI mismatch", ErrInvalidInput)
@@ -368,13 +410,20 @@ func (p *Peer) createSMContext(ctx context.Context, s Scenario, ue UEScenario) e
 		// Retain the exact Create request this peer sent, mirroring the update
 		// ledger, so the acceptance artifact can pin the Nsmf Create instead of
 		// reconstructing it from the scenario.
-		"createRequestDigest":  sha256Hex(body),
-		"createRequestHex":     hex.EncodeToString(body),
-		"createRequestBytes":   len(body),
-		"createContentType":    ct,
-		"createTargetUri":      target,
-		"createN1Digest":       sha256Hex(n1),
-		"createN1Bytes":        len(n1),
+		"createRequestDigest": sha256Hex(body),
+		"createRequestHex":    hex.EncodeToString(body),
+		"createRequestBytes":  len(body),
+		"createContentType":   ct,
+		"createTargetUri":     target,
+		"createN1Digest":      sha256Hex(n1),
+		"createN1Bytes":       len(n1),
+		"createN1Codec": map[string]any{
+			"status":           string(n1Evidence.Status),
+			"messageType":      n1Evidence.MessageType,
+			"complete":         n1Evidence.Complete,
+			"reencodeVerified": n1Evidence.ReencodeVerified,
+			"qualified":        n1Evidence.Qualified,
+		},
 		"createRoutingProfile": p.cfg.Routing,
 	}); err != nil {
 		return err
@@ -431,7 +480,7 @@ func (p *Peer) attachCreateBodyN1N2(contentType string, body []byte, ue UEScenar
 	if n2Type != ngapIeTypeSetupRequest {
 		return fmt.Errorf("%w: Create response n2SmInfoType %q, want %s", ErrCorrelation, n2Type, ngapIeTypeSetupRequest)
 	}
-	decoded, err := n2transfer.DecodeSetupRequestTransfer(n2)
+	decoded, decodedEvidence, err := n2transfer.DecodeSetupRequestTransfer(n2)
 	if err != nil {
 		return fmt.Errorf("%w: Create response N2 setup request: %v", ErrCorrelation, err)
 	}
@@ -453,6 +502,7 @@ func (p *Peer) attachCreateBodyN1N2(contentType string, body []byte, ue UEScenar
 		"n1Bytes":           len(n1),
 		"n2Bytes":           len(n2),
 		"createContentType": contentType,
+		"n2Codec":           evidenceDetail(decodedEvidence),
 	})
 }
 

@@ -78,7 +78,11 @@ func TestUEReleaseLifecycle(t *testing.T) {
 	if len(cmdN1) < 4 || !bytes.Equal(cmdN1[:4], []byte{0x2e, 1, 1, 0xd3}) {
 		t.Fatalf("Release Command N1 = %x", cmdN1)
 	}
-	if !bytes.Equal(n2Part, n2transfer.EncodeReleaseResponseTransfer()) {
+	wantRelease, err := n2transfer.EncodeReleaseResponseTransfer()
+	if err != nil {
+		t.Fatalf("encode release response: %v", err)
+	}
+	if !bytes.Equal(n2Part, wantRelease) {
 		t.Fatalf("N2 release response = %x", n2Part)
 	}
 

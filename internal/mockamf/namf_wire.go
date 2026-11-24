@@ -12,6 +12,7 @@ import (
 	"strings"
 
 	"github.com/odango-chan/env-5gc-sim/internal/mockamf/n2transfer"
+	"github.com/odango-chan/env-5gc-sim/internal/mockamf/nasmsg"
 )
 
 // This file models the 3GPP wire contract used by the Mock AMF, taken from the
@@ -213,7 +214,7 @@ var resourceStatusValues = map[string]struct{}{
 // json.Decoder reports a clean end of input (and trailing whitespace) as
 // io.EOF, so every other outcome of the verification decode is a rejection.
 // In particular a second JSON value and illegal trailing octets must not be
-// treated as "no more values" — the previous struct{}/DisallowUnknownFields
+// treated as "no more values" 鈥?the previous struct{}/DisallowUnknownFields
 // probe reported such inputs as success because it only tolerated unknown
 // fields, not an exhaustive parse.
 func decodeStrictJSON(data []byte, v any) error {
@@ -250,36 +251,6 @@ func is5GNASMediaType(mt string) bool { return mt == mime5GNAS }
 
 func isNGAPMediaType(mt string) bool { return mt == mimeNGAP }
 
-// nas5gsmHeader is the mandatory TS 24.501 §8.3.1 5GSM message header. The Mock
-// AMF does not implement a 5GSM payload decoder; it only proves that the N1
-// octets are a well-formed 5GSM message for this PDU session.
-type nas5gsmHeader struct {
-	ExtendedProtocolDiscriminator uint8
-	PDUSessionID                  uint8
-	PTI                           uint8
-	MessageType                   uint8
-}
-
-const nas5gsmEPD = 0x2e
-
-func parseNAS5GSMHeader(data []byte) (nas5gsmHeader, error) {
-	var h nas5gsmHeader
-	if len(data) < 4 {
-		return h, fmt.Errorf("N1 message is %d octets; 5GSM header needs at least 4", len(data))
-	}
-	h.ExtendedProtocolDiscriminator = data[0]
-	h.PDUSessionID = data[1] & 0x0f
-	h.PTI = data[2]
-	h.MessageType = data[3]
-	if h.ExtendedProtocolDiscriminator != nas5gsmEPD {
-		return h, fmt.Errorf("N1 extended protocol discriminator 0x%02x is not 5GSM (0x2e)", data[0])
-	}
-	if h.PDUSessionID < 1 || h.PDUSessionID > 15 {
-		return h, fmt.Errorf("N1 PDU session identity %d outside 1..15", h.PDUSessionID)
-	}
-	return h, nil
-}
-
 // binaryPart is one resolved binary MIME part.
 type binaryPart struct {
 	ContentID   string
@@ -303,7 +274,10 @@ type resolvedN1N2 struct {
 	N1                *binaryPart
 	N2                *binaryPart
 	N2Transfer        n2transfer.SetupRequest
+	N2TransferEv      n2transfer.Evidence
 	N2Modify          *n2transfer.ModifyRequest
+	N2ModifyEv        n2transfer.Evidence
+	N1Evidence        nasmsg.Evidence
 	NGAPIEType        string
 	FailureURI        string
 	SkipInd           bool

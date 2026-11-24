@@ -9,10 +9,11 @@ import (
 	"time"
 
 	"github.com/odango-chan/ca-client-tools/protocol/nas5gsm"
+	"github.com/odango-chan/env-5gc-sim/internal/mockamf/nasmsg"
 	"gopkg.in/yaml.v3"
 )
 
-// Routing profiles from docs/design/mock-amf-sbi-peer.md §3.1.1.
+// Routing profiles from docs/design/mock-amf-sbi-peer.md 鎼?.1.1.
 const (
 	RoutingLocationFollow       = "location_follow"
 	RoutingOpenAMSMStepOverride = "openamsm_agent_step_override"
@@ -44,13 +45,13 @@ const (
 	DefaultMaxEvents       = 1000
 )
 
-// TS 29.500 §5.2.2.2 mandates the User-Agent header on every SBI request and
+// TS 29.500 鎼?.2.2.2 mandates the User-Agent header on every SBI request and
 // requires it to start with the requester NF type. An SCP uses that prefix to
 // identify the request's NF type during indirect communication, so this peer
 // always sends one.
 const defaultUserAgent = "AMF-MockAMF"
 
-// sbiTargetAPIRootHeader is the TS 29.500 §6.10.3.2 header that names the final
+// sbiTargetAPIRootHeader is the TS 29.500 鎼?.10.3.2 header that names the final
 // target of an indirect-communication hop. A delegated-discovery SCP forwards
 // the request to that apiRoot instead of selecting an NF from the NRF.
 const sbiTargetAPIRootHeader = "3gpp-Sbi-Target-ApiRoot"
@@ -67,11 +68,11 @@ type Config struct {
 	NsmfApiRoot string `yaml:"nsmfApiRoot"`
 	Routing     string `yaml:"routing"`
 
-	// UserAgent is the TS 29.500 §5.2.2.2 User-Agent sent on every outbound
+	// UserAgent is the TS 29.500 鎼?.2.2.2 User-Agent sent on every outbound
 	// SBI request. It must start with this peer's NF type ("AMF"), which is what
 	// an SCP reads to classify an indirectly communicated request.
 	UserAgent string `yaml:"userAgent"`
-	// SBITargetAPIRoot, when set, adds the TS 29.500 §6.10.3.2
+	// SBITargetAPIRoot, when set, adds the TS 29.500 鎼?.10.3.2
 	// 3gpp-Sbi-Target-ApiRoot header to every Nsmf facade request. Point
 	// NsmfApiRoot at an SCP and this at the facade to use indirect
 	// communication instead of calling the facade directly.
@@ -159,7 +160,7 @@ type UEScenario struct {
 
 // ModifyInput is the semantic UE-requested QoS modification the peer sends in
 // a real 5GSM PDU Session Modification Request. Only the TS 24.501 Requested
-// QoS flow descriptions subset supported by protocol/nas5gsm is exposed: one
+// QoS flow descriptions subset supported by nasmsg is exposed: one
 // QFI plus the GFBR/MFBR values the OpenAMSM handler actually applies.
 type ModifyInput struct {
 	QFI uint8 `yaml:"qfi"`
@@ -433,7 +434,7 @@ func (s *Scenario) Validate() error {
 				if v == 0 {
 					continue
 				}
-				if _, err := nas5gsm.QoSFlowBitrateFromKbps(uint64(v)); err != nil {
+				if _, err := nasmsg.QoSFlowBitrateFromKbps(uint64(v)); err != nil {
 					return fmt.Errorf("ues[%d].modify.%s: %w", i, name, err)
 				}
 			}
@@ -522,18 +523,18 @@ func (c Config) policyFor(supi string, psi uint8) N1N2Policy {
 }
 
 // ParsePDUSessionType maps scenario strings to the TS 24.501 value.
-func ParsePDUSessionType(s string) (nas5gsm.PduSessionType, error) {
+func ParsePDUSessionType(s string) (nasmsg.PduSessionType, error) {
 	switch strings.ToUpper(strings.TrimSpace(s)) {
 	case "IPV4":
-		return nas5gsm.PduSessionTypeIPv4, nil
+		return nasmsg.PduSessionTypeIPv4, nil
 	case "IPV6":
-		return nas5gsm.PduSessionTypeIPv6, nil
+		return nasmsg.PduSessionTypeIPv6, nil
 	case "IPV4V6":
-		return nas5gsm.PduSessionTypeIPv4v6, nil
+		return nasmsg.PduSessionTypeIPv4v6, nil
 	case "UNSTRUCTURED":
-		return nas5gsm.PduSessionTypeUnstructured, nil
+		return nasmsg.PduSessionTypeUnstructured, nil
 	case "ETHERNET":
-		return nas5gsm.PduSessionTypeEthernet, nil
+		return nasmsg.PduSessionTypeEthernet, nil
 	default:
 		return 0, fmt.Errorf("unsupported PDU session type %q", s)
 	}

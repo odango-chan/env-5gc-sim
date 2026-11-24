@@ -8,11 +8,11 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/odango-chan/ca-client-tools/protocol/nas5gsm"
 	"github.com/odango-chan/env-5gc-sim/internal/mockamf/n2transfer"
+	"github.com/odango-chan/env-5gc-sim/internal/mockamf/nasmsg"
 )
 
-// UE-requested PDU session modification (TS 23.502 §4.3.3.2, TS 29.502
+// UE-requested PDU session modification (TS 23.502 搂4.3.3.2, TS 29.502
 // UpdateSMContext):
 //
 //  1. UE -> AMF -> SMF: UpdateSMContext carrying the 5GSM PDU Session
@@ -34,34 +34,34 @@ func (p *Peer) buildModificationRequest(ue UEScenario) ([]byte, error) {
 	if m.QFI < 1 || m.QFI > 63 {
 		return nil, fmt.Errorf("%w: modify.qfi %d outside 1..63", ErrInvalidInput, m.QFI)
 	}
-	description := nas5gsm.QoSFlowDescription{
+	description := nasmsg.QoSFlowDescription{
 		QFI:        m.QFI,
-		Operation:  nas5gsm.QoSFlowOperationModify,
+		Operation:  nasmsg.QoSFlowOperationModify,
 		ReplaceAll: true,
 	}
 	if m.FiveQI != 0 {
-		description.Parameters = append(description.Parameters, nas5gsm.QoSFlowParameter{
-			Identifier: nas5gsm.QoSFlowParameterFiveQI,
+		description.Parameters = append(description.Parameters, nasmsg.QoSFlowParameter{
+			Identifier: nasmsg.QoSFlowParameterFiveQI,
 			FiveQI:     m.FiveQI,
 		})
 	}
 	for _, param := range []struct {
-		identifier nas5gsm.QoSFlowParameterIdentifier
+		identifier nasmsg.QoSFlowParameterIdentifier
 		kbps       uint32
 	}{
-		{nas5gsm.QoSFlowParameterGFBRUplink, m.GFBRUplinkKbps},
-		{nas5gsm.QoSFlowParameterGFBRDownlink, m.GFBRDownlinkKbps},
-		{nas5gsm.QoSFlowParameterMFBRUplink, m.MFBRUplinkKbps},
-		{nas5gsm.QoSFlowParameterMFBRDownlink, m.MFBRDownlinkKbps},
+		{nasmsg.QoSFlowParameterGFBRUplink, m.GFBRUplinkKbps},
+		{nasmsg.QoSFlowParameterGFBRDownlink, m.GFBRDownlinkKbps},
+		{nasmsg.QoSFlowParameterMFBRUplink, m.MFBRUplinkKbps},
+		{nasmsg.QoSFlowParameterMFBRDownlink, m.MFBRDownlinkKbps},
 	} {
 		if param.kbps == 0 {
 			continue
 		}
-		bitrate, err := nas5gsm.QoSFlowBitrateFromKbps(uint64(param.kbps))
+		bitrate, err := nasmsg.QoSFlowBitrateFromKbps(uint64(param.kbps))
 		if err != nil {
 			return nil, fmt.Errorf("%w: parameter %d: %v", ErrInvalidInput, param.identifier, err)
 		}
-		description.Parameters = append(description.Parameters, nas5gsm.QoSFlowParameter{
+		description.Parameters = append(description.Parameters, nasmsg.QoSFlowParameter{
 			Identifier: param.identifier,
 			Bitrate:    bitrate,
 		})
@@ -69,10 +69,10 @@ func (p *Peer) buildModificationRequest(ue UEScenario) ([]byte, error) {
 	if len(description.Parameters) == 0 {
 		return nil, fmt.Errorf("%w: modify request needs at least one QoS parameter", ErrInvalidInput)
 	}
-	return nas5gsm.EncodeModificationRequest(nas5gsm.ModificationRequest{
+	return nasmsg.EncodeModificationRequest(nasmsg.ModificationRequest{
 		PduSessionID:        ue.PDUSessionID,
 		PTI:                 ue.NAS.PTI,
-		QoSFlowDescriptions: []nas5gsm.QoSFlowDescription{description},
+		QoSFlowDescriptions: []nasmsg.QoSFlowDescription{description},
 	})
 }
 
@@ -80,13 +80,15 @@ func (p *Peer) buildModificationRequest(ue UEScenario) ([]byte, error) {
 // Namf N1N2MessageTransfer (Scheme C), correlates it with the session and the
 // N2 QFI list, and records it as the observed command for this transaction.
 func (p *Peer) recordNamfModifyCommand(supi string, psi uint8, ev N1N2Event) error {
-	cmd, err := nas5gsm.DecodeModificationCommand(ev.n1)
+	cmd, cmdEvidence, err := nasmsg.DecodeModificationCommand(ev.n1)
 	if err != nil {
 		return fmt.Errorf("%w: N1 modification command: %v", ErrCorrelation, err)
 	}
 	if cmd.PduSessionID != psi {
 		return fmt.Errorf("%w: command PSI %d, want %d", ErrCorrelation, cmd.PduSessionID, psi)
 	}
+	p.record(Event{Type: "n1.modification_command.codec", SUPI: supi, PSI: psi,
+		Detail: nasEvidenceDetail(cmdEvidence)})
 	record := UEModifyRecord{
 		CommandStatus:   ev.ResponseStatus,
 		CommandPTI:      cmd.PTI,
@@ -94,7 +96,7 @@ func (p *Peer) recordNamfModifyCommand(supi string, psi uint8, ev N1N2Event) err
 		CommandBytes:    len(ev.n1),
 		N2CommandDigest: ev.N2Digest,
 	}
-	var authorized *nas5gsm.QoSFlowDescription
+	var authorized *nasmsg.QoSFlowDescription
 	for i := range cmd.AuthorizedQoSFlowDescriptions {
 		d := &cmd.AuthorizedQoSFlowDescriptions[i]
 		if containsQFI(ev.QosFlowIDs, d.QFI) {
@@ -108,15 +110,15 @@ func (p *Peer) recordNamfModifyCommand(supi string, psi uint8, ev N1N2Event) err
 	}
 	for _, param := range authorized.Parameters {
 		switch param.Identifier {
-		case nas5gsm.QoSFlowParameterFiveQI:
+		case nasmsg.QoSFlowParameterFiveQI:
 			record.AuthorizedFiveQI = param.FiveQI
-		case nas5gsm.QoSFlowParameterGFBRUplink:
+		case nasmsg.QoSFlowParameterGFBRUplink:
 			record.AuthorizedGFBRUplinkBps = param.Bitrate.BitsPerSecond()
-		case nas5gsm.QoSFlowParameterGFBRDownlink:
+		case nasmsg.QoSFlowParameterGFBRDownlink:
 			record.AuthorizedGFBRDownlinkBps = param.Bitrate.BitsPerSecond()
-		case nas5gsm.QoSFlowParameterMFBRUplink:
+		case nasmsg.QoSFlowParameterMFBRUplink:
 			record.AuthorizedMFBRUplinkBps = param.Bitrate.BitsPerSecond()
-		case nas5gsm.QoSFlowParameterMFBRDownlink:
+		case nasmsg.QoSFlowParameterMFBRDownlink:
 			record.AuthorizedMFBRDownlinkBps = param.Bitrate.BitsPerSecond()
 		}
 	}
@@ -144,7 +146,7 @@ func (p *Peer) ueModifyRequest(ctx context.Context, ue UEScenario) error {
 	}
 	// Verify the generated request decodes back to the scenario semantics
 	// before spending it on a real SMF.
-	decoded, err := nas5gsm.DecodeModificationRequest(n1)
+	decoded, requestEvidence, err := nasmsg.DecodeModificationRequest(n1)
 	if err != nil {
 		return fmt.Errorf("%w: generated N1 modification request does not decode: %v", ErrInvalidInput, err)
 	}
@@ -152,6 +154,8 @@ func (p *Peer) ueModifyRequest(ctx context.Context, ue UEScenario) error {
 		len(decoded.QoSFlowDescriptions) != 1 || decoded.QoSFlowDescriptions[0].QFI != ue.Modify.QFI {
 		return fmt.Errorf("%w: generated N1 modification request lost its PSI/PTI/QFI", ErrInvalidInput)
 	}
+	p.record(Event{Type: "n1.modification_request.codec", SUPI: ue.SUPI, PSI: ue.PDUSessionID,
+		Detail: nasEvidenceDetail(requestEvidence)})
 	updateURL, err := p.updateURL(ue, sess)
 	if err != nil {
 		return err
@@ -229,10 +233,12 @@ func (p *Peer) parseUEModifyResponse(contentType string, body []byte, ue UEScena
 		return record, fmt.Errorf("%w: modification answer has no n1SmMsg.contentId", ErrCorrelation)
 	}
 	n1 := byID[n1ID]
-	cmd, err := nas5gsm.DecodeModificationCommand(n1)
+	cmd, cmdEvidence, err := nasmsg.DecodeModificationCommand(n1)
 	if err != nil {
 		return record, fmt.Errorf("%w: modification command: %v", ErrCorrelation, err)
 	}
+	p.record(Event{Type: "n1.modification_command.codec", SUPI: ue.SUPI, PSI: ue.PDUSessionID,
+		Detail: nasEvidenceDetail(cmdEvidence)})
 	if cmd.PduSessionID != ue.PDUSessionID {
 		return record, fmt.Errorf("%w: modification command PSI %d, want %d", ErrCorrelation, cmd.PduSessionID, ue.PDUSessionID)
 	}
@@ -244,7 +250,7 @@ func (p *Peer) parseUEModifyResponse(contentType string, body []byte, ue UEScena
 		return record, fmt.Errorf("%w: modification command has no authorized description for QFI %d",
 			ErrCorrelation, ue.Modify.QFI)
 	}
-	if authorized.Operation != nas5gsm.QoSFlowOperationModify {
+	if authorized.Operation != nasmsg.QoSFlowOperationModify {
 		return record, fmt.Errorf("%w: authorized QFI %d operation %s, want MODIFY",
 			ErrCorrelation, ue.Modify.QFI, authorized.Operation)
 	}
@@ -264,10 +270,12 @@ func (p *Peer) parseUEModifyResponse(contentType string, body []byte, ue UEScena
 	if len(n2) == 0 {
 		return record, fmt.Errorf("%w: modification answer has no N2 modify request part %q", ErrCorrelation, n2ID)
 	}
-	n2request, err := n2transfer.DecodeModifyRequestTransfer(n2)
+	n2request, n2Evidence, err := n2transfer.DecodeModifyRequestTransfer(n2)
 	if err != nil {
 		return record, fmt.Errorf("%w: N2 modify request: %v", ErrCorrelation, err)
 	}
+	p.record(Event{Type: "n2.modification_request.codec", SUPI: ue.SUPI, PSI: ue.PDUSessionID,
+		Detail: evidenceDetail(n2Evidence)})
 	if !containsQFI(n2request.QosFlowIDs, ue.Modify.QFI) {
 		return record, fmt.Errorf("%w: N2 modify request QFIs %v do not contain requested QFI %d",
 			ErrCorrelation, n2request.QosFlowIDs, ue.Modify.QFI)
@@ -277,31 +285,31 @@ func (p *Peer) parseUEModifyResponse(contentType string, body []byte, ue UEScena
 	return record, nil
 }
 
-func findAuthorizedFlow(descriptions []nas5gsm.QoSFlowDescription, qfi uint8) (nas5gsm.QoSFlowDescription, bool) {
+func findAuthorizedFlow(descriptions []nasmsg.QoSFlowDescription, qfi uint8) (nasmsg.QoSFlowDescription, bool) {
 	for _, d := range descriptions {
 		if d.QFI == qfi {
 			return d, true
 		}
 	}
-	return nas5gsm.QoSFlowDescription{}, false
+	return nasmsg.QoSFlowDescription{}, false
 }
 
 // compareAuthorizedParameters requires the real command to authorize every
 // parameter the UE requested, with the exact requested value. Missing or
 // different authorized values are a correlation failure, never a silent pass.
-func compareAuthorizedParameters(m ModifyInput, authorized nas5gsm.QoSFlowDescription, record *UEModifyRecord) error {
+func compareAuthorizedParameters(m ModifyInput, authorized nasmsg.QoSFlowDescription, record *UEModifyRecord) error {
 	want := []struct {
-		identifier nas5gsm.QoSFlowParameterIdentifier
+		identifier nasmsg.QoSFlowParameterIdentifier
 		kbps       uint32
 		field      *uint64
 	}{
-		{nas5gsm.QoSFlowParameterGFBRUplink, m.GFBRUplinkKbps, &record.AuthorizedGFBRUplinkBps},
-		{nas5gsm.QoSFlowParameterGFBRDownlink, m.GFBRDownlinkKbps, &record.AuthorizedGFBRDownlinkBps},
-		{nas5gsm.QoSFlowParameterMFBRUplink, m.MFBRUplinkKbps, &record.AuthorizedMFBRUplinkBps},
-		{nas5gsm.QoSFlowParameterMFBRDownlink, m.MFBRDownlinkKbps, &record.AuthorizedMFBRDownlinkBps},
+		{nasmsg.QoSFlowParameterGFBRUplink, m.GFBRUplinkKbps, &record.AuthorizedGFBRUplinkBps},
+		{nasmsg.QoSFlowParameterGFBRDownlink, m.GFBRDownlinkKbps, &record.AuthorizedGFBRDownlinkBps},
+		{nasmsg.QoSFlowParameterMFBRUplink, m.MFBRUplinkKbps, &record.AuthorizedMFBRUplinkBps},
+		{nasmsg.QoSFlowParameterMFBRDownlink, m.MFBRDownlinkKbps, &record.AuthorizedMFBRDownlinkBps},
 	}
 	for _, expectation := range want {
-		var found *nas5gsm.QoSFlowParameter
+		var found *nasmsg.QoSFlowParameter
 		for i := range authorized.Parameters {
 			if authorized.Parameters[i].Identifier == expectation.identifier {
 				found = &authorized.Parameters[i]
@@ -328,7 +336,7 @@ func compareAuthorizedParameters(m ModifyInput, authorized nas5gsm.QoSFlowDescri
 	if m.FiveQI != 0 {
 		var got uint8
 		for _, p := range authorized.Parameters {
-			if p.Identifier == nas5gsm.QoSFlowParameterFiveQI {
+			if p.Identifier == nasmsg.QoSFlowParameterFiveQI {
 				got = p.FiveQI
 				break
 			}
@@ -339,7 +347,7 @@ func compareAuthorizedParameters(m ModifyInput, authorized nas5gsm.QoSFlowDescri
 		record.AuthorizedFiveQI = got
 	} else {
 		for _, p := range authorized.Parameters {
-			if p.Identifier == nas5gsm.QoSFlowParameterFiveQI {
+			if p.Identifier == nasmsg.QoSFlowParameterFiveQI {
 				record.AuthorizedFiveQI = p.FiveQI
 				break
 			}
@@ -421,7 +429,7 @@ func (p *Peer) ueModifyComplete(ctx context.Context, ue UEScenario) error {
 		return fmt.Errorf("%w: no observed modification command for QFI %d on %s",
 			ErrConflict, ue.Modify.QFI, sess.Key)
 	}
-	n1, err := nas5gsm.EncodeModificationComplete(nas5gsm.ModificationComplete{
+	n1, err := nasmsg.EncodeModificationComplete(nasmsg.ModificationComplete{
 		PduSessionID: ue.PDUSessionID,
 		PTI:          ue.NAS.PTI,
 	})

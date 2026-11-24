@@ -13,6 +13,7 @@ import (
 
 	"github.com/odango-chan/ca-client-tools/protocol/nas5gsm"
 	"github.com/odango-chan/env-5gc-sim/internal/mockamf/n2transfer"
+	"github.com/odango-chan/env-5gc-sim/internal/mockamf/nasmsg"
 )
 
 func TestScenarioEstablishSuccess(t *testing.T) {
@@ -97,7 +98,7 @@ func TestScenarioEstablishSuccess(t *testing.T) {
 	if !strings.HasPrefix(createCT, multipartMixed) {
 		t.Fatalf("Create Content-Type = %q", createCT)
 	}
-	if len(createN1) < 4 || createN1[0] != nas5gsmEPD || createN1[1]&0x0f != 1 {
+	if len(createN1) < 4 || createN1[0] != nasmsg.ExtendedProtocolDiscriminator5GSM || createN1[1]&0x0f != 1 {
 		t.Fatalf("Create N1 header = %x", createN1)
 	}
 	if updateJSON["n2SmInfoType"] != "PDU_RES_SETUP_RSP" {
@@ -327,6 +328,22 @@ func TestN1OptionalEPCOIsEncodedIntoCreate(t *testing.T) {
 			smf.mu.Lock()
 			n1 := append([]byte(nil), smf.createN1...)
 			smf.mu.Unlock()
+			if tc.want == nil {
+				// The no-ePCO path is the unified facade.
+				decoded, evidence, err := nasmsg.DecodeEstablishmentRequest(n1)
+				if err != nil {
+					t.Fatalf("decode created N1: %v", err)
+				}
+				if decoded.PduSessionID != 1 || decoded.PTI != 1 {
+					t.Fatalf("decoded N1 = %+v", decoded)
+				}
+				if !evidence.ReencodeVerified || !evidence.Qualified {
+					t.Fatalf("no-ePCO establishment request is not facade-qualified: %+v", evidence)
+				}
+				return
+			}
+			// The ePCO path is the scoped legacy codec; the facade cannot
+			// decode the opaque option body (ca-client-tools#38 / #42).
 			decoded, err := nas5gsm.DecodeEstablishmentRequest(n1)
 			if err != nil {
 				t.Fatalf("decode created N1: %v", err)

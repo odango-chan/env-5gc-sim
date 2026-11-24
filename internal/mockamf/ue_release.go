@@ -7,11 +7,11 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/odango-chan/ca-client-tools/protocol/nas5gsm"
 	"github.com/odango-chan/env-5gc-sim/internal/mockamf/n2transfer"
+	"github.com/odango-chan/env-5gc-sim/internal/mockamf/nasmsg"
 )
 
-// UE-requested PDU session release (TS 23.502 §4.3.4.2, TS 29.502
+// UE-requested PDU session release (TS 23.502 搂4.3.4.2, TS 29.502
 // UpdateSMContext):
 //
 //  1. UE -> AMF -> SMF: UpdateSMContext carrying the 5GSM PDU Session Release
@@ -38,7 +38,7 @@ func (p *Peer) ueReleaseRequest(ctx context.Context, ue UEScenario) error {
 			ErrConflict, stateUpdateAcknowledged, stateModifyCompleted,
 			sess.Key, sess.State)
 	}
-	n1, err := nas5gsm.EncodeReleaseRequest(nas5gsm.ReleaseRequest{
+	n1, err := nasmsg.EncodeReleaseRequest(nasmsg.ReleaseRequest{
 		PduSessionID: ue.PDUSessionID,
 		PTI:          ue.NAS.PTI,
 	})
@@ -97,7 +97,7 @@ func (p *Peer) ueReleaseComplete(ctx context.Context, ue UEScenario) error {
 		return fmt.Errorf("%w: UE release complete needs %s or %s, session %s is %s",
 			ErrConflict, stateReleaseCommandReceived, stateN2ReleaseSent, sess.Key, sess.State)
 	}
-	n1, err := nas5gsm.EncodeReleaseComplete(nas5gsm.ReleaseComplete{
+	n1, err := nasmsg.EncodeReleaseComplete(nasmsg.ReleaseComplete{
 		PduSessionID: ue.PDUSessionID,
 		PTI:          ue.NAS.PTI,
 	})
@@ -130,7 +130,10 @@ func (p *Peer) ueReleaseN2Response(ctx context.Context, ue UEScenario) error {
 		return fmt.Errorf("%w: N2 release response needs %s or %s, session %s is %s",
 			ErrConflict, stateReleaseCommandReceived, stateN1ReleaseCompleteSent, sess.Key, sess.State)
 	}
-	n2 := n2transfer.EncodeReleaseResponseTransfer()
+	n2, err := n2transfer.EncodeReleaseResponseTransfer()
+	if err != nil {
+		return fmt.Errorf("%w: encode N2 release response: %v", ErrInvalidInput, err)
+	}
 	updateURL, err := p.updateURL(ue, sess)
 	if err != nil {
 		return err
@@ -177,17 +180,17 @@ func (p *Peer) postUpdate(ctx context.Context, updateURL string, root map[string
 // parseUECommandResponse validates the SMF's Update answer for a UE Release
 // Request: the root JSON references an N1 Release Command and an N2
 // PDU_RES_REL_CMD part.
-func (p *Peer) parseUECommandResponse(contentType string, body []byte, ue UEScenario) (nas5gsm.ReleaseCommand, []byte, []byte, error) {
+func (p *Peer) parseUECommandResponse(contentType string, body []byte, ue UEScenario) (nasmsg.ReleaseCommand, []byte, []byte, error) {
 	parts, err := ParseMultipartRelated(contentType, body, p.cfg.MaxBodyBytes)
 	if err != nil {
-		return nas5gsm.ReleaseCommand{}, nil, nil, err
+		return nasmsg.ReleaseCommand{}, nil, nil, err
 	}
 	var root map[string]any
 	byID := map[string][]byte{}
 	for _, part := range parts {
 		if isJSONMediaType(part.ContentType) {
 			if err := json.Unmarshal(part.Data, &root); err != nil {
-				return nas5gsm.ReleaseCommand{}, nil, nil, fmt.Errorf("%w: release answer JSON: %v", ErrCorrelation, err)
+				return nasmsg.ReleaseCommand{}, nil, nil, fmt.Errorf("%w: release answer JSON: %v", ErrCorrelation, err)
 			}
 		}
 		if part.ContentID != "" {
@@ -195,35 +198,37 @@ func (p *Peer) parseUECommandResponse(contentType string, body []byte, ue UEScen
 		}
 	}
 	if root == nil {
-		return nas5gsm.ReleaseCommand{}, nil, nil, fmt.Errorf("%w: release answer has no JSON root", ErrCorrelation)
+		return nasmsg.ReleaseCommand{}, nil, nil, fmt.Errorf("%w: release answer has no JSON root", ErrCorrelation)
 	}
 	n1Ref, _ := root["n1SmMsg"].(map[string]any)
 	n1ID, _ := n1Ref["contentId"].(string)
 	if n1ID == "" {
-		return nas5gsm.ReleaseCommand{}, nil, nil, fmt.Errorf("%w: release answer has no n1SmMsg.contentId", ErrCorrelation)
+		return nasmsg.ReleaseCommand{}, nil, nil, fmt.Errorf("%w: release answer has no n1SmMsg.contentId", ErrCorrelation)
 	}
 	n1 := byID[n1ID]
-	cmd, err := nas5gsm.DecodeReleaseCommand(n1)
+	cmd, cmdEvidence, err := nasmsg.DecodeReleaseCommand(n1)
 	if err != nil {
-		return nas5gsm.ReleaseCommand{}, nil, nil, fmt.Errorf("%w: release command: %v", ErrCorrelation, err)
+		return nasmsg.ReleaseCommand{}, nil, nil, fmt.Errorf("%w: release command: %v", ErrCorrelation, err)
 	}
+	p.record(Event{Type: "n1.release_command.codec", SUPI: ue.SUPI, PSI: ue.PDUSessionID,
+		Detail: nasEvidenceDetail(cmdEvidence)})
 	if cmd.PduSessionID != ue.PDUSessionID {
-		return nas5gsm.ReleaseCommand{}, nil, nil, fmt.Errorf("%w: release command PSI %d, want %d",
+		return nasmsg.ReleaseCommand{}, nil, nil, fmt.Errorf("%w: release command PSI %d, want %d",
 			ErrCorrelation, cmd.PduSessionID, ue.PDUSessionID)
 	}
 	if cmd.PTI != ue.NAS.PTI {
-		return nas5gsm.ReleaseCommand{}, nil, nil, fmt.Errorf("%w: release command PTI %d, want %d",
+		return nasmsg.ReleaseCommand{}, nil, nil, fmt.Errorf("%w: release command PTI %d, want %d",
 			ErrCorrelation, cmd.PTI, ue.NAS.PTI)
 	}
 	if got, _ := root["n2SmInfoType"].(string); got != "PDU_RES_REL_CMD" {
-		return nas5gsm.ReleaseCommand{}, nil, nil, fmt.Errorf("%w: release answer n2SmInfoType %q, want PDU_RES_REL_CMD",
+		return nasmsg.ReleaseCommand{}, nil, nil, fmt.Errorf("%w: release answer n2SmInfoType %q, want PDU_RES_REL_CMD",
 			ErrCorrelation, got)
 	}
 	n2Ref, _ := root["n2SmInfo"].(map[string]any)
 	n2ID, _ := n2Ref["contentId"].(string)
 	n2 := byID[n2ID]
 	if len(n2) == 0 {
-		return nas5gsm.ReleaseCommand{}, nil, nil, fmt.Errorf("%w: release answer has no N2 command part %q", ErrCorrelation, n2ID)
+		return nasmsg.ReleaseCommand{}, nil, nil, fmt.Errorf("%w: release answer has no N2 command part %q", ErrCorrelation, n2ID)
 	}
 	return cmd, n1, n2, nil
 }

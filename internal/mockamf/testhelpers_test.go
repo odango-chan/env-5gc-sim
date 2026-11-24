@@ -14,8 +14,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/odango-chan/ca-client-tools/protocol/nas5gsm"
 	"github.com/odango-chan/env-5gc-sim/internal/mockamf/n2transfer"
+	"github.com/odango-chan/env-5gc-sim/internal/mockamf/nasmsg"
 )
 
 const (
@@ -35,11 +35,12 @@ func mustDecodeHex(t *testing.T, s string) []byte {
 	return b
 }
 
-// testN1 builds a well-formed TS 24.501 5GSM message header for a PDU session.
-// The Mock AMF validates the header (EPD, PSI) but does not decode the 5GSM
-// payload, so the body octets are not interpreted here.
+// testN1 builds a well-formed TS 24.501 5GSM message for a PDU session. The
+// header-only PDU Session Modification Request (0xc9) is legal (every IE is
+// optional) and decodes as SUCCESS through the unified codec facade, which is
+// what the Mock AMF's N1 correlation check now requires.
 func testN1(psi uint8) []byte {
-	return []byte{0x2e, psi & 0x0f, 0x01, 0xc2, 0x00}
+	return []byte{0x2e, psi & 0x0f, 0x01, 0xc9}
 }
 
 func startH2CServer(t *testing.T, h http.Handler) (string, func()) {
@@ -423,9 +424,9 @@ func (f *fakeSMF) handleModify(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		switch n1[3] {
-		case nas5gsm.MessageTypePDUSessionReleaseRequest, nas5gsm.MessageTypePDUSessionReleaseComplete:
+		case nasmsg.MessageTypePDUSessionReleaseRequest, nasmsg.MessageTypePDUSessionReleaseComplete:
 			f.handleUEReleaseUpdate(w, n1)
-		case nas5gsm.MessageTypePDUSessionModificationRequest, nas5gsm.MessageTypePDUSessionModificationComplete:
+		case nasmsg.MessageTypePDUSessionModificationRequest, nasmsg.MessageTypePDUSessionModificationComplete:
 			f.handleUEModifyUpdate(w, n1)
 		default:
 			http.Error(w, "unsupported N1 message", http.StatusBadRequest)
@@ -471,7 +472,7 @@ func (f *fakeSMF) handleModify(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "missing n2SmInfo", http.StatusBadRequest)
 		return
 	}
-	decoded, err := n2transfer.DecodeSetupResponseTransfer(n2)
+	decoded, _, err := n2transfer.DecodeSetupResponseTransfer(n2)
 	if err != nil {
 		f.t.Errorf("fake SMF N2 decode: %v", err)
 		http.Error(w, "n2 decode: "+err.Error(), http.StatusBadRequest)
@@ -497,14 +498,18 @@ func (f *fakeSMF) handleUEReleaseUpdate(w http.ResponseWriter, n1 []byte) {
 	psi := n1[1]
 	pti := n1[2]
 	switch n1[3] {
-	case nas5gsm.MessageTypePDUSessionReleaseRequest:
-		f.mu.Lock()
-		f.ueReleaseRequest++
-		f.ueRequestN1 = append([]byte(nil), n1...)
+	case nasmsg.MessageTypePDUSessionReleaseRequest:
 		if f.commandPSIOverride != 0 {
 			psi = f.commandPSIOverride
 		}
-		cmd := []byte{0x2e, psi, pti, 0xd3, 0x58, 0x01, 0x00}
+		cmd, err := nasmsg.EncodeReleaseCommand(nasmsg.ReleaseCommand{PduSessionID: psi, PTI: pti}, 0x24)
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+		f.mu.Lock()
+		f.ueReleaseRequest++
+		f.ueRequestN1 = append([]byte(nil), n1...)
 		f.ueCommandN1 = append([]byte(nil), cmd...)
 		f.mu.Unlock()
 		root := mustMarshal(f.t, map[string]any{
@@ -524,7 +529,7 @@ func (f *fakeSMF) handleUEReleaseUpdate(w http.ResponseWriter, n1 []byte) {
 		w.Header().Set("Content-Type", ct)
 		w.WriteHeader(http.StatusOK)
 		_, _ = w.Write(body)
-	case nas5gsm.MessageTypePDUSessionReleaseComplete:
+	case nasmsg.MessageTypePDUSessionReleaseComplete:
 		f.mu.Lock()
 		f.ueReleaseComplete++
 		f.mu.Unlock()
@@ -542,8 +547,8 @@ func (f *fakeSMF) handleUEModifyUpdate(w http.ResponseWriter, n1 []byte) {
 	psi := n1[1]
 	pti := n1[2]
 	switch n1[3] {
-	case nas5gsm.MessageTypePDUSessionModificationRequest:
-		req, err := nas5gsm.DecodeModificationRequest(n1)
+	case nasmsg.MessageTypePDUSessionModificationRequest:
+		req, _, err := nasmsg.DecodeModificationRequest(n1)
 		if err != nil || len(req.QoSFlowDescriptions) != 1 {
 			http.Error(w, "invalid modification request", http.StatusBadRequest)
 			return
@@ -558,25 +563,24 @@ func (f *fakeSMF) handleUEModifyUpdate(w http.ResponseWriter, n1 []byte) {
 		authorized := requested
 		hasFiveQI := false
 		for _, param := range requested.Parameters {
-			if param.Identifier == nas5gsm.QoSFlowParameterFiveQI {
+			if param.Identifier == nasmsg.QoSFlowParameterFiveQI {
 				hasFiveQI = true
 			}
 		}
 		if !hasFiveQI {
-			authorized.Parameters = append([]nas5gsm.QoSFlowParameter{
-				{Identifier: nas5gsm.QoSFlowParameterFiveQI, FiveQI: 9},
+			authorized.Parameters = append([]nasmsg.QoSFlowParameter{
+				{Identifier: nasmsg.QoSFlowParameterFiveQI, FiveQI: 9},
 			}, requested.Parameters...)
 		}
-		encoded, err := nas5gsm.EncodeModificationRequest(nas5gsm.ModificationRequest{
-			PduSessionID:        psi,
-			PTI:                 pti,
-			QoSFlowDescriptions: []nas5gsm.QoSFlowDescription{authorized},
+		encoded, err := nasmsg.EncodeModificationCommand(nasmsg.ModificationCommand{
+			PduSessionID:                  psi,
+			PTI:                           pti,
+			AuthorizedQoSFlowDescriptions: []nasmsg.QoSFlowDescription{authorized},
 		})
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
 			return
 		}
-		encoded[3] = nas5gsm.MessageTypePDUSessionModificationCommand
 		n2, err := n2transfer.EncodeQoSModifyRequestTransfer(requested.QFI)
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)
@@ -604,7 +608,7 @@ func (f *fakeSMF) handleUEModifyUpdate(w http.ResponseWriter, n1 []byte) {
 		w.Header().Set("Content-Type", ct)
 		w.WriteHeader(http.StatusOK)
 		_, _ = w.Write(body)
-	case nas5gsm.MessageTypePDUSessionModificationComplete:
+	case nasmsg.MessageTypePDUSessionModificationComplete:
 		f.mu.Lock()
 		f.ueModifyComplete++
 		f.mu.Unlock()

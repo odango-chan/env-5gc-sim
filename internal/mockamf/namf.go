@@ -11,6 +11,7 @@ import (
 	"strings"
 
 	"github.com/odango-chan/env-5gc-sim/internal/mockamf/n2transfer"
+	"github.com/odango-chan/env-5gc-sim/internal/mockamf/nasmsg"
 )
 
 // namfRejection is a protocol-correct refusal of a Namf N1N2MessageTransfer
@@ -350,10 +351,11 @@ func (p *Peer) parseN1N2Request(supi, contentType string, body []byte) (*resolve
 			return nil, rej
 		}
 		out.N1 = n1Part
-		n1Header, err := parseNAS5GSMHeader(n1Part.Data)
+		n1Header, n1Evidence, err := nasmsg.DecodeHeader(n1Part.Data)
 		if err != nil {
 			return nil, rejectf(http.StatusBadRequest, "INVALID_N1_MESSAGE", "%v", err)
 		}
+		out.N1Evidence = n1Evidence
 		if n1Header.PDUSessionID != out.PSI {
 			return nil, rejectf(http.StatusBadRequest, "N1_PSI_MISMATCH",
 				"N1 5GSM PDU session identity %d does not match pduSessionId %d", n1Header.PDUSessionID, out.PSI)
@@ -379,26 +381,20 @@ func (p *Peer) parseN1N2Request(supi, contentType string, body []byte) (*resolve
 	}
 
 	if out.NGAPIEType == ngapIeTypeModifyRequest {
-		transfer, err := n2transfer.DecodeModifyRequestTransfer(out.N2.Data)
+		transfer, evidence, err := n2transfer.DecodeModifyRequestTransfer(out.N2.Data)
 		if err != nil {
-			cause := "INVALID_N2_TRANSFER"
-			if errors.Is(err, n2transfer.ErrUnsupported) {
-				cause = "UNSUPPORTED_N2_TRANSFER"
-			}
-			return nil, rejectf(http.StatusBadRequest, cause, "%v", err)
+			return nil, rejectf(http.StatusBadRequest, n2transfer.Cause(err), "%v", err)
 		}
 		out.N2Modify = &transfer
+		out.N2ModifyEv = evidence
 		return out, nil
 	}
-	transfer, err := n2transfer.DecodeSetupRequestTransfer(out.N2.Data)
+	transfer, evidence, err := n2transfer.DecodeSetupRequestTransfer(out.N2.Data)
 	if err != nil {
-		cause := "INVALID_N2_TRANSFER"
-		if errors.Is(err, n2transfer.ErrUnsupported) {
-			cause = "UNSUPPORTED_N2_TRANSFER"
-		}
-		return nil, rejectf(http.StatusBadRequest, cause, "%v", err)
+		return nil, rejectf(http.StatusBadRequest, n2transfer.Cause(err), "%v", err)
 	}
 	out.N2Transfer = transfer
+	out.N2TransferEv = evidence
 	return out, nil
 }
 
@@ -489,15 +485,24 @@ func (r *resolvedN1N2) auditDetail() map[string]any {
 		detail["upfAddress"] = r.N2Modify.ULAddress.String()
 		detail["upfTeid"] = r.N2Modify.ULTeid
 		detail["qosFlowIds"] = r.N2Modify.QosFlowIDs
+		detail["n2Codec"] = evidenceDetail(r.N2ModifyEv)
 	} else {
 		detail["upfAddress"] = r.N2Transfer.UPFAddress.String()
 		detail["upfTeid"] = r.N2Transfer.UPFTeid
 		detail["qosFlowIds"] = r.N2Transfer.QosFlowIDs
+		detail["n2Codec"] = evidenceDetail(r.N2TransferEv)
 	}
 	if r.N1 != nil {
 		detail["n1ContentId"] = r.N1.ContentID
 		detail["n1Bytes"] = len(r.N1.Data)
 		detail["n1Digest"] = r.N1.digest()
+		detail["n1Codec"] = map[string]any{
+			"status":           string(r.N1Evidence.Status),
+			"messageType":      r.N1Evidence.MessageType,
+			"complete":         r.N1Evidence.Complete,
+			"reencodeVerified": r.N1Evidence.ReencodeVerified,
+			"qualified":        r.N1Evidence.Qualified,
+		}
 	}
 	if r.FailureURI != "" {
 		detail["failureNotificationTarget"] = sanitizeURI(r.FailureURI)
@@ -506,6 +511,37 @@ func (r *resolvedN1N2) auditDetail() map[string]any {
 		detail["notActedOn"] = r.NotActedOn
 	}
 	return detail
+}
+
+// evidenceDetail renders the codec evidence of one N2 transfer for the ledger.
+// reencodeVerified and qualified are reported separately: a byte-identical
+// re-encode never implies CA qualification.
+func evidenceDetail(evidence n2transfer.Evidence) map[string]any {
+	return map[string]any{
+		"root":             evidence.Root,
+		"status":           string(evidence.Status),
+		"structuralParse":  evidence.StructuralParse,
+		"projectionValid":  evidence.ProjectionValid,
+		"reencodeVerified": evidence.ReencodeVerified,
+		"qualified":        evidence.Qualified,
+		"rawBytes":         evidence.RawLength,
+	}
+}
+
+// nasEvidenceDetail renders the codec evidence of one N1 5GSM message for the
+// ledger. reencodeVerified and qualified are separate facts: the peer never
+// treats a byte-identical re-encode as qualification, and it never substitutes a
+// re-encoded NAS for the original bytes.
+func nasEvidenceDetail(evidence nasmsg.Evidence) map[string]any {
+	return map[string]any{
+		"status":           string(evidence.Status),
+		"messageType":      evidence.MessageType,
+		"complete":         evidence.Complete,
+		"ieToDo":           evidence.IEToDo,
+		"reencodeVerified": evidence.ReencodeVerified,
+		"reencodeEligible": evidence.ReencodeEligible,
+		"qualified":        evidence.Qualified,
+	}
 }
 
 func (p *Peer) rejectNamf(w http.ResponseWriter, supi string, psi uint8, rej *namfRejection) {

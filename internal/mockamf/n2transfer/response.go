@@ -3,6 +3,9 @@ package n2transfer
 import (
 	"fmt"
 	"net"
+
+	"github.com/free5gc/ngap/ie"
+	"github.com/odango-chan/ca-client-tools/protocol/codec"
 )
 
 // SetupResponse is the semantic input for a PDUSessionResourceSetupResponseTransfer.
@@ -15,213 +18,109 @@ type SetupResponse struct {
 	QosFlowIDs []uint8
 }
 
-// EncodeSetupResponseTransfer encodes the narrow NGAP N2 SM Transfer used in
-// Nsmf UpdateSMContext with n2SmInfoType=PDU_RES_SETUP_RSP.
-//
-// Wire shape (NGAP r19.2.0, asn1c APER):
-//
-//	PDUSessionResourceSetupResponseTransfer ::= SEQUENCE {
-//	  dLQosFlowPerTNLInformation QosFlowPerTNLInformation,
-//	  ... 4 optional root fields absent ... }
-//	QosFlowPerTNLInformation ::= SEQUENCE {
-//	  uPTransportLayerInformation CHOICE { gTPTunnel GTPTunnel },
-//	  associatedQosFlowList AssociatedQosFlowList }
-//	GTPTunnel ::= SEQUENCE { transportLayerAddress BIT STRING, gTP-TEID OCTET STRING (SIZE(4)) }
+// EncodeSetupResponseTransfer encodes the NGAP N2 SM transfer used in Nsmf
+// UpdateSMContext with n2SmInfoType=PDU_RES_SETUP_RSP. The typed value is built
+// from the pinned Free5GC ngap/ie types and encoded by the unified facade.
 func EncodeSetupResponseTransfer(in SetupResponse) ([]byte, error) {
-	addr, bits, err := ipBits(in.RANAddress)
+	tunnel, err := upTransportLayerInformation(in.RANAddress, in.RANTeid)
 	if err != nil {
 		return nil, err
 	}
 	if in.RANTeid == 0 {
-		return nil, fmt.Errorf("%w: ranTeid must be nonzero", ErrInvalid)
+		return nil, fmt.Errorf("ranTeid must be nonzero")
 	}
-	if len(in.QosFlowIDs) < 1 || len(in.QosFlowIDs) > 64 {
-		return nil, fmt.Errorf("%w: qosFlowIds length %d outside 1..64", ErrInvalid, len(in.QosFlowIDs))
+	flows, err := associatedQosFlowList(in.QosFlowIDs)
+	if err != nil {
+		return nil, err
 	}
-	seen := make(map[uint8]struct{}, len(in.QosFlowIDs))
-	for _, qfi := range in.QosFlowIDs {
-		if qfi < 1 || qfi > 63 {
-			return nil, fmt.Errorf("%w: qosFlowId %d outside 1..63", ErrInvalid, qfi)
-		}
-		if _, dup := seen[qfi]; dup {
-			return nil, fmt.Errorf("%w: duplicate qosFlowId %d", ErrInvalid, qfi)
-		}
-		seen[qfi] = struct{}{}
+	value := &ie.PDUSessionResourceSetupResponseTransfer{
+		DLQosFlowPerTNLInformation: &ie.QosFlowPerTNLInformation{
+			UPTransportLayerInformation: tunnel,
+			AssociatedQosFlowList:       flows,
+		},
 	}
-
-	w := &bitWriter{}
-	// PDUSessionResourceSetupResponseTransfer: extension bit + four root
-	// optional bits (additionalDL, securityResult, qosFlowFailed, iE-Extensions).
-	w.putBit(0)
-	w.putBits(0, 4)
-
-	// QosFlowPerTNLInformation: extension bit + iE-Extensions optional bit.
-	w.putBit(0)
-	w.putBit(0)
-
-	// UPTransportLayerInformation CHOICE: gTPTunnel (index 0).
-	w.putBit(0)
-
-	// GTPTunnel: extension bit + iE-Extensions optional bit.
-	w.putBit(0)
-	w.putBit(0)
-
-	// TransportLayerAddress: extensible BIT STRING (SIZE(1..160)).
-	// Root encoding: extension 0, then length offset (bits-1) in 8 bits.
-	w.putBit(0)
-	w.putBits(uint64(bits-1), 8)
-	w.align()
-	w.putOctets(addr)
-
-	// GTP-TEID: fixed OCTET STRING (SIZE(4)); octet aligned.
-	var teid [4]byte
-	teid[0] = byte(in.RANTeid >> 24)
-	teid[1] = byte(in.RANTeid >> 16)
-	teid[2] = byte(in.RANTeid >> 8)
-	teid[3] = byte(in.RANTeid)
-	w.putOctets(teid[:])
-
-	// AssociatedQosFlowList: SEQUENCE (SIZE(1..64)) OF. The constrained length
-	// is the item count minus one in 6 bits.
-	w.putBits(uint64(len(in.QosFlowIDs)-1), 6)
-	for _, qfi := range in.QosFlowIDs {
-		// AssociatedQosFlowItem: extension 0, qosFlowMappingIndication absent,
-		// iE-Extensions absent.
-		w.putBits(0, 3)
-		// QosFlowIdentifier INTEGER (0..63, ...): root value 0..63.
-		w.putBit(0)
-		w.putBits(uint64(qfi), 6)
-	}
-	w.align()
-	return w.buf, nil
+	return encode(rootSetupResponse, value)
 }
 
-func ipBits(ip net.IP) ([]byte, int, error) {
-	if ip == nil {
-		return nil, 0, fmt.Errorf("%w: RAN address is required", ErrInvalid)
-	}
-	if v4 := ip.To4(); v4 != nil {
-		return append([]byte(nil), v4...), 32, nil
-	}
-	if v16 := ip.To16(); v16 != nil {
-		return append([]byte(nil), v16...), 128, nil
-	}
-	return nil, 0, fmt.Errorf("%w: RAN address %q is not a valid IP", ErrInvalid, ip.String())
-}
-
-// DecodeSetupResponseTransfer decodes the narrow
-// PDUSessionResourceSetupResponseTransfer this package encodes. It exists so a
-// generated response can be checked field by field instead of trusting the
-// encoder to agree with itself: tests assert decoded fields against golden
-// vectors produced by the pinned OpenAMSM asn1c APER codec.
-func DecodeSetupResponseTransfer(data []byte) (SetupResponse, error) {
+// DecodeSetupResponseTransfer decodes the transfer this package encodes so
+// tests can assert field values against independent APER vectors instead of
+// trusting the encoder to agree with itself.
+func DecodeSetupResponseTransfer(data []byte) (SetupResponse, Evidence, error) {
 	var out SetupResponse
-	r := &bitReader{buf: data}
+	result, evidence, err := decode(rootSetupResponse, data)
+	if err != nil {
+		return out, evidence, err
+	}
+	transfer, ok := result.Decoded.(*ie.PDUSessionResourceSetupResponseTransfer)
+	if !ok || transfer == nil {
+		return out, evidence, &Rejection{Root: rootSetupResponse, Status: codec.StatusInvalid,
+			Reason: "typed projection is not a PDUSessionResourceSetupResponseTransfer"}
+	}
+	if transfer.DLQosFlowPerTNLInformation == nil {
+		return out, evidence, &Rejection{Root: rootSetupResponse, Status: codec.StatusInvalid,
+			Reason: "dLQosFlowPerTNLInformation is absent"}
+	}
+	if transfer.AdditionalDLQosFlowPerTNLInformation != nil || transfer.SecurityResult != nil ||
+		transfer.QosFlowFailedToSetupList != nil {
+		return out, evidence, &Rejection{Root: rootSetupResponse, Status: codec.StatusUnsupportedIE,
+			Reason: "additional/security/failed QoS flow members are not projected by this peer"}
+	}
+	addr, teid, err := decodeGTPTunnel(transfer.DLQosFlowPerTNLInformation.UPTransportLayerInformation)
+	if err != nil {
+		return out, evidence, &Rejection{Root: rootSetupResponse, Status: codec.StatusInvalid,
+			Reason: "DL QoS flow per TNL: " + err.Error()}
+	}
+	qfis, err := decodeAssociatedQosFlowList(transfer.DLQosFlowPerTNLInformation.AssociatedQosFlowList)
+	if err != nil {
+		return out, evidence, err
+	}
+	out.RANAddress, out.RANTeid, out.QosFlowIDs = addr, teid, qfis
+	return out, evidence, nil
+}
 
-	// PDUSessionResourceSetupResponseTransfer: extension bit and the four root
-	// optional bits (additionalDLQosFlowPerTNLInformation, securityResult,
-	// qosFlowFailedToSetupList, iE-Extensions).
-	ext, err := r.readBit()
-	if err != nil {
-		return out, err
+func associatedQosFlowList(qfis []uint8) (*ie.AssociatedQosFlowList, error) {
+	if len(qfis) < 1 || len(qfis) > 64 {
+		return nil, fmt.Errorf("qosFlowIds length %d outside 1..64", len(qfis))
 	}
-	if ext != 0 {
-		return out, fmt.Errorf("%w: response transfer root extension bit set", ErrUnsupported)
-	}
-	optional, err := r.readBits(4)
-	if err != nil {
-		return out, err
-	}
-	if optional != 0 {
-		return out, fmt.Errorf("%w: optional response transfer fields are not supported", ErrUnsupported)
-	}
-
-	// QosFlowPerTNLInformation: iE-Extensions presence bit, extension bit.
-	qiExtPresent, err := r.readBit()
-	if err != nil {
-		return out, err
-	}
-	qiExt, err := r.readBit()
-	if err != nil {
-		return out, err
-	}
-	if qiExtPresent != 0 || qiExt != 0 {
-		return out, fmt.Errorf("%w: QosFlowPerTNLInformation optional fields are not supported", ErrUnsupported)
-	}
-
-	// UPTransportLayerInformation CHOICE: gTPTunnel (index 0).
-	choice, err := r.readBit()
-	if err != nil {
-		return out, err
-	}
-	if choice != 0 {
-		return out, fmt.Errorf("%w: UPTransportLayerInformation choice %d", ErrUnsupported, choice)
-	}
-
-	// GTPTunnel: iE-Extensions presence bit, extension bit.
-	gtpExtPresent, err := r.readBit()
-	if err != nil {
-		return out, err
-	}
-	gtpExt, err := r.readBit()
-	if err != nil {
-		return out, err
-	}
-	if gtpExtPresent != 0 || gtpExt != 0 {
-		return out, fmt.Errorf("%w: GTPTunnel optional fields are not supported", ErrUnsupported)
-	}
-
-	addr, err := decodeTransportLayerAddress(r)
-	if err != nil {
-		return out, err
-	}
-	teidBytes, err := r.readOctets(4)
-	if err != nil {
-		return out, err
-	}
-	teid := uint32(teidBytes[0])<<24 | uint32(teidBytes[1])<<16 | uint32(teidBytes[2])<<8 | uint32(teidBytes[3])
-	if teid == 0 {
-		return out, fmt.Errorf("%w: zero GTP-TEID in response", ErrMalformed)
-	}
-	out.RANAddress, out.RANTeid = addr, teid
-
-	// AssociatedQosFlowList: SEQUENCE (SIZE(1..64)) OF.
-	offset, err := r.readBits(6)
-	if err != nil {
-		return out, err
-	}
-	count := int(offset) + 1
-	seen := map[uint8]struct{}{}
-	for i := 0; i < count; i++ {
-		// AssociatedQosFlowItem: qosFlowMappingIndication presence bit,
-		// iE-Extensions presence bit, extension bit.
-		mappingPresent, err := r.readBit()
+	list := &ie.AssociatedQosFlowList{List: make([]ie.AssociatedQosFlowItem, 0, len(qfis))}
+	seen := make(map[uint8]struct{}, len(qfis))
+	for _, qfi := range qfis {
+		id, err := qosFlowIdentifier(qfi)
 		if err != nil {
-			return out, err
-		}
-		itemExtPresent, err := r.readBit()
-		if err != nil {
-			return out, err
-		}
-		itemExt, err := r.readBit()
-		if err != nil {
-			return out, err
-		}
-		if mappingPresent != 0 || itemExtPresent != 0 || itemExt != 0 {
-			return out, fmt.Errorf("%w: AssociatedQosFlowItem optional fields are not supported", ErrUnsupported)
-		}
-		qfi, err := decodeQosFlowIdentifier(r)
-		if err != nil {
-			return out, err
+			return nil, err
 		}
 		if _, dup := seen[qfi]; dup {
-			return out, fmt.Errorf("%w: duplicate QFI %d in response", ErrMalformed, qfi)
+			return nil, fmt.Errorf("duplicate qosFlowId %d", qfi)
 		}
 		seen[qfi] = struct{}{}
-		out.QosFlowIDs = append(out.QosFlowIDs, qfi)
+		list.List = append(list.List, ie.AssociatedQosFlowItem{QosFlowIdentifier: id})
 	}
-	if r.remaining() >= 8 {
-		return out, fmt.Errorf("%w: %d trailing bits after response transfer", ErrMalformed, r.remaining())
+	return list, nil
+}
+
+func decodeAssociatedQosFlowList(list *ie.AssociatedQosFlowList) ([]uint8, error) {
+	if list == nil || len(list.List) == 0 {
+		return nil, &Rejection{Root: rootSetupResponse, Status: codec.StatusInvalid,
+			Reason: "associatedQosFlowList is absent or empty"}
 	}
-	return out, nil
+	qfis := make([]uint8, 0, len(list.List))
+	seen := make(map[uint8]struct{}, len(list.List))
+	for _, item := range list.List {
+		if item.QosFlowMappingIndication != nil {
+			return nil, &Rejection{Root: rootSetupResponse, Status: codec.StatusUnsupportedIE,
+				Reason: "qosFlowMappingIndication is not projected by this peer"}
+		}
+		qfi, err := decodeQosFlowIdentifier(item.QosFlowIdentifier)
+		if err != nil {
+			return nil, &Rejection{Root: rootSetupResponse, Status: codec.StatusInvalid,
+				Reason: "associatedQosFlowList: " + err.Error()}
+		}
+		if _, dup := seen[qfi]; dup {
+			return nil, &Rejection{Root: rootSetupResponse, Status: codec.StatusDuplicateIE,
+				Reason: fmt.Sprintf("associatedQosFlowList repeats QFI %d", qfi)}
+		}
+		seen[qfi] = struct{}{}
+		qfis = append(qfis, qfi)
+	}
+	return qfis, nil
 }
