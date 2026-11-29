@@ -6,6 +6,7 @@ import (
 	"errors"
 	"net/http"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -21,8 +22,11 @@ import (
 const (
 	issue105FixtureDir   = "testdata/issue-105"
 	issue105SourceRepo   = "odango-chan/env-5gc-sim"
-	issue105SourceSHA    = "6ba1dc47049013e19d93222fb308ffead7eb4c0e"
-	issue105SourceTree   = "18bd61763ae20080d7f7f4c7334f5ea5d752639b"
+	issue105BaseSHA      = "6ba1dc47049013e19d93222fb308ffead7eb4c0e"
+	issue105BaseTree     = "18bd61763ae20080d7f7f4c7334f5ea5d752639b"
+	issue105SourceSHA    = "58854c3c70774371f087edfbceab788ad9da908e"
+	issue105SourceTree   = "e005d9a85eb9b40f2da9bc59c5b5faf8c66bec53"
+	issue105FixtureProv  = "Generated testdata in the PR #87 change set from the sourceSHA parser/encoder; exact bytes are pinned by the sha256 digests below."
 	issue105NextSHA      = "93f1389e7c5968cd30e8a74137207094864ecca0"
 	issue105SRVersion    = "0.2.15"
 	issue105F06Version   = "0.3.1"
@@ -254,6 +258,102 @@ func TestIssue105RequestIdentityRetryMatrix(t *testing.T) {
 	}
 }
 
+// TestIssue105ConflictDoesNotReplaceCanonicalRequest proves the conflict
+// cleanup: a same-id/different-body attempt is recorded as evidence, but it must
+// not replace the canonical stored request. Otherwise a following retry would
+// replay the mutated conflict bytes instead of the original logical request.
+func TestIssue105ConflictDoesNotReplaceCanonicalRequest(t *testing.T) {
+	t.Run("canonical body survives conflict", func(t *testing.T) {
+		sc := baseScenario()
+		sc.Steps = append(sc.Steps, Step{Action: "resend-update", Request: issue105RequestKeyUC, RetryMode: "conflict"})
+		p, _, res := runIssue105Scenario(t, sc, true)
+
+		var records []ProtocolRequestRecord
+		for _, rec := range res.ProtocolRequests {
+			if rec.RequestKey == issue105RequestKeyUC {
+				records = append(records, rec)
+			}
+		}
+		if len(records) != 2 {
+			t.Fatalf("request records = %d, want original + conflict", len(records))
+		}
+		if records[1].BodyDigest == records[0].BodyDigest {
+			t.Fatal("conflict attempt did not change the body digest")
+		}
+		sess, ok := p.Session(testSUPI, 1)
+		if !ok {
+			t.Fatal("session missing")
+		}
+		stored, ok := p.findStoredUpdate(sess, issue105RequestKeyUC)
+		if !ok {
+			t.Fatal("canonical request was dropped by the conflict attempt")
+		}
+		if got := sha256Hex(stored.body); got != records[0].BodyDigest {
+			t.Fatalf("canonical body digest = %s, want original %s (conflict bytes leaked into storage)", got, records[0].BodyDigest)
+		}
+		if stored.record.BodyDigest != records[0].BodyDigest {
+			t.Fatalf("canonical record digest = %s, want original %s", stored.record.BodyDigest, records[0].BodyDigest)
+		}
+		if stored.attempts != 2 {
+			t.Fatalf("canonical attempts = %d, want 2 (original + conflict)", stored.attempts)
+		}
+	})
+
+	t.Run("retry after conflict replays original bytes", func(t *testing.T) {
+		sc := baseScenario()
+		sc.Steps = append(sc.Steps,
+			Step{Action: "resend-update", Request: issue105RequestKeyUC, RetryMode: "conflict"},
+			Step{Action: "resend-update", Request: issue105RequestKeyUC, RetryMode: "retry"})
+		p, smf, res := runIssue105Scenario(t, sc, true)
+
+		var records []ProtocolRequestRecord
+		for _, rec := range res.ProtocolRequests {
+			if rec.RequestKey == issue105RequestKeyUC {
+				records = append(records, rec)
+			}
+		}
+		if len(records) != 3 {
+			t.Fatalf("request records = %d, want original + conflict + retry", len(records))
+		}
+		original, conflict, retry := records[0], records[1], records[2]
+		if conflict.BodyDigest == original.BodyDigest {
+			t.Fatal("conflict attempt did not change the body digest")
+		}
+		if retry.Outcome != updateOutcomeRetryReplayed || retry.ResponseStatus != http.StatusOK || retry.Attempt != 3 {
+			t.Fatalf("retry record = %+v", retry)
+		}
+		if retry.BodyDigest != original.BodyDigest {
+			t.Fatalf("retry digest = %s, want original %s (conflict bytes replayed)", retry.BodyDigest, original.BodyDigest)
+		}
+
+		smf.mu.Lock()
+		digests := append([]string(nil), smf.identityBodyDigests...)
+		deduped, conflicts, applied := smf.identityDeduped, smf.identityConflicts, smf.updates
+		smf.mu.Unlock()
+		if len(digests) != 3 {
+			t.Fatalf("provider saw %d request bodies, want 3", len(digests))
+		}
+		if digests[1] == digests[0] || digests[2] != digests[0] {
+			t.Fatalf("provider body digests = %v, want conflict mutation then original replay", digests)
+		}
+		if deduped != 1 || conflicts != 1 || applied != 1 {
+			t.Fatalf("provider deduped/conflicts/applied = %d/%d/%d, want 1/1/1", deduped, conflicts, applied)
+		}
+
+		sess, ok := p.Session(testSUPI, 1)
+		if !ok {
+			t.Fatal("session missing")
+		}
+		stored, ok := p.findStoredUpdate(sess, issue105RequestKeyUC)
+		if !ok {
+			t.Fatal("canonical request missing after retry")
+		}
+		if got := sha256Hex(stored.body); got != original.BodyDigest {
+			t.Fatalf("canonical body digest = %s, want original %s", got, original.BodyDigest)
+		}
+	})
+}
+
 // TestIssue105LateReleaseCompleteFromOldGenerationIsFenced proves item 3: an
 // N1 0xD4 retained from peer-local generation 0 cannot reach the new Run's
 // generation 1, and peer-local generation is not an Owner releaseGeneration.
@@ -439,7 +539,7 @@ func TestIssue105MalformedMultipartAndFixtures(t *testing.T) {
 			t.Fatalf("error %v is not ErrInvalidInput", err)
 		}
 	})
-	t.Run("joint wire fixture preserves both slots", func(t *testing.T) {
+	t.Run("joint wire fixture is self-consistent", func(t *testing.T) {
 		parts, err := ParseMultipartRelated(issue105MultipartCT, issue105Fixture(t, "multipart-joint-continuation.bin"), 1<<20)
 		if err != nil {
 			t.Fatalf("ParseMultipartRelated: %v", err)
@@ -447,25 +547,39 @@ func TestIssue105MalformedMultipartAndFixtures(t *testing.T) {
 		if len(parts) != 3 {
 			t.Fatalf("parts = %d, want root + N1 + N2", len(parts))
 		}
-		byID := map[string]Part{}
-		for _, part := range parts {
-			if part.ContentID != "" {
-				byID[part.ContentID] = part
-			}
+		rootMT, _, err := mediaType(parts[0].ContentType)
+		if err != nil || !isJSONMediaType(rootMT) {
+			t.Fatalf("root part media type = %q, want JSON", parts[0].ContentType)
 		}
-		if _, ok := byID[issue105N1ContentID]; !ok {
-			t.Fatalf("missing N1 Content-ID %q", issue105N1ContentID)
+		if parts[0].ContentID != "" {
+			t.Fatalf("root part Content-ID = %q, want structural (empty) reference", parts[0].ContentID)
 		}
-		if _, ok := byID[issue105N2ContentID]; !ok {
-			t.Fatalf("missing N2 Content-ID %q", issue105N2ContentID)
+		var root map[string]any
+		if err := json.Unmarshal(parts[0].Data, &root); err != nil {
+			t.Fatalf("decode fixture root: %v", err)
 		}
-		root := map[string]any{
-			"n1SmMsg":      map[string]any{"contentId": issue105N1ContentID},
-			"n2SmInfoType": "PDU_RES_REL_RSP",
-			"n2SmInfo":     map[string]any{"contentId": issue105N2ContentID},
+		// The fixture root must reference the fixture's own parts. This is the
+		// exact linkage the real parser + envelope guard consume, so the test
+		// never rebuilds a synthetic root from assumed Content-IDs.
+		n1ID, n2ID, n2Type := requestReferences(parts[0].Data, parts[1:])
+		if n1ID != issue105N1ContentID || n2ID != issue105N2ContentID || n2Type != "PDU_RES_REL_RSP" {
+			t.Fatalf("fixture root references = %q/%q/%q, want %q/%q/PDU_RES_REL_RSP",
+				n1ID, n2ID, n2Type, issue105N1ContentID, issue105N2ContentID)
 		}
-		if err := validateUpdateEnvelope(root, []Part{byID[issue105N1ContentID], byID[issue105N2ContentID]}); err != nil {
-			t.Fatalf("joint fixture failed envelope validation: %v", err)
+		if len(parts[1:]) != 2 || parts[1].ContentID != issue105N1ContentID || parts[2].ContentID != issue105N2ContentID {
+			t.Fatalf("binary Content-IDs = %q/%q, want %q/%q",
+				parts[1].ContentID, parts[2].ContentID, issue105N1ContentID, issue105N2ContentID)
+		}
+		if !bytes.Equal(parts[1].Data, []byte{0x2e, 1, 1, 0xd4}) {
+			t.Fatalf("N1 bytes = %x, want 2e 01 01 d4", parts[1].Data)
+		}
+		// The joint N2 payload is the live encoder's one-octet APER transfer,
+		// not a hand-written two-octet placeholder.
+		if got, want := parts[2].Data, n2transfer.EncodeReleaseResponseTransfer(); !bytes.Equal(got, want) {
+			t.Fatalf("N2 bytes = %x, want %x (EncodeReleaseResponseTransfer)", got, want)
+		}
+		if err := validateUpdateEnvelope(root, parts[1:]); err != nil {
+			t.Fatalf("parsed joint fixture failed envelope validation: %v", err)
 		}
 	})
 	t.Run("Content-ID mismatch fixture", func(t *testing.T) {
@@ -592,22 +706,65 @@ func TestIssue105IdentityBoundaryNames(t *testing.T) {
 	}
 }
 
+// TestIssue105OutputJSONKeysArePeerLocal proves the #105 output-schema rename:
+// RunResult/Session JSON carries scenarioLabel and peerLocalGeneration, and a
+// bare runId/generation key is absent. Historical acceptance artifacts keep the
+// old keys and are not rewritten; the migration note lives in docs.
+func TestIssue105OutputJSONKeysArePeerLocal(t *testing.T) {
+	sc := baseScenario()
+	_, _, res := runIssue105Scenario(t, sc, false)
+
+	data, err := json.Marshal(res)
+	if err != nil {
+		t.Fatalf("marshal RunResult: %v", err)
+	}
+	var root map[string]any
+	if err := json.Unmarshal(data, &root); err != nil {
+		t.Fatalf("decode RunResult: %v", err)
+	}
+	if got := root["scenarioLabel"]; got != "run-test-1" {
+		t.Fatalf("RunResult scenarioLabel = %v, want run-test-1", got)
+	}
+	for _, legacy := range []string{"runId", "runID", "generation"} {
+		if _, present := root[legacy]; present {
+			t.Fatalf("RunResult still emits legacy key %q: %s", legacy, data)
+		}
+	}
+	sessions, ok := root["sessions"].([]any)
+	if !ok || len(sessions) != 1 {
+		t.Fatalf("RunResult sessions = %v", root["sessions"])
+	}
+	sess, ok := sessions[0].(map[string]any)
+	if !ok {
+		t.Fatalf("session projection = %T", sessions[0])
+	}
+	if got := sess["peerLocalGeneration"]; got != float64(1) {
+		t.Fatalf("session peerLocalGeneration = %v, want 1", got)
+	}
+	if _, present := sess["generation"]; present {
+		t.Fatalf("session still emits legacy generation key: %v", sess)
+	}
+}
+
 // TestIssue105FixturePathsAndSHAArePinned proves item 7: the fixture paths, the
 // env-5gc-sim source SHA/tree and the Next EC07 migration SHA are fixed in the
 // test and verified against the checked-in manifest.
 func TestIssue105FixturePathsAndSHAArePinned(t *testing.T) {
 	var manifest struct {
-		Issue         string   `json:"issue"`
-		Acceptance    string   `json:"acceptance"`
-		SRVersion     string   `json:"srVersion"`
-		SourceRepo    string   `json:"sourceRepo"`
-		SourceSHA     string   `json:"sourceSHA"`
-		SourceTree    string   `json:"sourceTree"`
-		SourcePaths   []string `json:"sourcePaths"`
-		NextSHA       string   `json:"nextSHA"`
-		F06Version    string   `json:"f06Version"`
-		NextEC07Paths []string `json:"nextEC07Paths"`
-		Fixtures      []struct {
+		Issue             string   `json:"issue"`
+		Acceptance        string   `json:"acceptance"`
+		SRVersion         string   `json:"srVersion"`
+		SourceRepo        string   `json:"sourceRepo"`
+		BaseSHA           string   `json:"baseSHA"`
+		BaseTree          string   `json:"baseTree"`
+		SourceSHA         string   `json:"sourceSHA"`
+		SourceTree        string   `json:"sourceTree"`
+		SourcePaths       []string `json:"sourcePaths"`
+		FixtureProvenance string   `json:"fixtureProvenance"`
+		NextSHA           string   `json:"nextSHA"`
+		F06Version        string   `json:"f06Version"`
+		NextEC07Paths     []string `json:"nextEC07Paths"`
+		Fixtures          []struct {
 			Path   string `json:"path"`
 			SHA256 string `json:"sha256"`
 		} `json:"fixtures"`
@@ -620,9 +777,16 @@ func TestIssue105FixturePathsAndSHAArePinned(t *testing.T) {
 		t.Fatalf("manifest issue/acceptance = %q/%q", manifest.Issue, manifest.Acceptance)
 	}
 	if manifest.SRVersion != issue105SRVersion || manifest.SourceRepo != issue105SourceRepo ||
+		manifest.BaseSHA != issue105BaseSHA || manifest.BaseTree != issue105BaseTree ||
 		manifest.SourceSHA != issue105SourceSHA || manifest.SourceTree != issue105SourceTree ||
 		manifest.NextSHA != issue105NextSHA || manifest.F06Version != issue105F06Version {
 		t.Fatalf("manifest identity drifted: %+v", manifest)
+	}
+	if manifest.SourceSHA == manifest.BaseSHA {
+		t.Fatal("fixture source SHA must be the code revision, not the fixed input base")
+	}
+	if manifest.FixtureProvenance != issue105FixtureProv {
+		t.Fatalf("fixture provenance = %q, want %q", manifest.FixtureProvenance, issue105FixtureProv)
 	}
 	if len(manifest.SourcePaths) == 0 || len(manifest.NextEC07Paths) == 0 || len(manifest.Fixtures) == 0 {
 		t.Fatal("manifest must list source paths, Next EC07 paths and fixtures")
@@ -634,7 +798,12 @@ func TestIssue105FixturePathsAndSHAArePinned(t *testing.T) {
 		if _, err := os.Stat(filepath.Join("..", "..", path)); err != nil {
 			t.Fatalf("fixed source path %q missing: %v", path, err)
 		}
+		// The head worktree is not enough: the manifest claims sourceSHA, so
+		// every listed source must actually exist at that checkoutable SHA.
+		assertIssue105GitObject(t, manifest.SourceSHA, path, "")
 	}
+	assertIssue105GitObject(t, manifest.SourceSHA, "", manifest.SourceTree)
+	assertIssue105GitObject(t, manifest.BaseSHA, "", manifest.BaseTree)
 	for _, path := range manifest.NextEC07Paths {
 		if !strings.HasPrefix(path, "docs/") {
 			t.Fatalf("unexpected Next EC07 path %q", path)
@@ -674,6 +843,9 @@ func assertNoHostOrOwnerIdentityKeys(t *testing.T, label string, v any) {
 		"runId": {}, "runID": {}, "hostRunId": {}, "responseObligation": {},
 		"responseObligationId": {}, "artifactRef": {}, "releaseGeneration": {},
 		"releaseTxn": {}, "generationOfOwner": {},
+		// A bare "generation" key is the pre-#105 Owner-facing spelling. The
+		// peer may emit only peerLocalGeneration.
+		"generation": {},
 	}
 	var walk func(any)
 	walk = func(node any) {
@@ -692,4 +864,37 @@ func assertNoHostOrOwnerIdentityKeys(t *testing.T, label string, v any) {
 		}
 	}
 	walk(decoded)
+}
+
+// assertIssue105GitObject proves the manifest provenance is checkoutable: the
+// named SHA must contain the source path (or the expected tree) in this repo.
+// It skips only when the fixture test runs outside a git worktree, where the
+// claim cannot be checked either way.
+func assertIssue105GitObject(t *testing.T, sha, path, wantTree string) {
+	t.Helper()
+	git, err := exec.LookPath("git")
+	if err != nil {
+		t.Skipf("git unavailable: cannot verify manifest source SHA %s", sha)
+	}
+	repo := filepath.Join("..", "..")
+	if out, err := exec.Command(git, "-C", repo, "rev-parse", "--is-inside-work-tree").Output(); err != nil ||
+		strings.TrimSpace(string(out)) != "true" {
+		t.Skipf("not a git worktree: manifest source SHA %s not verifiable (%v %s)", sha, err, out)
+	}
+	spec := sha
+	if path != "" {
+		spec = sha + ":" + path
+	}
+	if out, err := exec.Command(git, "-C", repo, "cat-file", "-e", spec).CombinedOutput(); err != nil {
+		t.Fatalf("manifest source %q is not checkoutable: %v (%s)", spec, err, strings.TrimSpace(string(out)))
+	}
+	if wantTree != "" {
+		out, err := exec.Command(git, "-C", repo, "rev-parse", sha+"^{tree}").Output()
+		if err != nil {
+			t.Fatalf("rev-parse %s^{tree}: %v", sha, err)
+		}
+		if got := strings.TrimSpace(string(out)); got != wantTree {
+			t.Fatalf("manifest tree for %s = %s, want %s", sha, got, wantTree)
+		}
+	}
 }

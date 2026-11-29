@@ -395,24 +395,34 @@ func (p *Peer) sendPreparedUpdate(ctx context.Context, sess Session, requestKey,
 		}
 	}
 	key := fmt.Sprintf(requestLogKeyFormat, sess.Key, sess.Generation, requestKey)
-	stored := &storedUpdate{
-		record:      record,
-		url:         updateURL,
-		contentType: contentType,
-		body:        append([]byte(nil), body...),
-		rootJSON:    append([]byte(nil), rootJSON...),
-		parts:       append([]Part(nil), parts...),
-		attempts:    attempt,
-	}
-	if previous, exists := p.updates[key]; exists {
-		stored.attempts = previous.attempts + 1
-	}
-	p.updates[key] = stored
-	if record.PeerLocalGeneration != p.generation || p.sessions[sess.Key] == nil {
-		p.retireUpdateLocked(stored)
+	if outcome == updateOutcomeSameIDBodyConflict {
+		// A conflict attempt is evidence only. Keep the originally stored
+		// canonical request (body/digest/parts) so a later retry replays the
+		// logical request rather than the mutated conflict bytes; only advance
+		// the attempt counter shared with that canonical entry.
+		if previous, exists := p.updates[key]; exists {
+			previous.attempts = attempt
+		}
 	} else {
-		p.updateHistory = append(p.updateHistory, stored)
-		p.trimUpdateHistoryLocked()
+		stored := &storedUpdate{
+			record:      record,
+			url:         updateURL,
+			contentType: contentType,
+			body:        append([]byte(nil), body...),
+			rootJSON:    append([]byte(nil), rootJSON...),
+			parts:       append([]Part(nil), parts...),
+			attempts:    attempt,
+		}
+		if previous, exists := p.updates[key]; exists {
+			stored.attempts = previous.attempts + 1
+		}
+		p.updates[key] = stored
+		if record.PeerLocalGeneration != p.generation || p.sessions[sess.Key] == nil {
+			p.retireUpdateLocked(stored)
+		} else {
+			p.updateHistory = append(p.updateHistory, stored)
+			p.trimUpdateHistoryLocked()
+		}
 	}
 	p.event(Event{Type: "nsmf.update.request", SUPI: sess.SUPI, PSI: sess.PSI, Detail: map[string]any{
 		"requestKey":          requestKey,

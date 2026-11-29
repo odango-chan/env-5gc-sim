@@ -3,8 +3,10 @@
   "acceptance": "AC-019-02",
   "srVersion": "0.2.15",
   "sourceRepo": "odango-chan/env-5gc-sim",
-  "sourceSHA": "6ba1dc47049013e19d93222fb308ffead7eb4c0e",
-  "sourceTree": "18bd61763ae20080d7f7f4c7334f5ea5d752639b",
+  "baseSHA": "6ba1dc47049013e19d93222fb308ffead7eb4c0e",
+  "baseTree": "18bd61763ae20080d7f7f4c7334f5ea5d752639b",
+  "sourceSHA": "58854c3c70774371f087edfbceab788ad9da908e",
+  "sourceTree": "e005d9a85eb9b40f2da9bc59c5b5faf8c66bec53",
   "sourcePaths": [
     "internal/mockamf/request_identity.go",
     "internal/mockamf/peer.go",
@@ -13,6 +15,7 @@
     "internal/mockamf/ue_modify.go",
     "internal/mockamf/ue_release.go"
   ],
+  "fixtureProvenance": "Generated testdata in the PR #87 change set from the sourceSHA parser/encoder; exact bytes are pinned by the sha256 digests below.",
   "nextRepo": "odango-chan/ca-agent-next",
   "nextSHA": "93f1389e7c5968cd30e8a74137207094864ecca0",
   "f06Version": "0.3.1",
@@ -41,7 +44,7 @@
     },
     {
       "path": "multipart-joint-continuation.bin",
-      "sha256": "sha256:6a2838e572b5ee5758646e0591d34f4b54840342793c36a89913b8a5807e82ea"
+      "sha256": "sha256:4e8cbe9fefc2e4676cc87dbc9320164ff11b82736f39811095eac656ca7869c8"
     },
     {
       "path": "multipart-truncated.bin",

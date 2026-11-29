@@ -1,4 +1,8 @@
 *.patch -whitespace
 
-# Issue #105 multipart fixtures keep wire CRLF; treat them as binary.
-internal/mockamf/testdata/issue-105/*.bin -diff
+# Issue #105 multipart fixtures keep RFC 2046 wire CRLF. Mark them `binary`
+# (i.e. -text -diff -merge) so core.autocrlf cannot rewrite their bytes on
+# checkout; the manifest pins each fixture's SHA-256.
+internal/mockamf/testdata/issue-105/multipart-joint-continuation.bin binary
+internal/mockamf/testdata/issue-105/multipart-duplicate-content-id.bin binary
+internal/mockamf/testdata/issue-105/multipart-truncated.bin binary
