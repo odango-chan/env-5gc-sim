@@ -35,12 +35,17 @@ type StepResult struct {
 // Runtime Outcome; the external harness must independently assert real SMF/MAS
 // state.
 type RunResult struct {
-	Scenario string       `json:"scenario"`
-	RunID    string       `json:"runId"`
-	Status   string       `json:"status"` // PASS / FAIL
-	Steps    []StepResult `json:"steps"`
-	Sessions []Session    `json:"sessions"`
-	Events   []Event      `json:"events"`
+	Scenario string `json:"scenario"`
+	// ScenarioLabel is the scenario-local label, never a Host Run identity.
+	ScenarioLabel string `json:"scenarioLabel"`
+	Status        string `json:"status"` // PASS / FAIL
+	// OwnerEvidenceRef is an opaque external reference. The peer records the
+	// pointer only and never asserts the Owner outcome itself.
+	OwnerEvidenceRef string                  `json:"ownerEvidenceRef,omitempty"`
+	Steps            []StepResult            `json:"steps"`
+	Sessions         []Session               `json:"sessions"`
+	Events           []Event                 `json:"events"`
+	ProtocolRequests []ProtocolRequestRecord `json:"protocolRequests,omitempty"`
 }
 
 // RunScenario executes the explicit top-level scenario steps sequentially. A
@@ -50,19 +55,27 @@ func (p *Peer) RunScenario(ctx context.Context, s Scenario) (*RunResult, error) 
 	if err := s.Validate(); err != nil {
 		return nil, err
 	}
-	res := &RunResult{Scenario: s.Name, RunID: s.RunID, Status: "FAIL"}
+	res := &RunResult{Scenario: s.Name, ScenarioLabel: s.Label(), OwnerEvidenceRef: s.OwnerEvidenceRef, Status: "FAIL"}
+	if s.OwnerEvidenceRef != "" {
+		p.record(Event{Type: "scenario.owner_evidence.referenced", Detail: map[string]any{
+			"ownerEvidenceRef": s.OwnerEvidenceRef,
+			"note":             "reference only; Mock AMF does not own or synthesize the Owner outcome/receipt",
+		}})
+	}
 	for i, step := range s.Steps {
 		sr, err := p.executeStep(ctx, s, step, i)
 		res.Steps = append(res.Steps, sr)
 		if err != nil {
 			res.Sessions = p.Sessions()
 			res.Events = p.Events()
+			res.ProtocolRequests = p.ProtocolRequests()
 			return res, fmt.Errorf("step %d (%s): %w", i, step.Action, err)
 		}
 	}
 	res.Status = "PASS"
 	res.Sessions = p.Sessions()
 	res.Events = p.Events()
+	res.ProtocolRequests = p.ProtocolRequests()
 	return res, nil
 }
 
@@ -197,6 +210,19 @@ func (p *Peer) runStep(ctx context.Context, s Scenario, step Step) error {
 		return p.ueReleaseComplete(ctx, ue)
 	case "ue-release-n2-response":
 		return p.ueReleaseN2Response(ctx, ue)
+	case "ue-release-confirmations":
+		return p.ueReleaseConfirmations(ctx, ue)
+	case "resend-update":
+		return p.resendUpdate(ctx, ue, step.RetryMode, step.Request, step.RetryGeneration)
+	case "peer-reset":
+		p.mu.Lock()
+		p.resetLocked()
+		if step.ReuseKeys {
+			p.tombstones = map[string]tombstone{}
+			p.tombstoneOrder = nil
+		}
+		p.mu.Unlock()
+		return nil
 	case "ue-modify-request":
 		return p.ueModifyRequest(ctx, ue)
 	case "ue-modify-complete":
@@ -265,7 +291,7 @@ func (p *Peer) createJSON(s Scenario, ue UEScenario) map[string]any {
 		"pduSessionId":   ue.PDUSessionID,
 		"dnn":            ue.DNN,
 		"sNssai":         map[string]any{"sst": ue.SNSSAI.SST, "sd": ue.SNSSAI.SD},
-		"servingNfId":    "mock-amf-" + s.RunID,
+		"servingNfId":    "mock-amf-" + s.Label(),
 		"guami":          map[string]any{"plmnId": plmn, "amfId": "010203"},
 		"servingNetwork": plmn,
 		"anType":         "3GPP_ACCESS",
@@ -364,7 +390,7 @@ func (p *Peer) createSMContext(ctx context.Context, s Scenario, ue UEScenario) e
 		p.AbortCreate(ue.SUPI, ue.PDUSessionID)
 		return fmt.Errorf("%w: Location %q has no SM Context path", ErrTransport, location)
 	}
-	if _, err := p.BindCreate(s.RunID, ue.SUPI, ue.PDUSessionID, status, loc.String(), map[string]any{
+	if _, err := p.BindCreate(s.Label(), ue.SUPI, ue.PDUSessionID, status, loc.String(), map[string]any{
 		// Retain the exact Create request this peer sent, mirroring the update
 		// ledger, so the acceptance artifact can pin the Nsmf Create instead of
 		// reconstructing it from the scenario.
@@ -491,7 +517,7 @@ func (p *Peer) updateSetupResponse(ctx context.Context, _ Scenario, ue UEScenari
 		return fmt.Errorf("%w: session %s is in state %s, not %s",
 			ErrConflict, sess.Key, sess.State, stateN1N2Received)
 	}
-	teid := ranTeid(sess.RunID, ue)
+	teid := ranTeid(sess.ScenarioLabel, ue)
 	if !sameQFISet(setup.QosFlowIDs, ue.RAN.QosFlowIDs) {
 		return fmt.Errorf("%w: incoming N2 QFIs %v do not match scenario %v",
 			ErrCorrelation, setup.QosFlowIDs, ue.RAN.QosFlowIDs)
@@ -518,14 +544,13 @@ func (p *Peer) updateSetupResponse(ctx context.Context, _ Scenario, ue UEScenari
 	if err != nil {
 		return err
 	}
-	ct, body, err := BuildMultipartRelated([]Part{
-		{ContentID: "root", ContentType: mimeJSON, Data: root},
-		{ContentID: contentIDNGAP, ContentType: mimeNGAP, Data: n2},
-	})
+	parts := []Part{{ContentID: contentIDNGAP, ContentType: mimeNGAP, Data: n2}}
+	ct, body, err := BuildMultipartRelated(append([]Part{{ContentID: "root", ContentType: mimeJSON, Data: root}}, parts...))
 	if err != nil {
 		return err
 	}
-	status, _, respBody, err := p.doHTTP(ctx, http.MethodPost, updateURL, ct, body)
+	status, _, respBody, requestID, err := p.sendPreparedUpdate(ctx, sess,
+		"update-setup-response", updateURL, ct, root, parts, body, updateSendOptions{})
 	if err != nil {
 		return err
 	}
@@ -545,6 +570,7 @@ func (p *Peer) updateSetupResponse(ctx context.Context, _ Scenario, ue UEScenari
 		"updateBodyDigest":       sha256Hex(body),
 		"updateContentType":      ct,
 		"updateSmContextRequest": "PDU_RES_SETUP_RSP",
+		"externalRequestId":      requestID,
 	})
 	return nil
 }
@@ -622,14 +648,13 @@ func (p *Peer) updateModifyResponse(ctx context.Context, _ Scenario, ue UEScenar
 	if err != nil {
 		return err
 	}
-	ct, body, err := BuildMultipartRelated([]Part{
-		{ContentID: "root", ContentType: mimeJSON, Data: root},
-		{ContentID: contentIDNGAP, ContentType: mimeNGAP, Data: n2},
-	})
+	parts := []Part{{ContentID: contentIDNGAP, ContentType: mimeNGAP, Data: n2}}
+	ct, body, err := BuildMultipartRelated(append([]Part{{ContentID: "root", ContentType: mimeJSON, Data: root}}, parts...))
 	if err != nil {
 		return err
 	}
-	status, _, respBody, err := p.doHTTP(ctx, http.MethodPost, updateURL, ct, body)
+	status, _, respBody, requestID, err := p.sendPreparedUpdate(ctx, sess,
+		"update-modify-response", updateURL, ct, root, parts, body, updateSendOptions{})
 	if err != nil {
 		return err
 	}
@@ -643,6 +668,7 @@ func (p *Peer) updateModifyResponse(ctx context.Context, _ Scenario, ue UEScenar
 		"ranN3Teid":              dlTeid,
 		"qosFlowIds":             acceptedQFI,
 		"updateSmContextRequest": "PDU_RES_MOD_RSP",
+		"externalRequestId":      requestID,
 	})
 	return nil
 }
@@ -725,6 +751,13 @@ func (p *Peer) applySBIHeaders(req *http.Request, facade bool) {
 }
 
 func (p *Peer) doHTTP(ctx context.Context, method, target, contentType string, body []byte) (int, http.Header, []byte, error) {
+	return p.doHTTPWithHeaders(ctx, method, target, contentType, body, nil)
+}
+
+// doHTTPWithHeaders is doHTTP plus caller-supplied SBI headers. The private
+// X-CA-Request-Id is the only such header this peer sets; it is test-peer
+// protocol identity, not a Host Run identity.
+func (p *Peer) doHTTPWithHeaders(ctx context.Context, method, target, contentType string, body []byte, extra http.Header) (int, http.Header, []byte, error) {
 	req, err := http.NewRequestWithContext(ctx, method, target, strings.NewReader(string(body)))
 	if err != nil {
 		return 0, nil, nil, err
@@ -733,6 +766,9 @@ func (p *Peer) doHTTP(ctx context.Context, method, target, contentType string, b
 		req.Header.Set("Content-Type", contentType)
 	}
 	req.Header.Set("Accept", "application/json")
+	for name, values := range extra {
+		req.Header[name] = append([]string(nil), values...)
+	}
 	p.applySBIHeaders(req, true)
 	resp, err := p.client.Do(req)
 	if err != nil {

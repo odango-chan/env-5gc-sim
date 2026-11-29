@@ -19,18 +19,24 @@ var (
 	ErrCorrelation  = errors.New("mockamf: correlation rejected")
 	ErrConflict     = errors.New("mockamf: conflict")
 	ErrTimeout      = errors.New("mockamf: timeout")
+	// ErrStaleGeneration reports a wire request retained from an older
+	// peer-local generation. The peer refuses to replay it into the current
+	// generation instead of letting it mutate new state.
+	ErrStaleGeneration = errors.New("mockamf: stale peer-local generation")
 )
 
 // Event is one peer-ledger record. Seq is the deterministic ordering authority;
 // At is informational only.
 type Event struct {
-	Seq    uint64         `json:"seq"`
-	At     time.Time      `json:"at"`
-	RunID  string         `json:"runId,omitempty"`
-	Type   string         `json:"type"`
-	SUPI   string         `json:"supi,omitempty"`
-	PSI    uint8          `json:"pduSessionId,omitempty"`
-	Detail map[string]any `json:"detail,omitempty"`
+	Seq uint64    `json:"seq"`
+	At  time.Time `json:"at"`
+	// ScenarioLabel is the scenario's local label. It is not a Host Run
+	// identity and must never be emitted as one.
+	ScenarioLabel string         `json:"scenarioLabel,omitempty"`
+	Type          string         `json:"type"`
+	SUPI          string         `json:"supi,omitempty"`
+	PSI           uint8          `json:"pduSessionId,omitempty"`
+	Detail        map[string]any `json:"detail,omitempty"`
 }
 
 // Peer is the standalone Mock AMF SBI test peer.
@@ -57,6 +63,18 @@ type Peer struct {
 	// controlCh is the armed "await-control" scenario barrier. It is nil when
 	// no step is waiting for the runner.
 	controlCh chan struct{}
+	// requestSeq allocates the private, peer-generated X-CA-Request-Id. The
+	// sequence is peer-local and never a Host Run identity.
+	requestSeq uint64
+	// requests is the protocol-identity ledger for UpdateSMContext requests
+	// this peer sent. It carries only request identity and peer-local state.
+	requests []ProtocolRequestRecord
+	// updates stores the exact request per (peer generation, session, logical
+	// key) so a retry can reuse the same externalRequestId and body.
+	updates map[string]*storedUpdate
+	// updateHistory retains retired-generation requests for the explicit
+	// stale-generation fixture. It is bounded by maxTombstones.
+	updateHistory []*storedUpdate
 }
 
 // NewPeer creates a peer. The caller owns process lifecycle.
@@ -72,6 +90,7 @@ func NewPeer(cfg Config, logger *log.Logger) *Peer {
 		pending:    map[string]*pendingCreate{},
 		tombstones: map[string]tombstone{},
 		waiters:    map[string]chan struct{}{},
+		updates:    map[string]*storedUpdate{},
 	}
 }
 
@@ -81,8 +100,8 @@ func (p *Peer) event(ev Event) {
 	ev.Seq = p.seq
 	p.seq++
 	ev.At = p.now()
-	if ev.RunID == "" {
-		ev.RunID = p.runIDLocked()
+	if ev.ScenarioLabel == "" {
+		ev.ScenarioLabel = p.scenarioLabelLocked()
 	}
 	if len(p.events) >= p.cfg.MaxEvents {
 		copy(p.events, p.events[1:])
@@ -91,9 +110,11 @@ func (p *Peer) event(ev Event) {
 	p.events = append(p.events, ev)
 }
 
-func (p *Peer) runIDLocked() string {
+// scenarioLabelLocked is the config scenario's local label. The peer never
+// generates, holds or returns a Host Run/responseObligation identity.
+func (p *Peer) scenarioLabelLocked() string {
 	if p.cfg.Scenario != nil {
-		return p.cfg.Scenario.RunID
+		return p.cfg.Scenario.Label()
 	}
 	return ""
 }
@@ -247,7 +268,7 @@ func safeRequestPath(path string) string {
 }
 
 func (p *Peer) handleHealth(w http.ResponseWriter, _ *http.Request) {
-	writeJSON(w, http.StatusOK, map[string]any{"status": "ok", "generation": p.currentGeneration()})
+	writeJSON(w, http.StatusOK, map[string]any{"status": "ok", "peerLocalGeneration": p.currentGeneration()})
 }
 
 func (p *Peer) currentGeneration() uint64 {
@@ -294,7 +315,7 @@ func (p *Peer) handleReset(w http.ResponseWriter, r *http.Request) {
 		p.tombstoneOrder = nil
 	}
 	p.mu.Unlock()
-	writeJSON(w, http.StatusOK, map[string]any{"generation": gen, "reusedKeys": reused})
+	writeJSON(w, http.StatusOK, map[string]any{"peerLocalGeneration": gen, "reusedKeys": reused})
 }
 
 func (p *Peer) handleContinue(w http.ResponseWriter, _ *http.Request) {

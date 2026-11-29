@@ -89,6 +89,7 @@ type N1N2Event struct {
 // that answered it, and the authorized values decoded from that command. It is
 // protocol handshake evidence, not an SMF/PFCP state assertion.
 type UEModifyRecord struct {
+	ExternalRequestID         string `json:"externalRequestId,omitempty"`
 	RequestDigest             string `json:"requestDigest"`
 	RequestBytes              int    `json:"requestBytes"`
 	CommandStatus             int    `json:"commandStatus"`
@@ -127,17 +128,24 @@ type FailureNotificationRecord struct {
 
 // Session is Mock AMF-local protocol state. It is never authoritative SMF state.
 type Session struct {
-	Key           string     `json:"key"`
-	RunID         string     `json:"runId"`
-	Generation    uint64     `json:"generation"`
-	TransactionID string     `json:"transactionId"`
-	SUPI          string     `json:"supi"`
-	PSI           uint8      `json:"pduSessionId"`
-	State         string     `json:"state"`
-	LogicalURI    string     `json:"logicalSmContextUri,omitempty"`
-	EffectiveURI  string     `json:"effectiveRequestUri,omitempty"`
-	CreateStatus  int        `json:"createStatus,omitempty"`
-	N1N2          *N1N2Event `json:"n1n2,omitempty"`
+	Key string `json:"key"`
+	// ScenarioLabel is the scenario's local label. It is not a Host Run
+	// identity; this peer never generates, holds or returns one.
+	ScenarioLabel string `json:"scenarioLabel,omitempty"`
+	// Generation is the peer-local reset generation. It is not an Owner
+	// releaseGeneration and cannot stand in for one.
+	Generation          uint64              `json:"peerLocalGeneration"`
+	TransactionID       string              `json:"transactionId"`
+	LastUpdateRequestID string              `json:"lastUpdateRequestId,omitempty"`
+	UpdateRequestCount  int                 `json:"updateRequestCount,omitempty"`
+	Continuation        *ContinuationRecord `json:"continuation,omitempty"`
+	SUPI                string              `json:"supi"`
+	PSI                 uint8               `json:"pduSessionId"`
+	State               string              `json:"state"`
+	LogicalURI          string              `json:"logicalSmContextUri,omitempty"`
+	EffectiveURI        string              `json:"effectiveRequestUri,omitempty"`
+	CreateStatus        int                 `json:"createStatus,omitempty"`
+	N1N2                *N1N2Event          `json:"n1n2,omitempty"`
 	// SetupN1N2 pins the original establishment transfer. A later Modify
 	// Request replaces N1N2 but must not erase the Setup Response correlation.
 	SetupN1N2                 *N1N2Event                 `json:"setupN1N2,omitempty"`
@@ -206,7 +214,8 @@ func (p *Peer) AbortCreate(supi string, psi uint8) {
 }
 
 // BindCreate associates an SM Context Location with a session after Create.
-func (p *Peer) BindCreate(runID, supi string, psi uint8, status int, location string, detail ...map[string]any) (*Session, error) {
+// scenarioLabel is the local scenario label, never a Host Run identity.
+func (p *Peer) BindCreate(scenarioLabel, supi string, psi uint8, status int, location string, detail ...map[string]any) (*Session, error) {
 	if supi == "" || psi < 1 || location == "" {
 		return nil, fmt.Errorf("%w: supi, pduSessionId and Location are required", ErrInvalidInput)
 	}
@@ -227,12 +236,12 @@ func (p *Peer) BindCreate(runID, supi string, psi uint8, status int, location st
 	tx := fmt.Sprintf("tx-%d-%d", gen, p.txCounter)
 	p.tombstonesDelete(key)
 	s := &Session{
-		Key: key, RunID: runID, Generation: gen, TransactionID: tx, SUPI: supi, PSI: psi,
+		Key: key, ScenarioLabel: scenarioLabel, Generation: gen, TransactionID: tx, SUPI: supi, PSI: psi,
 		State: stateSMContextBound, LogicalURI: location, CreateStatus: status,
 	}
 	p.sessions[key] = s
 	createDetail := map[string]any{
-		"status": status, "location": location, "generation": gen, "transactionId": tx,
+		"status": status, "location": location, "peerLocalGeneration": gen, "transactionId": tx,
 	}
 	for _, d := range detail {
 		for k, v := range d {
@@ -641,6 +650,33 @@ func (p *Peer) MarkUEReleaseN2(supi string, psi uint8, status int) {
 	}})
 }
 
+// MarkUEReleaseConfirmations records one UpdateSMContext that carries both
+// continuation slots (N1 0xD4 + N2 PDU_RES_REL_RSP). Both Content-IDs and
+// discriminators come from the same request; the peer does not model them as
+// two separate actions.
+func (p *Peer) MarkUEReleaseConfirmations(supi string, psi uint8, status int, continuation ContinuationRecord) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	s, ok := p.sessions[sessionKey(supi, psi)]
+	if !ok {
+		return
+	}
+	s.N1ReleaseCompleteStatus = status
+	s.N2ReleaseResponseStatus = status
+	s.Continuation = &continuation
+	s.State = stateReleased
+	p.event(Event{Type: "nsmf.ue_release.confirmations", SUPI: supi, PSI: psi, Detail: map[string]any{
+		"status":              status,
+		"transactionId":       s.TransactionID,
+		"requestId":           continuation.RequestID,
+		"n1ContentId":         continuation.N1ContentID,
+		"n2ContentId":         continuation.N2ContentID,
+		"n1MessageType":       continuation.N1MessageType,
+		"n2SmInfoType":        continuation.N2SmInfoType,
+		"peerLocalGeneration": continuation.PeerLocalGeneration,
+	}})
+}
+
 // AttachCreateN1N2 binds the N1/N2 information a native SMF returns in the
 // CreateSMContext response body (SmContextCreatedData) instead of sending a
 // separate Namf N1N2MessageTransfer. The event is consumed exactly like an
@@ -848,7 +884,10 @@ func (p *Peer) resetLocked() uint64 {
 		delete(p.pending, key)
 	}
 	p.trimTombstonesLocked()
-	p.event(Event{Type: "peer.reset", Detail: map[string]any{"generation": gen}})
+	// Current-generation request lookups cannot survive a reset. Retired
+	// requests remain in updateHistory for the explicit stale-generation fence.
+	p.updates = map[string]*storedUpdate{}
+	p.event(Event{Type: "peer.reset", Detail: map[string]any{"peerLocalGeneration": gen}})
 	return gen
 }
 

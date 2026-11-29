@@ -351,7 +351,7 @@ func TestNamfModifyCommandCorrelation(t *testing.T) {
 	p := &Peer{
 		cfg: Config{MaxEvents: 100},
 		sessions: map[string]*Session{key: {
-			Key: key, RunID: "run-test-1", SUPI: testSUPI, PSI: 6,
+			Key: key, ScenarioLabel: "run-test-1", SUPI: testSUPI, PSI: 6,
 			State: stateUpdateAcknowledged, TransactionID: "tx-1",
 		}},
 	}
