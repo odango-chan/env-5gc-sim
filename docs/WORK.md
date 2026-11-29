@@ -1,6 +1,6 @@
 # env-5gc-sim 当前工作状态
 
-Updated: 2026-11-22
+Updated: 2026-11-29
 
 ## 1. Overall
 
@@ -165,6 +165,26 @@ Same-build real `ac` E2E re-run: `SCHEME_C_UE_RELEASE_POSITIVE` and
 `artifacts/acceptance/20261123-scheme-c-release-conformance/`; traceability and
 final mapping `ca-skills#83` §5.6.
 
+
+## 1.0.i Mock AMF joint continuation and private request identity fixtures (2026-11-29, unmerged branch)
+
+Issue `ca-agent-next#105` adds sender-side fixtures for SR-019 AC-019-02. The
+scenario actions `ue-release-confirmations` (one `UpdateSmContext` carrying N1
+`0xD4` + N2 `PDU_RES_REL_RSP` with both Content-IDs/slots/discriminators),
+`resend-update` (`retry` / `new` / `conflict` / `stale` over the private
+`X-CA-Request-Id`), and `peer-reset` support the retry matrix and the
+cross-generation fence. `scenarioLabel` replaces the misleading Host-Run
+spelling while the historical YAML `runId` remains an accepted alias;
+`peerLocalGeneration` is explicitly not an Owner `releaseGeneration`.
+`ownerEvidenceRef` is recorded only as an external pointer.
+
+Focused tests: `internal/mockamf/issue105_test.go` with fixtures pinned by
+`internal/mockamf/testdata/issue-105/manifest.json` to
+`env-5gc-sim@6ba1dc47049013e19d93222fb308ffead7eb4c0e` and Next
+`93f1389e7c5968cd30e8a74137207094864ecca0`. Local `go test
+./internal/mockamf -count=1 -v`, `go test ./cmd/mock-amf -count=1 -v` and
+`go test -race ./internal/mockamf` PASS. These are component fixtures only:
+AC-019-03 remains `NOT_RUN`; no real NF/Next E2E or Production PASS is claimed.
 
 ## 1.1 Product positioning
 

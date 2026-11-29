@@ -1254,3 +1254,83 @@ both Creates overlap (so a sequential runner would fail); empty/nested/out-of-
 range/unsupported validation; YAML decoding; and a failing sub-step that makes
 the group FAIL while its blocked sibling is cancelled and joined. Tests use
 context deadlines, not sleeps, as authority.
+
+## 23. Joint continuation and private request identity (Issue ca-agent-next#105, 2026-11-29)
+
+Issue #105 (SR-019 AC-019-02, SR-019 v0.2.15) adds protocol fixtures without
+changing Owner/OpenAMSM business semantics. This peer remains a protocol test
+driver; it does not own the SMF session, the Host Run, the response obligation
+or the Owner outcome.
+
+### 23.1 Joint N1/N2 continuation
+
+F06 v0.3.1 §4.1 allows one `UpdateSmContext` to carry both continuation slots.
+The `ue-release-confirmations` scenario action sends N1 `0xD4` Release Complete
+and N2 `PDU_RES_REL_RSP` in **one** multipart request and preserves both
+Content-IDs (`5gnas-sm`, `ngap-sm`), both slots (`n1SmMsg`, `n2SmInfo`) and both
+discriminators (`0xD4`, `PDU_RES_REL_RSP`). The peer records the single request
+identity, the two part digests and the peer-local generation in
+`Session.Continuation`; it does not split the two slots into independent
+Updates.
+
+### 23.2 Private `X-CA-Request-Id` retry matrix
+
+Every `UpdateSmContext` sent by the peer carries the private, non-3GPP
+`X-CA-Request-Id` header. A new logical request allocates a fresh opaque value;
+an explicit resend uses the scenario actions below.
+
+```yaml
+steps:
+  - action: resend-update
+    ue: 0
+    request: update-setup-response   # logical key of the original send
+    retryMode: retry                 # retry | new | conflict | stale
+    # retryGeneration: 1             # stale only; 0 selects the oldest retained
+```
+
+- `retry` reuses the exact id and body. The receiving Host/Plugin must replay
+  the original result without a second business transition.
+- `new` sends the same body with a fresh id. This is a new logical request.
+- `conflict` reuses the id with one changed binary octet. The Host must reject
+  it with `409`; the peer records `SAME_ID_BODY_CONFLICT_REJECTED`.
+- `stale` selects a request retained from an older peer-local generation and
+  fences it locally. No HTTP request is sent; the ledger records
+  `STALE_GENERATION_FENCED` and `sent=false`.
+
+`RunResult.protocolRequests` records only peer-local protocol identity: request
+key, operation id, `smContextRef`, `externalRequestId`, SUPI/PSI, both
+Content-IDs/discriminators, body digest and the observed status. It contains no
+Host Run, `responseObligationId`, `artifactRef`, Owner `releaseGeneration` or
+Owner receipt identity.
+
+### 23.3 Identity and generation boundary
+
+`scenarioLabel` is the scenario's local label and is the only label this peer
+emits. The historical YAML spelling `runId` is accepted as an alias of the same
+label (the two may not disagree); it is not a Host Run identity. A Session's
+`peerLocalGeneration` is the peer's reset generation, not the Owner's
+`releaseGeneration`/`releaseTxn`. The peer never generates, holds or returns a
+Host Run/response obligation or an Owner outcome. `ownerEvidenceRef`, when the
+operator configures it, is recorded verbatim as an opaque external pointer and
+never synthesized.
+
+### 23.4 Fail-closed Update envelope
+
+The sender-side guard rejects, before network I/O: `n2SmInfoExt1` (no supported
+continuation slot in this profile), a root `n1MessageType` (the N1 discriminator
+is derived from the 5GSM bytes), duplicate/missing Content-IDs, a JSON
+`contentId` reference that does not resolve to exactly one part, the wrong
+media type for a slot, an empty `n2SmInfoType`, a missing/unknown/truncated
+discriminator, a new-operation discriminator (`0xC9`/`0xD1`) mixed with a
+continuation discriminator, and malformed/truncated multipart input.
+
+### 23.5 Fixed fixtures
+
+`internal/mockamf/testdata/issue-105/manifest.json` pins this fixture set to
+`env-5gc-sim@6ba1dc47049013e19d93222fb308ffead7eb4c0e` (tree
+`18bd61763ae20080d7f7f4c7334f5ea5d752639b`), Next F06 v0.3.1 and the Next EC07
+migration commit `93f1389e7c5968cd30e8a74137207094864ecca0`. The manifest lists
+the fixture files with their SHA-256 digests and the EC07 migration paths;
+`issue105_test.go` verifies the paths, digests and fixed SHAs. These are
+component fixtures only: AC-019-03 remains `NOT_RUN`, and no real NF, Next E2E
+or Production PASS is claimed.
