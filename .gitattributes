@@ -1,1 +1,4 @@
 *.patch -whitespace
+
+# Issue #105 multipart fixtures keep wire CRLF; treat them as binary.
+internal/mockamf/testdata/issue-105/*.bin -diff
