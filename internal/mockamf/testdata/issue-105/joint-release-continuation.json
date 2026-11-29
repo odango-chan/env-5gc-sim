@@ -1,0 +1,17 @@
+{
+  "description": "Single UpdateSmContext carrying N1 0xD4 Release Complete and N2 PDU_RES_REL_RSP; fixed Content-ID/slot/discriminator expectation for Issue #105 item 1.",
+  "requestKey": "ue-release-confirmations",
+  "n1": {
+    "slot": "n1SmMsg",
+    "contentId": "5gnas-sm",
+    "mediaType": "application/vnd.3gpp.5gnas",
+    "messageType": "0xD4"
+  },
+  "n2": {
+    "slot": "n2SmInfo",
+    "contentId": "ngap-sm",
+    "mediaType": "application/vnd.3gpp.ngap",
+    "n2SmInfoType": "PDU_RES_REL_RSP"
+  },
+  "singleRequest": true
+}

@@ -1,0 +1,60 @@
+{
+  "issue": "odango-chan/ca-agent-next#105",
+  "acceptance": "AC-019-02",
+  "srVersion": "0.2.15",
+  "sourceRepo": "odango-chan/env-5gc-sim",
+  "sourceSHA": "6ba1dc47049013e19d93222fb308ffead7eb4c0e",
+  "sourceTree": "18bd61763ae20080d7f7f4c7334f5ea5d752639b",
+  "sourcePaths": [
+    "internal/mockamf/request_identity.go",
+    "internal/mockamf/peer.go",
+    "internal/mockamf/runner.go",
+    "internal/mockamf/session.go",
+    "internal/mockamf/ue_modify.go",
+    "internal/mockamf/ue_release.go"
+  ],
+  "nextRepo": "odango-chan/ca-agent-next",
+  "nextSHA": "93f1389e7c5968cd30e8a74137207094864ecca0",
+  "f06Version": "0.3.1",
+  "nextEC07Paths": [
+    "docs/架构设计/外部能力域/EC07-5GC模拟器架构原文.md",
+    "docs/架构设计/外部能力域/EC07-5GC参考领域模型原文.md",
+    "docs/设计说明书/外部能力域/EC07-5GC仿真与Mock AMF/5GC状态机设计原文.md",
+    "docs/设计说明书/外部能力域/EC07-5GC仿真与Mock AMF/Mock AMF SBI Test Peer完整设计原文.md",
+    "docs/设计说明书/外部能力域/EC07-5GC仿真与Mock AMF/Owner Local Core设计原文.md",
+    "docs/设计说明书/外部能力域/EC07-5GC仿真与Mock AMF/Simulator进程与Bindings设计原文.md",
+    "docs/设计说明书/外部能力域/EC07-5GC仿真与Mock AMF/模拟协议与Service Fabric边界设计原文.md",
+    "docs/决策记录/EC07-ADR-0001-拆分5GC参考模拟器.md",
+    "docs/决策记录/EC07-ADR-0002-Fact Owner直接观察.md",
+    "docs/决策记录/EC07-ADR-0003-Network Observation归属Service Fabric.md",
+    "docs/决策记录/EC07-ADR-0004-单进程单World.md",
+    "docs/决策记录/EC07-ADR-0005-HTTP JSON Owner API.md"
+  ],
+  "fixtures": [
+    {
+      "path": "joint-release-continuation.json",
+      "sha256": "sha256:cc00bccc96b6ef6b8a212f863c86ebc17d222ff9b8da35d206b509a02b833873"
+    },
+    {
+      "path": "multipart-duplicate-content-id.bin",
+      "sha256": "sha256:e6a965ea78f6d68a082f87167d265d8f1f85eff62001a671bcaa889e3b503e05"
+    },
+    {
+      "path": "multipart-joint-continuation.bin",
+      "sha256": "sha256:6a2838e572b5ee5758646e0591d34f4b54840342793c36a89913b8a5807e82ea"
+    },
+    {
+      "path": "multipart-truncated.bin",
+      "sha256": "sha256:ff9cc2f460cefb5bcf8e4e194992134603407413569dbb341441aa228d430117"
+    },
+    {
+      "path": "update-content-id-mismatch.json",
+      "sha256": "sha256:69c5b5c69858cac6c85d53d743602d3c2192457a267e00d5e818e31dc6482762"
+    },
+    {
+      "path": "update-n2ext1.json",
+      "sha256": "sha256:7f1ffb09393ec8e8ed7941c5db5828b581d62ae9c5102aa12db5d369f677c159"
+    }
+  ],
+  "note": "Component fixtures only. AC-019-03 remains NOT_RUN; no real NF, Next E2E or Production PASS is claimed."
+}

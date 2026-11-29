@@ -201,6 +201,23 @@ type fakeSMF struct {
 	ueCommandN1       []byte
 	ueRequestN1       []byte
 	ueReleaseN2Part   []byte
+	// Joint N1 0xD4 + N2 PDU_RES_REL_RSP continuation captured from ONE update.
+	ueReleaseJoint          int
+	ueReleaseJointN1        []byte
+	ueReleaseJointN2        []byte
+	ueReleaseJointN1CID     string
+	ueReleaseJointN2CID     string
+	ueReleaseJointRequestID string
+	// identityAware applies the Host/Plugin X-CA-Request-Id deduplication
+	// contract: same id+same body replays the original status without a second
+	// side effect, same id+different body conflicts, and a new id is a new
+	// logical request.
+	identityAware       bool
+	seenRequestIDs      map[string]requestIdentitySeen
+	identityRequestIDs  []string
+	identityBodyDigests []string
+	identityDeduped     int
+	identityConflicts   int
 	// UE-requested modify exchange.
 	ueModifyRequest    int
 	ueModifyComplete   int
@@ -221,12 +238,40 @@ type fakeSMF struct {
 
 func newFakeSMF(t *testing.T) *fakeSMF {
 	return &fakeSMF{
-		t:      t,
-		client: NewH2CClient(),
-		paging: map[string]string{},
-		n1Part: true,
-		n2Part: true,
+		t:              t,
+		client:         NewH2CClient(),
+		paging:         map[string]string{},
+		n1Part:         true,
+		n2Part:         true,
+		seenRequestIDs: map[string]requestIdentitySeen{},
 	}
+}
+
+// requestIdentitySeen is the fake Host dedup state for one X-CA-Request-Id.
+type requestIdentitySeen struct {
+	digest string
+	status int
+}
+
+// statusCapture records the status a handler chose while passing the write
+// through, so a replay can return the exact original status.
+type statusCapture struct {
+	http.ResponseWriter
+	status int
+}
+
+func (s *statusCapture) WriteHeader(code int) {
+	if s.status == 0 {
+		s.status = code
+	}
+	s.ResponseWriter.WriteHeader(code)
+}
+
+func (s *statusCapture) Write(b []byte) (int, error) {
+	if s.status == 0 {
+		s.status = http.StatusOK
+	}
+	return s.ResponseWriter.Write(b)
 }
 
 func (f *fakeSMF) handler() http.Handler {
@@ -396,6 +441,55 @@ func (f *fakeSMF) recordDelivery(d namfDelivery) {
 
 func (f *fakeSMF) handleModify(w http.ResponseWriter, r *http.Request) {
 	body, _ := io.ReadAll(r.Body)
+	if f.identityAware {
+		f.handleIdentityModify(w, r, body)
+		return
+	}
+	f.dispatchModify(w, r, body)
+}
+
+// handleIdentityModify is a narrow fake of the Host/Plugin identity layer. It
+// deliberately does not apply a second business transition for a replay.
+func (f *fakeSMF) handleIdentityModify(w http.ResponseWriter, r *http.Request, body []byte) {
+	id := strings.TrimSpace(r.Header.Get(headerExternalRequestID))
+	if id == "" {
+		f.t.Errorf("identity-aware update has no %s", headerExternalRequestID)
+		http.Error(w, "missing request identity", http.StatusBadRequest)
+		return
+	}
+	digest := sha256Hex(body)
+	f.mu.Lock()
+	f.identityRequestIDs = append(f.identityRequestIDs, id)
+	f.identityBodyDigests = append(f.identityBodyDigests, digest)
+	previous, seen := f.seenRequestIDs[id]
+	f.mu.Unlock()
+	if seen {
+		if previous.digest != digest {
+			f.mu.Lock()
+			f.identityConflicts++
+			f.mu.Unlock()
+			writeProblem(w, http.StatusConflict, "REQUEST_ID_BODY_CONFLICT",
+				"same X-CA-Request-Id was sent with a different body")
+			return
+		}
+		f.mu.Lock()
+		f.identityDeduped++
+		f.mu.Unlock()
+		w.WriteHeader(previous.status)
+		return
+	}
+	capture := &statusCapture{ResponseWriter: w}
+	f.dispatchModify(capture, r, body)
+	status := capture.status
+	if status == 0 {
+		status = http.StatusOK
+	}
+	f.mu.Lock()
+	f.seenRequestIDs[id] = requestIdentitySeen{digest: digest, status: status}
+	f.mu.Unlock()
+}
+
+func (f *fakeSMF) dispatchModify(w http.ResponseWriter, r *http.Request, body []byte) {
 	parts, err := ParseMultipartRelated(r.Header.Get("Content-Type"), body, 1<<20)
 	if err != nil {
 		f.t.Errorf("fake SMF modify multipart: %v", err)
@@ -421,6 +515,27 @@ func (f *fakeSMF) handleModify(w http.ResponseWriter, r *http.Request) {
 		if len(n1) < 4 {
 			http.Error(w, "missing n1SmMsg part", http.StatusBadRequest)
 			return
+		}
+		if n1[3] == nas5gsm.MessageTypePDUSessionReleaseComplete {
+			if n2Type, _ := rootJSON["n2SmInfoType"].(string); n2Type == "PDU_RES_REL_RSP" {
+				refN2, _ := rootJSON["n2SmInfo"].(map[string]any)
+				n2ID, _ := refN2["contentId"].(string)
+				n2 := byID[n2ID]
+				if len(n2) == 0 {
+					http.Error(w, "missing joint N2 release response", http.StatusBadRequest)
+					return
+				}
+				f.mu.Lock()
+				f.ueReleaseJoint++
+				f.ueReleaseJointN1 = append([]byte(nil), n1...)
+				f.ueReleaseJointN2 = append([]byte(nil), n2...)
+				f.ueReleaseJointN1CID = cid
+				f.ueReleaseJointN2CID = n2ID
+				f.ueReleaseJointRequestID = r.Header.Get(headerExternalRequestID)
+				f.mu.Unlock()
+				w.WriteHeader(http.StatusNoContent)
+				return
+			}
 		}
 		switch n1[3] {
 		case nas5gsm.MessageTypePDUSessionReleaseRequest, nas5gsm.MessageTypePDUSessionReleaseComplete:
