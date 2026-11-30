@@ -1254,3 +1254,118 @@ both Creates overlap (so a sequential runner would fail); empty/nested/out-of-
 range/unsupported validation; YAML decoding; and a failing sub-step that makes
 the group FAIL while its blocked sibling is cancelled and joined. Tests use
 context deadlines, not sleeps, as authority.
+
+## 23. Joint continuation and private request identity (Issue ca-agent-next#105, 2026-11-29)
+
+Issue #105 (SR-019 AC-019-02, SR-019 v0.2.15) adds protocol fixtures without
+changing Owner/OpenAMSM business semantics. This peer remains a protocol test
+driver; it does not own the SMF session, the Host Run, the response obligation
+or the Owner outcome.
+
+### 23.1 Joint N1/N2 continuation
+
+F06 v0.3.1 §4.1 allows one `UpdateSmContext` to carry both continuation slots.
+The `ue-release-confirmations` scenario action sends N1 `0xD4` Release Complete
+and N2 `PDU_RES_REL_RSP` in **one** multipart request and preserves both
+Content-IDs (`5gnas-sm`, `ngap-sm`), both slots (`n1SmMsg`, `n2SmInfo`) and both
+discriminators (`0xD4`, `PDU_RES_REL_RSP`). The peer records the single request
+identity, the two part digests and the peer-local generation in
+`Session.Continuation`; it does not split the two slots into independent
+Updates.
+
+### 23.2 Private `X-CA-Request-Id` retry matrix
+
+Every `UpdateSmContext` sent by the peer carries the private, non-3GPP
+`X-CA-Request-Id` header. A new logical request allocates a fresh opaque value;
+an explicit resend uses the scenario actions below.
+
+```yaml
+steps:
+  - action: resend-update
+    ue: 0
+    request: update-setup-response   # logical key of the original send
+    retryMode: retry                 # retry | new | conflict | stale
+    # retryGeneration: 1             # stale only; 0 selects the oldest retained
+```
+
+- `retry` reuses the exact id and body. The receiving Host/Plugin must replay
+  the original result without a second business transition.
+- `new` sends the same body with a fresh id. This is a new logical request.
+- `conflict` reuses the id with one changed binary octet. The Host must reject
+  it with `409`; the peer records `SAME_ID_BODY_CONFLICT_REJECTED`. The conflict
+  attempt is evidence only: it does not replace the canonical stored request, so
+  a later `retry` still replays the original logical body.
+- `stale` selects a request retained from an older peer-local generation and
+  fences it locally. No HTTP request is sent; the ledger records
+  `STALE_GENERATION_FENCED` and `sent=false`.
+
+`RunResult.protocolRequests` records only peer-local protocol identity: request
+key, operation id, `smContextRef`, `externalRequestId`, SUPI/PSI, both
+Content-IDs/discriminators, body digest and the observed status. It contains no
+Host Run, `responseObligationId`, `artifactRef`, Owner `releaseGeneration` or
+Owner receipt identity.
+
+### 23.3 Identity and generation boundary
+
+`scenarioLabel` is the scenario's local label and is the only label this peer
+emits. The historical YAML spelling `runId` is accepted as an alias of the same
+label (the two may not disagree); it is not a Host Run identity. A Session's
+`peerLocalGeneration` is the peer's reset generation, not the Owner's
+`releaseGeneration`/`releaseTxn`. The peer never generates, holds or returns a
+Host Run/response obligation or an Owner outcome. `ownerEvidenceRef`, when the
+operator configures it, is recorded verbatim as an opaque external pointer and
+never synthesized.
+
+**Output-schema migration.** #105 renames the JSON output keys `runId` →
+`scenarioLabel` and `generation` → `peerLocalGeneration`. The YAML input keeps
+`runId` as a compatibility alias, but the JSON keys are not dual-emitted.
+Historical acceptance artifacts under `artifacts/acceptance/` retain the old
+keys and are historical evidence, not live schema; consumers must read
+`scenarioLabel`/`peerLocalGeneration` for new peer output and treat an old
+artifact's `runId`/`generation` as the same local label/reset generation. No
+artifact is rewritten or reinterpreted as a Host Run or Owner generation.
+
+### 23.4 Fail-closed inbound multipart and Update envelope
+
+Inbound multipart bodies are parsed by `ParseMultipartRelated`
+(`internal/mockamf/sbi.go`), not by the Update envelope guard. The parser
+rejects malformed or truncated multipart, a missing boundary, a non
+`multipart/related` subtype, oversize bodies/parts, duplicate or missing
+Content-IDs on binary parts, and parts without a media type. It runs on every
+inbound multipart path before decoded content is used: the Namf N1N2 transfer
+handler (`internal/mockamf/namf.go`), the CreateSMContext response body
+(`internal/mockamf/runner.go`), and the Modify/Release answer parsers
+(`internal/mockamf/ue_modify.go`, `internal/mockamf/ue_release.go`).
+
+After that parse, the sender-side `validateUpdateEnvelope`
+(`internal/mockamf/request_identity.go`, called from `sendPreparedUpdate` before
+network I/O) rejects: `n2SmInfoExt1` (no supported continuation slot in this
+profile), a root `n1MessageType` (the N1 discriminator is derived from the 5GSM
+bytes), duplicate/missing Content-IDs in the prepared parts, a JSON `contentId`
+reference that does not resolve to exactly one part, the wrong media type for a
+slot, an empty `n2SmInfoType`, a missing/unknown/truncated discriminator, and a
+new-operation discriminator (`0xC9`/`0xD1`) mixed with a continuation
+discriminator. Both layers fail closed.
+
+### 23.5 Fixed fixtures and provenance
+
+`internal/mockamf/testdata/issue-105/manifest.json` records two distinct
+checkoutable revisions instead of conflating them:
+
+- `baseSHA` `6ba1dc47049013e19d93222fb308ffead7eb4c0e` (tree
+  `18bd61763ae20080d7f7f4c7334f5ea5d752639b`) is the fixed input base.
+- `sourceSHA` `58854c3c70774371f087edfbceab788ad9da908e` (tree
+  `e005d9a85eb9b40f2da9bc59c5b5faf8c66bec53`) is the implementation revision
+  that actually contains every listed `sourcePaths` entry.
+
+The fixture `.bin`/`.json` files are generated testdata from the PR #87 change
+set; their exact bytes are pinned by the SHA-256 digests in `fixtures[]` (the
+`sourceSHA` revision cannot pin bytes added later in the same change set). The
+joint fixture's root references its own `5gnas-sm`/`ngap-sm` parts and its N2
+payload is the live encoder's one-octet `EncodeReleaseResponseTransfer`; the
+test parses the fixture as-is instead of rebuilding a synthetic root. The
+manifest also pins Next F06 v0.3.1 and the Next EC07 migration commit
+`93f1389e7c5968cd30e8a74137207094864ecca0`. `issue105_test.go` verifies the
+paths, digests and both revisions, including that every source path exists at
+`sourceSHA` via `git cat-file`. These are component fixtures only: AC-019-03
+remains `NOT_RUN`, and no real NF, Next E2E or Production PASS is claimed.

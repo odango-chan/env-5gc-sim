@@ -1,0 +1,9 @@
+{
+  "n1SmMsg": {
+    "contentId": "n1-other"
+  },
+  "n2SmInfoType": "PDU_RES_REL_RSP",
+  "n2SmInfo": {
+    "contentId": "ngap"
+  }
+}

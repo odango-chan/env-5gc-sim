@@ -45,24 +45,13 @@ func (p *Peer) ueReleaseRequest(ctx context.Context, ue UEScenario) error {
 	if err != nil {
 		return fmt.Errorf("%w: encode N1 release request: %v", ErrInvalidInput, err)
 	}
-	root, err := json.Marshal(map[string]any{
-		"n1SmMsg": map[string]any{"contentId": contentID5GNAS},
-	})
-	if err != nil {
-		return err
-	}
-	ct, body, err := BuildMultipartRelated([]Part{
-		{ContentID: "root", ContentType: mimeJSON, Data: root},
-		{ContentID: contentID5GNAS, ContentType: mime5GNAS, Data: n1},
-	})
-	if err != nil {
-		return err
-	}
 	updateURL, err := p.updateURL(ue, sess)
 	if err != nil {
 		return err
 	}
-	status, header, respBody, err := p.doHTTP(ctx, http.MethodPost, updateURL, ct, body)
+	status, header, respBody, requestID, err := p.postUpdate(ctx, ue, "ue-release-request", map[string]any{
+		"n1SmMsg": map[string]any{"contentId": contentID5GNAS},
+	}, Part{ContentID: contentID5GNAS, ContentType: mime5GNAS, Data: n1})
 	if err != nil {
 		return err
 	}
@@ -84,6 +73,7 @@ func (p *Peer) ueReleaseRequest(ctx context.Context, ue UEScenario) error {
 		"releaseCommandDigest":       sha256Hex(n1cmd),
 		"releaseN2CommandBytes":      len(n2),
 		"releaseN2CommandDigest":     sha256Hex(n2),
+		"externalRequestId":          requestID,
 	})
 	return nil
 }
@@ -104,11 +94,7 @@ func (p *Peer) ueReleaseComplete(ctx context.Context, ue UEScenario) error {
 	if err != nil {
 		return fmt.Errorf("%w: encode N1 release complete: %v", ErrInvalidInput, err)
 	}
-	updateURL, err := p.updateURL(ue, sess)
-	if err != nil {
-		return err
-	}
-	status, _, respBody, err := p.postUpdate(ctx, updateURL, map[string]any{
+	status, _, respBody, _, err := p.postUpdate(ctx, ue, "ue-release-complete", map[string]any{
 		"n1SmMsg": map[string]any{"contentId": contentID5GNAS},
 	}, Part{ContentID: contentID5GNAS, ContentType: mime5GNAS, Data: n1})
 	if err != nil {
@@ -131,11 +117,7 @@ func (p *Peer) ueReleaseN2Response(ctx context.Context, ue UEScenario) error {
 			ErrConflict, stateReleaseCommandReceived, stateN1ReleaseCompleteSent, sess.Key, sess.State)
 	}
 	n2 := n2transfer.EncodeReleaseResponseTransfer()
-	updateURL, err := p.updateURL(ue, sess)
-	if err != nil {
-		return err
-	}
-	status, _, respBody, err := p.postUpdate(ctx, updateURL, map[string]any{
+	status, _, respBody, _, err := p.postUpdate(ctx, ue, "ue-release-n2-response", map[string]any{
 		"n2SmInfoType": "PDU_RES_REL_RSP",
 		"n2SmInfo":     map[string]any{"contentId": contentIDNGAP},
 	}, Part{ContentID: contentIDNGAP, ContentType: mimeNGAP, Data: n2})
@@ -159,19 +141,52 @@ func (p *Peer) updateURL(ue UEScenario, sess Session) (string, error) {
 	return updateURL, nil
 }
 
-func (p *Peer) postUpdate(ctx context.Context, updateURL string, root map[string]any, part Part) (int, http.Header, []byte, error) {
-	rootJSON, err := json.Marshal(root)
-	if err != nil {
-		return 0, nil, nil, err
+// ueReleaseConfirmations sends the N1 Release Complete (0xD4) and the N2
+// PDU_RES_REL_RSP in ONE UpdateSMContext multipart request. F06 §4.1 allows
+// both continuation slots in the same request; the peer must preserve both
+// Content-IDs and both discriminators instead of modelling two separate
+// postUpdate actions.
+func (p *Peer) ueReleaseConfirmations(ctx context.Context, ue UEScenario) error {
+	sess, ok := p.Session(ue.SUPI, ue.PDUSessionID)
+	if !ok {
+		return fmt.Errorf("%w: session not bound", ErrNotFound)
 	}
-	ct, body, err := BuildMultipartRelated([]Part{
-		{ContentID: "root", ContentType: mimeJSON, Data: rootJSON},
-		part,
+	if sess.State != stateReleaseCommandReceived {
+		return fmt.Errorf("%w: joint N1/N2 release confirmations need %s, session %s is %s",
+			ErrConflict, stateReleaseCommandReceived, sess.Key, sess.State)
+	}
+	n1, err := nas5gsm.EncodeReleaseComplete(nas5gsm.ReleaseComplete{
+		PduSessionID: ue.PDUSessionID,
+		PTI:          ue.NAS.PTI,
 	})
 	if err != nil {
-		return 0, nil, nil, err
+		return fmt.Errorf("%w: encode N1 release complete: %v", ErrInvalidInput, err)
 	}
-	return p.doHTTP(ctx, http.MethodPost, updateURL, ct, body)
+	n2 := n2transfer.EncodeReleaseResponseTransfer()
+	status, _, respBody, requestID, err := p.postUpdate(ctx, ue, "ue-release-confirmations", map[string]any{
+		"n1SmMsg":      map[string]any{"contentId": contentID5GNAS},
+		"n2SmInfoType": "PDU_RES_REL_RSP",
+		"n2SmInfo":     map[string]any{"contentId": contentIDNGAP},
+	}, Part{ContentID: contentID5GNAS, ContentType: mime5GNAS, Data: n1},
+		Part{ContentID: contentIDNGAP, ContentType: mimeNGAP, Data: n2})
+	if err != nil {
+		return err
+	}
+	if status != http.StatusNoContent {
+		return fmt.Errorf("%w: joint release confirmations returned %d: %s", ErrTransport, status, problemDetail(respBody))
+	}
+	p.MarkUEReleaseConfirmations(ue.SUPI, ue.PDUSessionID, status, ContinuationRecord{
+		RequestID:           requestID,
+		N1ContentID:         contentID5GNAS,
+		N2ContentID:         contentIDNGAP,
+		N1MessageType:       n1MessageTypeHex(n1),
+		N2SmInfoType:        "PDU_RES_REL_RSP",
+		N1Digest:            sha256Hex(n1),
+		N2Digest:            sha256Hex(n2),
+		ResponseStatus:      status,
+		PeerLocalGeneration: sess.Generation,
+	})
+	return nil
 }
 
 // parseUECommandResponse validates the SMF's Update answer for a UE Release

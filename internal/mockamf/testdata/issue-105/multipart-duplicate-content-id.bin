@@ -1,0 +1,15 @@
+--issue105boundary
+Content-Type: application/json
+
+{"n1SmMsg":{"contentId":"5gnas-sm"}}
+--issue105boundary
+Content-Type: application/vnd.3gpp.5gnas
+Content-ID: 5gnas-sm
+
+.Ô
+--issue105boundary
+Content-Type: application/vnd.3gpp.5gnas
+Content-ID: 5gnas-sm
+
+.Ì
+--issue105boundary--

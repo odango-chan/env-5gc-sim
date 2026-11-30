@@ -191,15 +191,47 @@ type Step struct {
 	UE      int      `yaml:"ue"`
 	Timeout Duration `yaml:"timeout"`
 	Steps   []Step   `yaml:"steps"`
+	// Request names the logical UpdateSMContext request a resend-update step
+	// replays. It is test-control input, not a wire field.
+	Request string `yaml:"request,omitempty"`
+	// RetryMode is one of retry, new, conflict or stale for resend-update.
+	RetryMode string `yaml:"retryMode,omitempty"`
+	// RetryGeneration selects a retired peer-local generation for the stale
+	// mode. Zero selects the oldest retained generation newer than none.
+	RetryGeneration uint64 `yaml:"retryGeneration,omitempty"`
+	// ReuseKeys is valid only for action peer-reset; it is the existing
+	// test-control reset switch.
+	ReuseKeys bool `yaml:"reuseKeys,omitempty"`
 }
 
 // Scenario is the versioned test-control input. It is not a 3GPP wire contract.
 type Scenario struct {
-	Version string       `yaml:"version"`
-	Name    string       `yaml:"name"`
-	RunID   string       `yaml:"runId"`
-	UEs     []UEScenario `yaml:"ues"`
-	Steps   []Step       `yaml:"steps"`
+	Version string `yaml:"version"`
+	Name    string `yaml:"name"`
+	// RunID is the historical YAML field name for the scenario-local label.
+	// It is not a Host Run identity. New fixtures should use scenarioLabel.
+	RunID string `yaml:"runId,omitempty"`
+	// ScenarioLabel is the preferred scenario-local label. The peer never
+	// generates, holds or returns a Host Run/responseObligation identity.
+	ScenarioLabel string `yaml:"scenarioLabel,omitempty"`
+	// OwnerEvidenceRef is an opaque reference to the external Owner
+	// outcome/Receipt evidence. The Mock AMF records the reference only; it
+	// never synthesizes, owns or fakes Owner business state.
+	OwnerEvidenceRef string       `yaml:"ownerEvidenceRef,omitempty"`
+	UEs              []UEScenario `yaml:"ues"`
+	Steps            []Step       `yaml:"steps"`
+}
+
+// Label returns the scenario-local label. RunID is accepted only as the
+// historical YAML spelling; it is never used as a Host Run identity.
+func (s *Scenario) Label() string {
+	if s == nil {
+		return ""
+	}
+	if s.ScenarioLabel != "" {
+		return s.ScenarioLabel
+	}
+	return s.RunID
 }
 
 // LoadConfig reads and validates a YAML config file.
@@ -349,6 +381,12 @@ func (s *Scenario) Validate() error {
 	}
 	if s.Name == "" {
 		return fmt.Errorf("name is required")
+	}
+	if s.ScenarioLabel != "" && s.RunID != "" && s.ScenarioLabel != s.RunID {
+		return fmt.Errorf("scenarioLabel and runId disagree; runId is only the historical spelling of the scenario label")
+	}
+	if s.Label() == "" {
+		return fmt.Errorf("scenarioLabel is required (runId is accepted only as its historical spelling)")
 	}
 	if len(s.UEs) == 0 {
 		return fmt.Errorf("at least one UE is required")
@@ -500,9 +538,32 @@ func validateStep(path string, index int, st Step, ueCount int, inGroup bool) er
 	switch st.Action {
 	case "create", "await-n1n2", "update-setup-response", "release", "notify-failure",
 		"expect-no-n1n2", "await-control", "ue-release-request", "ue-release-complete",
-		"ue-release-n2-response", "await-n2-modify", "update-modify-response",
-		"ue-modify-request", "ue-modify-complete", "ue-modify-n2-response",
-		"await-modify-command":
+		"ue-release-n2-response", "ue-release-confirmations", "await-n2-modify",
+		"update-modify-response", "ue-modify-request", "ue-modify-complete",
+		"ue-modify-n2-response", "await-modify-command":
+		if st.Request != "" || st.RetryMode != "" || st.RetryGeneration != 0 || st.ReuseKeys {
+			return fmt.Errorf("%s: request/retryMode/retryGeneration/reuseKeys are only valid for resend-update or peer-reset", label)
+		}
+	case "peer-reset":
+		if st.Request != "" || st.RetryMode != "" || st.RetryGeneration != 0 {
+			return fmt.Errorf("%s: request/retryMode/retryGeneration are not valid for peer-reset", label)
+		}
+	case "resend-update":
+		if st.Request == "" {
+			return fmt.Errorf("%s.request is required for resend-update", label)
+		}
+		switch st.RetryMode {
+		case "retry", "new", "conflict":
+			if st.RetryGeneration != 0 {
+				return fmt.Errorf("%s.retryGeneration is only valid with retryMode stale", label)
+			}
+		case "stale":
+		default:
+			return fmt.Errorf("%s.retryMode %q is not supported (retry/new/conflict/stale)", label, st.RetryMode)
+		}
+		if st.ReuseKeys {
+			return fmt.Errorf("%s.reuseKeys is only valid for peer-reset", label)
+		}
 	default:
 		return fmt.Errorf("%s.action %q is not supported", label, st.Action)
 	}

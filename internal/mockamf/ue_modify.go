@@ -156,20 +156,9 @@ func (p *Peer) ueModifyRequest(ctx context.Context, ue UEScenario) error {
 	if err != nil {
 		return err
 	}
-	root, err := json.Marshal(map[string]any{
+	status, header, respBody, requestID, err := p.postUpdate(ctx, ue, "ue-modify-request", map[string]any{
 		"n1SmMsg": map[string]any{"contentId": contentID5GNAS},
-	})
-	if err != nil {
-		return err
-	}
-	ct, body, err := BuildMultipartRelated([]Part{
-		{ContentID: "root", ContentType: mimeJSON, Data: root},
-		{ContentID: contentID5GNAS, ContentType: mime5GNAS, Data: n1},
-	})
-	if err != nil {
-		return err
-	}
-	status, header, respBody, err := p.doHTTP(ctx, http.MethodPost, updateURL, ct, body)
+	}, Part{ContentID: contentID5GNAS, ContentType: mime5GNAS, Data: n1})
 	if err != nil {
 		return err
 	}
@@ -183,7 +172,7 @@ func (p *Peer) ueModifyRequest(ctx context.Context, ue UEScenario) error {
 		p.MarkUEModifyRequestSent(ue.SUPI, ue.PDUSessionID, map[string]any{
 			"status": status, "effectiveRequestUri": updateURL,
 			"requestDigest": sha256Hex(n1), "requestBytes": len(n1),
-			"commandSource": "namf_expected",
+			"externalRequestId": requestID, "commandSource": "namf_expected",
 		})
 		return nil
 	}
@@ -194,6 +183,7 @@ func (p *Peer) ueModifyRequest(ctx context.Context, ue UEScenario) error {
 	record.RequestDigest = sha256Hex(n1)
 	record.RequestBytes = len(n1)
 	record.CommandStatus = status
+	record.ExternalRequestID = requestID
 	p.MarkUEModifyCommand(ue.SUPI, ue.PDUSessionID, status, record)
 	return nil
 }
@@ -428,11 +418,7 @@ func (p *Peer) ueModifyComplete(ctx context.Context, ue UEScenario) error {
 	if err != nil {
 		return fmt.Errorf("%w: encode N1 modification complete: %v", ErrInvalidInput, err)
 	}
-	updateURL, err := p.updateURL(ue, sess)
-	if err != nil {
-		return err
-	}
-	status, _, respBody, err := p.postUpdate(ctx, updateURL, map[string]any{
+	status, _, respBody, _, err := p.postUpdate(ctx, ue, "ue-modify-complete", map[string]any{
 		"n1SmMsg": map[string]any{"contentId": contentID5GNAS},
 	}, Part{ContentID: contentID5GNAS, ContentType: mime5GNAS, Data: n1})
 	if err != nil {
@@ -459,17 +445,13 @@ func (p *Peer) ueModifyN2Response(ctx context.Context, ue UEScenario) error {
 	}
 	n2, err := n2transfer.EncodeModifyResponseTransfer(n2transfer.ModifyResponse{
 		DLAddress:  net.ParseIP(ue.RAN.N3Address),
-		DLTeid:     ranTeid(sess.RunID, ue),
+		DLTeid:     ranTeid(sess.ScenarioLabel, ue),
 		QosFlowIDs: []uint8{sess.Modify.QFI},
 	})
 	if err != nil {
 		return fmt.Errorf("%w: encode N2 modify response: %v", ErrInvalidInput, err)
 	}
-	updateURL, err := p.updateURL(ue, sess)
-	if err != nil {
-		return err
-	}
-	status, _, respBody, err := p.postUpdate(ctx, updateURL, map[string]any{
+	status, _, respBody, _, err := p.postUpdate(ctx, ue, "ue-modify-n2-response", map[string]any{
 		"n2SmInfoType": "PDU_RES_MOD_RSP",
 		"n2SmInfo":     map[string]any{"contentId": contentIDNGAP},
 	}, Part{ContentID: contentIDNGAP, ContentType: mimeNGAP, Data: n2})

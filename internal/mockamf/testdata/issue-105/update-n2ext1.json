@@ -1,0 +1,12 @@
+{
+  "n1SmMsg": {
+    "contentId": "5gnas-sm"
+  },
+  "n2SmInfoType": "PDU_RES_REL_RSP",
+  "n2SmInfo": {
+    "contentId": "ngap"
+  },
+  "n2SmInfoExt1": {
+    "contentId": "ngap-ext1"
+  }
+}
