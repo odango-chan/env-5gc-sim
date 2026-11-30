@@ -12,6 +12,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"sync"
 	"testing"
@@ -616,5 +617,128 @@ steps:
 			}
 			return
 		}
+	}
+}
+
+// TestProcessServeHealthResetAndGracefulShutdown is the SR-019 AC-019-03
+// process acceptance path: the real binary starts, answers health, survives two
+// resets with a monotonically increasing peer-local generation, and (on hosts
+// that can deliver console signals) shuts down gracefully with exit code 0.
+func TestProcessServeHealthResetAndGracefulShutdown(t *testing.T) {
+	bin := buildBinary(t)
+	dir := t.TempDir()
+	cfgPath, _ := writeConfigAndScenario(t, dir, "http://127.0.0.1:1", `version: mock-amf/v1alpha1
+name: noop
+ues:
+  - supi: imsi-999700000000001
+    pduSessionId: 1
+    dnn: internet
+    nas: {pti: 1, pduSessionType: IPV4, sscMode: 1}
+    ran: {n3Address: 10.10.0.8, n3Teid: 1001}
+steps:
+  - {action: create, ue: 0}
+`)
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	cmd := exec.CommandContext(ctx, bin, "serve", "--config", cfgPath)
+	stdout, err := cmd.StdoutPipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	var stderr strings.Builder
+	cmd.Stderr = &stderr
+	if err := cmd.Start(); err != nil {
+		t.Fatal(err)
+	}
+	exited := false
+	defer func() {
+		if !exited {
+			_ = cmd.Process.Kill()
+			_, _ = cmd.Process.Wait()
+		}
+	}()
+
+	sc := bufio.NewScanner(stdout)
+	listen := ""
+	deadline := time.After(10 * time.Second)
+	for listen == "" {
+		select {
+		case <-deadline:
+			t.Fatalf("timeout waiting for MOCK_AMF_READY\nstderr=%s", stderr.String())
+		default:
+		}
+		if !sc.Scan() {
+			t.Fatalf("stdout ended before MOCK_AMF_READY\nstderr=%s", stderr.String())
+		}
+		if line := sc.Text(); strings.HasPrefix(line, "MOCK_AMF_READY ") {
+			for _, field := range strings.Fields(line) {
+				if v, ok := strings.CutPrefix(field, "listen=http://"); ok {
+					listen = v
+				}
+			}
+		}
+	}
+	base := "http://" + listen
+	client := mockamf.NewH2CClient()
+
+	healthGeneration := func() int {
+		t.Helper()
+		resp, err := client.Get(base + "/mock-amf/v1/healthz")
+		if err != nil {
+			t.Fatalf("health: %v", err)
+		}
+		defer resp.Body.Close()
+		if resp.StatusCode != http.StatusOK {
+			t.Fatalf("health status = %d", resp.StatusCode)
+		}
+		var body struct {
+			Status     string `json:"status"`
+			Generation uint64 `json:"peerLocalGeneration"`
+		}
+		if err := json.NewDecoder(resp.Body).Decode(&body); err != nil {
+			t.Fatalf("health JSON: %v", err)
+		}
+		if body.Status != "ok" {
+			t.Fatalf("health body status = %q", body.Status)
+		}
+		return int(body.Generation)
+	}
+	if got := healthGeneration(); got != 0 {
+		t.Fatalf("initial generation = %d, want 0", got)
+	}
+	for want := 1; want <= 2; want++ {
+		resp, err := client.Post(base+"/mock-amf/v1/reset", "application/json", strings.NewReader("{}"))
+		if err != nil {
+			t.Fatalf("reset %d: %v", want, err)
+		}
+		_, _ = io.Copy(io.Discard, resp.Body)
+		resp.Body.Close()
+		if resp.StatusCode != http.StatusOK {
+			t.Fatalf("reset %d status = %d", want, resp.StatusCode)
+		}
+		if got := healthGeneration(); got != want {
+			t.Fatalf("generation after reset %d = %d", want, got)
+		}
+	}
+
+	if runtime.GOOS == "windows" {
+		// Windows cannot deliver SIGINT to a console child process here; the
+		// graceful path is asserted on the Linux CI runner.
+		t.Log("graceful shutdown is asserted on non-Windows runners")
+		return
+	}
+	if err := cmd.Process.Signal(os.Interrupt); err != nil {
+		t.Fatalf("signal: %v", err)
+	}
+	done := make(chan error, 1)
+	go func() { done <- cmd.Wait() }()
+	select {
+	case err := <-done:
+		exited = true
+		if err != nil {
+			t.Fatalf("graceful shutdown exited with %v\nstderr=%s", err, stderr.String())
+		}
+	case <-time.After(10 * time.Second):
+		t.Fatalf("process did not exit after SIGINT\nstderr=%s", stderr.String())
 	}
 }
