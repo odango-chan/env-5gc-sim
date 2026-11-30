@@ -186,6 +186,13 @@ type fakeSMF struct {
 	// createBodyN1N2 makes the fake SMF return the native CreateSMContext
 	// body (N1 + N2 setup request parts) instead of a Namf transfer.
 	createBodyN1N2 bool
+	// deliverAfterBind makes the fake SMF initiate the N1N2 transfer only once
+	// the peer has bound the SM Context returned by Create. Tests that assert a
+	// per-UE rejection policy need that ordering: the peer's early-callback path
+	// answers 200 N1_N2_TRANSFER_INITIATED and later attaches the buffered
+	// transfer as CONSUMED, which is correct for a callback that beat the 201 but
+	// cannot express a rejection policy. See issue #88.
+	deliverAfterBind bool
 	// Release request capture and deterministic response control.
 	releaseTarget    string
 	releaseContent   string
@@ -360,7 +367,72 @@ func (f *fakeSMF) handleCreate(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusCreated)
 	_, _ = w.Write([]byte(`{}`))
 
+	if f.deliverAfterBind {
+		go f.deliverNamfAfterBind(supi, uint8(psiFloat))
+		return
+	}
 	go f.deliverNamf(supi, uint8(psiFloat))
+}
+
+// deliverNamfAfterBind waits until the peer has bound the SM Context and only
+// then initiates the SMF N1N2 transfer. A real SMF starts that transfer inside
+// its completed Create procedure; delivering earlier exercises the peer's
+// early-callback buffer instead of the configured per-UE policy, so the result
+// would depend on goroutine scheduling rather than on the scenario.
+func (f *fakeSMF) deliverNamfAfterBind(supi string, psi uint8) {
+	ctx, cancel := context.WithTimeout(f.t.Context(), 5*time.Second)
+	defer cancel()
+	for {
+		if f.peerHasBoundSession(ctx, supi, psi) {
+			f.deliverNamf(supi, psi)
+			return
+		}
+		select {
+		case <-ctx.Done():
+			// The test owns the failure when its own context is still live; a
+			// finished test must not be logged into from this goroutine.
+			if f.t.Context().Err() == nil {
+				f.t.Errorf("fake SMF: peer did not bind %s/%d before the N1N2 transfer", supi, psi)
+			}
+			return
+		case <-time.After(5 * time.Millisecond):
+		}
+	}
+}
+
+// peerHasBoundSession reads the peer's public session projection. It is test
+// synchronization only; the fake SMF asserts no product state through it.
+func (f *fakeSMF) peerHasBoundSession(ctx context.Context, supi string, psi uint8) bool {
+	if f.peerURL == "" {
+		return false
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, f.peerURL+"/mock-amf/v1/sessions", nil)
+	if err != nil {
+		return false
+	}
+	resp, err := f.client.Do(req)
+	if err != nil {
+		return false
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return false
+	}
+	var payload struct {
+		Sessions []struct {
+			SUPI string `json:"supi"`
+			PSI  uint8  `json:"pduSessionId"`
+		} `json:"sessions"`
+	}
+	if err := json.NewDecoder(resp.Body).Decode(&payload); err != nil {
+		return false
+	}
+	for _, s := range payload.Sessions {
+		if s.SUPI == supi && s.PSI == psi {
+			return true
+		}
+	}
+	return false
 }
 
 func (f *fakeSMF) deliverNamf(supi string, psi uint8) {

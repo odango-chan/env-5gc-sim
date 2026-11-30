@@ -28,6 +28,11 @@ func TestAsyncRejectionSendsStandardFailureNotification(t *testing.T) {
 	defer closePeer()
 	smf.peerURL = peerURL
 	smf.selfURL = smfURL
+	// These tests assert a per-UE rejection policy. The peer can only express it
+	// once the SM Context is bound; a transfer that beats the 201 takes the
+	// documented early-callback path (200 N1_N2_TRANSFER_INITIATED, attached as
+	// CONSUMED). Wait for the bind instead of racing the goroutine (#88).
+	smf.deliverAfterBind = true
 
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
@@ -118,6 +123,11 @@ func TestSyncRejectionReturnsN1NotTransferred(t *testing.T) {
 	defer closePeer()
 	smf.peerURL = peerURL
 	smf.selfURL = smfURL
+	// These tests assert a per-UE rejection policy. The peer can only express it
+	// once the SM Context is bound; a transfer that beats the 201 takes the
+	// documented early-callback path (200 N1_N2_TRANSFER_INITIATED, attached as
+	// CONSUMED). Wait for the bind instead of racing the goroutine (#88).
+	smf.deliverAfterBind = true
 
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
@@ -170,6 +180,11 @@ func TestFailureNotificationRequiresFailureURI(t *testing.T) {
 	defer closePeer()
 	smf.peerURL = peerURL
 	smf.selfURL = smfURL
+	// These tests assert a per-UE rejection policy. The peer can only express it
+	// once the SM Context is bound; a transfer that beats the 201 takes the
+	// documented early-callback path (200 N1_N2_TRANSFER_INITIATED, attached as
+	// CONSUMED). Wait for the bind instead of racing the goroutine (#88).
+	smf.deliverAfterBind = true
 	smf.mu.Lock()
 	smf.omitFailure = true
 	smf.mu.Unlock()
