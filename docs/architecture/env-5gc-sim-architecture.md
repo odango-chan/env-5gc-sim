@@ -574,3 +574,12 @@ Fabric -> owner-native Network Observation output
 ~~~
 
 UI/evaluator derived views remain optional end-stage consumers, not intermediate authorities.
+
+
+## 12. Protocol Codec ownership reset (2026-12-03)
+
+Mock AMF is a protocol test consumer, not a second Codec owner. The only active implementation target is the Free5GC-backed Go facade in ca-client-tools/protocol/codec, used in-process by both Provider and Mock AMF.
+
+The Provider publishes two protocol-family READ capabilities: NAS 5GSM Decode (Create C1/C2/C3, Modify C9/CA/CB/CC/CD, Release D1/D2/D3/D4) and N2 SM Transfer Decode (Setup / Modify / Release Request and Response roots). One Capability maps to one Callable at the protocol-family level; individual message types are typed profiles, not separate Tools.
+
+Mock AMF uses the same facade's Encode / Decode helpers. The local internal/mockamf/n2transfer APER implementation and imported ca-client-tools/protocol/nas5gsm package are superseded and must be removed after migration under env-5gc-sim#92. Keep raw vectors, OpenAMSM C Oracle and prior run manifests as evidence only. Do not maintain a second parser, encoder or fallback.

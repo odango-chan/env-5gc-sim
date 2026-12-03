@@ -32,6 +32,17 @@ canonical 文档与代码冲突时，先判断 design drift / implementation dri
 
 需要这些语义时引用 owner contract，只在本仓定义 simulator owner-local 部分。
 
+## Protocol Codec ownership (2026-12-03 reset)
+
+Mock AMF must not own a parallel NAS or N2 Codec implementation. The only target is the Free5GC-backed Go facade in ca-client-tools/protocol/codec, shared in-process by Provider and Mock AMF. Track the migration in env-5gc-sim#92, with the facade in ca-client-tools#55 and central decision in ca-agent-next#197.
+
+- NAS family-level Decode covers Create C1/C2/C3, Modify C9/CA/CB/CC/CD, Release D1/D2/D3/D4.
+- N2 SM Transfer family-level Decode covers Setup / Modify / Release Request and Response roots.
+- Use the same facade's Encode helpers for trusted Mock AMF protocol construction; do not write local APER offsets or fallback encoders.
+- Do not add per-message Tools, Python Worker / IPC, local NAS/N2 codecs or compatibility wrappers.
+- The existing protocol/nas5gsm and internal/mockamf/n2transfer code in main is deprecated pending consumer migration. Preserve raw fixtures and C Oracle evidence; delete duplicate executable code after the shared facade is available.
+- Do not modify env-openamsm upstream.
+
 ## Open5GS alignment
 
 Open5GS 是语义参考，不是源码模板。

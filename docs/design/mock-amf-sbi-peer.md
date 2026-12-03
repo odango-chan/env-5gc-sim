@@ -6,12 +6,12 @@ Date: 2026-11-21
 Owner: `env-5gc-sim`
 Tracking: [#66](https://github.com/odango-chan/env-5gc-sim/issues/66)
 
-Implementation status: D0–D2 are implemented and owner-local PASS for the
-claimed scope (§16). **D3 is PASS** on Linux/WSL2 (§17) and was reproduced
-natively on macOS/arm64 (§20). D4 (CA Agent parity) remains **BLOCKED**
-(§15.5). No `FULL_INTERFACE_PARITY_PASS` is claimed by this document.
+Implementation status: historical evidence is recorded in §§15–20. The Codec ownership decisions in the original design are superseded by the 2026-12-03 reset tracked in env-5gc-sim#92 / ca-agent-next#197. The existing local NAS/N2 implementations remain in main only until consumer migration; they are not the target architecture.
 
 ## 1. Purpose and status
+
+> **Codec reset (2026-12-03):** This document's former decision to place NAS in a handwritten Client Tools package and N2 APER in Mock AMF is retired. Both are now provided by one Free5GC-backed Go facade in ca-client-tools/protocol/codec. Mock AMF is a consumer of that facade, not an owner of a second codec. The family-level contracts and lifecycle coverage are defined by central SR-026 v0.3.0.
+
 
 This document defines a reusable AMF-side **SBI test peer** for 5GC PDU Session lifecycle integration tests. Its first consumers are the existing OpenAMSM NW-Agent (baseline) and the CA Agent Host (replacement candidate), both driving the **same real OpenAMSM SMF/MAS**. The peer lives in `env-5gc-sim` to share deterministic network-simulation engineering, fixtures, and maintenance ownership; it must not become a second SMF, orchestration engine, Runtime, or E2E Harness.
 
@@ -165,25 +165,25 @@ Nsmf request/response must preserve 3GPP content shape. Where N1/N2 is binary, r
 
 The Namf service's actual configured apiRoot is supplied explicitly. NW-Agent's existing `namf-comm` relay may be pointed at it; this peer **does not require** source-code modifications to the real OpenAMSM AMF or SMF.
 
-### 5.1 Protocol generation ownership: NAS in Client Tools, N2 Transfer in Mock AMF
+### 5.1 Protocol generation ownership: one shared Free5GC Codec facade
 
-A **golden binary is a regression vector, not the universal test request**. Tests freeze semantic inputs, the supported protocol revision, codec revision, expected normalized semantics and reference vectors; they generate the actual bytes from the current scenario/transaction.
+A golden binary is a regression vector, not a universal test request. Tests freeze semantic inputs, the supported protocol revision, Codec revision, expected normalized semantics and reference vectors; they generate the actual bytes from the current scenario / transaction.
 
 | Content | Production path | Mock AMF test path | Owner |
 | --- | --- | --- | --- |
-| N1 5GSM NAS | Host retains the **exact original N1 bytes** from the inbound SBI multipart, uses a typed decoder when needed, and passes original bytes to the authoritative OpenAMSM handling boundary | Generate the N1 5GSM request from constrained scenario data (PSI, PTI, PDU Session Type, SSC Mode, supported optional IEs such as ePCO), encode afresh and verify decode round-trip | Reusable 5GSM codec in `ca-client-tools`; Host owns original-byte artifact lifecycle |
-| N2 NGAP SM Transfer | Host/Client Tools validate SBI multipart references and forward N2 bytes **opaqely**; real OpenAMSM AMF/SMF parses and handles the network-side semantics | For successful establishment, build the narrow **PDU Session Resource Setup Response Transfer** with current RAN address, GTP-TEID and applicable QoS Flow IDs; encode APER with a verified fixture/template builder | `env-5gc-sim` Mock AMF test peer, not production `ca-client-tools` |
-| SBI HTTP/2 JSON + binary/multipart | Current `ca-client-tools` trusted outbound transport/Payload Engine and Host artifact channel | Independent h2c server/client and standard multipart assembly from the same pinned 3GPP wire shape; cannot import `ca-client-tools/internal/*` | Production Provider owns its own implementation; Mock AMF owns test peer transport, not a second wire contract |
+| N1 5GSM NAS | Host retains exact original N1 bytes from inbound SBI multipart; Provider family-level NAS Decode may produce a typed projection; original bytes remain authoritative for forwarding / Owner evidence | Use the same Go facade's Encode / Decode helpers to generate and validate scenario-driven NAS messages | ca-client-tools/protocol/codec; Host owns original-byte artifact lifecycle |
+| N2 SM Transfer | Host / Provider validate SBI multipart references and forward N2 bytes opaquely; real OpenAMSM AMF / SMF handles network semantics | Use the same Go facade's Encode / Decode helpers for Setup / Modify / Release Transfer roots | ca-client-tools/protocol/codec; Mock AMF owns scenario inputs, not APER parser/encoder |
+| SBI HTTP/2 JSON + binary/multipart | ca-client-tools trusted outbound transport / Payload Engine and Host artifact channel | Independent h2c server/client and standard multipart assembly from pinned 3GPP wire shape | Each process owns its transport implementation; no second wire contract |
 
-**N1 scope:** The first-slice codec is for **5GSM session management**, not a complete 5GMM NAS registration/security stack. `supi`, `dnn` and `sNssai` in the Nsmf Create JSON are not automatically re-encoded as mandatory fields of the 5GSM PDU Session Establishment Request. Follow the exact TS 24.501 IE conditions and the pinned OpenAMSM 5GSM handler. Invalid or unsupported optional IEs must fail closed. For reproducibility a test may fix input parameters, PTI and any deterministic seed, without hardcoding a universal N1 byte array.
+**NAS family-level scope:** One NAS 5GSM Decode Capability / Callable covers PDU Session Create (0xC1/C2/C3), Modify (0xC9/CA/CB/CC/CD) and Release (0xD1/D2/D3/D4). Other pinned Free5GC 5GSM message types are enumerated by the same facade; upstream parser support does not automatically imply CA qualification. Per-message / IE support and qualification remain explicit.
 
-**Existing dependency:** [ca-client-tools#18](https://github.com/odango-chan/ca-client-tools/issues/18) already tracks scoped N1 5GSM **decode**, preservation of the original N1 artifact and private Owner ingestion. Deterministic **encode** for simulator-created requests is a proposed extension to that protocol scope, not a claim that a codec or callable has shipped. Mock AMF cannot import `ca-client-tools/internal/*`; the implementation decision is to use a narrowly exported protocol-only **Go package** from `ca-client-tools`, proposed import path `github.com/odango-chan/ca-client-tools/protocol/nas5gsm`. It must be independently importable and must not depend on Provider, Catalog, Runtime, Host, network endpoints, credentials, or Artifact Store. The repository currently has no such public package; its creation and compatibility tests are `ca-client-tools#18` work. If API publication is blocked, stop the dynamic-NAS E2E gate rather than copy a second decoder. Encoding is **not** automatically an Agent-callable Tool or a Production mutation capability.
+**Requested / Authorized QoS:** 0xC9 is Requested QoS and does not supply authoritative 5QI. 0xCB is Authorized QoS and is the authoritative 5QI source. They are distinct typed profiles inside the same NAS Codec Capability, not separate Tools.
 
-**N2 scope:** Do **not** introduce a complete NGAP codec or NGAP/SCTP stack into `ca-client-tools` for this use case. The production Host needs Content-ID/media/length/digest validation, **not** deep N2 parsing to perform the AMF–SMF SBI handoff. For the positive simulator test, a single frozen APER binary is valid only when every relevant RAN address, TEID, QFI and transfer IE is identical. The test peer needs a **narrow reader** for the incoming `PDUSessionResourceSetupRequestTransfer` (at least enough to validate supported QoS Flow IDs) plus a **narrow encoder** for `PDUSessionResourceSetupResponseTransfer`; neither requires a full NGAP message stack. Multi-UE, multi-session or changed transport addresses require binding those values into an ASN.1 structure and re-encoding; never patch arbitrary APER byte offsets or claim dynamic coverage from one hardcoded sample.
+**N2 family-level scope:** One N2 SM Transfer Decode Capability / Callable covers PDUSessionResourceSetupRequestTransfer, SetupResponseTransfer, ModifyRequestTransfer, ModifyResponseTransfer, ReleaseCommandTransfer and ReleaseResponseTransfer. Root type is supplied by trusted Host context, never by LLM or guessed from APER bytes.
 
-OpenAMSM includes reference builders at `upstream/openamsm/tests/common/ngap-build.c::testngap_build_pdu_session_resource_setup_response_trasfer` and the consuming parser at `src/smf/ngap-handler.c::ngap_handle_pdu_session_resource_setup_response_transfer`. Use the pinned source/fixtures as differential acceptance oracles. It is acceptable to implement only this **N2 Transfer** IE and not any complete outer NGAP message; the SBI payload has an N2 SM Transfer, not an NGAP/SCTP network connection.
+**ePCO and raw bytes:** If Free5GC's typed ePCO projection cannot be re-encoded losslessly, keep the original N1 bytes and mark the projection non-reencodeable / NOT_QUALIFIED. Never substitute re-encoded projection bytes and never fall back to the old handwritten encoder. N2 extension additions that cannot be preserved fail closed.
 
-**Future decision:** Add production NGAP decode to `ca-client-tools` only if a concrete Host routing/admission decision needs an N2 IE, and only with an explicit 3GPP contract, owned API and tests. No such production requirement is established for the P0 Mock AMF scenario.
+The shared facade uses pinned Free5GC NAS v1.3.1 and NGAP v1.2.0. Provider calls it in-process; Mock AMF imports the public Go facade, not ca-client-tools/internal. No Python Worker / IPC, no local N2 codec, no duplicate NAS implementation and no per-message Tool.
 
 ### 5.2 Contract-accurate Create and valid N2 response
 
@@ -437,37 +437,26 @@ Do not merge D1/D2 into the old `serve` process or change canonical C2/C6 schema
 
 The reference OpenAMSM source inspected for this design is `odango-chan/env-openamsm@594dec78b95bff4fdc34deac8a3a9681fb41228f`, particularly `upstream/openamsm/tools/nw-agent/server.py`, `orch_engine.py`, `src/smf/mas/common/mas-orchestration-sbi.c`, `src/amf/sbi-path.c`, `tests/common/ngap-build.c`, and `src/smf/ngap-handler.c`. Pin actual protocol OpenAPI release and 5GSM/NGAP fixtures in a D0 manifest before coding. This source commit is a reference observation, **not** a declaration that the OpenAMSM runtime target has been deployed or accepted at that exact commit.
 
-### 13.2 Concrete codec contract for ca-client-tools #18
+### 13.2 Unified lifecycle Codec contract (supersedes ca-client-tools#18 scoped API)
 
-The **proposed** public, protocol-only Go surface is `github.com/odango-chan/ca-client-tools/protocol/nas5gsm`. It is small enough to support a real cross-repo consumer without exporting `internal/*`.
+The only public Go implementation surface is ca-client-tools/protocol/codec, backed by pinned Free5GC NAS v1.3.1 and NGAP v1.2.0. It is shared in-process by Provider and Mock AMF. The former protocol/nas5gsm package is a retired implementation path and is removed after this consumer migrates.
 
-```go
-// Proposed API shape, not existing code or a finalized wire contract.
-type EstablishmentRequest struct {
-    PduSessionID   uint8
-    PTI            uint8
-    PduSessionType uint8
-    SSCMode        uint8
-    EPCO           []byte // validated supported optional IE, not arbitrary raw NAS
-}
-func EncodeEstablishmentRequest(EstablishmentRequest) ([]byte, error)
-func DecodeEstablishmentRequest([]byte) (EstablishmentRequest, error)
-```
+The Provider publishes one NAS family-level READ Capability / Callable and one N2 SM Transfer family-level READ Capability / Callable. The NAS Codec covers Create C1/C2/C3, Modify C9/CA/CB/CC/CD and Release D1/D2/D3/D4. The N2 Codec covers Setup / Modify / Release Request and Response Transfer roots.
 
-The actual public semantic type/enums and optional IE bounds must follow pinned TS 24.501/OpenAMSM. Do not silently discard or normalize unsupported IEs. A mock-generated request may call Encode, but production ingress must keep the **original** N1 byte artifact; Decode does not authorize Re-Encode before forwarding to Owner.
+The Go facade exposes Encode helpers for trusted Mock AMF and test code, plus Decode helpers for Provider and local validation. Encode is not an Agent-callable Mutation Capability. Do not create one Callable per message type. Do not add a Python Worker or IPC boundary.
 
-Codec tests: two distinct PSIs/PTIs and PDU Session Types, supported SSC modes, with/without ePCO; multiple well-formed supported IE variants; malformed/truncated headers and length overflows; exact semantic Encode→Decode round-trip; differential vectors against the pinned OpenAMSM decoder. Prove an independent `env-5gc-sim` Go import works. The package must have **no** network, Host Artifact Store, Provider Catalog or Runtime dependencies. An importable Go helper is not an Agent-callable Tool.
+The production ingress path preserves original N1/N2 bytes in Host Artifact Store. Decoding produces a typed projection only; it never authorizes re-encoding and replacing the original bytes. Free5GC source support, structural parse, byte-identical round-trip and CA qualification are separate evidence states. Unsupported IE, IEToDo, lossy ePCO projection and NGAP extension risk must be explicit.
 
-### 13.3 N2 Transfer builder contract for the Mock AMF
+### 13.3 N2 SM Transfer root contract (shared Codec)
 
-The peer is not a generic NGAP RAN. It handles the **N2 SM Transfer payloads** exposed over Namf/Nsmf:
+The shared facade handles these roots:
+- PDUSessionResourceSetupRequestTransfer and PDUSessionResourceSetupResponseTransfer;
+- PDUSessionResourceModifyRequestTransfer and PDUSessionResourceModifyResponseTransfer;
+- PDUSessionResourceReleaseCommandTransfer and PDUSessionResourceReleaseResponseTransfer.
 
-- Validate the supported incoming `PDUSessionResourceSetupRequestTransfer` with a strict, bounded decoder/inspection path. At minimum check the corresponding session and supported QFI set; reject unsupported transfer variants rather than inventing RAN outcomes.
-- Given explicit runner-provided N3 transport-layer address and run-scoped nonzero GTP-TEID, encode an ASN.1 APER `PDUSessionResourceSetupResponseTransfer` with `dLQosFlowPerTNLInformation`, `gTPTunnel` and `associatedQosFlowList` consistent with the incoming request and selected scenario.
-- Reject duplicate or conflicting N3 TEIDs for simultaneous sessions unless the scenario explicitly tests that failure. Make test values deterministic from the run seed but session-distinct.
-- Feed encoded bytes as a named MIME part in Nsmf Update with `n2SmInfoType=PDU_RES_SETUP_RSP` and a matching `n2SmInfo.contentId`.
-- Differential validation: compare decoded fields with OpenAMSM `tests/common/ngap-build.c::testngap_build_pdu_session_resource_setup_response_trasfer` and prove the OpenAMSM SMF `src/smf/ngap-handler.c::ngap_handle_pdu_session_resource_setup_response_transfer` accepts the payload. **Byte equality is not required** when encoding is semantically equivalent; fixed binary examples are regression oracles only.
-- Do **not** publish N2 decoding/encoding in Client Tools, or implement outer NGAP/SCTP/NAS security, to satisfy this Mock AMF project.
+The root is a trusted Host / scenario context value, not an LLM parameter and not guessed from APER bytes. Each root has its own allowed IE IDs, extensibility, bit-consumption, re-encode and qualification evidence. Full NGAP PDU / SCTP support is outside this Mock AMF requirement; N2 SM Transfer is the relevant SBI multipart payload.
+
+The old internal/mockamf/n2transfer package is retired after migration. Preserve its golden vectors and OpenAMSM APER oracle outputs as test evidence, but do not keep its parser / encoder as a fallback.
 
 ### 13.4 Minimum executable first scenario
 
@@ -548,7 +537,10 @@ does not change the design contract above. Status authority remains
 - Real lab used: WSL2 mirrored networking, real OpenAMSM NFs, NW-Agent
   `tools/nw-agent`, Mock AMF on Windows.
 
-### 15.2 D1/D2 implemented scope
+### 15.2 Historical D1/D2 implementation snapshot (superseded 2026-12-03)
+
+> The following bullets record what main implemented before the reset. They are historical facts, not the target Codec ownership or a compatibility promise. The new implementation is tracked by ca-client-tools#55 and env-5gc-sim#92; after migration, remove the local NAS/N2 executable implementations while retaining the fixtures and run manifests.
+
 
 - `cmd/mock-amf` and `internal/mockamf`: independent process, h2c server/client,
   multipart/related builder/parser, per-`(SUPI, PSI)` correlation, bounded early

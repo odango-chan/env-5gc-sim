@@ -29,6 +29,8 @@ curl http://127.0.0.1:8788/management/v1/readyz
 
 `mock-amf` 是独立进程的 HTTP/2 SBI 测试对端，不属于 `serve`，不接触 WorldStore/C2/C6，也不代表生产 AMF。
 
+> **Codec ownership reset (2026-12-03):** main still contains the historical handwritten NAS package and local N2 Transfer codec, but neither is an active target. Mock AMF will migrate to the single Free5GC-backed Go facade in ca-client-tools/protocol/codec, covering the full PDU Session Create / Modify / Release lifecycle. See docs/WORK.md and env-5gc-sim#92. Do not add new local NAS/N2 codec paths.
+
 ```powershell
 go build -o mock-amf.exe ./cmd/mock-amf
 .\mock-amf.exe --help
