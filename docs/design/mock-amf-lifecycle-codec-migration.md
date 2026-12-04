@@ -131,6 +131,10 @@ the setup-response vectors are guarded by a per-vector qualification flag
   fails closed as `INVALID_N1_MESSAGE`. The single tolerated case is a 5GSM type
   outside the twelve-message lifecycle family, for which the facade reports
   `UNSUPPORTED_MESSAGE` without parsing the body, so only the header is proven.
+  The header gate also accepts a facade `NOT_QUALIFIED` outcome without requiring
+  a byte-identical re-encode (a real SMF may legally reorder optional IEs, and
+  only the header/PSI is consumed on this path); that outcome is always marked
+  projection-only and never qualified.
 * Codec outcomes are recorded in the peer event ledger as `n1Codec`, `n2Codec`,
   `createN1Codec`, `requestCodec`, `commandCodec`, `n2CommandCodec`,
   `releaseCommandCodec` and `releaseN2CommandCodec`; a projection-only outcome is
@@ -216,6 +220,9 @@ Focused migration tests:
 * `TestN1OptionalEPCOIsEncodedIntoCreate`, `TestN1UnrepresentableEPCOFailsClosed`,
   `TestScenarioEstablishSuccess`, `TestUEReleaseLifecycle`, `TestUEModifyScene`
   (existing lifecycle regressions, now going through the adapter).
+* End-to-end fail-closed negatives: the Namf `malformed lifecycle N1 body` case
+  (`400 INVALID_N1_MESSAGE`) and `TestUEReleaseRejectsInvalidN2Command`
+  (`ErrCorrelation`, no Release Complete sent).
 * `cmd/mock-amf` process tests: real binary start, health/readiness, Create →
   Namf → Update → Release and control-barrier runs.
 
@@ -237,8 +244,9 @@ Focused migration tests:
    evidence, not a Mock AMF change.
 4. **Release-command decode is stricter.** A `PDU_RES_REL_CMD` transfer the
    pinned decoder cannot structurally read (or reproduce byte-for-byte) now
-   fails the Update answer. The peer treats the N2 part as absent if the transfer
-   is invalid; it does not fall back to trusting the digest.
+   fails the Update answer with `ErrCorrelation`; the peer does not accept the N1
+   command while ignoring an unreadable N2 part and does not fall back to
+   trusting the digest.
 5. **Unknown-N2-IE criticality is no longer distinguishable.** The facade's
    projection does not publish APER criticality, so the peer cannot choose
    between "ignore" and "reject" per IE. It fails closed on decoder-invalid

@@ -583,9 +583,19 @@ func DecodeNASHeader(data []byte) (NASHeaderView, Outcome, error) {
 		return NASHeaderView{}, outcome, statusError(ErrMalformed, outcome)
 	}
 	switch result.Status {
-	case codec.StatusSuccess, codec.StatusNotQualified, codec.StatusUnsupportedMessage:
-		// Accepted header-level statuses; see the type comment for the
-		// out-of-family exception.
+	case codec.StatusSuccess:
+		// Accepted; the caller records the outcome.
+	case codec.StatusNotQualified:
+		// The facade could not qualify the message. For the N1 transfer path only
+		// the header and its PSI are consumed, so the message is still accepted,
+		// but the outcome is marked projection-only and never qualified. Unlike a
+		// full business decode this header gate does not require a byte-identical
+		// re-encode: a real SMF may legally reorder optional IEs, and rejecting
+		// such an N1 part here would be stricter than the transfer contract.
+		outcome.ProjectionOnly = true
+	case codec.StatusUnsupportedMessage:
+		// A 5GSM type outside the twelve-message lifecycle family; the facade
+		// does not parse the body for it, so only the header is proven.
 	default:
 		if result.Status == codec.StatusInvalid || result.Status == codec.StatusPartial {
 			return NASHeaderView{}, outcome, statusError(ErrMalformed, outcome)

@@ -443,6 +443,24 @@ func TestDecodeNASHeader(t *testing.T) {
 	if outcome.Status != string(codec.StatusUnsupportedMessage) {
 		t.Fatalf("outcome = %+v, want UNSUPPORTED_MESSAGE", outcome)
 	}
+
+	// A facade NOT_QUALIFIED outcome (here an SSC-mode encoding variant the
+	// facade cannot reproduce byte-for-byte) is accepted at header level for the
+	// transfer PSI check, but it must be reported projection-only, never
+	// qualified.
+	header, outcome, err = DecodeNASHeader(mustHex(t, "2e0101c1ffffa191"))
+	if err != nil {
+		t.Fatalf("NOT_QUALIFIED header rejected: %v", err)
+	}
+	if header.MessageType != uint8(codec.NASMessageCodeEstablishmentRequest) {
+		t.Fatalf("header = %+v", header)
+	}
+	if outcome.Qualified || !outcome.ProjectionOnly {
+		t.Fatalf("outcome = %+v, want projection-only and not qualified", outcome)
+	}
+	if outcome.ReencodeVerified {
+		t.Fatalf("outcome = %+v, expected reencodeVerified=false for this vector", outcome)
+	}
 }
 
 func TestDecodeNASRejections(t *testing.T) {

@@ -250,6 +250,10 @@ type fakeSMF struct {
 	ueReleaseJointN1CID     string
 	ueReleaseJointN2CID     string
 	ueReleaseJointRequestID string
+	// ueReleaseN2Payload overrides the PDU_RES_REL_CMD transfer the fake SMF
+	// returns, so a test can assert the peer's fail-closed handling of an
+	// invalid release-command container.
+	ueReleaseN2Payload []byte
 	// identityAware applies the Host/Plugin X-CA-Request-Id deduplication
 	// contract: same id+same body replays the original status without a second
 	// side effect, same id+different body conflicts, and a new id is a new
@@ -746,10 +750,14 @@ func (f *fakeSMF) handleUEReleaseUpdate(w http.ResponseWriter, n1 []byte) {
 			"n2SmInfoType": "PDU_RES_REL_CMD",
 			"n2SmInfo":     map[string]any{"contentId": contentIDNGAP},
 		})
+		n2Command := testN2ReleaseCommandTransfer
+		if len(f.ueReleaseN2Payload) > 0 {
+			n2Command = f.ueReleaseN2Payload
+		}
 		ct, body, err := BuildMultipartRelated([]Part{
 			{ContentID: "root", ContentType: mimeJSON, Data: root},
 			{ContentID: contentID5GNAS, ContentType: mime5GNAS, Data: cmd},
-			{ContentID: contentIDNGAP, ContentType: mimeNGAP, Data: testN2ReleaseCommandTransfer},
+			{ContentID: contentIDNGAP, ContentType: mimeNGAP, Data: n2Command},
 		})
 		if err != nil {
 			http.Error(w, err.Error(), http.StatusInternalServerError)

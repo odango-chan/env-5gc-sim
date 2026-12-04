@@ -232,3 +232,37 @@ func TestNetworkReleaseBlockedDuringUERelease(t *testing.T) {
 		t.Fatalf("SMF saw %d network release requests, want 0", networkReleases)
 	}
 }
+
+// TestUEReleaseRejectsInvalidN2Command proves the release answer fails closed
+// when the PDU_RES_REL_CMD part is not a transfer the shared Codec facade can
+// read: the peer does not accept the N1 command while ignoring an unreadable N2
+// part.
+func TestUEReleaseRejectsInvalidN2Command(t *testing.T) {
+	smf := newFakeSMF(t)
+	// 0x00 is not a valid PDUSessionResourceReleaseCommandTransfer (it has a
+	// mandatory Cause child); the real OpenAMSM vector is 0x10.
+	smf.ueReleaseN2Payload = []byte{0x00}
+	smfURL, closeSMF := startH2CServer(t, smf.handler())
+	defer closeSMF()
+	sc := ueReleaseScenario()
+	p, peerURL, closePeer := startPeerForTest(t, Config{
+		Listen: "127.0.0.1:0", AMFApiRoot: "http://127.0.0.1:0", NsmfApiRoot: smfURL,
+		Routing: RoutingLocationFollow, Scenario: &sc,
+	})
+	defer closePeer()
+	smf.peerURL = peerURL
+	smf.selfURL = smfURL
+	if _, err := p.RunScenario(t.Context(), sc); !errors.Is(err, ErrCorrelation) {
+		t.Fatalf("error = %v, want ErrCorrelation", err)
+	}
+	sess, _ := p.Session(testSUPI, 1)
+	if sess.State == stateReleased || sess.State == stateReleaseCommandReceived {
+		t.Fatalf("state = %s after an invalid release command", sess.State)
+	}
+	smf.mu.Lock()
+	completes := smf.ueReleaseComplete
+	smf.mu.Unlock()
+	if completes != 0 {
+		t.Fatalf("SMF saw %d release completes after an invalid command", completes)
+	}
+}
