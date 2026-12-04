@@ -258,7 +258,7 @@ func updateN1Discriminator(root map[string]any, parts []Part) (byte, bool, error
 		return 0, false, fmt.Errorf("%w: N1 message type discriminator is truncated (%d octets)",
 			ErrInvalidInput, len(part.Data))
 	}
-	hdr, err := parseNAS5GSMHeader(part.Data)
+	hdr, _, err := parseNAS5GSMHeader(part.Data)
 	if err != nil {
 		return 0, false, fmt.Errorf("%w: N1 discriminator: %v", ErrInvalidInput, err)
 	}

@@ -24,6 +24,10 @@ scenario:
         pti: 1
         pduSessionType: IPV4
         sscMode: 1
+        # The Mock AMF emits ePCO only through the shared lifecycle Codec facade.
+        # It supports the MS request subset the pinned Free5GC value type can
+        # represent (0x0003, 0x000c, 0x000d, 0x0010, 0x0017). Any other option
+        # fails scenario validation instead of being hand-encoded.
         epco: []
       ran:
         # Replace with the RAN N3 address/TEID allocated for this run.

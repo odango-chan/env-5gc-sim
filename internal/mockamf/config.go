@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/odango-chan/ca-client-tools/protocol/nas5gsm"
+	"github.com/odango-chan/env-5gc-sim/internal/mockamf/codecadapter"
 	"gopkg.in/yaml.v3"
 )
 
@@ -159,8 +159,9 @@ type UEScenario struct {
 
 // ModifyInput is the semantic UE-requested QoS modification the peer sends in
 // a real 5GSM PDU Session Modification Request. Only the TS 24.501 Requested
-// QoS flow descriptions subset supported by protocol/nas5gsm is exposed: one
-// QFI plus the GFBR/MFBR values the OpenAMSM handler actually applies.
+// QoS flow descriptions subset the shared lifecycle Codec facade projects is
+// exposed: one QFI plus the GFBR/MFBR values the OpenAMSM handler actually
+// applies.
 type ModifyInput struct {
 	QFI uint8 `yaml:"qfi"`
 	// FiveQI, when nonzero, is requested as the target 5QI. OpenAMSM records
@@ -471,7 +472,7 @@ func (s *Scenario) Validate() error {
 				if v == 0 {
 					continue
 				}
-				if _, err := nas5gsm.QoSFlowBitrateFromKbps(uint64(v)); err != nil {
+				if _, err := codecadapter.BitrateFromKbps(uint64(v)); err != nil {
 					return fmt.Errorf("ues[%d].modify.%s: %w", i, name, err)
 				}
 			}
@@ -583,23 +584,28 @@ func (c Config) policyFor(supi string, psi uint8) N1N2Policy {
 }
 
 // ParsePDUSessionType maps scenario strings to the TS 24.501 value.
-func ParsePDUSessionType(s string) (nas5gsm.PduSessionType, error) {
+func ParsePDUSessionType(s string) (codecadapter.PduSessionType, error) {
 	switch strings.ToUpper(strings.TrimSpace(s)) {
 	case "IPV4":
-		return nas5gsm.PduSessionTypeIPv4, nil
+		return codecadapter.PduSessionTypeIPv4, nil
 	case "IPV6":
-		return nas5gsm.PduSessionTypeIPv6, nil
+		return codecadapter.PduSessionTypeIPv6, nil
 	case "IPV4V6":
-		return nas5gsm.PduSessionTypeIPv4v6, nil
+		return codecadapter.PduSessionTypeIPv4v6, nil
 	case "UNSTRUCTURED":
-		return nas5gsm.PduSessionTypeUnstructured, nil
+		return codecadapter.PduSessionTypeUnstructured, nil
 	case "ETHERNET":
-		return nas5gsm.PduSessionTypeEthernet, nil
+		return codecadapter.PduSessionTypeEthernet, nil
 	default:
 		return 0, fmt.Errorf("unsupported PDU session type %q", s)
 	}
 }
 
+// nas5gsmEPCO validates and returns the raw ePCO option list configured for a
+// scenario. The options are encoded into NAS only through the shared Codec
+// facade, so this function additionally proves every option is representable by
+// the pinned Free5GC value type; an option that cannot be encoded losslessly
+// fails here instead of being hand-encoded by the peer.
 func nas5gsmEPCO(opts []EPCOOption) ([]byte, error) {
 	var out []byte
 	for i, opt := range opts {
@@ -614,7 +620,7 @@ func nas5gsmEPCO(opts []EPCOOption) ([]byte, error) {
 		out = append(out, value...)
 	}
 	if len(out) > 0 {
-		if err := nas5gsm.ValidateEPCO(out); err != nil {
+		if err := codecadapter.ValidateEPCO(out); err != nil {
 			return nil, err
 		}
 	}

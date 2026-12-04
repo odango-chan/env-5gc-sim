@@ -5,8 +5,6 @@ import (
 	"errors"
 	"net/http"
 	"testing"
-
-	"github.com/odango-chan/env-5gc-sim/internal/mockamf/n2transfer"
 )
 
 func ueReleaseScenario(steps ...Step) Scenario {
@@ -78,7 +76,7 @@ func TestUEReleaseLifecycle(t *testing.T) {
 	if len(cmdN1) < 4 || !bytes.Equal(cmdN1[:4], []byte{0x2e, 1, 1, 0xd3}) {
 		t.Fatalf("Release Command N1 = %x", cmdN1)
 	}
-	if !bytes.Equal(n2Part, n2transfer.EncodeReleaseResponseTransfer()) {
+	if !bytes.Equal(n2Part, mustEncodeReleaseResponse(t)) {
 		t.Fatalf("N2 release response = %x", n2Part)
 	}
 
@@ -125,6 +123,11 @@ func TestUEReleaseOrderIndependent(t *testing.T) {
 // session that was never established.
 func TestUEReleaseRequiresEstablished(t *testing.T) {
 	smf := newFakeSMF(t)
+	// Suppress the asynchronous establishment N1N2 transfer so the asserted
+	// pre-transfer state cannot race the delivery goroutine (env-5gc-sim#84
+	// ordering class). The test only needs the bound, non-update-acknowledged
+	// session.
+	smf.omitNamfDelivery = true
 	smfURL, closeSMF := startH2CServer(t, smf.handler())
 	defer closeSMF()
 	sc := baseScenario()
@@ -227,5 +230,39 @@ func TestNetworkReleaseBlockedDuringUERelease(t *testing.T) {
 	smf.mu.Unlock()
 	if networkReleases != 0 {
 		t.Fatalf("SMF saw %d network release requests, want 0", networkReleases)
+	}
+}
+
+// TestUEReleaseRejectsInvalidN2Command proves the release answer fails closed
+// when the PDU_RES_REL_CMD part is not a transfer the shared Codec facade can
+// read: the peer does not accept the N1 command while ignoring an unreadable N2
+// part.
+func TestUEReleaseRejectsInvalidN2Command(t *testing.T) {
+	smf := newFakeSMF(t)
+	// 0x00 is not a valid PDUSessionResourceReleaseCommandTransfer (it has a
+	// mandatory Cause child); the real OpenAMSM vector is 0x10.
+	smf.ueReleaseN2Payload = []byte{0x00}
+	smfURL, closeSMF := startH2CServer(t, smf.handler())
+	defer closeSMF()
+	sc := ueReleaseScenario()
+	p, peerURL, closePeer := startPeerForTest(t, Config{
+		Listen: "127.0.0.1:0", AMFApiRoot: "http://127.0.0.1:0", NsmfApiRoot: smfURL,
+		Routing: RoutingLocationFollow, Scenario: &sc,
+	})
+	defer closePeer()
+	smf.peerURL = peerURL
+	smf.selfURL = smfURL
+	if _, err := p.RunScenario(t.Context(), sc); !errors.Is(err, ErrCorrelation) {
+		t.Fatalf("error = %v, want ErrCorrelation", err)
+	}
+	sess, _ := p.Session(testSUPI, 1)
+	if sess.State == stateReleased || sess.State == stateReleaseCommandReceived {
+		t.Fatalf("state = %s after an invalid release command", sess.State)
+	}
+	smf.mu.Lock()
+	completes := smf.ueReleaseComplete
+	smf.mu.Unlock()
+	if completes != 0 {
+		t.Fatalf("SMF saw %d release completes after an invalid command", completes)
 	}
 }

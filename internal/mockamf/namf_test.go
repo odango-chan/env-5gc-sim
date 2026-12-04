@@ -205,6 +205,21 @@ func TestNamfRequestValidation(t *testing.T) {
 		assertProblem(t, resp, responseBody, http.StatusBadRequest, "UNREFERENCED_BINARY_PART")
 	})
 
+	// The N1 part must be a well-formed 5GSM message, not merely a plausible
+	// 4-octet header: the lifecycle body is validated through the shared Codec
+	// facade, and a C2 with filler body bytes is rejected.
+	t.Run("malformed lifecycle N1 body", func(t *testing.T) {
+		ct, body := multipartCase(func(_ map[string]any, parts *[]Part) {
+			for i := range *parts {
+				if (*parts)[i].ContentID == "5gnas-sm" {
+					(*parts)[i].Data = []byte{0x2e, 0x01, 0x01, 0xc2, 0x00}
+				}
+			}
+		})
+		resp, responseBody := postNamf(t, peerURL, testSUPI, ct, body)
+		assertProblem(t, resp, responseBody, http.StatusBadRequest, "INVALID_N1_MESSAGE")
+	})
+
 	t.Run("wrong part media type", func(t *testing.T) {
 		ct, body := multipartCase(func(_ map[string]any, parts *[]Part) {
 			for i := range *parts {

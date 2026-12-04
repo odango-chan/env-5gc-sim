@@ -4,15 +4,15 @@ import (
 	"net"
 	"testing"
 
-	"github.com/odango-chan/env-5gc-sim/internal/mockamf/n2transfer"
+	"github.com/odango-chan/env-5gc-sim/internal/mockamf/codecadapter"
 )
 
 func TestParseModifyRequestN1N2(t *testing.T) {
 	peer := NewPeer(Config{MaxBodyBytes: 1 << 20}, nil)
-	transfer, err := n2transfer.EncodeModifyRequestTransfer(n2transfer.ModifyRequest{
-		ULAddress: net.ParseIP("10.45.0.2"), ULTeid: 4001,
-		DLAddress: net.ParseIP("10.10.0.8"), DLTeid: 1001,
-	})
+	transfer, err := codecadapter.EncodeModifyRequestTunnels(
+		net.ParseIP("10.45.0.2"), 4001,
+		net.ParseIP("10.10.0.8"), 1001,
+	)
 	if err != nil {
 		t.Fatal(err)
 	}

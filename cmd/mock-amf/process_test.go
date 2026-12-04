@@ -19,12 +19,23 @@ import (
 	"time"
 
 	"github.com/odango-chan/env-5gc-sim/internal/mockamf"
-	"github.com/odango-chan/env-5gc-sim/internal/mockamf/n2transfer"
+	"github.com/odango-chan/env-5gc-sim/internal/mockamf/codecadapter"
 )
 
 // asn1c-generated PDUSessionResourceSetupRequestTransfer (UPF 10.10.0.1/2001,
 // IPv4, QFI 1) used as the real SMF's N2 SM information.
 const processTestN2SetupRequest = "000003008b000a01f00a0a0001000007d100860001000088000700010000091c00"
+
+// processTestN1EstablishmentAccept is the provider's independent C2 evidence
+// vector (NAS-C2-OPENAMSM-ENC-001). The process fake SMF sends a real 5GSM
+// Establishment Accept as the N1 part; the PSI byte is patched per session.
+var processTestN1EstablishmentAccept = func() []byte {
+	raw, err := hex.DecodeString("2e0101c211000901000631310101ff01060261a80261a82905010a0a0008220401000001")
+	if err != nil {
+		panic(err)
+	}
+	return raw
+}()
 
 type processFakeSMF struct {
 	t        *testing.T
@@ -142,9 +153,11 @@ func (f *processFakeSMF) deliverNamf(amfRoot, supi string, psi uint8) {
 		f.t.Errorf("namf n2: %v", err)
 		return
 	}
+	accept := append([]byte(nil), processTestN1EstablishmentAccept...)
+	accept[1] = psi & 0x0f
 	ct, body, err := mockamf.BuildMultipartRelated([]mockamf.Part{
 		{ContentID: "root", ContentType: "application/json", Data: rootJSON},
-		{ContentID: "5gnas-sm", ContentType: "application/vnd.3gpp.5gnas", Data: []byte{0x2e, psi, 0x01, 0xc2, 0x00}},
+		{ContentID: "5gnas-sm", ContentType: "application/vnd.3gpp.5gnas", Data: accept},
 		{ContentID: "ngap-sm", ContentType: "application/vnd.3gpp.ngap", Data: n2},
 	})
 	if err != nil {
@@ -192,7 +205,7 @@ func (f *processFakeSMF) handleModify(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "missing ngap-sm", http.StatusBadRequest)
 		return
 	}
-	if _, err := n2transfer.DecodeSetupResponseTransfer(n2); err != nil {
+	if _, _, err := codecadapter.DecodeSetupResponse(n2); err != nil {
 		f.t.Errorf("modify N2 decode: %v", err)
 		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
@@ -349,7 +362,7 @@ steps:
 	if creates != 1 || updates != 1 || releases != 1 {
 		t.Fatalf("creates=%d updates=%d releases=%d", creates, updates, releases)
 	}
-	decoded, err := n2transfer.DecodeSetupResponseTransfer(n2)
+	decoded, _, err := codecadapter.DecodeSetupResponse(n2)
 	if err != nil {
 		t.Fatalf("decode N2: %v", err)
 	}
