@@ -350,10 +350,11 @@ func (p *Peer) parseN1N2Request(supi, contentType string, body []byte) (*resolve
 			return nil, rej
 		}
 		out.N1 = n1Part
-		n1Header, err := parseNAS5GSMHeader(n1Part.Data)
+		n1Header, n1Outcome, err := parseNAS5GSMHeader(n1Part.Data)
 		if err != nil {
 			return nil, rejectf(http.StatusBadRequest, "INVALID_N1_MESSAGE", "%v", err)
 		}
+		out.N1Outcome = n1Outcome
 		if n1Header.PduSessionID != out.PSI {
 			return nil, rejectf(http.StatusBadRequest, "N1_PSI_MISMATCH",
 				"N1 5GSM PDU session identity %d does not match pduSessionId %d", n1Header.PduSessionID, out.PSI)
@@ -512,6 +513,9 @@ func (r *resolvedN1N2) auditDetail() map[string]any {
 	// structurally read but not qualify) stays visible instead of being
 	// reported as a qualified round trip.
 	detail["n2Codec"] = r.N2Outcome.Detail()
+	if r.N1 != nil {
+		detail["n1Codec"] = r.N1Outcome.Detail()
+	}
 	return detail
 }
 

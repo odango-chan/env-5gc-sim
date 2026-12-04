@@ -123,6 +123,11 @@ func TestUEReleaseOrderIndependent(t *testing.T) {
 // session that was never established.
 func TestUEReleaseRequiresEstablished(t *testing.T) {
 	smf := newFakeSMF(t)
+	// Suppress the asynchronous establishment N1N2 transfer so the asserted
+	// pre-transfer state cannot race the delivery goroutine (env-5gc-sim#84
+	// ordering class). The test only needs the bound, non-update-acknowledged
+	// session.
+	smf.omitNamfDelivery = true
 	smfURL, closeSMF := startH2CServer(t, smf.handler())
 	defer closeSMF()
 	sc := baseScenario()

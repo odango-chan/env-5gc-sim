@@ -402,6 +402,49 @@ func TestDecodeRequestedFiveQIProjectionOnly(t *testing.T) {
 	}
 }
 
+// TestDecodeNASHeader pins the N1 gate used for the Namf message transfer: the
+// header alone is not enough for a lifecycle message the facade can parse, so a
+// malformed body fails closed. A message type outside the lifecycle family keeps
+// header-only validation because the facade does not parse its body.
+func TestDecodeNASHeader(t *testing.T) {
+	header, outcome, err := DecodeNASHeader(mustHex(t, nasEvidenceEstablishmentAccept))
+	if err != nil {
+		t.Fatalf("valid C2 header rejected: %v", err)
+	}
+	if header.PduSessionID != 1 || header.PTI != 1 || header.MessageType != uint8(codec.NASMessageCodeEstablishmentAccept) {
+		t.Fatalf("header = %+v", header)
+	}
+	if outcome.Status != string(codec.StatusSuccess) || !outcome.Qualified {
+		t.Fatalf("outcome = %+v", outcome)
+	}
+
+	// A valid 5GSM header with a body the facade cannot parse must be rejected,
+	// even though the first four octets are syntactically plausible.
+	for _, raw := range []string{
+		"2e0101c2",       // C2 with no mandatory IEs
+		"2e0101c200",     // C2 with a filler body octet
+		"2e0101c1",       // C1 missing its mandatory integrity data rate
+		"2e0101cbff",     // CB with an unusable IE
+		"2e0101c97900ff", // C9 with a truncated TLV-E length
+	} {
+		if _, _, err := DecodeNASHeader(mustHex(t, raw)); err == nil {
+			t.Fatalf("%s: malformed N1 body accepted", raw)
+		}
+	}
+
+	// A 5GSM type outside the twelve-message family is header-validated only.
+	header, outcome, err = DecodeNASHeader(mustHex(t, "2e0101f1"))
+	if err != nil {
+		t.Fatalf("out-of-family 5GSM type rejected: %v", err)
+	}
+	if header.PduSessionID != 1 || header.PTI != 1 {
+		t.Fatalf("header = %+v", header)
+	}
+	if outcome.Status != string(codec.StatusUnsupportedMessage) {
+		t.Fatalf("outcome = %+v, want UNSUPPORTED_MESSAGE", outcome)
+	}
+}
+
 func TestDecodeNASRejections(t *testing.T) {
 	cases := []struct {
 		name   string

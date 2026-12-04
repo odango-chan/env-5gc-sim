@@ -1181,7 +1181,7 @@ Steps 3 and 4 are independent Updates and may arrive in either order.
   requires the scenario QFI set, and attaches the transfer to the session so
   `await-n1n2` / `update-setup-response` work unchanged. A body without N1/N2
   keeps the existing Namf path; a mismatch fails closed.
-- `ca-client-tools@a3733f1` (PR #26) provides the scoped `0xc9`/`0xcb`/`0xcc`
+- Historical: `ca-client-tools@a3733f1` (PR #26) provided the scoped `0xc9`/`0xcb`/`0xcc`
   codecs, including the OpenAMSM-decoder golden vectors.
 
 ### 21.3 Not claimed

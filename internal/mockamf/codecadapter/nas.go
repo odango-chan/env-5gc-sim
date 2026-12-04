@@ -566,23 +566,38 @@ type NASHeaderView struct {
 	MessageType                   uint8
 }
 
-// DecodeNASHeader validates the 5GSM header through the shared Codec facade and
-// returns its mandatory fields. It deliberately accepts any 5GSM message type,
-// including the ones outside the twelve-message lifecycle family: a Namf
-// N1N2MessageTransfer may carry another 5GSM message and the peer only needs the
-// PSI consistency check here. An unparseable message body is not accepted: the
-// facade reports it as INVALID and this function fails closed.
-func DecodeNASHeader(data []byte) (NASHeaderView, error) {
+// DecodeNASHeader validates a 5GSM message through the shared Codec facade and
+// returns its mandatory header fields plus the closed outcome. A message whose
+// body the facade parses and rejects (INVALID/PARTIAL/UNSUPPORTED_IE/
+// DUPLICATE_IE) fails closed here too: having a syntactically plausible 4-octet
+// header is not enough for the peer to accept N1 that it also forwards and
+// correlates.
+//
+// A 5GSM message type outside the twelve-message lifecycle family is the one
+// tolerated case: the facade reports UNSUPPORTED_MESSAGE without parsing the
+// body, so for those types only the header is proven and the outcome says so.
+func DecodeNASHeader(data []byte) (NASHeaderView, Outcome, error) {
 	result := codec.DecodeNAS5GSM(data)
+	outcome := outcomeOf(result)
 	if result.Header == nil {
-		return NASHeaderView{}, statusError(ErrMalformed, outcomeOf(result))
+		return NASHeaderView{}, outcome, statusError(ErrMalformed, outcome)
+	}
+	switch result.Status {
+	case codec.StatusSuccess, codec.StatusNotQualified, codec.StatusUnsupportedMessage:
+		// Accepted header-level statuses; see the type comment for the
+		// out-of-family exception.
+	default:
+		if result.Status == codec.StatusInvalid || result.Status == codec.StatusPartial {
+			return NASHeaderView{}, outcome, statusError(ErrMalformed, outcome)
+		}
+		return NASHeaderView{}, outcome, statusError(ErrUnsupported, outcome)
 	}
 	return NASHeaderView{
 		ExtendedProtocolDiscriminator: uint8(result.Header.ExtendedProtocolDiscriminator),
 		PduSessionID:                  uint8(result.Header.PDUSessionIdentity),
 		PTI:                           uint8(result.Header.ProcedureTransactionIdentity),
 		MessageType:                   uint8(result.MessageTypeCode),
-	}, nil
+	}, outcome, nil
 }
 
 // DecodeLifecycle decodes any one of the twelve NAS 5GSM PDU Session lifecycle

@@ -511,3 +511,232 @@ func TestN2GoldenVectorsAreStable(t *testing.T) {
 		}
 	}
 }
+
+// splitSetupRequestIEs splits the root ProtocolIE-Container of a setup request
+// into (id, criticality, value) triples. It is test scaffolding for constructing
+// variants; the adapter itself never parses these bytes.
+func splitSetupRequestIEs(t *testing.T, data []byte) []struct {
+	id    uint16
+	crit  byte
+	value []byte
+} {
+	t.Helper()
+	if len(data) < 3 || data[0] != 0x00 {
+		t.Fatalf("unexpected container preamble %x", data[:3])
+	}
+	count := int(data[1])<<8 | int(data[2])
+	pos := 3
+	var ies []struct {
+		id    uint16
+		crit  byte
+		value []byte
+	}
+	for i := 0; i < count; i++ {
+		if pos+4 > len(data) {
+			t.Fatalf("IE %d truncated", i)
+		}
+		id := uint16(data[pos])<<8 | uint16(data[pos+1])
+		crit := data[pos+2] >> 6
+		length := int(data[pos+3])
+		pos += 4
+		if pos+length > len(data) {
+			t.Fatalf("IE %d overruns", i)
+		}
+		ies = append(ies, struct {
+			id    uint16
+			crit  byte
+			value []byte
+		}{id: id, crit: crit, value: data[pos : pos+length]})
+		pos += length
+	}
+	if pos != len(data) {
+		t.Fatalf("%d trailing bytes", len(data)-pos)
+	}
+	return ies
+}
+
+// joinSetupRequestIEs rebuilds a root ProtocolIE-Container from test IEs.
+func joinSetupRequestIEs(ies []struct {
+	id    uint16
+	crit  byte
+	value []byte
+}) []byte {
+	out := []byte{0x00, byte(len(ies) >> 8), byte(len(ies))}
+	for _, item := range ies {
+		out = append(out, byte(item.id>>8), byte(item.id), item.crit<<6, byte(len(item.value)))
+		out = append(out, item.value...)
+	}
+	return out
+}
+
+// TestDecodeSetupRequestRealSMFIEOrder ports the D3 interop regression. The real
+// OpenAMSM SMF prepends PDUSessionAggregateMaximumBitRate (id 130) and may add
+// SecurityIndication (138) and NetworkInstance (129). The facade reads and
+// projects the AMBR and keeps the other two unprojected, so the decode must
+// succeed with the correct tunnel/QoS projection but stay NOT_QUALIFIED
+// projection-only instead of claiming a qualified transfer.
+func TestDecodeSetupRequestRealSMFIEOrder(t *testing.T) {
+	value := &ngapie.PDUSessionResourceSetupRequestTransfer{
+		ProtocolIEs: &ngapie.ProtocolIEContainerPDUSessionResourceSetupRequestTransferIEs{
+			List: []ngapie.PDUSessionResourceSetupRequestTransferIEs{
+				{PDUSessionAggregateMaximumBitRate: &ngapie.PDUSessionAggregateMaximumBitRate{
+					PDUSessionAggregateMaximumBitRateDL: &ngapie.BitRate{Value: 1_000_000},
+					PDUSessionAggregateMaximumBitRateUL: &ngapie.BitRate{Value: 1_000_000},
+				}},
+				{ULNGUUPTNLInformation: &ngapie.UPTransportLayerInformation{Choice: &ngapie.GTPTunnel{
+					TransportLayerAddress: &ngapie.TransportLayerAddress{
+						Value: aper.BitString{Bytes: []byte{10, 10, 0, 1}, BitLength: 32},
+					},
+					GTPTEID: &ngapie.GTPTEID{Value: aper.OctetString{0, 0, 7, 0xd1}},
+				}}},
+				{PDUSessionType: &ngapie.PDUSessionType{Value: 0}},
+				{SecurityIndication: &ngapie.SecurityIndication{
+					IntegrityProtectionIndication: &ngapie.IntegrityProtectionIndication{
+						Value: ngapie.IntegrityProtectionIndicationPresentPreferred,
+					},
+					ConfidentialityProtectionIndication: &ngapie.ConfidentialityProtectionIndication{
+						Value: ngapie.ConfidentialityProtectionIndicationPresentPreferred,
+					},
+				}},
+				{NetworkInstance: &ngapie.NetworkInstance{Value: 1}},
+				{QosFlowSetupRequestList: &ngapie.QosFlowSetupRequestList{List: []ngapie.QosFlowSetupRequestItem{{
+					QosFlowIdentifier: &ngapie.QosFlowIdentifier{Value: 1},
+					QosFlowLevelQosParameters: &ngapie.QosFlowLevelQosParameters{
+						QosCharacteristics: &ngapie.QosCharacteristics{Choice: &ngapie.NonDynamic5QIDescriptor{
+							FiveQI: &ngapie.FiveQI{Value: 9},
+						}},
+						AllocationAndRetentionPriority: &ngapie.AllocationAndRetentionPriority{
+							PriorityLevelARP:        &ngapie.PriorityLevelARP{Value: 8},
+							PreEmptionCapability:    &ngapie.PreEmptionCapability{Value: 0},
+							PreEmptionVulnerability: &ngapie.PreEmptionVulnerability{Value: 0},
+						},
+					},
+				}}}},
+			},
+		},
+	}
+	encoded, err := codec.EncodeN2Transfer(codec.N2RootSetupRequest, value)
+	if err != nil {
+		t.Fatalf("encode: %v", err)
+	}
+	decoded, outcome, err := DecodeSetupRequest(encoded)
+	if err != nil {
+		t.Fatalf("decode: %v", err)
+	}
+	if outcome.Qualified || !outcome.ProjectionOnly {
+		t.Fatalf("outcome = %+v, want NOT_QUALIFIED projection-only", outcome)
+	}
+	if !outcome.ReencodeVerified {
+		t.Fatalf("re-encode not verified: %+v", outcome)
+	}
+	if !decoded.UPFAddress.Equal(net.ParseIP("10.10.0.1")) || decoded.UPFTeid != 2001 {
+		t.Fatalf("decoded UPF = %v/%d", decoded.UPFAddress, decoded.UPFTeid)
+	}
+	if !equalQFIs(decoded.QosFlowIDs, []uint8{1}) {
+		t.Fatalf("QFIs = %v", decoded.QosFlowIDs)
+	}
+
+	// A genuinely unknown reject-criticality IE is decoder-invalid and fails
+	// closed, unlike the specification-legal IEs above.
+	base := splitSetupRequestIEs(t, mustHex(t, n2GoldenSetupRequest))
+	withUnknown := joinSetupRequestIEs(append([]struct {
+		id    uint16
+		crit  byte
+		value []byte
+	}{{id: 999, crit: 0, value: []byte{0x00}}}, base...))
+	if _, _, err := DecodeSetupRequest(withUnknown); !errors.Is(err, ErrMalformed) {
+		t.Fatalf("unknown reject IE error = %v, want ErrMalformed", err)
+	}
+}
+
+// TestDecodeSetupRequestAMBREvidenceVector exercises the provider's other
+// registered setup-request evidence vector, which carries the aggregate maximum
+// bit rate.
+func TestDecodeSetupRequestAMBREvidenceVector(t *testing.T) {
+	const vector = "00000400820008080f4240200f4240008b000a01f0ac101f3d263f259100860001000088000d04010000091d00200000091d00"
+	decoded, outcome, err := DecodeSetupRequest(mustHex(t, vector))
+	if err != nil {
+		t.Fatalf("decode: %v", err)
+	}
+	if outcome.Status != string(codec.StatusSuccess) || !outcome.Qualified {
+		t.Fatalf("outcome = %+v, want SUCCESS/qualified evidence vector", outcome)
+	}
+	if decoded.UPFTeid == 0 {
+		t.Fatalf("decoded UPF TEID = 0")
+	}
+	if len(decoded.QosFlowIDs) == 0 {
+		t.Fatalf("decoded QFIs = %v", decoded.QosFlowIDs)
+	}
+}
+
+// TestDecodeModifyRequestMultiFlow pins the deliberate widening: the facade
+// preserves a multi-flow QoS list (the old local reader rejected it) and the
+// adapter keeps the declaration order.
+func TestDecodeModifyRequestMultiFlow(t *testing.T) {
+	items := make([]ngapie.QosFlowAddOrModifyRequestItem, 0, 2)
+	for _, qfi := range []int64{1, 9} {
+		items = append(items, ngapie.QosFlowAddOrModifyRequestItem{
+			QosFlowIdentifier: &ngapie.QosFlowIdentifier{Value: qfi},
+			QosFlowLevelQosParameters: &ngapie.QosFlowLevelQosParameters{
+				QosCharacteristics: &ngapie.QosCharacteristics{Choice: &ngapie.NonDynamic5QIDescriptor{
+					FiveQI: &ngapie.FiveQI{Value: 9},
+				}},
+				AllocationAndRetentionPriority: &ngapie.AllocationAndRetentionPriority{
+					PriorityLevelARP:        &ngapie.PriorityLevelARP{Value: 8},
+					PreEmptionCapability:    &ngapie.PreEmptionCapability{Value: 0},
+					PreEmptionVulnerability: &ngapie.PreEmptionVulnerability{Value: 0},
+				},
+			},
+		})
+	}
+	value := &ngapie.PDUSessionResourceModifyRequestTransfer{
+		ProtocolIEs: &ngapie.ProtocolIEContainerPDUSessionResourceModifyRequestTransferIEs{
+			List: []ngapie.PDUSessionResourceModifyRequestTransferIEs{{
+				QosFlowAddOrModifyRequestList: &ngapie.QosFlowAddOrModifyRequestList{List: items},
+			}},
+		},
+	}
+	encoded, err := codec.EncodeN2Transfer(codec.N2RootModifyRequest, value)
+	if err != nil {
+		t.Fatalf("encode: %v", err)
+	}
+	decoded, outcome, err := DecodeModifyRequest(encoded)
+	if err != nil {
+		t.Fatalf("decode: %v", err)
+	}
+	if outcome.Status != string(codec.StatusSuccess) || !outcome.Qualified {
+		t.Fatalf("outcome = %+v", outcome)
+	}
+	if !equalQFIs(decoded.QosFlowIDs, []uint8{1, 9}) {
+		t.Fatalf("QFIs = %v, want [1 9]", decoded.QosFlowIDs)
+	}
+}
+
+// TestDecodeModifyRequestRejections ports the deleted narrow-decoder fail-closed
+// negatives and re-expresses them against the shared facade.
+func TestDecodeModifyRequestRejections(t *testing.T) {
+	cases := []struct {
+		name string
+		raw  []byte
+		want error
+	}{
+		{"empty", nil, ErrMalformed},
+		{"truncated live capture", mustHex(t, n2LiveModifyRequest)[:10], ErrMalformed},
+		{"wrong root", mustHex(t, n2GoldenSetupRequest), ErrMalformed},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			if _, _, err := DecodeModifyRequest(tc.raw); !errors.Is(err, tc.want) {
+				t.Fatalf("error = %v, want errors.Is %v", err, tc.want)
+			}
+		})
+	}
+
+	// Malformed ProtocolIE-Container (unknown IE id) must fail closed.
+	corrupt := mustHex(t, "000001008700170100a000011c0040030d4020030d40200186a0200186a0")
+	corrupt[3], corrupt[4] = 0x03, 0xe7 // IE id 999
+	corrupt[5] = 0x40                   // criticality reject
+	if _, _, err := DecodeModifyRequest(corrupt); !errors.Is(err, ErrMalformed) {
+		t.Fatalf("unknown IE error = %v, want ErrMalformed", err)
+	}
+}

@@ -2,7 +2,7 @@
 // shared lifecycle Codec facade published by
 // github.com/odango-chan/ca-client-tools/protocol/codec.
 //
-// It owns no wire format. Every NAS 5GSM and NGAP N2 SM Transfer byte that the
+// It owns no wire format and no decoder. Every NAS 5GSM and NGAP N2 SM Transfer byte that the
 // Mock AMF emits is produced by codec.EncodeNAS5GSM / codec.EncodeN2Transfer,
 // and every byte it consumes is interpreted by codec.DecodeNAS5GSM /
 // codec.DecodeN2Transfer. This package only:
@@ -21,4 +21,11 @@
 // projection-only so the peer records the exact boundary instead of claiming a
 // PASS. There is no fallback encoder, no second decoder and no silent guessing
 // of an N2 root: the root is trusted Host context supplied by the SBI caller.
+//
+// The one local protocol framing this package interprets is the configured ePCO
+// option list (16-bit protocol id, 8-bit length, value): the facade does not
+// project ExtendedProtocolConfigurationOptions, so the peer validates the
+// scenario options and translates them into the pinned Free5GC value itself. It
+// emits no ePCO bytes: that value is marshalled only by codec.EncodeNAS5GSM, and
+// an option the pinned Free5GC value type cannot represent fails closed.
 package codecadapter

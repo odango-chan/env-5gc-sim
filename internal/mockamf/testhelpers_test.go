@@ -216,6 +216,11 @@ type fakeSMF struct {
 	// createBodyN1N2 makes the fake SMF return the native CreateSMContext
 	// body (N1 + N2 setup request parts) instead of a Namf transfer.
 	createBodyN1N2 bool
+	// omitNamfDelivery suppresses the asynchronous Namf N1N2 transfer after a
+	// successful Create. Tests that assert the pre-transfer session state need
+	// it, otherwise the assertion races the delivery goroutine (same ordering
+	// class as env-5gc-sim#84).
+	omitNamfDelivery bool
 	// deliverAfterBind makes the fake SMF initiate the N1N2 transfer only once
 	// the peer has bound the SM Context returned by Create. Tests that assert a
 	// per-UE rejection policy need that ordering: the peer's early-callback path
@@ -399,6 +404,9 @@ func (f *fakeSMF) handleCreate(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusCreated)
 	_, _ = w.Write([]byte(`{}`))
 
+	if f.omitNamfDelivery {
+		return
+	}
 	if f.deliverAfterBind {
 		go f.deliverNamfAfterBind(supi, uint8(psiFloat))
 		return

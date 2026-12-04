@@ -250,10 +250,11 @@ func is5GNASMediaType(mt string) bool { return mt == mime5GNAS }
 
 func isNGAPMediaType(mt string) bool { return mt == mimeNGAP }
 
-// parseNAS5GSMHeader validates the N1 5GSM header through the shared lifecycle
-// Codec facade. The peer does not implement a second 5GSM parser: the facade is
-// the only place a NAS message is read.
-func parseNAS5GSMHeader(data []byte) (codecadapter.NASHeaderView, error) {
+// parseNAS5GSMHeader validates the N1 5GSM message through the shared lifecycle
+// Codec facade and returns the header plus the closed codec outcome. The peer
+// does not implement a second 5GSM parser: the facade is the only place a NAS
+// message is read.
+func parseNAS5GSMHeader(data []byte) (codecadapter.NASHeaderView, codecadapter.Outcome, error) {
 	return codecadapter.DecodeNASHeader(data)
 }
 
@@ -281,6 +282,7 @@ type resolvedN1N2 struct {
 	N2                *binaryPart
 	N2Transfer        codecadapter.N2SetupRequest
 	N2Modify          *codecadapter.N2ModifyRequest
+	N1Outcome         codecadapter.Outcome
 	N2Outcome         codecadapter.Outcome
 	NGAPIEType        string
 	FailureURI        string
