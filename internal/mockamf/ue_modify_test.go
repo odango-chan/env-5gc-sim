@@ -6,8 +6,7 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/odango-chan/ca-client-tools/protocol/nas5gsm"
-	"github.com/odango-chan/env-5gc-sim/internal/mockamf/n2transfer"
+	"github.com/odango-chan/env-5gc-sim/internal/mockamf/codecadapter"
 )
 
 func ueModifyScenario(steps ...Step) Scenario {
@@ -86,7 +85,7 @@ func TestUEModifyLifecycle(t *testing.T) {
 	if requests != 1 || completes != 1 || n2s != 1 {
 		t.Fatalf("SMF saw request/complete/n2 = %d/%d/%d", requests, completes, n2s)
 	}
-	decoded, err := nas5gsm.DecodeModificationRequest(reqN1)
+	decoded, _, err := codecadapter.DecodeModificationRequest(reqN1)
 	if err != nil {
 		t.Fatalf("request N1: %v", err)
 	}
@@ -97,7 +96,7 @@ func TestUEModifyLifecycle(t *testing.T) {
 	if !bytes.Equal(cmdN1[:4], []byte{0x2e, 1, 1, 0xcb}) {
 		t.Fatalf("SMF command seen by peer = %x", cmdN1)
 	}
-	wantResponse, err := n2transfer.EncodeModifyResponseTransfer(n2transfer.ModifyResponse{
+	wantResponse, err := codecadapter.EncodeModifyResponse(codecadapter.N2ModifyResponse{
 		DLAddress:  parseIPForTest(t, "10.10.0.8"),
 		DLTeid:     1001,
 		QosFlowIDs: []uint8{1},

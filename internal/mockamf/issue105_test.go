@@ -10,8 +10,6 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
-
-	"github.com/odango-chan/env-5gc-sim/internal/mockamf/n2transfer"
 )
 
 // Issue #105 (SR-019 AC-019-02, SR-019 v0.2.15) fixes the joint N1/N2
@@ -123,7 +121,7 @@ func TestIssue105JointN1N2ContinuationUsesOneUpdate(t *testing.T) {
 	if !bytes.Equal(n1, []byte{0x2e, 1, 1, 0xd4}) {
 		t.Fatalf("joint N1 = %x, want 2e 01 01 d4", n1)
 	}
-	if !bytes.Equal(n2, n2transfer.EncodeReleaseResponseTransfer()) {
+	if !bytes.Equal(n2, mustEncodeReleaseResponse(t)) {
 		t.Fatalf("joint N2 = %x", n2)
 	}
 
@@ -575,7 +573,7 @@ func TestIssue105MalformedMultipartAndFixtures(t *testing.T) {
 		}
 		// The joint N2 payload is the live encoder's one-octet APER transfer,
 		// not a hand-written two-octet placeholder.
-		if got, want := parts[2].Data, n2transfer.EncodeReleaseResponseTransfer(); !bytes.Equal(got, want) {
+		if got, want := parts[2].Data, mustEncodeReleaseResponse(t); !bytes.Equal(got, want) {
 			t.Fatalf("N2 bytes = %x, want %x (EncodeReleaseResponseTransfer)", got, want)
 		}
 		if err := validateUpdateEnvelope(root, parts[1:]); err != nil {

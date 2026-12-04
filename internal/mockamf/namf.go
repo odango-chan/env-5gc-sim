@@ -10,7 +10,7 @@ import (
 	"regexp"
 	"strings"
 
-	"github.com/odango-chan/env-5gc-sim/internal/mockamf/n2transfer"
+	"github.com/odango-chan/env-5gc-sim/internal/mockamf/codecadapter"
 )
 
 // namfRejection is a protocol-correct refusal of a Namf N1N2MessageTransfer
@@ -354,9 +354,9 @@ func (p *Peer) parseN1N2Request(supi, contentType string, body []byte) (*resolve
 		if err != nil {
 			return nil, rejectf(http.StatusBadRequest, "INVALID_N1_MESSAGE", "%v", err)
 		}
-		if n1Header.PDUSessionID != out.PSI {
+		if n1Header.PduSessionID != out.PSI {
 			return nil, rejectf(http.StatusBadRequest, "N1_PSI_MISMATCH",
-				"N1 5GSM PDU session identity %d does not match pduSessionId %d", n1Header.PDUSessionID, out.PSI)
+				"N1 5GSM PDU session identity %d does not match pduSessionId %d", n1Header.PduSessionID, out.PSI)
 		}
 	}
 
@@ -379,26 +379,28 @@ func (p *Peer) parseN1N2Request(supi, contentType string, body []byte) (*resolve
 	}
 
 	if out.NGAPIEType == ngapIeTypeModifyRequest {
-		transfer, err := n2transfer.DecodeModifyRequestTransfer(out.N2.Data)
+		transfer, outcome, err := codecadapter.DecodeModifyRequest(out.N2.Data)
 		if err != nil {
 			cause := "INVALID_N2_TRANSFER"
-			if errors.Is(err, n2transfer.ErrUnsupported) {
+			if errors.Is(err, codecadapter.ErrUnsupported) {
 				cause = "UNSUPPORTED_N2_TRANSFER"
 			}
 			return nil, rejectf(http.StatusBadRequest, cause, "%v", err)
 		}
 		out.N2Modify = &transfer
+		out.N2Outcome = outcome
 		return out, nil
 	}
-	transfer, err := n2transfer.DecodeSetupRequestTransfer(out.N2.Data)
+	transfer, outcome, err := codecadapter.DecodeSetupRequest(out.N2.Data)
 	if err != nil {
 		cause := "INVALID_N2_TRANSFER"
-		if errors.Is(err, n2transfer.ErrUnsupported) {
+		if errors.Is(err, codecadapter.ErrUnsupported) {
 			cause = "UNSUPPORTED_N2_TRANSFER"
 		}
 		return nil, rejectf(http.StatusBadRequest, cause, "%v", err)
 	}
 	out.N2Transfer = transfer
+	out.N2Outcome = outcome
 	return out, nil
 }
 
@@ -505,6 +507,11 @@ func (r *resolvedN1N2) auditDetail() map[string]any {
 	if len(r.NotActedOn) > 0 {
 		detail["notActedOn"] = r.NotActedOn
 	}
+	// The codec outcome is recorded for every accepted transfer. A
+	// projection-only decode (for example an N2 container the facade can
+	// structurally read but not qualify) stays visible instead of being
+	// reported as a qualified round trip.
+	detail["n2Codec"] = r.N2Outcome.Detail()
 	return detail
 }
 

@@ -11,8 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/odango-chan/ca-client-tools/protocol/nas5gsm"
-	"github.com/odango-chan/env-5gc-sim/internal/mockamf/n2transfer"
+	"github.com/odango-chan/env-5gc-sim/internal/mockamf/codecadapter"
 )
 
 func TestScenarioEstablishSuccess(t *testing.T) {
@@ -97,7 +96,7 @@ func TestScenarioEstablishSuccess(t *testing.T) {
 	if !strings.HasPrefix(createCT, multipartMixed) {
 		t.Fatalf("Create Content-Type = %q", createCT)
 	}
-	if len(createN1) < 4 || createN1[0] != nas5gsmEPD || createN1[1]&0x0f != 1 {
+	if len(createN1) < 4 || createN1[0] != codecadapter.EPD5GSM || createN1[1]&0x0f != 1 {
 		t.Fatalf("Create N1 header = %x", createN1)
 	}
 	if updateJSON["n2SmInfoType"] != "PDU_RES_SETUP_RSP" {
@@ -114,7 +113,7 @@ func TestScenarioEstablishSuccess(t *testing.T) {
 		updateDecoded.RANTeid != 1001 || len(updateDecoded.QosFlowIDs) != 1 || updateDecoded.QosFlowIDs[0] != 1 {
 		t.Fatalf("SMF decoded N2 response = %+v", updateDecoded)
 	}
-	wantN2, err := n2transfer.EncodeSetupResponseTransfer(n2transfer.SetupResponse{
+	wantN2, err := codecadapter.EncodeSetupResponse(codecadapter.N2SetupResponse{
 		RANAddress: net.ParseIP("10.10.0.8"), RANTeid: 1001, QosFlowIDs: []uint8{1},
 	})
 	if err != nil {
@@ -286,16 +285,22 @@ func TestTwoUEParallelEstablishment(t *testing.T) {
 }
 
 func TestN1OptionalEPCOIsEncodedIntoCreate(t *testing.T) {
+	// ePCO is the facade's declared projection-only boundary: the representable
+	// MS option subset is encoded by the pinned Free5GC value type, but the
+	// facade does not project the IE, so the Create N1 decode stays
+	// NOT_QUALIFIED even though the bytes re-encode identically.
 	for _, tc := range []struct {
-		name string
-		epco []EPCOOption
-		want []byte
+		name           string
+		epco           []EPCOOption
+		wantEPCOWire   []byte
+		wantProjection bool
 	}{
-		{name: "without ePCO", epco: nil, want: nil},
+		{name: "without ePCO", epco: nil, wantEPCOWire: nil},
 		{
-			name: "with ePCO option",
-			epco: []EPCOOption{{ProtocolID: 1, ValueHex: "01"}},
-			want: []byte{0x00, 0x01, 0x01, 0x01},
+			name:           "with representable ePCO option",
+			epco:           []EPCOOption{{ProtocolID: 0x0003}},
+			wantEPCOWire:   []byte{0x7b, 0x00, 0x04, 0x80, 0x00, 0x03, 0x00},
+			wantProjection: true,
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -304,12 +309,6 @@ func TestN1OptionalEPCOIsEncodedIntoCreate(t *testing.T) {
 			defer closeSMF()
 			sc := baseScenario()
 			sc.UEs[0].NAS.EPCO = tc.epco
-			sc.Steps = []Step{
-				{Action: "create", UE: 0},
-				{Action: "expect-no-n1n2", UE: 0, Timeout: Duration(300 * time.Millisecond)},
-			}
-			// The fake SMF delivers a Namf transfer, so expect-no-n1n2 would
-			// fail; use create+release instead and inspect the Create N1.
 			sc.Steps = []Step{{Action: "create", UE: 0}, {Action: "release", UE: 0}}
 			cfg := Config{
 				Listen: "127.0.0.1:0", AMFApiRoot: "http://127.0.0.1:0", NsmfApiRoot: smfURL,
@@ -327,17 +326,43 @@ func TestN1OptionalEPCOIsEncodedIntoCreate(t *testing.T) {
 			smf.mu.Lock()
 			n1 := append([]byte(nil), smf.createN1...)
 			smf.mu.Unlock()
-			decoded, err := nas5gsm.DecodeEstablishmentRequest(n1)
+			decoded, outcome, err := codecadapter.DecodeEstablishmentRequest(n1)
 			if err != nil {
 				t.Fatalf("decode created N1: %v", err)
-			}
-			if !bytes.Equal(decoded.EPCO, tc.want) {
-				t.Fatalf("ePCO = %x, want %x", decoded.EPCO, tc.want)
 			}
 			if decoded.PduSessionID != 1 || decoded.PTI != 1 {
 				t.Fatalf("decoded N1 = %+v", decoded)
 			}
+			if tc.wantEPCOWire == nil {
+				if bytes.Contains(n1, []byte{0x7b}) {
+					t.Fatalf("Create N1 unexpectedly carries ePCO: %x", n1)
+				}
+			} else if !bytes.HasSuffix(n1, tc.wantEPCOWire) {
+				t.Fatalf("Create N1 = %x, want ePCO suffix %x", n1, tc.wantEPCOWire)
+			}
+			if outcome.ProjectionOnly != tc.wantProjection {
+				t.Fatalf("projectionOnly = %t, want %t (outcome %+v)",
+					outcome.ProjectionOnly, tc.wantProjection, outcome)
+			}
+			if outcome.ProjectionOnly && outcome.Qualified {
+				t.Fatalf("projection-only outcome claimed qualified: %+v", outcome)
+			}
 		})
+	}
+}
+
+// TestN1UnrepresentableEPCOFailsClosed proves the Mock AMF never hand-encodes an
+// ePCO option the shared facade cannot represent: the scenario is rejected at
+// validation time, so no Create can be sent.
+func TestN1UnrepresentableEPCOFailsClosed(t *testing.T) {
+	sc := baseScenario()
+	sc.UEs[0].NAS.EPCO = []EPCOOption{{ProtocolID: 0x0001, ValueHex: "01"}}
+	err := sc.Validate()
+	if err == nil {
+		t.Fatal("unrepresentable ePCO was accepted")
+	}
+	if !strings.Contains(err.Error(), "projection-only") {
+		t.Fatalf("error = %v, want the explicit projection-only boundary", err)
 	}
 }
 

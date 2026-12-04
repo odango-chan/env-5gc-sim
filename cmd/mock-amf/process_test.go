@@ -19,7 +19,7 @@ import (
 	"time"
 
 	"github.com/odango-chan/env-5gc-sim/internal/mockamf"
-	"github.com/odango-chan/env-5gc-sim/internal/mockamf/n2transfer"
+	"github.com/odango-chan/env-5gc-sim/internal/mockamf/codecadapter"
 )
 
 // asn1c-generated PDUSessionResourceSetupRequestTransfer (UPF 10.10.0.1/2001,
@@ -192,7 +192,7 @@ func (f *processFakeSMF) handleModify(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "missing ngap-sm", http.StatusBadRequest)
 		return
 	}
-	if _, err := n2transfer.DecodeSetupResponseTransfer(n2); err != nil {
+	if _, _, err := codecadapter.DecodeSetupResponse(n2); err != nil {
 		f.t.Errorf("modify N2 decode: %v", err)
 		http.Error(w, err.Error(), http.StatusBadRequest)
 		return
@@ -349,7 +349,7 @@ steps:
 	if creates != 1 || updates != 1 || releases != 1 {
 		t.Fatalf("creates=%d updates=%d releases=%d", creates, updates, releases)
 	}
-	decoded, err := n2transfer.DecodeSetupResponseTransfer(n2)
+	decoded, _, err := codecadapter.DecodeSetupResponse(n2)
 	if err != nil {
 		t.Fatalf("decode N2: %v", err)
 	}

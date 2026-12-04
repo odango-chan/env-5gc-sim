@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"testing"
 
-	"github.com/odango-chan/env-5gc-sim/internal/mockamf/n2transfer"
+	"github.com/odango-chan/env-5gc-sim/internal/mockamf/codecadapter"
 )
 
 // TestNamfModifyAuditProjectsTheModifyTransaction proves a valid
@@ -12,7 +12,7 @@ import (
 // not from the setup decoder. This was the projection bug that made a correct
 // Scheme C modify transfer look like PDU_RES_SETUP_REQ in the ledger.
 func TestNamfModifyAuditProjectsTheModifyTransaction(t *testing.T) {
-	n2, err := n2transfer.EncodeQoSModifyRequestTransfer(1)
+	n2, err := codecadapter.EncodeModifyRequestQoS(1)
 	if err != nil {
 		t.Fatal(err)
 	}

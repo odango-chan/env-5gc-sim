@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"net/http"
 	"time"
+
+	"github.com/odango-chan/env-5gc-sim/internal/mockamf/codecadapter"
 )
 
 // Session lifecycle states. These describe Mock AMF-local protocol progress
@@ -104,6 +106,12 @@ type UEModifyRecord struct {
 	AuthorizedGFBRDownlinkBps uint64 `json:"authorizedGfbrDownlinkBps"`
 	AuthorizedMFBRUplinkBps   uint64 `json:"authorizedMfbrUplinkBps"`
 	AuthorizedMFBRDownlinkBps uint64 `json:"authorizedMfbrDownlinkBps"`
+	// The codec outcomes are peer-local evidence of how the observed Command
+	// and N2 Modify Request were decoded. They are unexported on purpose: the
+	// peer's JSON session projection publishes digests and values, not codec
+	// internals, and these fields feed the event ledger only.
+	commandCodec   codecadapter.Outcome
+	n2CommandCodec codecadapter.Outcome
 }
 
 // SMContextStatusRecord is one validated SmContextStatusNotification.
@@ -752,7 +760,7 @@ func (p *Peer) MarkUEModifyCommand(supi string, psi uint8, status int, record UE
 	}
 	s.Modify = &record
 	s.State = stateModifyCommandReceived
-	p.event(Event{Type: "nsmf.ue_modify.command", SUPI: supi, PSI: psi, Detail: map[string]any{
+	detail := map[string]any{
 		"status":         status,
 		"transactionId":  s.TransactionID,
 		"qfi":            record.QFI,
@@ -760,7 +768,14 @@ func (p *Peer) MarkUEModifyCommand(supi string, psi uint8, status int, record UE
 		"requestDigest":  record.RequestDigest,
 		"commandDigest":  record.CommandDigest,
 		"n2CommandBytes": record.N2CommandBytes,
-	}})
+	}
+	if record.commandCodec.Status != "" {
+		detail["commandCodec"] = record.commandCodec.Detail()
+	}
+	if record.n2CommandCodec.Status != "" {
+		detail["n2CommandCodec"] = record.n2CommandCodec.Detail()
+	}
+	p.event(Event{Type: "nsmf.ue_modify.command", SUPI: supi, PSI: psi, Detail: detail})
 }
 
 // MarkUEModifyComplete records the UE's N1 Modification Complete. The session

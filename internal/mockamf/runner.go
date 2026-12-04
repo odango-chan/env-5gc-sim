@@ -15,8 +15,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/odango-chan/ca-client-tools/protocol/nas5gsm"
-	"github.com/odango-chan/env-5gc-sim/internal/mockamf/n2transfer"
+	"github.com/odango-chan/env-5gc-sim/internal/mockamf/codecadapter"
 )
 
 // StepResult is the honest per-step outcome. Only executed steps can be PASS.
@@ -275,11 +274,11 @@ func (p *Peer) buildN1(ue UEScenario) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	return nas5gsm.EncodeEstablishmentRequest(nas5gsm.EstablishmentRequest{
+	return codecadapter.EncodeEstablishmentRequest(codecadapter.EstablishmentRequest{
 		PduSessionID:   ue.PDUSessionID,
 		PTI:            ue.NAS.PTI,
 		PduSessionType: pst,
-		SSCMode:        nas5gsm.SSCMode(ue.NAS.SSCMode),
+		SSCMode:        ue.NAS.SSCMode,
 		EPCO:           epco,
 	})
 }
@@ -336,8 +335,10 @@ func (p *Peer) createSMContext(ctx context.Context, s Scenario, ue UEScenario) e
 		return err
 	}
 	// Verify the encoded request decodes back to the scenario semantics before
-	// spending it on a real SMF.
-	decoded, err := nas5gsm.DecodeEstablishmentRequest(n1)
+	// spending it on a real SMF. The projection-only outcome is recorded, not
+	// upgraded: a request carrying ePCO decodes as NOT_QUALIFIED because the
+	// shared facade does not project that IE.
+	decoded, n1Outcome, err := codecadapter.DecodeEstablishmentRequest(n1)
 	if err != nil {
 		return fmt.Errorf("%w: generated N1 does not decode: %v", ErrInvalidInput, err)
 	}
@@ -401,6 +402,7 @@ func (p *Peer) createSMContext(ctx context.Context, s Scenario, ue UEScenario) e
 		"createTargetUri":      target,
 		"createN1Digest":       sha256Hex(n1),
 		"createN1Bytes":        len(n1),
+		"createN1Codec":        n1Outcome.Detail(),
 		"createRoutingProfile": p.cfg.Routing,
 	}); err != nil {
 		return err
@@ -457,7 +459,7 @@ func (p *Peer) attachCreateBodyN1N2(contentType string, body []byte, ue UEScenar
 	if n2Type != ngapIeTypeSetupRequest {
 		return fmt.Errorf("%w: Create response n2SmInfoType %q, want %s", ErrCorrelation, n2Type, ngapIeTypeSetupRequest)
 	}
-	decoded, err := n2transfer.DecodeSetupRequestTransfer(n2)
+	decoded, n2Outcome, err := codecadapter.DecodeSetupRequest(n2)
 	if err != nil {
 		return fmt.Errorf("%w: Create response N2 setup request: %v", ErrCorrelation, err)
 	}
@@ -478,6 +480,7 @@ func (p *Peer) attachCreateBodyN1N2(contentType string, body []byte, ue UEScenar
 		"source":            "create_response",
 		"n1Bytes":           len(n1),
 		"n2Bytes":           len(n2),
+		"n2Codec":           n2Outcome.Detail(),
 		"createContentType": contentType,
 	})
 }
@@ -522,7 +525,7 @@ func (p *Peer) updateSetupResponse(ctx context.Context, _ Scenario, ue UEScenari
 		return fmt.Errorf("%w: incoming N2 QFIs %v do not match scenario %v",
 			ErrCorrelation, setup.QosFlowIDs, ue.RAN.QosFlowIDs)
 	}
-	n2, err := n2transfer.EncodeSetupResponseTransfer(n2transfer.SetupResponse{
+	n2, err := codecadapter.EncodeSetupResponse(codecadapter.N2SetupResponse{
 		RANAddress: net.ParseIP(ue.RAN.N3Address),
 		RANTeid:    teid,
 		QosFlowIDs: ue.RAN.QosFlowIDs,
@@ -626,7 +629,7 @@ func (p *Peer) updateModifyResponse(ctx context.Context, _ Scenario, ue UEScenar
 	if dlTeid == 0 {
 		dlTeid = 1
 	}
-	n2, err := n2transfer.EncodeModifyResponseTransfer(n2transfer.ModifyResponse{
+	n2, err := codecadapter.EncodeModifyResponse(codecadapter.N2ModifyResponse{
 		DLAddress:  dlAddress,
 		DLTeid:     dlTeid,
 		QosFlowIDs: acceptedQFI,
