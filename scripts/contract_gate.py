@@ -306,7 +306,7 @@ def validate_public_docs_manifest(schemas):
     doc = strict_yaml(PUBLIC_DOCS_PATH)
     if not isinstance(doc, dict):
         raise ValueError("public-docs manifest root must be object")
-    required_root = {"apiVersion", "kind", "component", "sources"}
+    required_root = {"apiVersion", "kind", "component", "sources", "releases"}
     missing = required_root - set(doc)
     if missing:
         raise ValueError(f"public-docs manifest missing keys: {sorted(missing)}")
@@ -314,8 +314,8 @@ def validate_public_docs_manifest(schemas):
     extra = set(doc) - allowed_root
     if extra:
         raise ValueError(f"public-docs manifest has unknown keys: {sorted(extra)}")
-    if doc["apiVersion"] != "connectionagent.io/v1alpha1":
-        raise ValueError("public-docs manifest apiVersion must be connectionagent.io/v1alpha1")
+    if doc["apiVersion"] != "connectionagent.io/v1alpha2":
+        raise ValueError("public-docs manifest apiVersion must be connectionagent.io/v1alpha2")
     if doc["kind"] != "PublicDocsManifest":
         raise ValueError("public-docs manifest kind must be PublicDocsManifest")
     if doc["component"] != "env-5gc-sim":
@@ -332,11 +332,13 @@ def validate_public_docs_manifest(schemas):
     sources = doc["sources"]
     if not isinstance(sources, list) or not sources:
         raise ValueError("public-docs manifest sources must be a non-empty list")
+    if not isinstance(doc["releases"], list):
+        raise ValueError("public-docs manifest releases must be a list")
 
     allowed_kinds = {"openapi", "json-schema", "markdown", "implementation-check"}
     allowed_publish = {
         "metadata", "operations", "fields", "enums", "examples",
-        "body", "implementation-summary",
+        "body", "implementation-summary", "raw",
     }
     declared_paths = set()
     roles = {}
@@ -349,7 +351,7 @@ def validate_public_docs_manifest(schemas):
         missing = required - set(source)
         if missing:
             raise ValueError(f"public-docs source[{index}] missing keys: {sorted(missing)}")
-        allowed = required | {"role", "language"}
+        allowed = required | {"role", "language", "extractor"}
         extra = set(source) - allowed
         if extra:
             raise ValueError(f"public-docs source[{index}] has unknown keys: {sorted(extra)}")
@@ -384,11 +386,15 @@ def validate_public_docs_manifest(schemas):
 
         if kind == "implementation-check" and not set(publish) <= {"metadata", "implementation-summary"}:
             raise ValueError("implementation-check may publish only metadata/implementation-summary")
+        if kind == "implementation-check" and source.get("extractor") not in (None, "go-http-routes"):
+            raise ValueError("unsupported implementation-check extractor")
+        if kind != "implementation-check" and source.get("extractor") is not None:
+            raise ValueError("extractor is only allowed for implementation-check")
         if kind == "markdown" and not set(publish) <= {"metadata", "body"}:
             raise ValueError("markdown may publish only metadata/body")
-        if kind == "openapi" and not set(publish) <= {"metadata", "operations", "fields", "enums", "examples"}:
+        if kind == "openapi" and not set(publish) <= {"metadata", "operations", "fields", "enums", "examples", "raw"}:
             raise ValueError("openapi has unsupported publish value")
-        if kind == "json-schema" and not set(publish) <= {"metadata", "fields", "enums", "examples"}:
+        if kind == "json-schema" and not set(publish) <= {"metadata", "fields", "enums", "examples", "raw"}:
             raise ValueError("json-schema has unsupported publish value")
 
         if role is not None:
