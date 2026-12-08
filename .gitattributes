@@ -6,3 +6,11 @@
 internal/mockamf/testdata/issue-105/multipart-joint-continuation.bin binary
 internal/mockamf/testdata/issue-105/multipart-duplicate-content-id.bin binary
 internal/mockamf/testdata/issue-105/multipart-truncated.bin binary
+
+# Raw acceptance captures (NF log windows, metrics scrapes, decoded protocol
+# traces) are byte-faithful dumps: trailing spaces and blank lines at EOF are
+# part of the captured output. The whitespace gate must not reject or rewrite
+# them; the semantic evidence is pinned by SHA256SUMS/summary.json instead.
+artifacts/acceptance/**/*.log -whitespace
+artifacts/acceptance/**/*.txt -whitespace
+artifacts/acceptance/**/*.tsv -whitespace
