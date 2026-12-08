@@ -1,0 +1,1012 @@
+{
+  "scenario": "stage-m1-create-modify-release",
+  "scenarioLabel": "m1-post94-20261208-01",
+  "status": "PASS",
+  "steps": [
+    {
+      "index": 0,
+      "action": "create",
+      "ue": 0,
+      "status": "PASS"
+    },
+    {
+      "index": 1,
+      "action": "await-n1n2",
+      "ue": 0,
+      "status": "PASS"
+    },
+    {
+      "index": 2,
+      "action": "update-setup-response",
+      "ue": 0,
+      "status": "PASS"
+    },
+    {
+      "index": 3,
+      "action": "ue-modify-request",
+      "ue": 0,
+      "status": "PASS"
+    },
+    {
+      "index": 4,
+      "action": "await-modify-command",
+      "ue": 0,
+      "status": "PASS"
+    },
+    {
+      "index": 5,
+      "action": "ue-modify-complete",
+      "ue": 0,
+      "status": "PASS"
+    },
+    {
+      "index": 6,
+      "action": "ue-modify-n2-response",
+      "ue": 0,
+      "status": "PASS"
+    },
+    {
+      "index": 7,
+      "action": "await-control",
+      "ue": 0,
+      "status": "PASS"
+    },
+    {
+      "index": 8,
+      "action": "ue-release-request",
+      "ue": 0,
+      "status": "PASS"
+    },
+    {
+      "index": 9,
+      "action": "ue-release-complete",
+      "ue": 0,
+      "status": "PASS"
+    },
+    {
+      "index": 10,
+      "action": "ue-release-n2-response",
+      "ue": 0,
+      "status": "PASS"
+    }
+  ],
+  "sessions": [
+    {
+      "key": "imsi-999700000000001/6",
+      "scenarioLabel": "m1-post94-20261208-01",
+      "peerLocalGeneration": 1,
+      "transactionId": "tx-1-1",
+      "lastUpdateRequestId": "mock-amf-req-1-000007",
+      "updateRequestCount": 7,
+      "supi": "imsi-999700000000001",
+      "pduSessionId": 6,
+      "state": "RELEASED",
+      "logicalSmContextUri": "http://10.30.20.4:7777/nsmf-pdusession/v1/sm-contexts/1",
+      "effectiveRequestUri": "http://10.30.20.200:7777/nsmf-pdusession/v1/sm-contexts/1/modify",
+      "createStatus": 201,
+      "n1n2": {
+        "receivedAt": "2026-12-08T03:16:23.503746852Z",
+        "transactionId": "tx-1-1",
+        "ngapIeType": "PDU_RES_MOD_REQ",
+        "contentId": "ngap-sm",
+        "n2Digest": "sha256:6d8ba6ab7c161f99c9224f9b8341cbebd2677399171223bff2ad0b60d74ba2e8",
+        "n1Digest": "sha256:ac7a0aebe72aed0f998a0a8cdf98315aeed765402c084717b3f3557be0b5c23b",
+        "upfAddress": "<nil>",
+        "qosFlowIds": "AQ==",
+        "responseStatus": 200,
+        "responseCause": "N1_N2_TRANSFER_INITIATED",
+        "disposition": "CONSUMED"
+      },
+      "setupN1N2": {
+        "receivedAt": "2026-12-08T03:16:23.463760112Z",
+        "transactionId": "tx-1-1",
+        "ngapIeType": "PDU_RES_SETUP_REQ",
+        "contentId": "ngap-sm",
+        "n2Digest": "sha256:5eaa06916be77ae8221d64621dfda544975204f285b72ed50ff449ebf02922be",
+        "n1Digest": "sha256:509c74c7d0535f8be70796de67a106ab108d0585c81592aa2b76d48fac0a0ac6",
+        "upfAddress": "10.30.20.7",
+        "upfTeid": 24995,
+        "qosFlowIds": "AQ==",
+        "responseStatus": 200,
+        "responseCause": "N1_N2_TRANSFER_INITIATED",
+        "disposition": "CONSUMED"
+      },
+      "n1n2Delivered": false,
+      "n1n2Duplicates": 0,
+      "n1n2Ambiguous": 0,
+      "smContextStatusDuplicates": 0,
+      "updateStatus": 204,
+      "ueModify": {
+        "requestDigest": "",
+        "requestBytes": 0,
+        "commandStatus": 200,
+        "commandPti": 0,
+        "commandDigest": "sha256:ac7a0aebe72aed0f998a0a8cdf98315aeed765402c084717b3f3557be0b5c23b",
+        "commandBytes": 33,
+        "n2CommandBytes": 0,
+        "n2CommandDigest": "sha256:6d8ba6ab7c161f99c9224f9b8341cbebd2677399171223bff2ad0b60d74ba2e8",
+        "qfi": 1,
+        "authorizedFiveQI": 9,
+        "authorizedGfbrUplinkBps": 200000,
+        "authorizedGfbrDownlinkBps": 400000,
+        "authorizedMfbrUplinkBps": 500000,
+        "authorizedMfbrDownlinkBps": 1000000
+      },
+      "modifyCompleteStatus": 204,
+      "n2ModifyResponseStatus": 204,
+      "releaseMode": "ue_requested",
+      "releaseCommandStatus": 200,
+      "n1ReleaseCompleteStatus": 204,
+      "n2ReleaseResponseStatus": 204
+    }
+  ],
+  "events": [
+    {
+      "seq": 0,
+      "at": "2026-12-08T03:16:23.343214471Z",
+      "scenarioLabel": "m1-post94-20261208-01",
+      "type": "nsmf.create.pending",
+      "supi": "imsi-999700000000001",
+      "pduSessionId": 6,
+      "detail": {
+        "key": "imsi-999700000000001/6"
+      }
+    },
+    {
+      "seq": 1,
+      "at": "2026-12-08T03:16:23.447520814Z",
+      "scenarioLabel": "m1-post94-20261208-01",
+      "type": "nsmf.create.bound",
+      "supi": "imsi-999700000000001",
+      "pduSessionId": 6,
+      "detail": {
+        "createContentType": "multipart/related; type=\"application/json\"; boundary=\"f56ed5b312287f7a0a281a7e8dee3bc6eca6820fe44acad653c32b6787cb\"",
+        "createN1Bytes": 8,
+        "createN1Codec": {
+          "diagnostics": [
+            "RAW_BYTES_PRESERVED:raw_bytes_preserved"
+          ],
+          "extensionRisk": false,
+          "family": "NAS_5GSM",
+          "kind": "PDU_SESSION_ESTABLISHMENT_REQUEST",
+          "projectionOnly": false,
+          "qualified": true,
+          "reencodeVerified": true,
+          "status": "SUCCESS"
+        },
+        "createN1Digest": "sha256:95d8896d755881f771f82245fd40bc0f9cb100daa181b16acba2d5bb08d125d9",
+        "createRequestBytes": 934,
+        "createRequestDigest": "sha256:65d97b0aae286af08edcb8240757efcbc6eaa30c4a44594763475d107c633339",
+        "createRequestHex": "2d2d6635366564356233313232383766376130613238316137653864656533626336656361363832306665343461636164363533633332623637383763620d0a436f6e74656e742d49643a20726f6f740d0a436f6e74656e742d547970653a206170706c69636174696f6e2f6a736f6e0d0a0d0a7b22616e54797065223a22334750505f414343455353222c22646e6e223a22696e7465726e6574222c226775616d69223a7b22616d664964223a22303130323033222c22706c6d6e4964223a7b226d6363223a22393939222c226d6e63223a223730227d7d2c226e31536d4d7367223a7b22636f6e74656e744964223a2235676e61732d736d227d2c2270647553657373696f6e4964223a362c2272617454797065223a224e52222c227265717565737454797065223a22494e495449414c5f52455155455354222c22734e73736169223a7b227364223a22303030303031222c22737374223a317d2c2273657276696e674e6574776f726b223a7b226d6363223a22393939222c226d6e63223a223730227d2c2273657276696e674e664964223a226d6f636b2d616d662d6d312d706f737439342d32303236313230382d3031222c22736d436f6e74657874537461747573557269223a22687474703a2f2f3132372e302e302e313a31383039322f6e616d662d63616c6c6261636b2f76312f696d73692d3939393730303030303030303030312f736d2d636f6e746578742d7374617475732f36222c2273757069223a22696d73692d393939373030303030303030303031222c2275654c6f636174696f6e223a7b226e724c6f636174696f6e223a7b226e636769223a7b226e7243656c6c4964223a22303030303030303031222c22706c6d6e4964223a7b226d6363223a22393939222c226d6e63223a223730227d7d2c22746169223a7b22706c6d6e4964223a7b226d6363223a22393939222c226d6e63223a223730227d2c22746163223a22303030303031227d7d7d7d0d0a2d2d6635366564356233313232383766376130613238316137653864656533626336656361363832306665343461636164363533633332623637383763620d0a436f6e74656e742d49643a2035676e61732d736d0d0a436f6e74656e742d547970653a206170706c69636174696f6e2f766e642e336770702e35676e61730d0a0d0a2e0601c1ffff91a10d0a2d2d6635366564356233313232383766376130613238316137653864656533626336656361363832306665343461636164363533633332623637383763622d2d0d0a",
+        "createRoutingProfile": "openamsm_agent_step_override",
+        "createTargetUri": "http://10.30.20.200:7777/nsmf-pdusession/v1/sm-contexts",
+        "location": "http://10.30.20.4:7777/nsmf-pdusession/v1/sm-contexts/1",
+        "peerLocalGeneration": 1,
+        "status": 201,
+        "transactionId": "tx-1-1"
+      }
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-08T03:16:23.463338757Z",
+      "scenarioLabel": "m1-post94-20261208-01",
+      "type": "namf.n1n2.request_received",
+      "supi": "imsi-999700000000001",
+      "detail": {
+        "bodyBytes": 670,
+        "bodySha256": "sha256:5cdd218dea1f239a9df25682f84ef0abcf165259f976948400b38fb9f4cb71a2",
+        "contentType": "multipart/related; boundary=\"=-xlu8/cTwzFPI1IYnk/dSsw==\"",
+        "httpProto": "HTTP/2.0",
+        "method": "POST",
+        "path": "/namf-comm/v1/ue-contexts/{id}/n1-n2-messages",
+        "route": "POST /namf-comm/v1/ue-contexts/{ueContextId}/n1-n2-messages",
+        "ueContextIdHash": "sha256:0291e1753376"
+      }
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-08T03:16:23.463746116Z",
+      "scenarioLabel": "m1-post94-20261208-01",
+      "type": "namf.n1n2.parsed",
+      "supi": "imsi-999700000000001",
+      "pduSessionId": 6,
+      "detail": {
+        "lastMsg": false,
+        "n1Bytes": 64,
+        "n1Codec": {
+          "diagnostics": [
+            "NAS_MESSAGE_OUT_OF_EVIDENCE_SET:nas_message_out_of_evidence_set",
+            "RAW_BYTES_PRESERVED:raw_bytes_preserved"
+          ],
+          "extensionRisk": false,
+          "family": "NAS_5GSM",
+          "kind": "PDU_SESSION_ESTABLISHMENT_ACCEPT",
+          "projectionOnly": true,
+          "qualified": false,
+          "reencodeVerified": true,
+          "status": "NOT_QUALIFIED"
+        },
+        "n1ContentId": "5gnas-sm",
+        "n1Digest": "sha256:509c74c7d0535f8be70796de67a106ab108d0585c81592aa2b76d48fac0a0ac6",
+        "n2Bytes": 47,
+        "n2Codec": {
+          "diagnostics": [
+            "RAW_BYTES_PRESERVED:raw_bytes_preserved"
+          ],
+          "extensionRisk": false,
+          "family": "NGAP_N2_SM_TRANSFER",
+          "kind": "PDUSessionResourceSetupRequestTransfer",
+          "projectionOnly": false,
+          "qualified": true,
+          "reencodeVerified": true,
+          "status": "SUCCESS"
+        },
+        "n2ContentId": "ngap-sm",
+        "n2Digest": "sha256:5eaa06916be77ae8221d64621dfda544975204f285b72ed50ff449ebf02922be",
+        "ngapIeType": "PDU_RES_SETUP_REQ",
+        "partCount": 3,
+        "pduSessionId": 6,
+        "qosFlowIds": "AQ==",
+        "skipInd": false,
+        "upfAddress": "10.30.20.7",
+        "upfTeid": 24995
+      }
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-08T03:16:23.463767609Z",
+      "scenarioLabel": "m1-post94-20261208-01",
+      "type": "namf.n1n2.received",
+      "supi": "imsi-999700000000001",
+      "pduSessionId": 6,
+      "detail": {
+        "contentId": "ngap-sm",
+        "n1Digest": "sha256:509c74c7d0535f8be70796de67a106ab108d0585c81592aa2b76d48fac0a0ac6",
+        "n2Digest": "sha256:5eaa06916be77ae8221d64621dfda544975204f285b72ed50ff449ebf02922be",
+        "ngapIeType": "PDU_RES_SETUP_REQ",
+        "qosFlowIds": "AQ==",
+        "transactionId": "tx-1-1",
+        "upfTeid": 24995
+      }
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-08T03:16:23.463768152Z",
+      "scenarioLabel": "m1-post94-20261208-01",
+      "type": "namf.n1n2.accepted",
+      "supi": "imsi-999700000000001",
+      "pduSessionId": 6,
+      "detail": {
+        "cause": "N1_N2_TRANSFER_INITIATED",
+        "disposition": "CONSUMED",
+        "status": 200,
+        "transactionId": "tx-1-1"
+      }
+    },
+    {
+      "seq": 6,
+      "at": "2026-12-08T03:16:23.464048095Z",
+      "scenarioLabel": "m1-post94-20261208-01",
+      "type": "nsmf.routing.bound",
+      "supi": "imsi-999700000000001",
+      "pduSessionId": 6,
+      "detail": {
+        "effectiveRequestUri": "http://10.30.20.200:7777/nsmf-pdusession/v1/sm-contexts/1/modify",
+        "indirectCommunication": true,
+        "logicalSmContextUri": "http://10.30.20.4:7777/nsmf-pdusession/v1/sm-contexts/1",
+        "routingProfile": "openamsm_agent_step_override",
+        "sbiTargetApiRoot": "http://127.0.0.1:18091",
+        "userAgent": "AMF-mock-amf"
+      }
+    },
+    {
+      "seq": 7,
+      "at": "2026-12-08T03:16:23.479736081Z",
+      "scenarioLabel": "m1-post94-20261208-01",
+      "type": "nsmf.update.request",
+      "supi": "imsi-999700000000001",
+      "pduSessionId": 6,
+      "detail": {
+        "bodyDigest": "sha256:551c65a23c8b01de92b8b0d558bfe5186e724c391ce9fa3da4c66df843ca03eb",
+        "externalRequestId": "mock-amf-req-1-000001",
+        "n1ContentId": "",
+        "n1MessageType": "",
+        "n2ContentId": "ngap-sm",
+        "n2SmInfoType": "PDU_RES_SETUP_RSP",
+        "outcome": "SENT",
+        "ownerEvidenceRef": "",
+        "peerLocalGeneration": 1,
+        "requestKey": "update-setup-response",
+        "responseStatus": 204
+      }
+    },
+    {
+      "seq": 8,
+      "at": "2026-12-08T03:16:23.479741592Z",
+      "scenarioLabel": "m1-post94-20261208-01",
+      "type": "nsmf.update",
+      "supi": "imsi-999700000000001",
+      "pduSessionId": 6,
+      "detail": {
+        "externalRequestId": "mock-amf-req-1-000001",
+        "n2SetupResponseBytes": 13,
+        "n2SetupResponseDigest": "sha256:b3016cf15696960d92259f61a5c88fb46dbf5963040968ef62c55977f3abc196",
+        "n2SetupResponseHex": "0003e00a0a0008000003e90001",
+        "qosFlowIds": "AQ==",
+        "ranN3Address": "10.10.0.8",
+        "ranN3Teid": 1001,
+        "status": 204,
+        "transactionId": "tx-1-1",
+        "updateBodyDigest": "sha256:551c65a23c8b01de92b8b0d558bfe5186e724c391ce9fa3da4c66df843ca03eb",
+        "updateContentType": "multipart/related; type=\"application/json\"; boundary=\"ebdff1e47dd9dc013e797cda31a4cf5b6c89ab677f1ee8eec478f597d767\"",
+        "updateSmContextRequest": "PDU_RES_SETUP_RSP"
+      }
+    },
+    {
+      "seq": 9,
+      "at": "2026-12-08T03:16:23.479797571Z",
+      "scenarioLabel": "m1-post94-20261208-01",
+      "type": "nsmf.routing.bound",
+      "supi": "imsi-999700000000001",
+      "pduSessionId": 6,
+      "detail": {
+        "effectiveRequestUri": "http://10.30.20.200:7777/nsmf-pdusession/v1/sm-contexts/1/modify",
+        "indirectCommunication": true,
+        "logicalSmContextUri": "http://10.30.20.4:7777/nsmf-pdusession/v1/sm-contexts/1",
+        "routingProfile": "openamsm_agent_step_override",
+        "sbiTargetApiRoot": "http://127.0.0.1:18091",
+        "userAgent": "AMF-mock-amf"
+      }
+    },
+    {
+      "seq": 10,
+      "at": "2026-12-08T03:16:23.479801988Z",
+      "scenarioLabel": "m1-post94-20261208-01",
+      "type": "nsmf.routing.bound",
+      "supi": "imsi-999700000000001",
+      "pduSessionId": 6,
+      "detail": {
+        "effectiveRequestUri": "http://10.30.20.200:7777/nsmf-pdusession/v1/sm-contexts/1/modify",
+        "indirectCommunication": true,
+        "logicalSmContextUri": "http://10.30.20.4:7777/nsmf-pdusession/v1/sm-contexts/1",
+        "routingProfile": "openamsm_agent_step_override",
+        "sbiTargetApiRoot": "http://127.0.0.1:18091",
+        "userAgent": "AMF-mock-amf"
+      }
+    },
+    {
+      "seq": 11,
+      "at": "2026-12-08T03:16:23.503458744Z",
+      "scenarioLabel": "m1-post94-20261208-01",
+      "type": "namf.n1n2.request_received",
+      "supi": "imsi-999700000000001",
+      "detail": {
+        "bodyBytes": 620,
+        "bodySha256": "sha256:7440de599e960b460bb45f85c1e0f9e6986ceeb6ac9d8a730274f52d107a7d67",
+        "contentType": "multipart/related; boundary=\"=-AVvI7X4UKmNrGDf6Ll02uQ==\"",
+        "httpProto": "HTTP/2.0",
+        "method": "POST",
+        "path": "/namf-comm/v1/ue-contexts/{id}/n1-n2-messages",
+        "route": "POST /namf-comm/v1/ue-contexts/{ueContextId}/n1-n2-messages",
+        "ueContextIdHash": "sha256:0291e1753376"
+      }
+    },
+    {
+      "seq": 12,
+      "at": "2026-12-08T03:16:23.503723175Z",
+      "scenarioLabel": "m1-post94-20261208-01",
+      "type": "namf.n1n2.parsed",
+      "supi": "imsi-999700000000001",
+      "pduSessionId": 6,
+      "detail": {
+        "lastMsg": false,
+        "n1Bytes": 33,
+        "n1Codec": {
+          "diagnostics": [
+            "RAW_BYTES_PRESERVED:raw_bytes_preserved"
+          ],
+          "extensionRisk": false,
+          "family": "NAS_5GSM",
+          "kind": "PDU_SESSION_MODIFICATION_COMMAND",
+          "projectionOnly": false,
+          "qualified": true,
+          "reencodeVerified": true,
+          "status": "SUCCESS"
+        },
+        "n1ContentId": "5gnas-sm",
+        "n1Digest": "sha256:ac7a0aebe72aed0f998a0a8cdf98315aeed765402c084717b3f3557be0b5c23b",
+        "n2Bytes": 30,
+        "n2Codec": {
+          "diagnostics": [
+            "RAW_BYTES_PRESERVED:raw_bytes_preserved"
+          ],
+          "extensionRisk": false,
+          "family": "NGAP_N2_SM_TRANSFER",
+          "kind": "PDUSessionResourceModifyRequestTransfer",
+          "projectionOnly": false,
+          "qualified": true,
+          "reencodeVerified": true,
+          "status": "SUCCESS"
+        },
+        "n2ContentId": "ngap-sm",
+        "n2Digest": "sha256:6d8ba6ab7c161f99c9224f9b8341cbebd2677399171223bff2ad0b60d74ba2e8",
+        "ngapIeType": "PDU_RES_MOD_REQ",
+        "partCount": 3,
+        "pduSessionId": 6,
+        "qosFlowIds": "AQ==",
+        "skipInd": false,
+        "upfAddress": "<nil>",
+        "upfTeid": 0
+      }
+    },
+    {
+      "seq": 13,
+      "at": "2026-12-08T03:16:23.503750908Z",
+      "scenarioLabel": "m1-post94-20261208-01",
+      "type": "namf.n1n2.modify_transaction",
+      "supi": "imsi-999700000000001",
+      "pduSessionId": 6,
+      "detail": {
+        "priorState": "UPDATE_ACKNOWLEDGED"
+      }
+    },
+    {
+      "seq": 14,
+      "at": "2026-12-08T03:16:23.503752002Z",
+      "scenarioLabel": "m1-post94-20261208-01",
+      "type": "namf.n1n2.received",
+      "supi": "imsi-999700000000001",
+      "pduSessionId": 6,
+      "detail": {
+        "contentId": "ngap-sm",
+        "n1Digest": "sha256:ac7a0aebe72aed0f998a0a8cdf98315aeed765402c084717b3f3557be0b5c23b",
+        "n2Digest": "sha256:6d8ba6ab7c161f99c9224f9b8341cbebd2677399171223bff2ad0b60d74ba2e8",
+        "ngapIeType": "PDU_RES_MOD_REQ",
+        "qosFlowIds": "AQ==",
+        "transactionId": "tx-1-1",
+        "upfTeid": 0
+      }
+    },
+    {
+      "seq": 15,
+      "at": "2026-12-08T03:16:23.503752532Z",
+      "scenarioLabel": "m1-post94-20261208-01",
+      "type": "namf.n1n2.accepted",
+      "supi": "imsi-999700000000001",
+      "pduSessionId": 6,
+      "detail": {
+        "cause": "N1_N2_TRANSFER_INITIATED",
+        "disposition": "CONSUMED",
+        "status": 200,
+        "transactionId": "tx-1-1"
+      }
+    },
+    {
+      "seq": 16,
+      "at": "2026-12-08T03:16:23.503773729Z",
+      "scenarioLabel": "m1-post94-20261208-01",
+      "type": "nsmf.ue_modify.command",
+      "supi": "imsi-999700000000001",
+      "pduSessionId": 6,
+      "detail": {
+        "commandCodec": {
+          "diagnostics": [
+            "RAW_BYTES_PRESERVED:raw_bytes_preserved"
+          ],
+          "extensionRisk": false,
+          "family": "NAS_5GSM",
+          "kind": "PDU_SESSION_MODIFICATION_COMMAND",
+          "projectionOnly": false,
+          "qualified": true,
+          "reencodeVerified": true,
+          "status": "SUCCESS"
+        },
+        "commandDigest": "sha256:ac7a0aebe72aed0f998a0a8cdf98315aeed765402c084717b3f3557be0b5c23b",
+        "fiveQI": 9,
+        "n2CommandBytes": 0,
+        "qfi": 1,
+        "requestDigest": "",
+        "status": 200,
+        "transactionId": "tx-1-1"
+      }
+    },
+    {
+      "seq": 17,
+      "at": "2026-12-08T03:16:23.584492894Z",
+      "scenarioLabel": "m1-post94-20261208-01",
+      "type": "nsmf.update.request",
+      "supi": "imsi-999700000000001",
+      "pduSessionId": 6,
+      "detail": {
+        "bodyDigest": "sha256:b66ee874ecb4d5274abebef9363f2d2767b70fd22ade91d6216dbdefa9a984ae",
+        "externalRequestId": "mock-amf-req-1-000002",
+        "n1ContentId": "5gnas-sm",
+        "n1MessageType": "0xC9",
+        "n2ContentId": "",
+        "n2SmInfoType": "",
+        "outcome": "SENT",
+        "ownerEvidenceRef": "",
+        "peerLocalGeneration": 1,
+        "requestKey": "ue-modify-request",
+        "responseStatus": 200
+      }
+    },
+    {
+      "seq": 18,
+      "at": "2026-12-08T03:16:23.584502548Z",
+      "scenarioLabel": "m1-post94-20261208-01",
+      "type": "nsmf.ue_modify.request_sent",
+      "supi": "imsi-999700000000001",
+      "pduSessionId": 6,
+      "detail": {
+        "commandSource": "namf_expected",
+        "effectiveRequestUri": "http://10.30.20.200:7777/nsmf-pdusession/v1/sm-contexts/1/modify",
+        "externalRequestId": "mock-amf-req-1-000002",
+        "requestBytes": 33,
+        "requestCodec": {
+          "diagnostics": [
+            "NAS_MESSAGE_OUT_OF_EVIDENCE_SET:nas_message_out_of_evidence_set",
+            "RAW_BYTES_PRESERVED:raw_bytes_preserved"
+          ],
+          "extensionRisk": false,
+          "family": "NAS_5GSM",
+          "kind": "PDU_SESSION_MODIFICATION_REQUEST",
+          "projectionOnly": true,
+          "qualified": false,
+          "reencodeVerified": true,
+          "status": "NOT_QUALIFIED"
+        },
+        "requestDigest": "sha256:21c9f0f9338b929a41a1f5bff833f4b022d9d53f8f0a7ddce9edfc0445581f6b",
+        "status": 200,
+        "transactionId": "tx-1-1"
+      }
+    },
+    {
+      "seq": 19,
+      "at": "2026-12-08T03:16:23.584546631Z",
+      "scenarioLabel": "m1-post94-20261208-01",
+      "type": "nsmf.routing.bound",
+      "supi": "imsi-999700000000001",
+      "pduSessionId": 6,
+      "detail": {
+        "effectiveRequestUri": "http://10.30.20.200:7777/nsmf-pdusession/v1/sm-contexts/1/modify",
+        "indirectCommunication": true,
+        "logicalSmContextUri": "http://10.30.20.4:7777/nsmf-pdusession/v1/sm-contexts/1",
+        "routingProfile": "openamsm_agent_step_override",
+        "sbiTargetApiRoot": "http://127.0.0.1:18091",
+        "userAgent": "AMF-mock-amf"
+      }
+    },
+    {
+      "seq": 20,
+      "at": "2026-12-08T03:16:23.597324795Z",
+      "scenarioLabel": "m1-post94-20261208-01",
+      "type": "nsmf.update.request",
+      "supi": "imsi-999700000000001",
+      "pduSessionId": 6,
+      "detail": {
+        "bodyDigest": "sha256:85a6ed497b508d00b747367084f1db239101fd71a0efa9f4d681482a19a86c5d",
+        "externalRequestId": "mock-amf-req-1-000003",
+        "n1ContentId": "5gnas-sm",
+        "n1MessageType": "0xCC",
+        "n2ContentId": "",
+        "n2SmInfoType": "",
+        "outcome": "SENT",
+        "ownerEvidenceRef": "",
+        "peerLocalGeneration": 1,
+        "requestKey": "ue-modify-complete",
+        "responseStatus": 204
+      }
+    },
+    {
+      "seq": 21,
+      "at": "2026-12-08T03:16:23.597326807Z",
+      "scenarioLabel": "m1-post94-20261208-01",
+      "type": "nsmf.ue_modify.complete",
+      "supi": "imsi-999700000000001",
+      "pduSessionId": 6,
+      "detail": {
+        "status": 204,
+        "transactionId": "tx-1-1"
+      }
+    },
+    {
+      "seq": 22,
+      "at": "2026-12-08T03:16:23.597357121Z",
+      "scenarioLabel": "m1-post94-20261208-01",
+      "type": "nsmf.routing.bound",
+      "supi": "imsi-999700000000001",
+      "pduSessionId": 6,
+      "detail": {
+        "effectiveRequestUri": "http://10.30.20.200:7777/nsmf-pdusession/v1/sm-contexts/1/modify",
+        "indirectCommunication": true,
+        "logicalSmContextUri": "http://10.30.20.4:7777/nsmf-pdusession/v1/sm-contexts/1",
+        "routingProfile": "openamsm_agent_step_override",
+        "sbiTargetApiRoot": "http://127.0.0.1:18091",
+        "userAgent": "AMF-mock-amf"
+      }
+    },
+    {
+      "seq": 23,
+      "at": "2026-12-08T03:16:23.606842947Z",
+      "scenarioLabel": "m1-post94-20261208-01",
+      "type": "nsmf.update.request",
+      "supi": "imsi-999700000000001",
+      "pduSessionId": 6,
+      "detail": {
+        "bodyDigest": "sha256:1afcbcefef2ef8c59fddf78cd49fb1a826e09ff44918c31a078d0e4c9e423d41",
+        "externalRequestId": "mock-amf-req-1-000004",
+        "n1ContentId": "",
+        "n1MessageType": "",
+        "n2ContentId": "ngap-sm",
+        "n2SmInfoType": "PDU_RES_MOD_RSP",
+        "outcome": "SENT",
+        "ownerEvidenceRef": "",
+        "peerLocalGeneration": 1,
+        "requestKey": "ue-modify-n2-response",
+        "responseStatus": 204
+      }
+    },
+    {
+      "seq": 24,
+      "at": "2026-12-08T03:16:23.606844967Z",
+      "scenarioLabel": "m1-post94-20261208-01",
+      "type": "nsmf.ue_modify.n2_response",
+      "supi": "imsi-999700000000001",
+      "pduSessionId": 6,
+      "detail": {
+        "status": 204,
+        "transactionId": "tx-1-1"
+      }
+    },
+    {
+      "seq": 25,
+      "at": "2026-12-08T03:16:23.606854024Z",
+      "scenarioLabel": "m1-post94-20261208-01",
+      "type": "scenario.await_control"
+    },
+    {
+      "seq": 26,
+      "at": "2026-12-08T03:16:24.300047421Z",
+      "scenarioLabel": "m1-post94-20261208-01",
+      "type": "mock-amf.control.continue"
+    },
+    {
+      "seq": 27,
+      "at": "2026-12-08T03:16:24.300171288Z",
+      "scenarioLabel": "m1-post94-20261208-01",
+      "type": "scenario.continued"
+    },
+    {
+      "seq": 28,
+      "at": "2026-12-08T03:16:24.30024022Z",
+      "scenarioLabel": "m1-post94-20261208-01",
+      "type": "nsmf.routing.bound",
+      "supi": "imsi-999700000000001",
+      "pduSessionId": 6,
+      "detail": {
+        "effectiveRequestUri": "http://10.30.20.200:7777/nsmf-pdusession/v1/sm-contexts/1/modify",
+        "indirectCommunication": true,
+        "logicalSmContextUri": "http://10.30.20.4:7777/nsmf-pdusession/v1/sm-contexts/1",
+        "routingProfile": "openamsm_agent_step_override",
+        "sbiTargetApiRoot": "http://127.0.0.1:18091",
+        "userAgent": "AMF-mock-amf"
+      }
+    },
+    {
+      "seq": 29,
+      "at": "2026-12-08T03:16:24.300244141Z",
+      "scenarioLabel": "m1-post94-20261208-01",
+      "type": "nsmf.routing.bound",
+      "supi": "imsi-999700000000001",
+      "pduSessionId": 6,
+      "detail": {
+        "effectiveRequestUri": "http://10.30.20.200:7777/nsmf-pdusession/v1/sm-contexts/1/modify",
+        "indirectCommunication": true,
+        "logicalSmContextUri": "http://10.30.20.4:7777/nsmf-pdusession/v1/sm-contexts/1",
+        "routingProfile": "openamsm_agent_step_override",
+        "sbiTargetApiRoot": "http://127.0.0.1:18091",
+        "userAgent": "AMF-mock-amf"
+      }
+    },
+    {
+      "seq": 30,
+      "at": "2026-12-08T03:16:24.322154976Z",
+      "scenarioLabel": "m1-post94-20261208-01",
+      "type": "nsmf.update.request",
+      "supi": "imsi-999700000000001",
+      "pduSessionId": 6,
+      "detail": {
+        "bodyDigest": "sha256:14218d7a5e08c284313c46ddb223dd63871f5ab6ef3b1d4131302fb0469df2f9",
+        "externalRequestId": "mock-amf-req-1-000005",
+        "n1ContentId": "5gnas-sm",
+        "n1MessageType": "0xD1",
+        "n2ContentId": "",
+        "n2SmInfoType": "",
+        "outcome": "SENT",
+        "ownerEvidenceRef": "",
+        "peerLocalGeneration": 1,
+        "requestKey": "ue-release-request",
+        "responseStatus": 200
+      }
+    },
+    {
+      "seq": 31,
+      "at": "2026-12-08T03:16:24.322225252Z",
+      "scenarioLabel": "m1-post94-20261208-01",
+      "type": "nsmf.ue_release.command",
+      "supi": "imsi-999700000000001",
+      "pduSessionId": 6,
+      "detail": {
+        "effectiveRequestUri": "http://10.30.20.200:7777/nsmf-pdusession/v1/sm-contexts/1/modify",
+        "externalRequestId": "mock-amf-req-1-000005",
+        "releaseCommandCodec": {
+          "diagnostics": [
+            "RAW_BYTES_PRESERVED:raw_bytes_preserved"
+          ],
+          "extensionRisk": false,
+          "family": "NAS_5GSM",
+          "kind": "PDU_SESSION_RELEASE_COMMAND",
+          "projectionOnly": false,
+          "qualified": true,
+          "reencodeVerified": true,
+          "status": "SUCCESS"
+        },
+        "releaseCommandDigest": "sha256:32dbf03cd147740d5e754751dbcefb3028deb085ede07017bcd635c3a4ee10cb",
+        "releaseCommandPduSessionId": 6,
+        "releaseCommandPti": 1,
+        "releaseN2CommandBytes": 1,
+        "releaseN2CommandCodec": {
+          "diagnostics": [
+            "RAW_BYTES_PRESERVED:raw_bytes_preserved"
+          ],
+          "extensionRisk": false,
+          "family": "NGAP_N2_SM_TRANSFER",
+          "kind": "PDUSessionResourceReleaseCommandTransfer",
+          "projectionOnly": false,
+          "qualified": true,
+          "reencodeVerified": true,
+          "status": "SUCCESS"
+        },
+        "releaseN2CommandDigest": "sha256:c555eab45d08845ae9f10d452a99bfcb06f74a50b988fe7e48dd323789b88ee3",
+        "releaseRequestBytes": 4,
+        "releaseRequestDigest": "sha256:f3a0b9e13ad3a5c5938d86ea40dc0efcffcf8e442b28765a96702ad1fb2d4175",
+        "status": 200,
+        "transactionId": "tx-1-1"
+      }
+    },
+    {
+      "seq": 32,
+      "at": "2026-12-08T03:16:24.322248423Z",
+      "scenarioLabel": "m1-post94-20261208-01",
+      "type": "nsmf.routing.bound",
+      "supi": "imsi-999700000000001",
+      "pduSessionId": 6,
+      "detail": {
+        "effectiveRequestUri": "http://10.30.20.200:7777/nsmf-pdusession/v1/sm-contexts/1/modify",
+        "indirectCommunication": true,
+        "logicalSmContextUri": "http://10.30.20.4:7777/nsmf-pdusession/v1/sm-contexts/1",
+        "routingProfile": "openamsm_agent_step_override",
+        "sbiTargetApiRoot": "http://127.0.0.1:18091",
+        "userAgent": "AMF-mock-amf"
+      }
+    },
+    {
+      "seq": 33,
+      "at": "2026-12-08T03:16:24.335241337Z",
+      "scenarioLabel": "m1-post94-20261208-01",
+      "type": "nsmf.update.request",
+      "supi": "imsi-999700000000001",
+      "pduSessionId": 6,
+      "detail": {
+        "bodyDigest": "sha256:f89c9f628903012b4a1bc34423a990b4d3f17b85d4fe923652d0415fa1675f76",
+        "externalRequestId": "mock-amf-req-1-000006",
+        "n1ContentId": "5gnas-sm",
+        "n1MessageType": "0xD4",
+        "n2ContentId": "",
+        "n2SmInfoType": "",
+        "outcome": "SENT",
+        "ownerEvidenceRef": "",
+        "peerLocalGeneration": 1,
+        "requestKey": "ue-release-complete",
+        "responseStatus": 204
+      }
+    },
+    {
+      "seq": 34,
+      "at": "2026-12-08T03:16:24.335244548Z",
+      "scenarioLabel": "m1-post94-20261208-01",
+      "type": "nsmf.ue_release.complete",
+      "supi": "imsi-999700000000001",
+      "pduSessionId": 6,
+      "detail": {
+        "status": 204,
+        "transactionId": "tx-1-1"
+      }
+    },
+    {
+      "seq": 35,
+      "at": "2026-12-08T03:16:24.3352727Z",
+      "scenarioLabel": "m1-post94-20261208-01",
+      "type": "nsmf.routing.bound",
+      "supi": "imsi-999700000000001",
+      "pduSessionId": 6,
+      "detail": {
+        "effectiveRequestUri": "http://10.30.20.200:7777/nsmf-pdusession/v1/sm-contexts/1/modify",
+        "indirectCommunication": true,
+        "logicalSmContextUri": "http://10.30.20.4:7777/nsmf-pdusession/v1/sm-contexts/1",
+        "routingProfile": "openamsm_agent_step_override",
+        "sbiTargetApiRoot": "http://127.0.0.1:18091",
+        "userAgent": "AMF-mock-amf"
+      }
+    },
+    {
+      "seq": 36,
+      "at": "2026-12-08T03:16:24.383281436Z",
+      "scenarioLabel": "m1-post94-20261208-01",
+      "type": "nsmf.update.request",
+      "supi": "imsi-999700000000001",
+      "pduSessionId": 6,
+      "detail": {
+        "bodyDigest": "sha256:fb3c9593642d7f5a629c63e6a0622f09780e5e20bb3fe750bb45ffba87782cf6",
+        "externalRequestId": "mock-amf-req-1-000007",
+        "n1ContentId": "",
+        "n1MessageType": "",
+        "n2ContentId": "ngap-sm",
+        "n2SmInfoType": "PDU_RES_REL_RSP",
+        "outcome": "SENT",
+        "ownerEvidenceRef": "",
+        "peerLocalGeneration": 1,
+        "requestKey": "ue-release-n2-response",
+        "responseStatus": 204
+      }
+    },
+    {
+      "seq": 37,
+      "at": "2026-12-08T03:16:24.383284214Z",
+      "scenarioLabel": "m1-post94-20261208-01",
+      "type": "nsmf.ue_release.n2_response",
+      "supi": "imsi-999700000000001",
+      "pduSessionId": 6,
+      "detail": {
+        "status": 204,
+        "transactionId": "tx-1-1"
+      }
+    }
+  ],
+  "protocolRequests": [
+    {
+      "seq": 0,
+      "at": "2026-12-08T03:16:23.479722347Z",
+      "scenarioLabel": "m1-post94-20261208-01",
+      "requestKey": "update-setup-response",
+      "operationId": "UpdateSmContext",
+      "smContextRef": "http://10.30.20.4:7777/nsmf-pdusession/v1/sm-contexts/1",
+      "externalRequestId": "mock-amf-req-1-000001",
+      "peerLocalGeneration": 1,
+      "supi": "imsi-999700000000001",
+      "pduSessionId": 6,
+      "n2ContentId": "ngap-sm",
+      "n2SmInfoType": "PDU_RES_SETUP_RSP",
+      "bodyDigest": "sha256:551c65a23c8b01de92b8b0d558bfe5186e724c391ce9fa3da4c66df843ca03eb",
+      "bodyBytes": 398,
+      "responseStatus": 204,
+      "outcome": "SENT",
+      "attempt": 1
+    },
+    {
+      "seq": 1,
+      "at": "2026-12-08T03:16:23.584460001Z",
+      "scenarioLabel": "m1-post94-20261208-01",
+      "requestKey": "ue-modify-request",
+      "operationId": "UpdateSmContext",
+      "smContextRef": "http://10.30.20.4:7777/nsmf-pdusession/v1/sm-contexts/1",
+      "externalRequestId": "mock-amf-req-1-000002",
+      "peerLocalGeneration": 1,
+      "supi": "imsi-999700000000001",
+      "pduSessionId": 6,
+      "n1ContentId": "5gnas-sm",
+      "n1MessageType": "0xC9",
+      "bodyDigest": "sha256:b66ee874ecb4d5274abebef9363f2d2767b70fd22ade91d6216dbdefa9a984ae",
+      "bodyBytes": 385,
+      "responseStatus": 200,
+      "outcome": "SENT",
+      "attempt": 1
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-08T03:16:23.597316253Z",
+      "scenarioLabel": "m1-post94-20261208-01",
+      "requestKey": "ue-modify-complete",
+      "operationId": "UpdateSmContext",
+      "smContextRef": "http://10.30.20.4:7777/nsmf-pdusession/v1/sm-contexts/1",
+      "externalRequestId": "mock-amf-req-1-000003",
+      "peerLocalGeneration": 1,
+      "supi": "imsi-999700000000001",
+      "pduSessionId": 6,
+      "n1ContentId": "5gnas-sm",
+      "n1MessageType": "0xCC",
+      "bodyDigest": "sha256:85a6ed497b508d00b747367084f1db239101fd71a0efa9f4d681482a19a86c5d",
+      "bodyBytes": 356,
+      "responseStatus": 204,
+      "outcome": "SENT",
+      "attempt": 1
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-08T03:16:23.606832227Z",
+      "scenarioLabel": "m1-post94-20261208-01",
+      "requestKey": "ue-modify-n2-response",
+      "operationId": "UpdateSmContext",
+      "smContextRef": "http://10.30.20.4:7777/nsmf-pdusession/v1/sm-contexts/1",
+      "externalRequestId": "mock-amf-req-1-000004",
+      "peerLocalGeneration": 1,
+      "supi": "imsi-999700000000001",
+      "pduSessionId": 6,
+      "n2ContentId": "ngap-sm",
+      "n2SmInfoType": "PDU_RES_MOD_RSP",
+      "bodyDigest": "sha256:1afcbcefef2ef8c59fddf78cd49fb1a826e09ff44918c31a078d0e4c9e423d41",
+      "bodyBytes": 396,
+      "responseStatus": 204,
+      "outcome": "SENT",
+      "attempt": 1
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-08T03:16:24.322138395Z",
+      "scenarioLabel": "m1-post94-20261208-01",
+      "requestKey": "ue-release-request",
+      "operationId": "UpdateSmContext",
+      "smContextRef": "http://10.30.20.4:7777/nsmf-pdusession/v1/sm-contexts/1",
+      "externalRequestId": "mock-amf-req-1-000005",
+      "peerLocalGeneration": 1,
+      "supi": "imsi-999700000000001",
+      "pduSessionId": 6,
+      "n1ContentId": "5gnas-sm",
+      "n1MessageType": "0xD1",
+      "bodyDigest": "sha256:14218d7a5e08c284313c46ddb223dd63871f5ab6ef3b1d4131302fb0469df2f9",
+      "bodyBytes": 356,
+      "responseStatus": 200,
+      "outcome": "SENT",
+      "attempt": 1
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-08T03:16:24.335222955Z",
+      "scenarioLabel": "m1-post94-20261208-01",
+      "requestKey": "ue-release-complete",
+      "operationId": "UpdateSmContext",
+      "smContextRef": "http://10.30.20.4:7777/nsmf-pdusession/v1/sm-contexts/1",
+      "externalRequestId": "mock-amf-req-1-000006",
+      "peerLocalGeneration": 1,
+      "supi": "imsi-999700000000001",
+      "pduSessionId": 6,
+      "n1ContentId": "5gnas-sm",
+      "n1MessageType": "0xD4",
+      "bodyDigest": "sha256:f89c9f628903012b4a1bc34423a990b4d3f17b85d4fe923652d0415fa1675f76",
+      "bodyBytes": 356,
+      "responseStatus": 204,
+      "outcome": "SENT",
+      "attempt": 1
+    },
+    {
+      "seq": 6,
+      "at": "2026-12-08T03:16:24.383266906Z",
+      "scenarioLabel": "m1-post94-20261208-01",
+      "requestKey": "ue-release-n2-response",
+      "operationId": "UpdateSmContext",
+      "smContextRef": "http://10.30.20.4:7777/nsmf-pdusession/v1/sm-contexts/1",
+      "externalRequestId": "mock-amf-req-1-000007",
+      "peerLocalGeneration": 1,
+      "supi": "imsi-999700000000001",
+      "pduSessionId": 6,
+      "n2ContentId": "ngap-sm",
+      "n2SmInfoType": "PDU_RES_REL_RSP",
+      "bodyDigest": "sha256:fb3c9593642d7f5a629c63e6a0622f09780e5e20bb3fe750bb45ffba87782cf6",
+      "bodyBytes": 384,
+      "responseStatus": 204,
+      "outcome": "SENT",
+      "attempt": 1
+    }
+  ]
+}

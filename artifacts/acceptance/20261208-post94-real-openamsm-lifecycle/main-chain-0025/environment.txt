@@ -1,0 +1,27 @@
+recorded_at_utc=2026-12-08T03:16:30Z
+run_id=m1-post94-mainchain-0025-20261208-01
+host=WSL2 Ubuntu 26.04, Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+env_openamsm_base=989e064cc02d4851d1e334a226bbcfd37524d5a3 (main) + PR #39 patch 0025
+env_openamsm_source_tree_sha256=7dfe5a3db4d4bc920bfaa7b844b80336698f90f6c7086b060b93afa4c8556c8d
+env_openamsm_build_patch_identity=14b21436be10575f98423247450f0fa0774509500d96da94a49fdb2bc3173c6e
+env_openamsm_patches=0001-mas-query-token-lowercase.patch,0006-owner-qos-delta.patch,0007-ssm-n1-modify-parse.patch,0008-nw-agent-scheme-c-modify.patch,0009-non-gbr-qos-delta.patch,0010-relay-fail-closed.patch,0011-ue-release-pure-mas.patch,0012-nw-agent-scheme-c-release.patch,0013-ue-release-pfcp-timeout.patch,0014-release-finalize-success-only.patch,0015-release-finalize-fail-closed.patch,0016-relay-transaction-correlation.patch,0017-pfcp-deletion-outcome.patch,0018-release-state-observability.patch,0019-agent-restart-fail-closed.patch,0020-upf-session-info.patch,0021-pfcp-unknown-reconcile.patch,0022-ssm-parse-release-readonly.patch,0023-mas-durable-receipt.patch,0024-sr018-fail-closed-exact-binding.patch,0025-nw-agent-release-pti.patch
+env_openamsm_binaries:
+  5696eafcf5c85d0b9ffca5b0c11952b863d907ab0fedb2b9698442e136c05a42  .runtime/install/bin/open5gs-amfd
+  b08144e877eb326050f3af1172fb0fa1f2d3dc333f5a365e57d08ff3259f9f18  .runtime/install/bin/open5gs-ausfd
+  909fa8be660427c56e9cc0f3f1f95bf6096c259b932a30e9f8e211d208c92144  .runtime/install/bin/open5gs-bsfd
+  c90fe5cdab215f56e82a0aa663d508d6864b4f791e4351ff6d2053c83c4e3c57  .runtime/install/bin/open5gs-hssd
+  65e2d2d73062ddd79657292e8afffca890f1176e6020851c756eaa530bbf173b  .runtime/install/bin/open5gs-mmed
+  3b24145c9f5a15cb69a9ad41965193dd1a2745ed8a482f324b7fd981ac2030ea  .runtime/install/bin/open5gs-nrfd
+  3e055fa24a3b9f03b0a9f1bfcc2438299aef9cddc0eb117bdede0c9777be4b18  .runtime/install/bin/open5gs-nssfd
+  9605048d863cc8b59857300dbb8e7b70b1a34003c1d0987dafa4386c9148bedd  .runtime/install/bin/open5gs-pcfd
+  edc394ae1385f5f0bcf579c0cb4707693371398e4338295e5a368fa4bc39e541  .runtime/install/bin/open5gs-pcrfd
+  77bf5d7a4afe502304d7e1be18c82e1c1d3fa9dd69a6a465c0ae8e0c1894cb76  .runtime/install/bin/open5gs-scpd
+  ae72c8054e661cbd1d2b789600ace52cbe077e7540c88840c9766b6f7add91cd  .runtime/install/bin/open5gs-seppd
+  aa47ac399a645c76fab9231a4a42011e671cc66d731a1d736cd48576b414f8bb  .runtime/install/bin/open5gs-sgwcd
+  9fa466841ef0bfa4694b994d3624252e27529048c81c3cb4d158146564348110  .runtime/install/bin/open5gs-sgwud
+  960487172170180482dca11290368a58ff475ed1aa56e7210b5a0e5108df88f5  .runtime/install/bin/open5gs-smfd
+  f7f400a2ad52f04fc6797b75a85130dc292c2ad6f511cb3c4940b260455895ad  .runtime/install/bin/open5gs-udmd
+  5dfa1e42f91cb94bb8b20ba81985f79c1180c46992b7f86cb95c3de0e95fc732  .runtime/install/bin/open5gs-udrd
+  d66d6fb217bcc6724cbc6a6806e0ed1aa356001b0f0efc9aed441b587c0dc6f5  .runtime/install/bin/open5gs-upfd
+mock_amf_binary_sha256=7fda27b666e3be0bb51b564394f5fb33b92b34a4ce032e9239be153229d8bfb5
+scenario_sha256=60ae0247c0640cf0e0a01d46e7add83a9e85f7d595eb6c538d5d49df4023f52b

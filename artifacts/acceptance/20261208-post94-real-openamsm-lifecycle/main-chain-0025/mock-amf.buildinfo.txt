@@ -1,0 +1,22 @@
+tools/mock-amf-linux: go1.26.8
+	path	github.com/odango-chan/env-5gc-sim/cmd/mock-amf
+	mod	github.com/odango-chan/env-5gc-sim	v0.1.2-0.20261204050335-fb8aa523167d	
+	dep	github.com/aead/cmac	v0.0.0-20160719120800-7af84192f0b1	h1:+JkXLHME8vLJafGhOH4aoV2Iu8bR55nU6iKMVfYVLjY=
+	dep	github.com/free5gc/nas	v1.3.1	h1:UMPymaxkr0KT+a3FTXC8gg6jcUbi6BvHjHOjuEL9NSI=
+	dep	github.com/free5gc/ngap	v1.2.0	h1:tZPokNiF/J97dmq0DVATcE1lZi7stCo7LZaosSB8otQ=
+	dep	github.com/odango-chan/ca-client-tools	v1.3.1-0.20261204031450-5ba1f490b236	h1:OUIjB2pnBcXjni2PiCb0y82sLBZQCefn9au+BV6zMgc=
+	dep	github.com/pkg/errors	v0.9.1	h1:FEBLx1zS214owpjy7qsBeixbURkuhQAwrK5UwLGTwt4=
+	dep	golang.org/x/net	v0.62.0	h1:18ELalfM5+XNRwzM2nYqXsZQ9ByS1uhj2O/U7+5jqRY=
+	dep	golang.org/x/text	v0.43.0	h1:1QivrlhwAsnMOcqgOdl9my7s9OyZl8O5/UGUTJVXoWc=
+	dep	gopkg.in/yaml.v3	v3.0.1	h1:fxVm/GzAzEWqLHuvctI91KS9hhNmmWOoWu0XTYJS7CA=
+	build	-buildmode=exe
+	build	-compiler=gc
+	build	-trimpath=true
+	build	CGO_ENABLED=1
+	build	GOARCH=amd64
+	build	GOOS=linux
+	build	GOAMD64=v1
+	build	vcs=git
+	build	vcs.revision=fb8aa523167df51deaa2980d8d0feadf1bfc2e62
+	build	vcs.time=2026-12-04T05:03:35Z
+	build	vcs.modified=false

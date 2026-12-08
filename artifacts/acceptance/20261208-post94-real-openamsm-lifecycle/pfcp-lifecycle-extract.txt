@@ -1,0 +1,129 @@
+Frame: Packet, 645 bytes on wire (5160 bits), 645 bytes captured (5160 bits)
+Message Type: PFCP Session Establishment Request (50)
+SEID: 0x0000000000000000
+Sequence Number: 3
+Node ID : IPv4 address: 10.30.20.4
+IPv4: 10.30.20.4
+SEID: 0x00000000000002cb
+IPv4 address: 10.30.20.4
+Create PDR : [Grouped IE]: PDR ID: 1
+PDR ID : 1
+IPv4 address: 10.45.0.2
+FAR ID : Dynamic by CP 1
+QER ID : Dynamic by CP 1
+Create PDR : [Grouped IE]: PDR ID: 2
+PDR ID : 2
+F-TEID :
+FAR ID : Dynamic by CP 2
+QER ID : Dynamic by CP 1
+Create PDR : [Grouped IE]: PDR ID: 3
+PDR ID : 3
+F-TEID :
+FAR ID : Dynamic by CP 1
+Create PDR : [Grouped IE]: PDR ID: 4
+PDR ID : 4
+F-TEID :
+FAR ID : Dynamic by CP 3
+Create FAR : [Grouped IE]: FAR ID: Dynamic by CP 1
+FAR ID : Dynamic by CP 1
+Apply Action :
+Create FAR : [Grouped IE]: FAR ID: Dynamic by CP 2
+FAR ID : Dynamic by CP 2
+Apply Action :
+Create FAR : [Grouped IE]: FAR ID: Dynamic by CP 3
+FAR ID : Dynamic by CP 3
+Apply Action :
+Outer Header Creation :
+TEID: 0x00000001
+IPv4 Address: 10.30.20.4
+Create QER : [Grouped IE]: QER ID: Dynamic by CP 1
+QER ID : Dynamic by CP 1
+UL MBR: 1000000
+DL MBR: 1000000
+
+Frame: Packet, 158 bytes on wire (1264 bits), 158 bytes captured (1264 bits)
+Message Type: PFCP Session Establishment Response (51)
+SEID: 0x00000000000002cb
+Sequence Number: 3
+Node ID : IPv4 address: 10.30.20.7
+IPv4: 10.30.20.7
+Cause : Request accepted(success)
+Cause: Request accepted(success) (1)
+SEID: 0x0000000000000221
+IPv4 address: 10.30.20.7
+PDR ID : 2
+F-TEID : TEID: 0x000058a8, IPv4 10.30.20.7
+TEID: 0x000058a8
+IPv4 address: 10.30.20.7
+PDR ID : 3
+F-TEID : TEID: 0x000098da, IPv4 10.30.20.7
+TEID: 0x000098da
+IPv4 address: 10.30.20.7
+PDR ID : 4
+F-TEID : TEID: 0x000058a8, IPv4 10.30.20.7
+TEID: 0x000058a8
+IPv4 address: 10.30.20.7
+
+Frame: Packet, 117 bytes on wire (936 bits), 117 bytes captured (936 bits)
+Message Type: PFCP Session Modification Request (52)
+SEID: 0x0000000000000221
+Sequence Number: 4
+FAR ID : Dynamic by CP 1
+Apply Action :
+Outer Header Creation :
+TEID: 0x000003e9
+IPv4 Address: 10.10.0.8
+
+Frame: Packet, 63 bytes on wire (504 bits), 63 bytes captured (504 bits)
+Message Type: PFCP Session Modification Response (53)
+SEID: 0x00000000000002cb
+Sequence Number: 4
+Cause : Request accepted(success)
+Cause: Request accepted(success) (1)
+
+Frame: Packet, 98 bytes on wire (784 bits), 98 bytes captured (784 bits)
+Message Type: PFCP Session Modification Request (52)
+SEID: 0x0000000000000221
+Sequence Number: 5
+Update QER : [Grouped IE]: QER ID: Dynamic by CP 1
+QER ID : Dynamic by CP 1
+UL MBR: 500
+DL MBR: 1000
+UL GBR: 200
+DL GBR: 400
+
+Frame: Packet, 63 bytes on wire (504 bits), 63 bytes captured (504 bits)
+Message Type: PFCP Session Modification Response (53)
+SEID: 0x00000000000002cb
+Sequence Number: 5
+Cause : Request accepted(success)
+Cause: Request accepted(success) (1)
+
+Frame: Packet, 117 bytes on wire (936 bits), 117 bytes captured (936 bits)
+Message Type: PFCP Session Modification Request (52)
+SEID: 0x0000000000000221
+Sequence Number: 6
+FAR ID : Dynamic by CP 1
+Apply Action :
+Outer Header Creation :
+TEID: 0x000003e9
+IPv4 Address: 10.10.0.8
+
+Frame: Packet, 63 bytes on wire (504 bits), 63 bytes captured (504 bits)
+Message Type: PFCP Session Modification Response (53)
+SEID: 0x00000000000002cb
+Sequence Number: 6
+Cause : Request accepted(success)
+Cause: Request accepted(success) (1)
+
+Frame: Packet, 58 bytes on wire (464 bits), 58 bytes captured (464 bits)
+Message Type: PFCP Session Deletion Request (54)
+SEID: 0x0000000000000221
+Sequence Number: 7
+
+Frame: Packet, 175 bytes on wire (1400 bits), 175 bytes captured (1400 bits)
+Message Type: PFCP Session Deletion Response (55)
+SEID: 0x00000000000002cb
+Sequence Number: 7
+Cause : Request accepted(success)
+Cause: Request accepted(success) (1)

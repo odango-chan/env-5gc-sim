@@ -1,0 +1,17 @@
+bdc1d4c6ec7c125f944c91e09a3b3b471b7fc3e2f38577f7c616daaf823f5bc0  /tmp/env-openamsm-build/.runtime/install/bin/open5gs-amfd
+270b8711a4063a1973ad2b66fbd429435295776fe554ef4e375302675673fbbb  /tmp/env-openamsm-build/.runtime/install/bin/open5gs-ausfd
+cd661a0d3d52ffa4246a9c221d640178dc3dca11045ce07c84c998c7f4a3c730  /tmp/env-openamsm-build/.runtime/install/bin/open5gs-bsfd
+3b9fe3f63905abb6435dd90aaeadb2b53424b43f9ae6344b6ae6aa21743277d0  /tmp/env-openamsm-build/.runtime/install/bin/open5gs-hssd
+02ad6b0e57f92789d06543790b6043159b7d07cd41422954da8203dc0a08c1a4  /tmp/env-openamsm-build/.runtime/install/bin/open5gs-mmed
+993fa38deb0bfd76c1befe71e5013aca3774ea03792340c3f103671028b20469  /tmp/env-openamsm-build/.runtime/install/bin/open5gs-nrfd
+bba3765b3b13697b40a6f111b87215b39eae1248cb5ca2cad98e906939dffda5  /tmp/env-openamsm-build/.runtime/install/bin/open5gs-nssfd
+ff8c67668e762c02dc764e5d586ab32d0929847dc01d4ed2cb9f654e89ea631d  /tmp/env-openamsm-build/.runtime/install/bin/open5gs-pcfd
+dcbd54dac48cadd60c63897eab311e69b53fd17f0ac917abefcf150d3f147e25  /tmp/env-openamsm-build/.runtime/install/bin/open5gs-pcrfd
+3e5a0644f2e9c6f1d4af6e722d2dfca24ae5588bf355f6d15c567d4047191a42  /tmp/env-openamsm-build/.runtime/install/bin/open5gs-scpd
+11b5f6b32930cfcfafc1d260cbe8037f2bdddad88f8ac1e4b763cbabcd07774a  /tmp/env-openamsm-build/.runtime/install/bin/open5gs-seppd
+e847671b88a9cd65e29227394ec3a8bce956bd61363a7927319c92475233b6a5  /tmp/env-openamsm-build/.runtime/install/bin/open5gs-sgwcd
+c60ed091c25b935a47456dfcdc984eaf16248b5ebd12fa67ca5dff13054a89d1  /tmp/env-openamsm-build/.runtime/install/bin/open5gs-sgwud
+c5cd757b10061ef663c11a519173c2ff4b37c695c98c409023268dc4985d7393  /tmp/env-openamsm-build/.runtime/install/bin/open5gs-smfd
+8ef54b93bec5c905e32696addd7ece91a6692cb03b4b3358b824b382f3ddb60e  /tmp/env-openamsm-build/.runtime/install/bin/open5gs-udmd
+f164a8f7f6ce28774154cc0dcc6e84caa997e49edd6b5a1e4d233574355ac2e1  /tmp/env-openamsm-build/.runtime/install/bin/open5gs-udrd
+4e24682515156b31b04ecfb24b8b851667909da6e301daae08d22a2ef9b2ae3f  /tmp/env-openamsm-build/.runtime/install/bin/open5gs-upfd
