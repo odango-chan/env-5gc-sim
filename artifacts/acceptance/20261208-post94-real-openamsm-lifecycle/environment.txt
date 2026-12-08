@@ -1,0 +1,46 @@
+recorded_at_utc=2026-12-08T02:31:31Z
+run_id=m1-post94-20261208-01
+host=WSL2 Ubuntu 26.04, Linux 6.18.58.1-microsoft-standard-WSL2 x86_64
+cc=cc (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+meson=1.10.1 ninja=1.13.2
+python=3.14.4 go=go1.26.8 linux/amd64
+env_openamsm_source_tree_sha256=7dfe5a3db4d4bc920bfaa7b844b80336698f90f6c7086b060b93afa4c8556c8d
+env_openamsm_build_patch_identity=93fcace589c40fc589bdcca947ab2a9108220dd96a05bf5e74379a7a88f9212b
+env_openamsm_patches=0001-mas-query-token-lowercase.patch,0006-owner-qos-delta.patch,0007-ssm-n1-modify-parse.patch,0008-nw-agent-scheme-c-modify.patch,0009-non-gbr-qos-delta.patch,0010-relay-fail-closed.patch,0011-ue-release-pure-mas.patch,0012-nw-agent-scheme-c-release.patch,0013-ue-release-pfcp-timeout.patch,0014-release-finalize-success-only.patch,0015-release-finalize-fail-closed.patch,0016-relay-transaction-correlation.patch,0017-pfcp-deletion-outcome.patch,0018-release-state-observability.patch,0019-agent-restart-fail-closed.patch,0020-upf-session-info.patch,0021-pfcp-unknown-reconcile.patch
+env_openamsm_binaries:
+  bdc1d4c6ec7c125f944c91e09a3b3b471b7fc3e2f38577f7c616daaf823f5bc0  .runtime/install/bin/open5gs-amfd
+  270b8711a4063a1973ad2b66fbd429435295776fe554ef4e375302675673fbbb  .runtime/install/bin/open5gs-ausfd
+  cd661a0d3d52ffa4246a9c221d640178dc3dca11045ce07c84c998c7f4a3c730  .runtime/install/bin/open5gs-bsfd
+  3b9fe3f63905abb6435dd90aaeadb2b53424b43f9ae6344b6ae6aa21743277d0  .runtime/install/bin/open5gs-hssd
+  02ad6b0e57f92789d06543790b6043159b7d07cd41422954da8203dc0a08c1a4  .runtime/install/bin/open5gs-mmed
+  993fa38deb0bfd76c1befe71e5013aca3774ea03792340c3f103671028b20469  .runtime/install/bin/open5gs-nrfd
+  bba3765b3b13697b40a6f111b87215b39eae1248cb5ca2cad98e906939dffda5  .runtime/install/bin/open5gs-nssfd
+  ff8c67668e762c02dc764e5d586ab32d0929847dc01d4ed2cb9f654e89ea631d  .runtime/install/bin/open5gs-pcfd
+  dcbd54dac48cadd60c63897eab311e69b53fd17f0ac917abefcf150d3f147e25  .runtime/install/bin/open5gs-pcrfd
+  3e5a0644f2e9c6f1d4af6e722d2dfca24ae5588bf355f6d15c567d4047191a42  .runtime/install/bin/open5gs-scpd
+  11b5f6b32930cfcfafc1d260cbe8037f2bdddad88f8ac1e4b763cbabcd07774a  .runtime/install/bin/open5gs-seppd
+  e847671b88a9cd65e29227394ec3a8bce956bd61363a7927319c92475233b6a5  .runtime/install/bin/open5gs-sgwcd
+  c60ed091c25b935a47456dfcdc984eaf16248b5ebd12fa67ca5dff13054a89d1  .runtime/install/bin/open5gs-sgwud
+  c5cd757b10061ef663c11a519173c2ff4b37c695c98c409023268dc4985d7393  .runtime/install/bin/open5gs-smfd
+  8ef54b93bec5c905e32696addd7ece91a6692cb03b4b3358b824b382f3ddb60e  .runtime/install/bin/open5gs-udmd
+  f164a8f7f6ce28774154cc0dcc6e84caa997e49edd6b5a1e4d233574355ac2e1  .runtime/install/bin/open5gs-udrd
+  4e24682515156b31b04ecfb24b8b851667909da6e301daae08d22a2ef9b2ae3f  .runtime/install/bin/open5gs-upfd
+mock_amf_binary_sha256=7fda27b666e3be0bb51b564394f5fb33b92b34a4ce032e9239be153229d8bfb5
+mock_amf_buildinfo:
+  tools/mock-amf-linux: go1.26.8
+  	path	github.com/odango-chan/env-5gc-sim/cmd/mock-amf
+  	mod	github.com/odango-chan/env-5gc-sim	v0.1.2-0.20261204050335-fb8aa523167d	
+  	dep	github.com/aead/cmac	v0.0.0-20160719120800-7af84192f0b1	h1:+JkXLHME8vLJafGhOH4aoV2Iu8bR55nU6iKMVfYVLjY=
+  	dep	github.com/free5gc/nas	v1.3.1	h1:UMPymaxkr0KT+a3FTXC8gg6jcUbi6BvHjHOjuEL9NSI=
+  	dep	github.com/free5gc/ngap	v1.2.0	h1:tZPokNiF/J97dmq0DVATcE1lZi7stCo7LZaosSB8otQ=
+  	dep	github.com/odango-chan/ca-client-tools	v1.3.1-0.20261204031450-5ba1f490b236	h1:OUIjB2pnBcXjni2PiCb0y82sLBZQCefn9au+BV6zMgc=
+  	dep	github.com/pkg/errors	v0.9.1	h1:FEBLx1zS214owpjy7qsBeixbURkuhQAwrK5UwLGTwt4=
+  	dep	golang.org/x/net	v0.62.0	h1:18ELalfM5+XNRwzM2nYqXsZQ9ByS1uhj2O/U7+5jqRY=
+  	dep	golang.org/x/text	v0.43.0	h1:1QivrlhwAsnMOcqgOdl9my7s9OyZl8O5/UGUTJVXoWc=
+  	dep	gopkg.in/yaml.v3	v3.0.1	h1:fxVm/GzAzEWqLHuvctI91KS9hhNmmWOoWu0XTYJS7CA=
+  	build	-buildmode=exe
+  	build	-compiler=gc
+  	build	-trimpath=true
+scenario=scenario.yaml sha256=60ae0247c0640cf0e0a01d46e7add83a9e85f7d595eb6c538d5d49df4023f52b
+nw_agent_source: e816d6c10c9f217e4b7ffc07a5618a7e3b46f7fd172bc8a99ecee824d460f4bf  /tmp/env-openamsm-build/build/openamsm-source/tools/nw-agent/server.py
+77db5f24e8fe302ac4f17bc4e0599c599719045483ca793c872d6b4aa029e3f8  /tmp/env-openamsm-build/build/openamsm-source/tools/nw-agent/orch_engine.py

@@ -1,0 +1,12 @@
+12/08 10:25:49.466: [sbi] DEBUG: {"sessionRef": "asr-d583011ec03341a0", "stepId": "r1-parse", "mas": "SSM", "op": "SIGNAL_UE_AN", "inputs": {"parse_n1": "1", "n1_sm": "2e0601d1"}, "idempotencyKey": "txn-f50c5dfd2a17:r1-parse", "smContextRef": "1"} (../openamsm-source/lib/sbi/nghttp2-server.c:1314)
+12/08 10:25:49.466: [sbi] DEBUG: {"sessionRef": "asr-d583011ec03341a0", "stepId": "r1-parse", "mas": "SSM", "op": "SIGNAL_UE_AN", "inputs": {"parse_n1": "1", "n1_sm": "2e0601d1"}, "idempotencyKey": "txn-f50c5dfd2a17:r1-parse", "smContextRef": "1"} (../openamsm-source/lib/sbi/nghttp2-server.c:1314)
+12/08 10:25:49.467: [sbi] DEBUG: {"outputs":{"psi":"6","pti":"1","cause":"0","release_intent":"ue_requested"},"mas":"SSM","op":"SIGNAL_UE_AN","stepId":"r1-parse","status":"OK"} (../openamsm-source/lib/sbi/nghttp2-server.c:711)
+12/08 10:25:49.467: [sbi] DEBUG: {"outputs":{"psi":"6","pti":"1","cause":"0","release_intent":"ue_requested"},"mas":"SSM","op":"SIGNAL_UE_AN","stepId":"r1-parse","status":"OK"} (../openamsm-source/lib/sbi/nghttp2-server.c:711)
+0080: 72312d70 61727365 222c2273 74617475   r1-parse","statu
+0080: 72312d70 61727365 222c2273 74617475   r1-parse","statu
+12/08 10:25:49.476: [sbi] DEBUG: {"sessionRef": "asr-d583011ec03341a0", "stepId": "r1-build", "mas": "SSM", "op": "SIGNAL_UE_AN", "inputs": {"release": "1", "mode": "build", "trigger": "2", "release_txn": "txn-f50c5dfd2a17:rel:1"}, "idempotencyKey": "txn-f50c5dfd2a17:r1-build", "smContextRef": "1"} (../openamsm-source/lib/sbi/nghttp2-server.c:1314)
+12/08 10:25:49.476: [sbi] DEBUG: {"sessionRef": "asr-d583011ec03341a0", "stepId": "r1-build", "mas": "SSM", "op": "SIGNAL_UE_AN", "inputs": {"release": "1", "mode": "build", "trigger": "2", "release_txn": "txn-f50c5dfd2a17:rel:1"}, "idempotencyKey": "txn-f50c5dfd2a17:r1-build", "smContextRef": "1"} (../openamsm-source/lib/sbi/nghttp2-server.c:1314)
+12/08 10:25:49.476: [sbi] DEBUG: {"title":"MasOrchestration failed","status":400,"detail":"Catalog Invoke failed","cause":"E_VALIDATE"} (../openamsm-source/lib/sbi/nghttp2-server.c:711)
+12/08 10:25:49.476: [sbi] DEBUG: {"title":"MasOrchestration failed","status":400,"detail":"Catalog Invoke failed","cause":"E_VALIDATE"} (../openamsm-source/lib/sbi/nghttp2-server.c:711)
+0060: 223a2245 5f56414c 49444154 45227d     ":"E_VALIDATE"}
+0060: 223a2245 5f56414c 49444154 45227d     ":"E_VALIDATE"}

@@ -1,0 +1,87 @@
+{
+  "note": "Environment run with env-openamsm patch chain 0001,0006-0023 (main line). Create and QoS Modify PASS; UE-requested Release fails with HTTP 400 E_VALIDATE because patch 0022 requires an explicit pti input on SSM.SIGNAL_UE_AN build while the Scheme C NW-Agent release builder (patch 0012) does not send it.",
+  "scenarioStatus": "FAIL",
+  "steps": [
+    {
+      "index": 0,
+      "action": "create",
+      "ue": 0,
+      "status": "PASS"
+    },
+    {
+      "index": 1,
+      "action": "await-n1n2",
+      "ue": 0,
+      "status": "PASS"
+    },
+    {
+      "index": 2,
+      "action": "update-setup-response",
+      "ue": 0,
+      "status": "PASS"
+    },
+    {
+      "index": 3,
+      "action": "ue-modify-request",
+      "ue": 0,
+      "status": "PASS"
+    },
+    {
+      "index": 4,
+      "action": "await-modify-command",
+      "ue": 0,
+      "status": "PASS"
+    },
+    {
+      "index": 5,
+      "action": "ue-modify-complete",
+      "ue": 0,
+      "status": "PASS"
+    },
+    {
+      "index": 6,
+      "action": "ue-modify-n2-response",
+      "ue": 0,
+      "status": "PASS"
+    },
+    {
+      "index": 7,
+      "action": "await-control",
+      "ue": 0,
+      "status": "PASS"
+    },
+    {
+      "index": 8,
+      "action": "ue-release-request",
+      "ue": 0,
+      "status": "FAIL",
+      "detail": "mockamf: transport failure: UpdateSMContext ue-release-request returned 400: E_VALIDATE: Catalog Invoke failed"
+    }
+  ],
+  "sessions": [
+    {
+      "key": "imsi-999700000000001/6",
+      "state": "MODIFY_COMPLETED",
+      "createStatus": 201,
+      "updateStatus": 204,
+      "ueModify": {
+        "requestDigest": "",
+        "requestBytes": 0,
+        "commandStatus": 200,
+        "commandPti": 0,
+        "commandDigest": "sha256:ac7a0aebe72aed0f998a0a8cdf98315aeed765402c084717b3f3557be0b5c23b",
+        "commandBytes": 33,
+        "n2CommandBytes": 0,
+        "n2CommandDigest": "sha256:6d8ba6ab7c161f99c9224f9b8341cbebd2677399171223bff2ad0b60d74ba2e8",
+        "qfi": 1,
+        "authorizedFiveQI": 9,
+        "authorizedGfbrUplinkBps": 200000,
+        "authorizedGfbrDownlinkBps": 400000,
+        "authorizedMfbrUplinkBps": 500000,
+        "authorizedMfbrDownlinkBps": 1000000
+      },
+      "modifyCompleteStatus": 204,
+      "n2ModifyResponseStatus": 204
+    }
+  ]
+}
