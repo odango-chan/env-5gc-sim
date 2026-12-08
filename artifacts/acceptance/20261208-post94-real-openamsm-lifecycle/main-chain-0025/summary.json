@@ -1,0 +1,296 @@
+{
+  "schemaVersion": 1,
+  "runId": "m1-post94-mainchain-0025-20261208-01",
+  "recordedAtUtc": "2026-12-08T03:16:30Z",
+  "title": "Stage M1 post-#94 real OpenAMSM lifecycle on the current env-openamsm main patch chain (+0025)",
+  "verdict": "M1_POST94_MAINCHAIN_CREATE_QOS_MODIFY_RELEASE_PASS",
+  "topology": "Mock AMF (env-5gc-sim fb8aa523, unified Codec) -> mandatory SCP -> NW-Agent Scheme C -> real OpenAMSM SMF/UPF/UDM/PCF/UDR; no UERANSIM; real AMF stopped.",
+  "underTest": {
+    "repository": "odango-chan/env-5gc-sim",
+    "commit": "fb8aa523167df51deaa2980d8d0feadf1bfc2e62",
+    "mockAmfBinarySha256": "7fda27b666e3be0bb51b564394f5fb33b92b34a4ce032e9239be153229d8bfb5"
+  },
+  "openamsm": {
+    "base": "env-openamsm main 989e064cc02d4851d1e334a226bbcfd37524d5a3 + PR #39 patch 0025",
+    "sourceTreeSha256": "7dfe5a3db4d4bc920bfaa7b844b80336698f90f6c7086b060b93afa4c8556c8d",
+    "buildPatchIdentity": "14b21436be10575f98423247450f0fa0774509500d96da94a49fdb2bc3173c6e",
+    "patches": [
+      "0001-mas-query-token-lowercase.patch",
+      "0006-owner-qos-delta.patch",
+      "0007-ssm-n1-modify-parse.patch",
+      "0008-nw-agent-scheme-c-modify.patch",
+      "0009-non-gbr-qos-delta.patch",
+      "0010-relay-fail-closed.patch",
+      "0011-ue-release-pure-mas.patch",
+      "0012-nw-agent-scheme-c-release.patch",
+      "0013-ue-release-pfcp-timeout.patch",
+      "0014-release-finalize-success-only.patch",
+      "0015-release-finalize-fail-closed.patch",
+      "0016-relay-transaction-correlation.patch",
+      "0017-pfcp-deletion-outcome.patch",
+      "0018-release-state-observability.patch",
+      "0019-agent-restart-fail-closed.patch",
+      "0020-upf-session-info.patch",
+      "0021-pfcp-unknown-reconcile.patch",
+      "0022-ssm-parse-release-readonly.patch",
+      "0023-mas-durable-receipt.patch",
+      "0024-sr018-fail-closed-exact-binding.patch",
+      "0025-nw-agent-release-pti.patch"
+    ],
+    "binaries": {
+      "open5gs-amfd": "5696eafcf5c85d0b9ffca5b0c11952b863d907ab0fedb2b9698442e136c05a42",
+      "open5gs-ausfd": "b08144e877eb326050f3af1172fb0fa1f2d3dc333f5a365e57d08ff3259f9f18",
+      "open5gs-bsfd": "909fa8be660427c56e9cc0f3f1f95bf6096c259b932a30e9f8e211d208c92144",
+      "open5gs-hssd": "c90fe5cdab215f56e82a0aa663d508d6864b4f791e4351ff6d2053c83c4e3c57",
+      "open5gs-mmed": "65e2d2d73062ddd79657292e8afffca890f1176e6020851c756eaa530bbf173b",
+      "open5gs-nrfd": "3b24145c9f5a15cb69a9ad41965193dd1a2745ed8a482f324b7fd981ac2030ea",
+      "open5gs-nssfd": "3e055fa24a3b9f03b0a9f1bfcc2438299aef9cddc0eb117bdede0c9777be4b18",
+      "open5gs-pcfd": "9605048d863cc8b59857300dbb8e7b70b1a34003c1d0987dafa4386c9148bedd",
+      "open5gs-pcrfd": "edc394ae1385f5f0bcf579c0cb4707693371398e4338295e5a368fa4bc39e541",
+      "open5gs-scpd": "77bf5d7a4afe502304d7e1be18c82e1c1d3fa9dd69a6a465c0ae8e0c1894cb76",
+      "open5gs-seppd": "ae72c8054e661cbd1d2b789600ace52cbe077e7540c88840c9766b6f7add91cd",
+      "open5gs-sgwcd": "aa47ac399a645c76fab9231a4a42011e671cc66d731a1d736cd48576b414f8bb",
+      "open5gs-sgwud": "9fa466841ef0bfa4694b994d3624252e27529048c81c3cb4d158146564348110",
+      "open5gs-smfd": "960487172170180482dca11290368a58ff475ed1aa56e7210b5a0e5108df88f5",
+      "open5gs-udmd": "f7f400a2ad52f04fc6797b75a85130dc292c2ad6f511cb3c4940b260455895ad",
+      "open5gs-udrd": "5dfa1e42f91cb94bb8b20ba81985f79c1180c46992b7f86cb95c3de0e95fc732",
+      "open5gs-upfd": "d66d6fb217bcc6724cbc6a6806e0ed1aa356001b0f0efc9aed441b587c0dc6f5"
+    }
+  },
+  "acceptance": [
+    {
+      "id": "M1_MAINCHAIN_N11_CREATE_PASS",
+      "status": "PASS",
+      "basis": "SMF 201 + Location; /pdu-info active; PFCP 50/51"
+    },
+    {
+      "id": "M1_MAINCHAIN_QOS_MODIFY_PASS",
+      "status": "PASS",
+      "basis": "UE 0xC9 -> SMF 0xCB + N2 MOD_REQ; PFCP 52/53 Update QER GBR 200/400, MBR 500/1000 kbit; /pdu-info gbr_ul 200000, gbr_dl 400000, mbr_ul 500000, mbr_dl 1000000"
+    },
+    {
+      "id": "M1_MAINCHAIN_RELEASE_PASS",
+      "status": "PASS",
+      "basis": "UE-requested 0xD1 -> 0xD3 + N2 REL_CMD; 204/204; PFCP 54/55; UPF 1->0; SMF [Removed] SMF-Sessions 0; /pdu-info empty"
+    },
+    {
+      "id": "M1_MAINCHAIN_REGRESSION_0022_CLOSED",
+      "status": "PASS",
+      "basis": "patch 0025 projects the parsed pti into r1-build; release no longer returns 400 E_VALIDATE"
+    },
+    {
+      "id": "M1_NETWORK_REQUESTED_RELEASE",
+      "status": "NOT_RUN",
+      "basis": "env-openamsm#10"
+    },
+    {
+      "id": "CI",
+      "status": "NOT_RUN",
+      "basis": "local acceptance run; GitHub Actions state recorded on PR #95"
+    }
+  ],
+  "observed": {
+    "peerSession": {
+      "key": "imsi-999700000000001/6",
+      "supi": "imsi-999700000000001",
+      "pduSessionId": 6,
+      "peerLocalGeneration": 1,
+      "transactionId": "tx-1-1",
+      "state": "RELEASED",
+      "createStatus": 201,
+      "updateStatus": 204,
+      "modifyCompleteStatus": 204,
+      "n2ModifyResponseStatus": 204,
+      "releaseMode": "ue_requested",
+      "n1ReleaseCompleteStatus": 204,
+      "n2ReleaseResponseStatus": 204,
+      "ueModify": {
+        "authorizedFiveQI": 9,
+        "authorizedGfbrUplinkBps": 200000,
+        "authorizedGfbrDownlinkBps": 400000,
+        "authorizedMfbrUplinkBps": 500000,
+        "authorizedMfbrDownlinkBps": 1000000
+      }
+    },
+    "pduInfoAtBarrier": {
+      "psi": 6,
+      "dnn": "internet",
+      "ipv4": "10.45.0.2",
+      "ipv6": "2001:db8:cafe::2",
+      "snssai": {
+        "sst": 1,
+        "sd": "000001"
+      },
+      "qos_flows": [
+        {
+          "qfi": 1,
+          "5qi": 9,
+          "gbr_ul": 200000,
+          "gbr_dl": 400000,
+          "mbr_ul": 500000,
+          "mbr_dl": 1000000
+        }
+      ],
+      "n3": {
+        "gnb": {
+          "teid": 1001,
+          "addr": "[10.10.0.8]:2152"
+        },
+        "upf": {
+          "teid": 24995,
+          "addr": "[10.30.20.7]:2152",
+          "pdr_id": 2
+        }
+      },
+      "pdu_state": "active",
+      "ue_location_timestamp": 0
+    },
+    "pduInfoAfterRelease": {
+      "items": [],
+      "pager": {
+        "page": 0,
+        "page_size": 10,
+        "count": 0
+      }
+    },
+    "pfcpMessageTypes": [
+      "50",
+      "51",
+      "52",
+      "53",
+      "52",
+      "53",
+      "52",
+      "53",
+      "54",
+      "55"
+    ],
+    "upfSessionsAtBarrier": "1",
+    "upfSessionsAfterRelease": "0"
+  },
+  "comparison": {
+    "acceptedIdentityRun": {
+      "buildPatchIdentity": "93fcace589c40fc589bdcca947ab2a9108220dd96a05bf5e74379a7a88f9212b",
+      "patches": "0001,0006-0021",
+      "result": "M1_POST94_CREATE_QOS_MODIFY_RELEASE_PASS",
+      "evidence": "../"
+    },
+    "thisRun": {
+      "buildPatchIdentity": "14b21436be10575f98423247450f0fa0774509500d96da94a49fdb2bc3173c6e",
+      "patches": "0001,0006-0024 + 0025",
+      "result": "M1_POST94_MAINCHAIN_CREATE_QOS_MODIFY_RELEASE_PASS"
+    }
+  },
+  "notClaimed": [
+    "network-requested ReleaseSMContext cleanup (env-openamsm#10)",
+    "Host -> Provider -> Owner execution (Stage M2)",
+    "UERANSIM / Stage U",
+    "release publication of env-openamsm PR #39"
+  ],
+  "artifacts": {
+    "binary-sha256.txt": {
+      "bytes": 1944,
+      "sha256": "e15b9fd8119a7f9c9be091f0f9c69442a7987111d1e52b649a6a92e67906dd92"
+    },
+    "build-identity.json": {
+      "bytes": 1564,
+      "sha256": "e810262236fbaedf8b35557d809b182d762226cac48127f46d6ccb7438567f47"
+    },
+    "mas-trace.jsonl": {
+      "bytes": 28218,
+      "sha256": "e61db21d6c6a9fdefa1e9b957ab0f21ef0f9b7fb8d5cb209ea9897b03241c54b"
+    },
+    "mock-amf-result.json": {
+      "bytes": 36245,
+      "sha256": "9dd3c20b2da6a768b98469e5cc28f8e79c2e115e8ee6f183973479d2e3005574"
+    },
+    "mock-amf.buildinfo.txt": {
+      "bytes": 1164,
+      "sha256": "04eaf7a693743953900221c9168e6ed633e6e67b8a8512840aa7f1116de915e2"
+    },
+    "mock-amf.log": {
+      "bytes": 1348,
+      "sha256": "7e4a4d6a52b95a5666cd400cc3d96c08640d89678c0f97a28165ddee8d1506c1"
+    },
+    "mock-amf.sha256": {
+      "bytes": 87,
+      "sha256": "61464fd30adbc87221601909749590e4c56cfec577bdada49f8076dfb82c6ac3"
+    },
+    "nw-agent-source.sha256": {
+      "bytes": 259,
+      "sha256": "106df939b191d70f1ed3c55721d5fc2b410ab0255dca8ad7bd058aeafc12bf00"
+    },
+    "nw-agent.log": {
+      "bytes": 147,
+      "sha256": "14bcf9ebee71f6bad52ac5ebde3ea7a0dfab85b4da7a6334445e03eccbb8698b"
+    },
+    "patches.sha256": {
+      "bytes": 2115,
+      "sha256": "27722854e8644c8f8d84ce4680ddeb7e8309abe247bd3626bde4cbc9e942cfeb"
+    },
+    "pfcp-lifecycle-extract.txt": {
+      "bytes": 1888,
+      "sha256": "c3fd93804da18cd33759274c5a6da346b8049bc88138a3805e309b39af525e2e"
+    },
+    "pfcp-messages.tsv": {
+      "bytes": 499,
+      "sha256": "3b6fe8f58cba8b51f443bfbb0d0e6b7a24632eb0670aac390e56a3ede09e2778"
+    },
+    "pfcp.pcap": {
+      "bytes": 1741,
+      "sha256": "b3e0632d48d4cb5c40cfd62ab97e4c219567d99ae9744b256d6a747203cbdac5"
+    },
+    "run-m1.sh": {
+      "bytes": 13068,
+      "sha256": "1369eb37ebcdd2b0138560fe653f2fd9d74f6b54eab6a9bf5683d35c86c5498e"
+    },
+    "run.log": {
+      "bytes": 13147,
+      "sha256": "5068c7ecabf22f29c84eed64063a50a5bacf124243eeded862da0e154025a090"
+    },
+    "sbi.pcap": {
+      "bytes": 94686,
+      "sha256": "cbe256b4fb5eed36ffa82180e54063f19635698d821aa1bbcd5f0f9320f26d79"
+    },
+    "scenario.yaml": {
+      "bytes": 1974,
+      "sha256": "60ae0247c0640cf0e0a01d46e7add83a9e85f7d595eb6c538d5d49df4023f52b"
+    },
+    "smf-key-lines.txt": {
+      "bytes": 6326,
+      "sha256": "44e45aa6a9f218de1c27524ca2d2c2b8dd8e722fd199b5217c51009b4b8c3a8a"
+    },
+    "smf-pdu-info-after-release.json": {
+      "bytes": 56,
+      "sha256": "4b80ba03b2c7bd02883c9829604da417d07250eb358e1df33e0ec0673fda061e"
+    },
+    "smf-pdu-info-at-barrier.json": {
+      "bytes": 479,
+      "sha256": "b77094107e08fa16bb9af432352d0810dffcb6b6a8cff568af94e1a84c2dfac6"
+    },
+    "smf-pdu-info-timeline.tsv": {
+      "bytes": 30,
+      "sha256": "4a1a3993a3fc43a1c74263359352d54a1648fa5eb2193ea8dc1979ded42619a8"
+    },
+    "smf-window.txt": {
+      "bytes": 218318,
+      "sha256": "1786baaee49da66201f8b8751b0a0dc69a3079b97169d1080faf870fe8b422dd"
+    },
+    "upf-key-lines.txt": {
+      "bytes": 1212,
+      "sha256": "5bbae9faa8a6c3e40fddf820ed5d088ea44ae4f7c00aadd6b82ac016974f1cfd"
+    },
+    "upf-metrics-after-release.txt": {
+      "bytes": 2847,
+      "sha256": "06b7110558d0b752cb6ee6aa8e3bc1ed937432a9db5cf6ef983c06f2846c47e6"
+    },
+    "upf-metrics-at-barrier.txt": {
+      "bytes": 2847,
+      "sha256": "efaf1542b222b767566c82ef1182ccc32d7b2f178afa5e2bb3a8d8a9361af04c"
+    },
+    "upf-window.txt": {
+      "bytes": 1212,
+      "sha256": "5bbae9faa8a6c3e40fddf820ed5d088ea44ae4f7c00aadd6b82ac016974f1cfd"
+    }
+  }
+}

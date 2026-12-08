@@ -1,0 +1,74 @@
+Message Type: PFCP Session Establishment Request (50)
+SEID: 0x0000000000000000
+IPv4: 10.30.20.4
+SEID: 0x000000000000045d
+IPv4 address: 10.30.20.4
+IPv4 address: 10.45.0.2
+QER ID : Dynamic by CP 1
+F-TEID :
+QER ID : Dynamic by CP 1
+F-TEID :
+F-TEID :
+TEID: 0x00000001
+IPv4 Address: 10.30.20.4
+QER ID : Dynamic by CP 1
+UL MBR: 1000000
+DL MBR: 1000000
+
+Message Type: PFCP Session Establishment Response (51)
+SEID: 0x000000000000045d
+IPv4: 10.30.20.7
+Cause : Request accepted(success)
+Cause: Request accepted(success) (1)
+SEID: 0x0000000000000335
+IPv4 address: 10.30.20.7
+F-TEID : TEID: 0x000061a3, IPv4 10.30.20.7
+TEID: 0x000061a3
+IPv4 address: 10.30.20.7
+F-TEID : TEID: 0x0000264a, IPv4 10.30.20.7
+TEID: 0x0000264a
+IPv4 address: 10.30.20.7
+F-TEID : TEID: 0x000061a3, IPv4 10.30.20.7
+TEID: 0x000061a3
+IPv4 address: 10.30.20.7
+
+Message Type: PFCP Session Modification Request (52)
+SEID: 0x0000000000000335
+TEID: 0x000003e9
+IPv4 Address: 10.10.0.8
+
+Message Type: PFCP Session Modification Response (53)
+SEID: 0x000000000000045d
+Cause : Request accepted(success)
+Cause: Request accepted(success) (1)
+
+Message Type: PFCP Session Modification Request (52)
+SEID: 0x0000000000000335
+QER ID : Dynamic by CP 1
+UL MBR: 500
+DL MBR: 1000
+UL GBR: 200
+DL GBR: 400
+
+Message Type: PFCP Session Modification Response (53)
+SEID: 0x000000000000045d
+Cause : Request accepted(success)
+Cause: Request accepted(success) (1)
+
+Message Type: PFCP Session Modification Request (52)
+SEID: 0x0000000000000335
+TEID: 0x000003e9
+IPv4 Address: 10.10.0.8
+
+Message Type: PFCP Session Modification Response (53)
+SEID: 0x000000000000045d
+Cause : Request accepted(success)
+Cause: Request accepted(success) (1)
+
+Message Type: PFCP Session Deletion Request (54)
+SEID: 0x0000000000000335
+
+Message Type: PFCP Session Deletion Response (55)
+SEID: 0x000000000000045d
+Cause : Request accepted(success)
+Cause: Request accepted(success) (1)

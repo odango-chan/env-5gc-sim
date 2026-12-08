@@ -97,9 +97,12 @@ for _ in $(seq 1 150); do
 done
 ss -lnt 2>/dev/null | grep -q '10.30.20.4:9090' || fail "SMF metrics listener did not come up"
 ss -lnt 2>/dev/null | grep -q '10.30.20.200:7777' || fail "SCP listener did not come up"
-UPF_ASSOC_BEFORE=$(grep -c 'PFCP associated \[10.30.20.4\]' "$LOGDIR/upf.log" 2>/dev/null || echo 0)
+UPF_ASSOC_BEFORE=$(grep -c 'PFCP associated \[10.30.20.4\]' "$LOGDIR/upf.log" 2>/dev/null || true)
+UPF_ASSOC_BEFORE=${UPF_ASSOC_BEFORE:-0}
+UPF_ASSOC_NOW=$UPF_ASSOC_BEFORE
 for _ in $(seq 1 300); do
-  UPF_ASSOC_NOW=$(grep -c 'PFCP associated \[10.30.20.4\]' "$LOGDIR/upf.log" 2>/dev/null || echo 0)
+  UPF_ASSOC_NOW=$(grep -c 'PFCP associated \[10.30.20.4\]' "$LOGDIR/upf.log" 2>/dev/null || true)
+  UPF_ASSOC_NOW=${UPF_ASSOC_NOW:-0}
   [ "$UPF_ASSOC_NOW" -gt "$UPF_ASSOC_BEFORE" ] && break
   sleep 0.2
 done

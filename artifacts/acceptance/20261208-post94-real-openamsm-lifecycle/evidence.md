@@ -61,13 +61,13 @@ embedded build info in `mock-amf.buildinfo.txt` records
 `vcs.revision=fb8aa523167df51deaa2980d8d0feadf1bfc2e62` and the
 `ca-client-tools … 5ba1f490b236` dependency.
 
-**Why patch 0021 and not the current `env-openamsm` main tip (0022/0023):** the
-current main-line patch chain is blocked by an integration regression recorded
-in `regression-0022/` and in §7. The run above therefore exercises the Mock AMF
-change (the variable under test) against the last *accepted, fully green*
-Scheme C release build identity. Nothing in this evidence claims that
-`env-openamsm` main can complete a lifecycle today — it cannot, for the reason
-in §7.
+**Why patch 0021 for the primary run:** at run time the current `env-openamsm`
+main chain was blocked by the release regression recorded in `regression-0022/`
+and §7. The primary run therefore exercised the Mock AMF change (the variable
+under test) against the last *accepted, fully green* Scheme C release build
+identity. Later the same day the main-line regression was fixed by
+`env-openamsm` PR #39 (patch `0025`) and re-verified with the identical scenario:
+see §7.3 and `main-chain-0025/`.
 
 ## 3. Step results
 
@@ -128,8 +128,10 @@ Codec follow-up item for the `mock-amf-lifecycle-codec-migration` design.
 ## 6. Not claimed
 
 - Network-requested `ReleaseSMContext` cleanup — `NOT_RUN` (`env-openamsm#10`).
-- A lifecycle on the current `env-openamsm` main patch chain (0022/0023) —
-  `BLOCKED`, see §7.
+- A lifecycle on the current `env-openamsm` main patch chain without the PR #39
+  fix — that combination is `BLOCKED` (see §7); with patch `0025` the main chain
+  is re-verified PASS in §7.3 / `main-chain-0025/`, but `env-openamsm` PR #39 is
+  Draft and not released.
 - Host → Provider → Owner execution, CA-SL Skill, Compiler artifact, Stage M2,
   Stage U / UERANSIM.
 - CI — GitHub Actions is billing-blocked (`env-5gc-sim#73`); this run is
@@ -137,19 +139,19 @@ Codec follow-up item for the `mock-amf-lifecycle-codec-migration` design.
 - Any upstream OpenAMSM or UERANSIM source modification. `upstream/openamsm`
   tree stayed at `7dfe5a3d…` before and after the build.
 
-## 7. Regression found on `env-openamsm` main: patch 0022 requires `pti` on the release build, Scheme C NW-Agent does not send it
+## 7. `env-openamsm` main-line regression (patch 0022 / `pti`) — found, fixed, re-verified
 
-This run first executed the full scenario against the **current** patch chain
-(`0001`, `0006`–`0023`, i.e. `env-openamsm` main) on the same topology. Create
-and QoS Modify passed, and the UE release request was rejected:
+The run first executed the full scenario against the then-current patch chain
+(`0001`, `0006`–`0023`, `env-openamsm` main). Create and QoS Modify passed, the
+UE release request was rejected:
 
 ```text
 step 8 (ue-release-request): UpdateSMContext ue-release-request returned 400:
   E_VALIDATE: Catalog Invoke failed
 ```
 
-SMF-side proof (`regression-0022/smf-release-validate.txt`, normalized ledger in
-`regression-0022/blocked-run-result.json`):
+SMF-side proof is kept in `regression-0022/smf-release-validate.txt` and the
+normalized peer ledger in `regression-0022/blocked-run-result.json`:
 
 ```text
 POST /nsmf-mas-orchestration/v1/invoke
@@ -157,6 +159,8 @@ POST /nsmf-mas-orchestration/v1/invoke
  "inputs":{"release":"1","mode":"build","trigger":"2","release_txn":"…"}}
 → 400 {"title":"MasOrchestration failed","detail":"Catalog Invoke failed","cause":"E_VALIDATE"}
 ```
+
+### 7.1 Root cause
 
 Patch `0022-ssm-parse-release-readonly.patch` (commit
 `adb0f53 fix(ssm): make the release parse read-only and bind PTI in Build`)
@@ -168,20 +172,40 @@ if (!pti_s || !pti_s[0])
     return SMF_MAS_E_VALIDATE;
 ```
 
-The Scheme C NW-Agent release builder (patch `0012-nw-agent-scheme-c-release.patch`,
-`server.py` `_build_ue_release_answer`) still sends only
-`{"release","mode","trigger","release_txn"}` — it carries the parsed PSI but
-never forwards the parsed PTI from `r1-parse` into `r1-build`. The pre-0022
-build completed the same release because the parse bound PTI to the session
-itself, which 0022 deliberately removed without updating the orchestrator.
+The Scheme C NW-Agent release orchestration (patch `0012`, then
+`orch_engine.py::run_c_release_request`) still sent only
+`{"release","mode","trigger","release_txn"}` to `r1-build`: it carried the parsed
+PSI but never forwarded the parsed PTI. Before 0022 the parse wrote PTI to the
+session itself; 0022 deliberately removed that side effect without updating the
+orchestrator projection.
 
-Impact: on `env-openamsm` main, the UE-requested Scheme C release path is
-**blocked at `r1-build` (HTTP 400)**. The minimal fix is to project the parsed
-`pti` output into the `r1-build` inputs in the NW-Agent release builder (and to
-cover it with a release scenario), after which the main-line patch chain can be
-re-verified with this same scenario. This evidence deliberately does not apply
-that fix: it is an `env-openamsm` change, tracked separately, not an
-`env-5gc-sim` change.
+### 7.2 Fix (env-openamsm PR #39, patch `0025`)
+
+`0025-nw-agent-release-pti.patch` projects the parsed `pti` into the build inputs
+(`{"release","mode","build","trigger","release_txn","pti"}`), so Build remains
+the only step that binds PTI to the session. The patch is applied to the
+disposable staged source by the existing patch chain; `upstream/openamsm` is not
+modified.
+
+### 7.3 Re-verification on the main chain — `M1_POST94_MAINCHAIN_CREATE_QOS_MODIFY_RELEASE_PASS`
+
+Rebuilt identity: `env-openamsm` main `989e064c` + patches
+`0001`, `0006`–`0024` + `0025`;
+build patch identity `14b21436be10575f98423247450f0fa0774509500d96da94a49fdb2bc3173c6e`
+over upstream tree `7dfe5a3d…`; SMF `96048717…`, UPF `d66d6fb2…`.
+
+The identical Mock AMF scenario then completed all three procedures with the same
+independent proofs — full artifact set in `main-chain-0025/`:
+
+| Procedure | Result | Proof |
+| --- | --- | --- |
+| Create | PASS | SMF `201`; PFCP 50/51; `/pdu-info` active |
+| QoS Modify | PASS | PFCP 52/53 `Update QER 1` GBR 200/400, MBR 500/1000 kbit; `/pdu-info` `gbr_ul 200000, gbr_dl 400000, mbr_ul 500000, mbr_dl 1000000`, QFI 1 / 5QI 9 |
+| Release (UE-requested) | PASS | PFCP 54/55; UPF `1→0`; `[Removed] Number of SMF-Sessions is now 0`; `/pdu-info` empty |
+
+The blocked run is retained in `regression-0022/` as the defect record. The
+network-requested `ReleaseSMContext` path remains `NOT_RUN`
+(`env-openamsm#10`), and `env-openamsm` PR #39 is Draft (not merged/released).
 
 ## 8. Reproduction
 
@@ -234,4 +258,5 @@ holds the machine-readable gate table with per-artifact digests.
 | `smf-key-lines.txt`, `upf-key-lines.txt`, `smf-window.txt`, `upf-window.txt` | windowed real-NF logs |
 | `scenario.yaml`, `run-m1.sh`, `run.log`, `mock-amf.log` | exact scenario, driver and run log |
 | `regression-0022/` | blocked main-line run: ledger, Mock AMF log, SMF E_VALIDATE window, paused `/pdu-info` |
+| `main-chain-0025/` | re-verification on `env-openamsm` main + patch 0025: summary, identities, ledger, PFCP extract, `/pdu-info`, UPF metrics, logs, pcaps, scenario and driver |
 | `SHA256SUMS` | digests of all of the above |

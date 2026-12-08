@@ -240,12 +240,120 @@
       "sha256": "45b9dd2d0789f0d21d346583514d9710c5637eacd773e34376927407c211f043"
     },
     "evidence.md": {
-      "bytes": 13842,
-      "sha256": "bbdeac0e293206646a3e583cdc2110d906c79724529bf02d89f7b8edfba15c02"
+      "bytes": 15149,
+      "sha256": "601bc41a823705980e0ac7a751a32b5074562140249af15721d4d46019212428"
     },
     "m1-lifecycle.yaml": {
       "bytes": 1974,
       "sha256": "60ae0247c0640cf0e0a01d46e7add83a9e85f7d595eb6c538d5d49df4023f52b"
+    },
+    "main-chain-0025/binary-sha256.txt": {
+      "bytes": 1944,
+      "sha256": "e15b9fd8119a7f9c9be091f0f9c69442a7987111d1e52b649a6a92e67906dd92"
+    },
+    "main-chain-0025/build-identity.json": {
+      "bytes": 1564,
+      "sha256": "e810262236fbaedf8b35557d809b182d762226cac48127f46d6ccb7438567f47"
+    },
+    "main-chain-0025/environment.txt": {
+      "bytes": 3116,
+      "sha256": "de53102d9806e9ee6ffcee2eb669bfc683352ecf59bb9e998f1cf228a999d4e4"
+    },
+    "main-chain-0025/mas-trace.jsonl": {
+      "bytes": 28218,
+      "sha256": "e61db21d6c6a9fdefa1e9b957ab0f21ef0f9b7fb8d5cb209ea9897b03241c54b"
+    },
+    "main-chain-0025/mock-amf-result.json": {
+      "bytes": 36245,
+      "sha256": "9dd3c20b2da6a768b98469e5cc28f8e79c2e115e8ee6f183973479d2e3005574"
+    },
+    "main-chain-0025/mock-amf.buildinfo.txt": {
+      "bytes": 1164,
+      "sha256": "04eaf7a693743953900221c9168e6ed633e6e67b8a8512840aa7f1116de915e2"
+    },
+    "main-chain-0025/mock-amf.log": {
+      "bytes": 1348,
+      "sha256": "7e4a4d6a52b95a5666cd400cc3d96c08640d89678c0f97a28165ddee8d1506c1"
+    },
+    "main-chain-0025/mock-amf.sha256": {
+      "bytes": 87,
+      "sha256": "61464fd30adbc87221601909749590e4c56cfec577bdada49f8076dfb82c6ac3"
+    },
+    "main-chain-0025/nw-agent-source.sha256": {
+      "bytes": 259,
+      "sha256": "106df939b191d70f1ed3c55721d5fc2b410ab0255dca8ad7bd058aeafc12bf00"
+    },
+    "main-chain-0025/nw-agent.log": {
+      "bytes": 147,
+      "sha256": "14bcf9ebee71f6bad52ac5ebde3ea7a0dfab85b4da7a6334445e03eccbb8698b"
+    },
+    "main-chain-0025/patches.sha256": {
+      "bytes": 2115,
+      "sha256": "27722854e8644c8f8d84ce4680ddeb7e8309abe247bd3626bde4cbc9e942cfeb"
+    },
+    "main-chain-0025/pfcp-lifecycle-extract.txt": {
+      "bytes": 1888,
+      "sha256": "c3fd93804da18cd33759274c5a6da346b8049bc88138a3805e309b39af525e2e"
+    },
+    "main-chain-0025/pfcp-messages.tsv": {
+      "bytes": 499,
+      "sha256": "3b6fe8f58cba8b51f443bfbb0d0e6b7a24632eb0670aac390e56a3ede09e2778"
+    },
+    "main-chain-0025/pfcp.pcap": {
+      "bytes": 1741,
+      "sha256": "b3e0632d48d4cb5c40cfd62ab97e4c219567d99ae9744b256d6a747203cbdac5"
+    },
+    "main-chain-0025/run-m1.sh": {
+      "bytes": 13068,
+      "sha256": "1369eb37ebcdd2b0138560fe653f2fd9d74f6b54eab6a9bf5683d35c86c5498e"
+    },
+    "main-chain-0025/run.log": {
+      "bytes": 13147,
+      "sha256": "5068c7ecabf22f29c84eed64063a50a5bacf124243eeded862da0e154025a090"
+    },
+    "main-chain-0025/sbi.pcap": {
+      "bytes": 94686,
+      "sha256": "cbe256b4fb5eed36ffa82180e54063f19635698d821aa1bbcd5f0f9320f26d79"
+    },
+    "main-chain-0025/scenario.yaml": {
+      "bytes": 1974,
+      "sha256": "60ae0247c0640cf0e0a01d46e7add83a9e85f7d595eb6c538d5d49df4023f52b"
+    },
+    "main-chain-0025/smf-key-lines.txt": {
+      "bytes": 6326,
+      "sha256": "44e45aa6a9f218de1c27524ca2d2c2b8dd8e722fd199b5217c51009b4b8c3a8a"
+    },
+    "main-chain-0025/smf-pdu-info-after-release.json": {
+      "bytes": 56,
+      "sha256": "4b80ba03b2c7bd02883c9829604da417d07250eb358e1df33e0ec0673fda061e"
+    },
+    "main-chain-0025/smf-pdu-info-at-barrier.json": {
+      "bytes": 479,
+      "sha256": "b77094107e08fa16bb9af432352d0810dffcb6b6a8cff568af94e1a84c2dfac6"
+    },
+    "main-chain-0025/smf-pdu-info-timeline.tsv": {
+      "bytes": 30,
+      "sha256": "4a1a3993a3fc43a1c74263359352d54a1648fa5eb2193ea8dc1979ded42619a8"
+    },
+    "main-chain-0025/smf-window.txt": {
+      "bytes": 218318,
+      "sha256": "1786baaee49da66201f8b8751b0a0dc69a3079b97169d1080faf870fe8b422dd"
+    },
+    "main-chain-0025/upf-key-lines.txt": {
+      "bytes": 1212,
+      "sha256": "5bbae9faa8a6c3e40fddf820ed5d088ea44ae4f7c00aadd6b82ac016974f1cfd"
+    },
+    "main-chain-0025/upf-metrics-after-release.txt": {
+      "bytes": 2847,
+      "sha256": "06b7110558d0b752cb6ee6aa8e3bc1ed937432a9db5cf6ef983c06f2846c47e6"
+    },
+    "main-chain-0025/upf-metrics-at-barrier.txt": {
+      "bytes": 2847,
+      "sha256": "efaf1542b222b767566c82ef1182ccc32d7b2f178afa5e2bb3a8d8a9361af04c"
+    },
+    "main-chain-0025/upf-window.txt": {
+      "bytes": 1212,
+      "sha256": "5bbae9faa8a6c3e40fddf820ed5d088ea44ae4f7c00aadd6b82ac016974f1cfd"
     },
     "mas-trace.jsonl": {
       "bytes": 28208,
@@ -308,12 +416,12 @@
       "sha256": "a6c07cce86bac7fca054e3095437629877ea40b7a18fb4e7ae0c76c567211732"
     },
     "run-m1.sh": {
-      "bytes": 12964,
-      "sha256": "2f6632de70981d1602c3be827db9c69cb8dda5d585bfa6b28942a30cacfb4151"
+      "bytes": 13068,
+      "sha256": "1369eb37ebcdd2b0138560fe653f2fd9d74f6b54eab6a9bf5683d35c86c5498e"
     },
     "run-manifest.json": {
       "bytes": 5795,
-      "sha256": "fe1fbd21abb613885dd542fdc015d9e0d30d0afeb335f2151a9874a6500b45b4"
+      "sha256": "98de4f4bc862ecccafdd17d13e1a6f7dfaf7be92ff471f7c78e8e4b6ad9b53a0"
     },
     "run.log": {
       "bytes": 13083,
